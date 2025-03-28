@@ -10,7 +10,8 @@ import {
   FileBarChart, 
   Settings,
   ShieldCheck,
-  LogOut
+  LogOut,
+  Bell
 } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/avatar';
 
@@ -25,7 +26,7 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
   const navItems = [
     { icon: <LayoutDashboard className="mr-3 h-5 w-5" />, label: 'Dashboard', href: '/' },
     { icon: <BarChartHorizontal className="mr-3 h-5 w-5" />, label: 'Transactions', href: '/transactions' },
-    { icon: <AlertTriangle className="mr-3 h-5 w-5" />, label: 'Alerts', href: '/alerts', badge: 24 },
+    { icon: <Bell className="mr-3 h-5 w-5" />, label: 'Alerts', href: '/alerts', badge: 24 },
     { icon: <FolderMinus className="mr-3 h-5 w-5" />, label: 'Cases', href: '/cases' },
   ];
 
