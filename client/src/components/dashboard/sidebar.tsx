@@ -48,7 +48,7 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
   const navLinkClasses = (href: string) => {
     return `flex items-center px-4 py-2.5 text-sm font-medium rounded-md ${
       isActive(href)
-      ? 'text-white bg-primary-600'
+      ? 'text-white bg-blue-600 shadow-md border-l-4 border-blue-800'
       : 'text-gray-700 hover:text-gray-900 hover:bg-gray-100'
     }`;
   };
@@ -82,7 +82,7 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
 
         {/* Navigation */}
         <nav className="flex-1 py-4 overflow-y-auto">
-          <div className="px-4 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+          <div className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
             Main
           </div>
           <ul className="space-y-1">
@@ -103,7 +103,7 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
             ))}
           </ul>
 
-          <div className="px-4 mt-6 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+          <div className="px-4 mt-6 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
             Configuration
           </div>
           <ul className="space-y-1">
