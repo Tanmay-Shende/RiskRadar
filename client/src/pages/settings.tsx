@@ -5,15 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -107,34 +99,34 @@ export default function Settings() {
             <CardContent className="space-y-6">
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <FormLabel>System Name</FormLabel>
+                  <Label>System Name</Label>
                   <Input defaultValue="RiskShield Fraud Detection" />
-                  <FormDescription>The name of your fraud detection system</FormDescription>
+                  <p className="text-sm text-muted-foreground">The name of your fraud detection system</p>
                 </div>
                 
                 <div className="space-y-2">
-                  <FormLabel>Dashboard Refresh Rate</FormLabel>
+                  <Label>Dashboard Refresh Rate</Label>
                   <select className="w-full border border-gray-300 rounded-md p-2">
                     <option value="30">30 seconds</option>
                     <option value="60">1 minute</option>
                     <option value="300">5 minutes</option>
                     <option value="600">10 minutes</option>
                   </select>
-                  <FormDescription>How often dashboards should refresh data</FormDescription>
+                  <p className="text-sm text-muted-foreground">How often dashboards should refresh data</p>
                 </div>
                 
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>Enable Dark Mode</FormLabel>
-                    <FormDescription>Use dark theme throughout the application</FormDescription>
+                    <Label>Enable Dark Mode</Label>
+                    <p className="text-sm text-muted-foreground">Use dark theme throughout the application</p>
                   </div>
                   <Switch />
                 </div>
                 
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>Enable Analytics</FormLabel>
-                    <FormDescription>Collect anonymous usage data to improve the system</FormDescription>
+                    <Label>Enable Analytics</Label>
+                    <p className="text-sm text-muted-foreground">Collect anonymous usage data to improve the system</p>
                   </div>
                   <Switch defaultChecked />
                 </div>
@@ -143,18 +135,18 @@ export default function Settings() {
               <Separator />
               
               <div className="space-y-2">
-                <FormLabel>Default Date Range</FormLabel>
+                <Label>Default Date Range</Label>
                 <select className="w-full border border-gray-300 rounded-md p-2">
                   <option value="7d">Last 7 days</option>
                   <option value="30d" selected>Last 30 days</option>
                   <option value="90d">Last 90 days</option>
                   <option value="custom">Custom</option>
                 </select>
-                <FormDescription>Default time period for reports and analytics</FormDescription>
+                <p className="text-sm text-muted-foreground">Default time period for reports and analytics</p>
               </div>
               
               <div className="space-y-2">
-                <FormLabel>Timezone</FormLabel>
+                <Label>Timezone</Label>
                 <select className="w-full border border-gray-300 rounded-md p-2">
                   <option value="UTC">UTC</option>
                   <option value="America/New_York">Eastern Time (ET)</option>
@@ -162,7 +154,7 @@ export default function Settings() {
                   <option value="America/Denver">Mountain Time (MT)</option>
                   <option value="America/Los_Angeles">Pacific Time (PT)</option>
                 </select>
-                <FormDescription>Timezone used for dates and reports</FormDescription>
+                <p className="text-sm text-muted-foreground">Timezone used for dates and reports</p>
               </div>
             </CardContent>
           </Card>
@@ -177,7 +169,7 @@ export default function Settings() {
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-2">
-                <FormLabel>Risk Scoring Thresholds</FormLabel>
+                <Label>Risk Scoring Thresholds</Label>
                 <div className="space-y-4">
                   <div className="flex items-center gap-4">
                     <span className="w-32">High Risk:</span>
@@ -201,7 +193,7 @@ export default function Settings() {
                     <span className="text-sm text-muted-foreground">25 ≤ Score &lt; 50</span>
                   </div>
                 </div>
-                <FormDescription>Define thresholds for different risk categories</FormDescription>
+                <p className="text-sm text-muted-foreground">Define thresholds for different risk categories</p>
               </div>
               
               <Separator />
@@ -209,24 +201,24 @@ export default function Settings() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>Automatic Transaction Blocking</FormLabel>
-                    <FormDescription>Automatically block transactions exceeding high risk threshold</FormDescription>
+                    <Label>Automatic Transaction Blocking</Label>
+                    <p className="text-sm text-muted-foreground">Automatically block transactions exceeding high risk threshold</p>
                   </div>
                   <Switch defaultChecked />
                 </div>
                 
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>Generate Alerts for Medium Risk</FormLabel>
-                    <FormDescription>Create alerts for transactions with medium risk scores</FormDescription>
+                    <Label>Generate Alerts for Medium Risk</Label>
+                    <p className="text-sm text-muted-foreground">Create alerts for transactions with medium risk scores</p>
                   </div>
                   <Switch defaultChecked />
                 </div>
                 
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>Rules Engine Debug Mode</FormLabel>
-                    <FormDescription>Enable detailed logging for rule evaluations</FormDescription>
+                    <Label>Rules Engine Debug Mode</Label>
+                    <p className="text-sm text-muted-foreground">Enable detailed logging for rule evaluations</p>
                   </div>
                   <Switch />
                 </div>
@@ -236,10 +228,10 @@ export default function Settings() {
               
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <FormLabel>ML Model Integration</FormLabel>
+                  <Label>ML Model Integration</Label>
                   <Badge className="bg-green-100 text-green-800 border-green-200 border">Active</Badge>
                 </div>
-                <FormDescription>Configuration for machine learning model integration</FormDescription>
+                <p className="text-sm text-muted-foreground">Configuration for machine learning model integration</p>
                 
                 <div className="p-4 bg-muted rounded-md mt-2 space-y-2">
                   <div className="flex items-center justify-between">
@@ -275,16 +267,16 @@ export default function Settings() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>Two-Factor Authentication</FormLabel>
-                    <FormDescription>Require 2FA for all user accounts</FormDescription>
+                    <Label>Two-Factor Authentication</Label>
+                    <p className="text-sm text-muted-foreground">Require 2FA for all user accounts</p>
                   </div>
                   <Switch defaultChecked />
                 </div>
                 
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>Session Timeout</FormLabel>
-                    <FormDescription>Automatically log out inactive users</FormDescription>
+                    <Label>Session Timeout</Label>
+                    <p className="text-sm text-muted-foreground">Automatically log out inactive users</p>
                   </div>
                   <select className="border border-gray-300 rounded-md p-2">
                     <option value="30">30 minutes</option>
@@ -296,8 +288,8 @@ export default function Settings() {
                 
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>IP Restriction</FormLabel>
-                    <FormDescription>Restrict access to specific IP addresses</FormDescription>
+                    <Label>IP Restriction</Label>
+                    <p className="text-sm text-muted-foreground">Restrict access to specific IP addresses</p>
                   </div>
                   <Switch />
                 </div>
@@ -306,31 +298,31 @@ export default function Settings() {
               <Separator />
               
               <div className="space-y-2">
-                <FormLabel>Password Policy</FormLabel>
+                <Label>Password Policy</Label>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Switch id="min-length" defaultChecked />
-                    <FormLabel htmlFor="min-length" className="cursor-pointer">Minimum length: 12 characters</FormLabel>
+                    <Label htmlFor="min-length" className="cursor-pointer">Minimum length: 12 characters</Label>
                   </div>
                   
                   <div className="flex items-center gap-2">
                     <Switch id="uppercase" defaultChecked />
-                    <FormLabel htmlFor="uppercase" className="cursor-pointer">Require uppercase letters</FormLabel>
+                    <Label htmlFor="uppercase" className="cursor-pointer">Require uppercase letters</Label>
                   </div>
                   
                   <div className="flex items-center gap-2">
                     <Switch id="numbers" defaultChecked />
-                    <FormLabel htmlFor="numbers" className="cursor-pointer">Require numbers</FormLabel>
+                    <Label htmlFor="numbers" className="cursor-pointer">Require numbers</Label>
                   </div>
                   
                   <div className="flex items-center gap-2">
                     <Switch id="special" defaultChecked />
-                    <FormLabel htmlFor="special" className="cursor-pointer">Require special characters</FormLabel>
+                    <Label htmlFor="special" className="cursor-pointer">Require special characters</Label>
                   </div>
                   
                   <div className="flex items-center gap-2">
                     <Switch id="expires" defaultChecked />
-                    <FormLabel htmlFor="expires" className="cursor-pointer">Password expires after 90 days</FormLabel>
+                    <Label htmlFor="expires" className="cursor-pointer">Password expires after 90 days</Label>
                   </div>
                 </div>
               </div>
@@ -338,25 +330,25 @@ export default function Settings() {
               <Separator />
               
               <div className="space-y-2">
-                <FormLabel>Audit Logging</FormLabel>
+                <Label>Audit Logging</Label>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Switch id="login" defaultChecked />
-                    <FormLabel htmlFor="login" className="cursor-pointer">Log all login attempts</FormLabel>
+                    <Label htmlFor="login" className="cursor-pointer">Log all login attempts</Label>
                   </div>
                   
                   <div className="flex items-center gap-2">
                     <Switch id="changes" defaultChecked />
-                    <FormLabel htmlFor="changes" className="cursor-pointer">Log configuration changes</FormLabel>
+                    <Label htmlFor="changes" className="cursor-pointer">Log configuration changes</Label>
                   </div>
                   
                   <div className="flex items-center gap-2">
                     <Switch id="data-access" defaultChecked />
-                    <FormLabel htmlFor="data-access" className="cursor-pointer">Log sensitive data access</FormLabel>
+                    <Label htmlFor="data-access" className="cursor-pointer">Log sensitive data access</Label>
                   </div>
                   
                   <div>
-                    <FormLabel>Retention Period</FormLabel>
+                    <Label>Retention Period</Label>
                     <select className="w-full border border-gray-300 rounded-md p-2">
                       <option value="90">90 days</option>
                       <option value="180">180 days</option>
@@ -380,33 +372,33 @@ export default function Settings() {
             <CardContent className="space-y-6">
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <FormLabel>Default Alert Recipients</FormLabel>
+                  <Label>Default Alert Recipients</Label>
                   <Input defaultValue="fraud-team@example.com, security@example.com" />
-                  <FormDescription>Comma-separated list of email addresses for system alerts</FormDescription>
+                  <p className="text-sm text-muted-foreground">Comma-separated list of email addresses for system alerts</p>
                 </div>
                 
                 <Separator />
                 
                 <div className="space-y-1">
-                  <FormLabel>Email Notifications</FormLabel>
+                  <Label>Email Notifications</Label>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <FormLabel htmlFor="high-risk" className="cursor-pointer">High Risk Transactions</FormLabel>
+                      <Label htmlFor="high-risk" className="cursor-pointer">High Risk Transactions</Label>
                       <Switch id="high-risk" defaultChecked />
                     </div>
                     
                     <div className="flex items-center justify-between">
-                      <FormLabel htmlFor="medium-risk" className="cursor-pointer">Medium Risk Transactions</FormLabel>
+                      <Label htmlFor="medium-risk" className="cursor-pointer">Medium Risk Transactions</Label>
                       <Switch id="medium-risk" />
                     </div>
                     
                     <div className="flex items-center justify-between">
-                      <FormLabel htmlFor="rules-trigger" className="cursor-pointer">Rule Activation</FormLabel>
+                      <Label htmlFor="rules-trigger" className="cursor-pointer">Rule Activation</Label>
                       <Switch id="rules-trigger" defaultChecked />
                     </div>
                     
                     <div className="flex items-center justify-between">
-                      <FormLabel htmlFor="system-updates" className="cursor-pointer">System Updates</FormLabel>
+                      <Label htmlFor="system-updates" className="cursor-pointer">System Updates</Label>
                       <Switch id="system-updates" defaultChecked />
                     </div>
                   </div>
@@ -415,20 +407,20 @@ export default function Settings() {
                 <Separator />
                 
                 <div className="space-y-1">
-                  <FormLabel>Scheduled Reports</FormLabel>
+                  <Label>Scheduled Reports</Label>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <FormLabel htmlFor="daily-summary" className="cursor-pointer">Daily Summary</FormLabel>
+                      <Label htmlFor="daily-summary" className="cursor-pointer">Daily Summary</Label>
                       <Switch id="daily-summary" defaultChecked />
                     </div>
                     
                     <div className="flex items-center justify-between">
-                      <FormLabel htmlFor="weekly-report" className="cursor-pointer">Weekly Detailed Report</FormLabel>
+                      <Label htmlFor="weekly-report" className="cursor-pointer">Weekly Detailed Report</Label>
                       <Switch id="weekly-report" defaultChecked />
                     </div>
                     
                     <div className="flex items-center justify-between">
-                      <FormLabel htmlFor="monthly-insights" className="cursor-pointer">Monthly Insights</FormLabel>
+                      <Label htmlFor="monthly-insights" className="cursor-pointer">Monthly Insights</Label>
                       <Switch id="monthly-insights" defaultChecked />
                     </div>
                   </div>
@@ -437,7 +429,7 @@ export default function Settings() {
                 <Separator />
                 
                 <div className="space-y-1">
-                  <FormLabel>Alert Thresholds</FormLabel>
+                  <Label>Alert Thresholds</Label>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span>Transaction Volume Anomaly</span>
@@ -484,24 +476,24 @@ export default function Settings() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>API Access</FormLabel>
-                    <FormDescription>Enable access to the API</FormDescription>
+                    <Label>API Access</Label>
+                    <p className="text-sm text-muted-foreground">Enable access to the API</p>
                   </div>
                   <Switch defaultChecked />
                 </div>
                 
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>Rate Limiting</FormLabel>
-                    <FormDescription>Limit API requests per minute</FormDescription>
+                    <Label>Rate Limiting</Label>
+                    <p className="text-sm text-muted-foreground">Limit API requests per minute</p>
                   </div>
                   <Input className="w-24" type="number" defaultValue="100" />
                 </div>
                 
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>Require Authentication</FormLabel>
-                    <FormDescription>All API endpoints require authentication</FormDescription>
+                    <Label>Require Authentication</Label>
+                    <p className="text-sm text-muted-foreground">All API endpoints require authentication</p>
                   </div>
                   <Switch defaultChecked />
                 </div>
@@ -511,7 +503,7 @@ export default function Settings() {
               
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <FormLabel>API Keys</FormLabel>
+                  <Label>API Keys</Label>
                   <Button size="sm">
                     <Plus className="h-4 w-4 mr-1" />
                     Generate New Key
@@ -601,16 +593,16 @@ export default function Settings() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <FormLabel>Webhook Notifications</FormLabel>
-                    <FormDescription>Send event data to external systems</FormDescription>
+                    <Label>Webhook Notifications</Label>
+                    <p className="text-sm text-muted-foreground">Send event data to external systems</p>
                   </div>
                   <Switch defaultChecked />
                 </div>
                 
                 <div className="space-y-2">
-                  <FormLabel>Webhook URL</FormLabel>
+                  <Label>Webhook URL</Label>
                   <Input defaultValue="https://example.com/webhooks/fraud-events" />
-                  <FormDescription>URL to receive webhook notifications</FormDescription>
+                  <p className="text-sm text-muted-foreground">URL to receive webhook notifications</p>
                 </div>
                 
                 <div className="p-4 bg-blue-50 rounded-md border border-blue-200 flex items-start">
