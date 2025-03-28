@@ -54,6 +54,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Transactions endpoints
+  app.get("/api/transactions", async (req, res) => {
+    try {
+      const transactions = await storage.getFlaggedTransactions();
+      
+      // Fetch user info for each transaction
+      const transactionsWithUser = await Promise.all(
+        transactions.map(async (tx) => {
+          const user = await storage.getUser(tx.userId);
+          return {
+            ...tx,
+            user: user ? {
+              id: user.id,
+              fullName: user.fullName,
+              username: user.username,
+              avatarUrl: user.avatarUrl,
+            } : null
+          };
+        })
+      );
+      
+      res.json(transactionsWithUser);
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
+      res.status(500).json({ error: "Failed to fetch transactions" });
+    }
+  });
+
   app.get("/api/transactions/flagged", async (req, res) => {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
