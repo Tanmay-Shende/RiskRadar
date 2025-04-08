@@ -420,9 +420,32 @@ export default function WorkflowPage() {
     e.preventDefault();
   };
   
-  // Handle node selection
+  // Handle node selection and connections
   const handleNodeClick = (node: WorkflowNode) => {
-    setSelectedNode(node);
+    // If we're in the process of creating a connection
+    if (connectionSource) {
+      // Don't connect a node to itself
+      if (connectionSource !== node.id) {
+        // Create the connection
+        const newConnection: WorkflowConnection = {
+          id: `conn-${Date.now()}`,
+          source: connectionSource,
+          target: node.id,
+          label: 'Connection'
+        };
+        
+        setConnections([...connections, newConnection]);
+        setConnectionSource(null); // Reset for next connection
+        
+        toast({
+          title: 'Connection Created',
+          description: 'Connection established between components',
+        });
+      }
+    } else {
+      // Just select the node
+      setSelectedNode(node);
+    }
   };
   
   // Connection label state
@@ -681,7 +704,7 @@ export default function WorkflowPage() {
               <div className="flex-1 relative overflow-auto bg-[#fafafa] dark:bg-muted/20" id="workflow-canvas">
                 <div
                   ref={canvasRef}
-                  className="absolute inset-0 min-w-full min-h-full"
+                  className={`absolute inset-0 min-w-full min-h-full ${connectionSource ? 'connection-mode' : ''}`}
                   onDrop={handleDrop}
                   onDragOver={handleDragOver}
                   style={{ background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'20\' height=\'20\' viewBox=\'0 0 20 20\'%3E%3Cg fill=\'%23ddd\' fill-opacity=\'0.4\'%3E%3Ccircle cx=\'1\' cy=\'1\' r=\'1\'/%3E%3C/g%3E%3C/svg%3E")' }}
@@ -716,9 +739,9 @@ export default function WorkflowPage() {
                           {/* Label for the connection */}
                           <g>
                             <rect 
-                              x={(sourceX + targetX) / 2 - (connection.label.length * 3.5)}
+                              x={(sourceX + targetX) / 2 - ((connection.label || 'Connection').length * 3.5)}
                               y={(sourceY + targetY) / 2 - 20}
-                              width={connection.label.length * 7}
+                              width={(connection.label || 'Connection').length * 7}
                               height="18"
                               rx="4"
                               fill="white"
@@ -733,7 +756,7 @@ export default function WorkflowPage() {
                               fontSize="11"
                               fontWeight="500"
                             >
-                              {connection.label}
+                              {connection.label || 'Connection'}
                             </text>
                           </g>
                         </g>
@@ -761,8 +784,10 @@ export default function WorkflowPage() {
                     <div
                       key={node.id}
                       className={`
-                        absolute w-72 rounded-md cursor-pointer workflow-node
+                        absolute w-72 rounded-md workflow-node
                         ${selectedNode?.id === node.id ? 'ring-2 ring-primary ring-offset-2' : ''}
+                        ${connectionSource === node.id ? 'ring-2 ring-blue-500 ring-offset-2 connection-source' : ''}
+                        ${connectionSource && connectionSource !== node.id ? 'border-blue-300 border-2 border-dashed connection-target' : 'cursor-pointer'}
                         bg-white dark:bg-card
                       `}
                       style={{ left: `${node.x}px`, top: `${node.y}px` }}
@@ -806,14 +831,24 @@ export default function WorkflowPage() {
                         
                         <div className="flex justify-between mt-3">
                           <Button 
-                            variant="ghost" 
+                            variant={connectionSource === node.id ? "outline" : "ghost"}
                             size="sm"
                             onClick={() => {
-                              setConnectionSource(node.id);
-                              setShowConnectionModal(true);
+                              // If this node is already the source, cancel connection mode
+                              if (connectionSource === node.id) {
+                                setConnectionSource(null);
+                              } else {
+                                // Otherwise set it as the source for a new connection
+                                setConnectionSource(node.id);
+                                toast({
+                                  title: "Creating Connection",
+                                  description: "Now click on a target node to connect",
+                                  duration: 3000
+                                });
+                              }
                             }}
                           >
-                            Connect
+                            {connectionSource === node.id ? "Cancel Connection" : "Connect From"}
                           </Button>
                           <Button 
                             variant="ghost" 
@@ -831,6 +866,16 @@ export default function WorkflowPage() {
                     <div className="absolute inset-0 bg-primary/5 flex items-center justify-center pointer-events-none">
                       <div className="bg-background/80 backdrop-blur p-4 rounded-md shadow-lg">
                         <p className="text-lg font-medium">Drop to Add Component</p>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Connection mode indicator */}
+                  {connectionSource && (
+                    <div className="absolute inset-0 bg-blue-500/5 flex items-center justify-center pointer-events-none">
+                      <div className="bg-background/80 backdrop-blur p-4 rounded-md shadow-lg text-center">
+                        <div className="text-blue-600 font-medium mb-2">Connection Mode</div>
+                        <p className="text-sm text-muted-foreground">Click on a target node to create a connection</p>
                       </div>
                     </div>
                   )}

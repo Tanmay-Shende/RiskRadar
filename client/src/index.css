@@ -55,3 +55,16 @@
   background-color: #f9fafb;
   border-radius: 6px;
 }
+
+/* Workflow Editor Connection Mode Styles */
+.connection-mode {
+  cursor: crosshair !important;
+}
+
+.connection-source {
+  cursor: no-drop !important;
+}
+
+.connection-target {
+  cursor: cell !important;
+}
