@@ -736,7 +736,7 @@ export default function WorkflowPage() {
                             d={`M${sourceX},${sourceY} C${sourceX + dx},${sourceY} ${targetX - dx},${targetY} ${targetX},${targetY}`}
                             stroke="rgb(37, 99, 235)"
                             strokeWidth="3"
-                            strokeDasharray={connection.type === 'dashed' ? '10,5' : '0'}
+                            strokeDasharray="6,3"
                             fill="none"
                             markerEnd="url(#arrow)"
                           />
