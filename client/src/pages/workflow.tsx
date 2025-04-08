@@ -721,10 +721,10 @@ export default function WorkflowPage() {
                       if (!sourceNode || !targetNode) return null;
                       
                       // Calculate source and target points
-                      const sourceX = sourceNode.x + 150; // Assuming node width is 300px
-                      const sourceY = sourceNode.y + 60; // Assuming node height is 120px
+                      const sourceX = sourceNode.x + 288; // Adjusted for the actual width of the nodes (w-72 = 288px)
+                      const sourceY = sourceNode.y + 80; // Adjusted for a better middle position
                       const targetX = targetNode.x;
-                      const targetY = targetNode.y + 60;
+                      const targetY = targetNode.y + 80;
                       
                       // Control points for the curve
                       const dx = Math.abs(targetX - sourceX) * 0.5;
@@ -734,9 +734,9 @@ export default function WorkflowPage() {
                           <path
                             className="connection-line"
                             d={`M${sourceX},${sourceY} C${sourceX + dx},${sourceY} ${targetX - dx},${targetY} ${targetX},${targetY}`}
-                            stroke="rgb(37, 99, 235)"
-                            strokeWidth="3"
-                            strokeDasharray="6,3"
+                            stroke="rgb(59, 130, 246)"
+                            strokeWidth="4"
+                            strokeDasharray="10,5"
                             fill="none"
                             markerEnd="url(#arrow)"
                           />
@@ -778,7 +778,7 @@ export default function WorkflowPage() {
                         markerHeight="6"
                         orient="auto"
                       >
-                        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(37, 99, 235)" />
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(59, 130, 246)" />
                       </marker>
                     </defs>
                   </svg>
