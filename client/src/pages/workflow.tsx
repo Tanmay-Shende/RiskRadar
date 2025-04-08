@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { 
   Plus, 
   Play, 
@@ -372,19 +372,27 @@ export default function WorkflowPage() {
   const [nodeStartPos, setNodeStartPos] = useState({ x: 0, y: 0 });
   
   const handleNodeDragStart = (e: React.MouseEvent, node: WorkflowNode) => {
+    // Prevent the default to avoid text selection during drag
+    e.preventDefault();
     e.stopPropagation();
+    
+    // Set drag information
     setDraggedNodeId(node.id);
     setDragStartPos({ x: e.clientX, y: e.clientY });
     setNodeStartPos({ x: node.x, y: node.y });
     
     // Add event listeners for the drag
-    document.addEventListener('mousemove', handleNodeDragMove);
-    document.addEventListener('mouseup', handleNodeDragEnd);
+    window.addEventListener('mousemove', handleNodeDragMove);
+    window.addEventListener('mouseup', handleNodeDragEnd);
+    
+    // Add a class to the document during dragging
+    document.body.classList.add('dragging-node');
   };
   
-  const handleNodeDragMove = (e: MouseEvent) => {
+  const handleNodeDragMove = useCallback((e: MouseEvent) => {
     if (!draggedNodeId) return;
     
+    // Calculate the drag distance
     const dx = e.clientX - dragStartPos.x;
     const dy = e.clientY - dragStartPos.y;
     
@@ -392,19 +400,32 @@ export default function WorkflowPage() {
     setNodes(prevNodes => 
       prevNodes.map(node => 
         node.id === draggedNodeId 
-          ? { ...node, x: nodeStartPos.x + dx, y: nodeStartPos.y + dy } 
+          ? { ...node, x: Math.max(0, nodeStartPos.x + dx), y: Math.max(0, nodeStartPos.y + dy) } 
           : node
       )
     );
-  };
+  }, [draggedNodeId, dragStartPos, nodeStartPos]);
   
-  const handleNodeDragEnd = () => {
+  const handleNodeDragEnd = useCallback(() => {
+    // Clear drag state
     setDraggedNodeId(null);
     
     // Remove event listeners
-    document.removeEventListener('mousemove', handleNodeDragMove);
-    document.removeEventListener('mouseup', handleNodeDragEnd);
-  };
+    window.removeEventListener('mousemove', handleNodeDragMove);
+    window.removeEventListener('mouseup', handleNodeDragEnd);
+    
+    // Remove the dragging class
+    document.body.classList.remove('dragging-node');
+    
+    // Save the current state in case we want to persist changes
+    if (currentWorkflow) {
+      setCurrentWorkflow({
+        ...currentWorkflow,
+        nodes: nodes,
+        updatedAt: new Date().toISOString()
+      });
+    }
+  }, [draggedNodeId, currentWorkflow, nodes, handleNodeDragMove]);
   
   // Handle drag over to allow drop
   const handleDragOver = (e: React.DragEvent) => {
@@ -697,6 +718,7 @@ export default function WorkflowPage() {
                       return (
                         <g key={connection.id}>
                           <path
+                            className="connection-line"
                             d={`M${sourceX},${sourceY} C${sourceX + dx},${sourceY} ${targetX - dx},${targetY} ${targetX},${targetY}`}
                             stroke="rgba(100, 116, 139, 0.6)"
                             strokeWidth="2"
@@ -738,7 +760,7 @@ export default function WorkflowPage() {
                     <div
                       key={node.id}
                       className={`
-                        absolute w-72 rounded-md shadow-md cursor-pointer
+                        absolute w-72 rounded-md cursor-pointer workflow-node
                         ${selectedNode?.id === node.id ? 'ring-2 ring-primary ring-offset-2' : ''}
                         bg-white dark:bg-card
                       `}

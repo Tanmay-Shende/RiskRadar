@@ -2,6 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Add custom styles for workflow editor */
+.dragging-node {
+  cursor: grabbing !important;
+}
+
+/* Enhance workflow nodes with hover effects */
+.workflow-node {
+  @apply transition-transform shadow-lg hover:shadow-xl;
+}
+
+.workflow-node:hover {
+  transform: translateY(-2px);
+}
+
+/* Connection line styles */
+path.connection-line {
+  @apply transition-all duration-200;
+}
+
+path.connection-line:hover {
+  @apply stroke-primary stroke-[3px];
+}
+
 @layer base {
   * {
     @apply border-border;
