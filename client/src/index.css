@@ -11,3 +11,23 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
+
+/* Custom styles for the Risk Graph */
+.graph-node {
+  position: absolute;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+}
+
+.graph-node:hover {
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+  z-index: 100;
+  transform: scale(1.1);
+}
+
+.graph-container {
+  background-color: #f9fafb;
+  border-radius: 6px;
+}

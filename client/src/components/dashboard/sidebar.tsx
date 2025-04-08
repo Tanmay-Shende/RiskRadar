@@ -11,7 +11,8 @@ import {
   Settings,
   ShieldCheck,
   LogOut,
-  Bell
+  Bell,
+  Network
 } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/avatar';
 
@@ -28,6 +29,7 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
     { icon: <BarChartHorizontal className="mr-3 h-5 w-5" />, label: 'Transactions', href: '/transactions' },
     { icon: <Bell className="mr-3 h-5 w-5" />, label: 'Alerts', href: '/alerts', badge: 24 },
     { icon: <FolderMinus className="mr-3 h-5 w-5" />, label: 'Cases', href: '/cases' },
+    { icon: <Network className="mr-3 h-5 w-5" />, label: 'Risk Graph', href: '/risk-graph' },
   ];
 
   const configItems = [
@@ -90,7 +92,7 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
             {navItems.map((item) => (
               <li key={item.href}>
                 <Link href={item.href}>
-                  <a className={navLinkClasses(item.href)}>
+                  <div className={navLinkClasses(item.href)}>
                     {item.icon}
                     {item.label}
                     {item.badge && (
@@ -98,7 +100,7 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
                         {item.badge}
                       </span>
                     )}
-                  </a>
+                  </div>
                 </Link>
               </li>
             ))}
@@ -111,10 +113,10 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
             {configItems.map((item) => (
               <li key={item.href}>
                 <Link href={item.href}>
-                  <a className={navLinkClasses(item.href)}>
+                  <div className={navLinkClasses(item.href)}>
                     {item.icon}
                     {item.label}
-                  </a>
+                  </div>
                 </Link>
               </li>
             ))}
