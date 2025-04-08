@@ -67,6 +67,7 @@ interface WorkflowConnection {
   source: string;
   target: string;
   label?: string;
+  type?: 'solid' | 'dashed';
 }
 
 interface Workflow {
@@ -431,7 +432,8 @@ export default function WorkflowPage() {
           id: `conn-${Date.now()}`,
           source: connectionSource,
           target: node.id,
-          label: 'Connection'
+          label: 'Connection',
+          type: 'dashed' // Set connection type to dashed
         };
         
         setConnections([...connections, newConnection]);
@@ -458,7 +460,8 @@ export default function WorkflowPage() {
         id: `conn-${Date.now()}`,
         source: connectionSource,
         target: connectionTarget,
-        label: connectionLabel || 'Connection'
+        label: connectionLabel || 'Connection',
+        type: 'dashed'
       };
       
       setConnections([...connections, newConnection]);
@@ -733,6 +736,7 @@ export default function WorkflowPage() {
                             d={`M${sourceX},${sourceY} C${sourceX + dx},${sourceY} ${targetX - dx},${targetY} ${targetX},${targetY}`}
                             stroke="rgb(37, 99, 235)"
                             strokeWidth="3"
+                            strokeDasharray={connection.type === 'dashed' ? '10,5' : '0'}
                             fill="none"
                             markerEnd="url(#arrow)"
                           />
