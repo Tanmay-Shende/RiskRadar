@@ -371,61 +371,49 @@ export default function WorkflowPage() {
   const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
   const [nodeStartPos, setNodeStartPos] = useState({ x: 0, y: 0 });
   
+  // A simpler approach to dragging that doesn't rely on event listeners
   const handleNodeDragStart = (e: React.MouseEvent, node: WorkflowNode) => {
-    // Prevent the default to avoid text selection during drag
     e.preventDefault();
     e.stopPropagation();
     
-    // Set drag information
-    setDraggedNodeId(node.id);
-    setDragStartPos({ x: e.clientX, y: e.clientY });
-    setNodeStartPos({ x: node.x, y: node.y });
+    const initialX = e.clientX;
+    const initialY = e.clientY;
+    const initialNodeX = node.x;
+    const initialNodeY = node.y;
     
-    // Add event listeners for the drag
-    window.addEventListener('mousemove', handleNodeDragMove);
-    window.addEventListener('mouseup', handleNodeDragEnd);
+    const handleMouseMove = (moveEvent: MouseEvent) => {
+      const dx = moveEvent.clientX - initialX;
+      const dy = moveEvent.clientY - initialY;
+      
+      // Update node position directly
+      setNodes(prevNodes => 
+        prevNodes.map(n => 
+          n.id === node.id 
+            ? { ...n, x: Math.max(0, initialNodeX + dx), y: Math.max(0, initialNodeY + dy) } 
+            : n
+        )
+      );
+    };
     
-    // Add a class to the document during dragging
-    document.body.classList.add('dragging-node');
+    const handleMouseUp = () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = '';
+      
+      // Save changes to workflow if needed
+      if (currentWorkflow) {
+        setCurrentWorkflow({
+          ...currentWorkflow,
+          updatedAt: new Date().toISOString()
+        });
+      }
+    };
+    
+    // Set cursor and add listeners
+    document.body.style.cursor = 'grabbing';
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
   };
-  
-  const handleNodeDragMove = useCallback((e: MouseEvent) => {
-    if (!draggedNodeId) return;
-    
-    // Calculate the drag distance
-    const dx = e.clientX - dragStartPos.x;
-    const dy = e.clientY - dragStartPos.y;
-    
-    // Update the node position
-    setNodes(prevNodes => 
-      prevNodes.map(node => 
-        node.id === draggedNodeId 
-          ? { ...node, x: Math.max(0, nodeStartPos.x + dx), y: Math.max(0, nodeStartPos.y + dy) } 
-          : node
-      )
-    );
-  }, [draggedNodeId, dragStartPos, nodeStartPos]);
-  
-  const handleNodeDragEnd = useCallback(() => {
-    // Clear drag state
-    setDraggedNodeId(null);
-    
-    // Remove event listeners
-    window.removeEventListener('mousemove', handleNodeDragMove);
-    window.removeEventListener('mouseup', handleNodeDragEnd);
-    
-    // Remove the dragging class
-    document.body.classList.remove('dragging-node');
-    
-    // Save the current state in case we want to persist changes
-    if (currentWorkflow) {
-      setCurrentWorkflow({
-        ...currentWorkflow,
-        nodes: nodes,
-        updatedAt: new Date().toISOString()
-      });
-    }
-  }, [draggedNodeId, currentWorkflow, nodes, handleNodeDragMove]);
   
   // Handle drag over to allow drop
   const handleDragOver = (e: React.DragEvent) => {
@@ -720,21 +708,34 @@ export default function WorkflowPage() {
                           <path
                             className="connection-line"
                             d={`M${sourceX},${sourceY} C${sourceX + dx},${sourceY} ${targetX - dx},${targetY} ${targetX},${targetY}`}
-                            stroke="rgba(100, 116, 139, 0.6)"
-                            strokeWidth="2"
+                            stroke="rgb(37, 99, 235)"
+                            strokeWidth="3"
                             fill="none"
                             markerEnd="url(#arrow)"
                           />
                           {/* Label for the connection */}
-                          <text
-                            x={(sourceX + targetX) / 2}
-                            y={(sourceY + targetY) / 2 - 10}
-                            textAnchor="middle"
-                            fill="#64748b"
-                            fontSize="12"
-                          >
-                            {connection.label}
-                          </text>
+                          <g>
+                            <rect 
+                              x={(sourceX + targetX) / 2 - (connection.label.length * 3.5)}
+                              y={(sourceY + targetY) / 2 - 20}
+                              width={connection.label.length * 7}
+                              height="18"
+                              rx="4"
+                              fill="white"
+                              stroke="#e2e8f0"
+                              strokeWidth="1"
+                            />
+                            <text
+                              x={(sourceX + targetX) / 2}
+                              y={(sourceY + targetY) / 2 - 8}
+                              textAnchor="middle"
+                              fill="#1e40af"
+                              fontSize="11"
+                              fontWeight="500"
+                            >
+                              {connection.label}
+                            </text>
+                          </g>
                         </g>
                       );
                     })}
@@ -750,7 +751,7 @@ export default function WorkflowPage() {
                         markerHeight="6"
                         orient="auto"
                       >
-                        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(100, 116, 139, 0.6)" />
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(37, 99, 235)" />
                       </marker>
                     </defs>
                   </svg>
