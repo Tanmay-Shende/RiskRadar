@@ -366,6 +366,46 @@ export default function WorkflowPage() {
     setIsDragging(false);
   };
   
+  // Handle node dragging within the canvas
+  const [draggedNodeId, setDraggedNodeId] = useState<string | null>(null);
+  const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
+  const [nodeStartPos, setNodeStartPos] = useState({ x: 0, y: 0 });
+  
+  const handleNodeDragStart = (e: React.MouseEvent, node: WorkflowNode) => {
+    e.stopPropagation();
+    setDraggedNodeId(node.id);
+    setDragStartPos({ x: e.clientX, y: e.clientY });
+    setNodeStartPos({ x: node.x, y: node.y });
+    
+    // Add event listeners for the drag
+    document.addEventListener('mousemove', handleNodeDragMove);
+    document.addEventListener('mouseup', handleNodeDragEnd);
+  };
+  
+  const handleNodeDragMove = (e: MouseEvent) => {
+    if (!draggedNodeId) return;
+    
+    const dx = e.clientX - dragStartPos.x;
+    const dy = e.clientY - dragStartPos.y;
+    
+    // Update the node position
+    setNodes(prevNodes => 
+      prevNodes.map(node => 
+        node.id === draggedNodeId 
+          ? { ...node, x: nodeStartPos.x + dx, y: nodeStartPos.y + dy } 
+          : node
+      )
+    );
+  };
+  
+  const handleNodeDragEnd = () => {
+    setDraggedNodeId(null);
+    
+    // Remove event listeners
+    document.removeEventListener('mousemove', handleNodeDragMove);
+    document.removeEventListener('mouseup', handleNodeDragEnd);
+  };
+  
   // Handle drag over to allow drop
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -376,6 +416,9 @@ export default function WorkflowPage() {
     setSelectedNode(node);
   };
   
+  // Connection label state
+  const [connectionLabel, setConnectionLabel] = useState('Connection');
+  
   // Handle creating a connection
   const handleCreateConnection = () => {
     if (connectionSource && connectionTarget) {
@@ -383,17 +426,19 @@ export default function WorkflowPage() {
         id: `conn-${Date.now()}`,
         source: connectionSource,
         target: connectionTarget,
-        label: 'Connection'
+        label: connectionLabel || 'Connection'
       };
       
       setConnections([...connections, newConnection]);
       setShowConnectionModal(false);
       setConnectionSource(null);
       setConnectionTarget(null);
+      setConnectionLabel('Connection'); // Reset for next time
       
+      // Highlight the connection with animation
       toast({
         title: 'Connection Created',
-        description: 'New connection has been created',
+        description: 'Connection established between components',
       });
     }
   };
@@ -699,6 +744,7 @@ export default function WorkflowPage() {
                       `}
                       style={{ left: `${node.x}px`, top: `${node.y}px` }}
                       onClick={() => handleNodeClick(node)}
+                      onMouseDown={(e) => handleNodeDragStart(e, node)}
                     >
                       <div className={`px-4 py-2 rounded-t-md font-medium ${categoryColors[node.category as keyof typeof categoryColors]}`}>
                         {node.label}
@@ -1288,7 +1334,11 @@ export default function WorkflowPage() {
             
             <div className="grid gap-2">
               <Label>Label (Optional)</Label>
-              <Input placeholder="Connection label" />
+              <Input 
+                placeholder="Connection label" 
+                value={connectionLabel}
+                onChange={(e) => setConnectionLabel(e.target.value)}
+              />
             </div>
           </div>
           
