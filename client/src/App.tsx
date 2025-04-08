@@ -13,6 +13,7 @@ import Cases from "@/pages/cases";
 import Reports from "@/pages/reports";
 import Settings from "@/pages/settings";
 import RiskGraph from "@/pages/risk-graph";
+import Workflow from "@/pages/workflow";
 import NotFound from "@/pages/not-found";
 import DashboardLayout from "@/components/dashboard/layout";
 
@@ -30,6 +31,7 @@ function Router() {
         <Route path="/reports" component={Reports}/>
         <Route path="/settings" component={Settings}/>
         <Route path="/risk-graph" component={RiskGraph}/>
+        <Route path="/workflow" component={Workflow}/>
         <Route component={NotFound} />
       </Switch>
     </DashboardLayout>

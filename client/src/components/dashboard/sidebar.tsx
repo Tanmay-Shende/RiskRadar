@@ -12,7 +12,8 @@ import {
   ShieldCheck,
   LogOut,
   Bell,
-  Network
+  Network,
+  Workflow as WorkflowIcon
 } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/avatar';
 
@@ -34,6 +35,7 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
 
   const configItems = [
     { icon: <GitBranch className="mr-3 h-5 w-5" />, label: 'Rules Engine', href: '/rules' },
+    { icon: <WorkflowIcon className="mr-3 h-5 w-5" />, label: 'Risk Workflow', href: '/workflow' },
     { icon: <LineChart className="mr-3 h-5 w-5" />, label: 'Analytics', href: '/analytics' },
     { icon: <FileBarChart className="mr-3 h-5 w-5" />, label: 'Reports', href: '/reports' },
     { icon: <Settings className="mr-3 h-5 w-5" />, label: 'Settings', href: '/settings' },
