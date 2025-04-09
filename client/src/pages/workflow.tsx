@@ -85,11 +85,11 @@ interface Workflow {
 // Sample workflow template data
 const nodeTemplates: WorkflowNode[] = [
   {
-    id: 'visa-protect',
+    id: 'advanced-protect',
     type: 'model',
-    label: 'Visa Protect A2A Fraud Model',
+    label: 'Advanced Protect A2A Fraud Model',
     category: 'model',
-    description: 'Uses Visa\'s proprietary model to detect Account to Account fraud patterns',
+    description: 'Uses advanced proprietary model to detect Account to Account fraud patterns',
     inputs: ['transaction_data'],
     outputs: ['risk_score', 'reason_codes'],
     x: 0,
@@ -251,7 +251,7 @@ const useSpeechRecognition = () => {
     setIsListening(true);
     // Simulate receiving speech
     setTimeout(() => {
-      setTranscript('Create a workflow for transaction monitoring using the Authentication Risk Model and Visa Protect Model. Add a decision node to route high-risk transactions to the Block Transaction action.');
+      setTranscript('Create a workflow for transaction monitoring using the Authentication Risk Model and Advanced Protect Model. Add a decision node to route high-risk transactions to the Block Transaction action.');
       setIsListening(false);
     }, 3000);
   };
@@ -546,8 +546,8 @@ export default function WorkflowPage() {
           }
         }
         
-        if (transcript.toLowerCase().includes('visa protect')) {
-          const template = nodeTemplates.find(t => t.id === 'visa-protect');
+        if (transcript.toLowerCase().includes('advanced protect')) {
+          const template = nodeTemplates.find(t => t.id === 'advanced-protect');
           if (template) {
             const newNode: WorkflowNode = {
               ...template,
@@ -778,7 +778,7 @@ export default function WorkflowPage() {
                         markerHeight="6"
                         orient="auto"
                       >
-                        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgb(59, 130, 246)" />
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000" />
                       </marker>
                     </defs>
                   </svg>
