@@ -10,20 +10,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Filter, SortDesc } from 'lucide-react';
 
-interface RiskRule {
-  id: number;
-  ruleId: string;
-  name: string;
-  description: string;
-  category: string;
-  riskScoreImpact: number;
-  status: boolean;
-  action: string;
-}
+// Using any[] type in props instead of a specific RiskRule interface
 
 interface RuleListProps {
-  rules: RiskRule[];
-  onSelectRule: (rule: RiskRule) => void;
+  rules: any[];
+  onSelectRule: (rule: any) => void;
   onToggleRuleStatus: (ruleId: number, status: boolean) => void;
   loading?: boolean;
 }

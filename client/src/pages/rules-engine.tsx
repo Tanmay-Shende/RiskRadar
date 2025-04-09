@@ -6,6 +6,7 @@ import RuleList from '@/components/rules/rule-list';
 import RuleEditor from '@/components/rules/editor';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
+import { RiskRule } from '@shared/schema';
 
 export default function RulesEngine() {
   const [selectedRule, setSelectedRule] = useState<any>(null);
@@ -13,7 +14,7 @@ export default function RulesEngine() {
   const { toast } = useToast();
 
   // Fetch all rules
-  const { data: rules, isLoading, isError, refetch } = useQuery({
+  const { data: rules = [], isLoading, isError, refetch } = useQuery<any[]>({
     queryKey: ['/api/rules'],
     refetchOnWindowFocus: false
   });
@@ -82,34 +83,37 @@ export default function RulesEngine() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-4 md:mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center">
-          <Button variant="ghost" size="icon" asChild className="mr-3 p-0 h-auto">
+          <Button variant="ghost" size="icon" asChild className="mr-2 md:mr-3 p-0 h-auto">
             <a href="/">
               <ArrowLeft className="h-5 w-5 text-gray-500" />
             </a>
           </Button>
-          <h1 className="text-2xl font-semibold text-gray-900">Rules Engine</h1>
+          <h1 className="text-xl md:text-2xl font-semibold text-gray-900">Rules Engine</h1>
         </div>
-        <div className="flex space-x-3">
-          <Button variant="outline" className="flex items-center">
+        <div className="flex flex-wrap w-full sm:w-auto gap-2 sm:gap-0 sm:space-x-3">
+          <Button variant="outline" className="flex items-center text-sm h-9 px-3 sm:px-4 flex-1 sm:flex-none">
             <Upload className="h-4 w-4 mr-1" />
-            Import
+            <span className="sm:inline">Import</span>
           </Button>
-          <Button variant="outline" className="flex items-center">
+          <Button variant="outline" className="flex items-center text-sm h-9 px-3 sm:px-4 flex-1 sm:flex-none">
             <Download className="h-4 w-4 mr-1" />
-            Export
+            <span className="sm:inline">Export</span>
           </Button>
-          <Button onClick={handleCreateRule} className="flex items-center">
+          <Button 
+            onClick={handleCreateRule} 
+            className="flex items-center text-sm h-9 px-3 sm:px-4 flex-1 sm:flex-none"
+          >
             <Plus className="h-4 w-4 mr-1" />
-            New Rule
+            <span className="sm:inline">New Rule</span>
           </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Rules Categories */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
+        {/* Rules Categories - Only visible on large screens or when no rule is selected */}
+        <div className={`bg-white rounded-lg shadow-sm border border-gray-200 ${(selectedRule || isCreatingRule) ? 'hidden lg:block' : 'block'}`}>
           <div className="p-4 border-b border-gray-100">
             <h3 className="font-medium">Rule Categories</h3>
           </div>
@@ -128,31 +132,31 @@ export default function RulesEngine() {
             </div>
             <div className="mt-3 space-y-1">
               <button className="w-full text-left px-3 py-2 text-sm rounded-md bg-primary-50 text-primary-700 font-medium">
-                All Rules <span className="float-right text-xs bg-gray-200 rounded-full px-2 py-0.5">{rules?.length || 0}</span>
+                All Rules <span className="float-right text-xs bg-gray-200 rounded-full px-2 py-0.5">{Array.isArray(rules) ? rules.length : 0}</span>
               </button>
               <button className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-50 text-gray-700">
                 Transaction Rules <span className="float-right text-xs bg-gray-200 rounded-full px-2 py-0.5">
-                  {rules?.filter((r: any) => r.category === 'transaction').length || 0}
+                  {Array.isArray(rules) ? rules.filter((r: any) => r.category === 'transaction').length : 0}
                 </span>
               </button>
               <button className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-50 text-gray-700">
                 Location Rules <span className="float-right text-xs bg-gray-200 rounded-full px-2 py-0.5">
-                  {rules?.filter((r: any) => r.category === 'location').length || 0}
+                  {Array.isArray(rules) ? rules.filter((r: any) => r.category === 'location').length : 0}
                 </span>
               </button>
               <button className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-50 text-gray-700">
                 User Profile Rules <span className="float-right text-xs bg-gray-200 rounded-full px-2 py-0.5">
-                  {rules?.filter((r: any) => r.category === 'user_profile').length || 0}
+                  {Array.isArray(rules) ? rules.filter((r: any) => r.category === 'user_profile').length : 0}
                 </span>
               </button>
               <button className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-50 text-gray-700">
                 Device Rules <span className="float-right text-xs bg-gray-200 rounded-full px-2 py-0.5">
-                  {rules?.filter((r: any) => r.category === 'device').length || 0}
+                  {Array.isArray(rules) ? rules.filter((r: any) => r.category === 'device').length : 0}
                 </span>
               </button>
               <button className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-50 text-gray-700">
                 Velocity Rules <span className="float-right text-xs bg-gray-200 rounded-full px-2 py-0.5">
-                  {rules?.filter((r: any) => r.category === 'velocity').length || 0}
+                  {Array.isArray(rules) ? rules.filter((r: any) => r.category === 'velocity').length : 0}
                 </span>
               </button>
             </div>
@@ -178,7 +182,23 @@ export default function RulesEngine() {
         </div>
 
         {/* Rules List and Editor */}
-        <div className="lg:col-span-3 space-y-6">
+        <div className={`${(selectedRule || isCreatingRule) ? 'lg:col-span-3' : 'lg:col-span-3'} space-y-4 md:space-y-6`}>
+          {/* Back button for mobile view when editing/creating a rule */}
+          {(selectedRule || isCreatingRule) && (
+            <div className="lg:hidden">
+              <Button 
+                variant="outline" 
+                className="mb-4" 
+                onClick={() => {
+                  setSelectedRule(null);
+                  setIsCreatingRule(false);
+                }}
+              >
+                ← Back to Rules
+              </Button>
+            </div>
+          )}
+          
           {selectedRule || isCreatingRule ? (
             <RuleEditor 
               rule={selectedRule} 
@@ -187,7 +207,7 @@ export default function RulesEngine() {
             />
           ) : (
             <RuleList 
-              rules={rules || []} 
+              rules={rules} 
               onSelectRule={handleSelectRule}
               onToggleRuleStatus={handleToggleRuleStatus}
               loading={isLoading} 

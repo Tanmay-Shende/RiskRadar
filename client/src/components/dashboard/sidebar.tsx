@@ -59,8 +59,8 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
   };
 
   const sidebarClasses = `
-    relative bg-white border-r border-gray-200 
-    ${open ? 'w-64' : 'w-0 lg:w-64'} 
+    fixed inset-y-0 left-0 lg:relative bg-white border-r border-gray-200 
+    ${open ? 'w-64 translate-x-0' : 'w-64 -translate-x-full lg:translate-x-0 lg:w-64'} 
     transition-all duration-300 z-30 shadow-sm
   `;
 
@@ -93,7 +93,7 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
           <ul className="space-y-1">
             {navItems.map((item) => (
               <li key={item.href}>
-                <Link href={item.href}>
+                <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
                   <div className={navLinkClasses(item.href)}>
                     {item.icon}
                     {item.label}
@@ -114,7 +114,7 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
           <ul className="space-y-1">
             {configItems.map((item) => (
               <li key={item.href}>
-                <Link href={item.href}>
+                <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
                   <div className={navLinkClasses(item.href)}>
                     {item.icon}
                     {item.label}
