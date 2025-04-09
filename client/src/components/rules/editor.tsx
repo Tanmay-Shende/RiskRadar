@@ -7,9 +7,12 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import NaturalLanguageRule from './natural-language-rule';
+import { convertDescriptionToRule } from '@/lib/mockNlpRuleConverter';
+import { Wand2, CheckCircle, AlertCircle } from 'lucide-react';
 
 interface RuleEditorProps {
   rule?: {
@@ -46,6 +49,11 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
   const [conditions, setConditions] = useState<string[]>(
     rule?.conditions ? getRuleConditionsAsText(rule.conditions) : []
   );
+  
+  // For NLP rule conversion
+  const [isConverting, setIsConverting] = useState(false);
+  const [conversionSuccess, setConversionSuccess] = useState(false);
+  const [conversionError, setConversionError] = useState<string | null>(null);
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
@@ -237,11 +245,83 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
       <CardContent className="p-5">
         {/* Description and Conditions at the top */}
         <div className="mb-6">
-          <Label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">Rule Description</Label>
+          <div className="flex justify-between items-center">
+            <Label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">Rule Description</Label>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="h-7 px-2 flex items-center"
+              onClick={() => {
+                // Reset previous conversion states
+                setConversionSuccess(false);
+                setConversionError(null);
+                
+                if (!formState.description || formState.description.length < 10) {
+                  setConversionError("Please provide a more detailed description to create a rule.");
+                  return;
+                }
+                
+                setIsConverting(true);
+                
+                // Simulate a short delay for the NLP processing
+                setTimeout(() => {
+                  try {
+                    const result = convertDescriptionToRule(formState.description);
+                    
+                    if (result) {
+                      // Update form state with the converted rule
+                      setFormState(prev => ({
+                        ...prev,
+                        conditions: result,
+                        action: result.action || prev.action
+                      }));
+                      
+                      // Update the conditions display
+                      setConditions(getRuleConditionsAsText(result));
+                      
+                      setConversionSuccess(true);
+                      
+                      toast({
+                        title: "Rule created from description",
+                        description: "Successfully converted your description into rule conditions."
+                      });
+                    } else {
+                      setConversionError("Could not create a rule from this description. Please provide more specific details.");
+                    }
+                  } catch (error) {
+                    setConversionError("There was an error creating the rule. Please try again with a different description.");
+                  } finally {
+                    setIsConverting(false);
+                  }
+                }, 1000);
+              }}
+              disabled={isConverting || !formState.description || formState.description.length < 10}
+            >
+              {isConverting ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Converting...
+                </>
+              ) : (
+                <>
+                  <Wand2 className="h-4 w-4 mr-1" />
+                  Convert to Rule
+                </>
+              )}
+            </Button>
+          </div>
           <Textarea
             id="description"
             value={formState.description}
-            onChange={(e) => handleInputChange('description', e.target.value)}
+            onChange={(e) => {
+              handleInputChange('description', e.target.value);
+              // Reset conversion states when user edits the description
+              setConversionSuccess(false);
+              setConversionError(null);
+            }}
             rows={2}
             className="w-full"
             placeholder="Describe what this rule detects or prevents..."
@@ -250,6 +330,26 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
             <div className="mt-1 text-xs text-green-600">
               Suggesting rule name: "{suggestedName}"
             </div>
+          )}
+          
+          {conversionSuccess && (
+            <Alert className="mt-2 py-2 bg-green-50 text-green-800 border border-green-200">
+              <CheckCircle className="h-4 w-4 text-green-500" />
+              <AlertTitle className="text-sm font-medium">Success</AlertTitle>
+              <AlertDescription className="text-xs">
+                Successfully converted description to rule conditions.
+              </AlertDescription>
+            </Alert>
+          )}
+          
+          {conversionError && (
+            <Alert className="mt-2 py-2 bg-red-50 text-red-800 border border-red-200" variant="destructive">
+              <AlertCircle className="h-4 w-4 text-red-500" />
+              <AlertTitle className="text-sm font-medium">Error</AlertTitle>
+              <AlertDescription className="text-xs">
+                {conversionError}
+              </AlertDescription>
+            </Alert>
           )}
         </div>
         
