@@ -34,11 +34,14 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
     name: '',
     description: '',
     category: 'device',
-    riskScoreImpact: 0,
     status: true,
     action: 'add_risk_score',
     conditions: { type: 'AND', conditions: [] }
   });
+  
+  // For auto-suggesting rule name and category
+  const [suggestedName, setSuggestedName] = useState('');
+  const [suggestedCategory, setSuggestedCategory] = useState('');
   
   const [conditions, setConditions] = useState<string[]>(
     rule?.conditions ? getRuleConditionsAsText(rule.conditions) : []
@@ -78,6 +81,66 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
       ...formState,
       [field]: value
     });
+    
+    // Auto-generate rule name and category based on conditions or description
+    if (field === 'description' || field === 'conditions') {
+      const desc = field === 'description' ? value : formState.description;
+      
+      // Only suggest if user hasn't already set a name or if name is empty
+      if (!formState.name || formState.name === '') {
+        // Generate rule name based on description
+        const words = desc.toLowerCase().split(/\s+/);
+        
+        // Look for keywords to determine category and name
+        const transactionWords = ['transaction', 'amount', 'payment', 'purchase', 'limit'];
+        const locationWords = ['country', 'location', 'region', 'ip', 'address', 'geo'];
+        const deviceWords = ['device', 'browser', 'mobile', 'desktop', 'fingerprint'];
+        const userWords = ['user', 'account', 'profile', 'customer', 'behavior'];
+        const velocityWords = ['frequency', 'rate', 'multiple', 'repeated', 'velocity', 'per'];
+        
+        // Check for category keywords
+        let detectedCategory = '';
+        if (words.some((word: string) => transactionWords.includes(word))) {
+          detectedCategory = 'transaction';
+        } else if (words.some((word: string) => locationWords.includes(word))) {
+          detectedCategory = 'location';
+        } else if (words.some((word: string) => deviceWords.includes(word))) {
+          detectedCategory = 'device';
+        } else if (words.some((word: string) => userWords.includes(word))) {
+          detectedCategory = 'user_profile';
+        } else if (words.some((word: string) => velocityWords.includes(word))) {
+          detectedCategory = 'velocity';
+        }
+        
+        if (detectedCategory && detectedCategory !== formState.category) {
+          setSuggestedCategory(detectedCategory);
+          // Auto-apply the category suggestion after a delay
+          setTimeout(() => {
+            handleInputChange('category', detectedCategory);
+            setSuggestedCategory('');
+          }, 500);
+        }
+        
+        // Generate rule name based on description and detected category
+        if (desc.length > 5) {
+          // Extract key words for rule name
+          const relevantWords = words.filter((w: string) => 
+            w.length > 3 && 
+            !['rule', 'that', 'this', 'when', 'with', 'from', 'have', 'for'].includes(w)
+          ).slice(0, 3);
+          
+          if (relevantWords.length > 0) {
+            const suggestedName = relevantWords.join('_');
+            setSuggestedName(suggestedName);
+            // Auto-apply the name suggestion after a delay
+            setTimeout(() => {
+              handleInputChange('name', suggestedName);
+              setSuggestedName('');
+            }, 500);
+          }
+        }
+      }
+    }
   };
 
   const handleSaveRule = async () => {
@@ -172,89 +235,8 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
         </CardTitle>
       </CardHeader>
       <CardContent className="p-5">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <Label htmlFor="ruleName" className="block text-sm font-medium text-gray-700 mb-1">Rule Name</Label>
-            <Input
-              id="ruleName"
-              value={formState.name}
-              onChange={(e) => handleInputChange('name', e.target.value)}
-              className="w-full"
-            />
-          </div>
-          <div>
-            <Label htmlFor="ruleId" className="block text-sm font-medium text-gray-700 mb-1">Rule ID</Label>
-            <Input
-              id="ruleId"
-              value={formState.ruleId}
-              disabled
-              className="w-full bg-gray-50"
-            />
-          </div>
-          <div>
-            <Label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">Category</Label>
-            <Select
-              value={formState.category}
-              onValueChange={(value) => handleInputChange('category', value)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="device">Device</SelectItem>
-                <SelectItem value="location">Location</SelectItem>
-                <SelectItem value="transaction">Transaction</SelectItem>
-                <SelectItem value="user_profile">User Profile</SelectItem>
-                <SelectItem value="velocity">Velocity</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="riskScoreImpact" className="block text-sm font-medium text-gray-700 mb-1">Risk Score Impact</Label>
-            <div className="flex items-center">
-              <Input
-                id="riskScoreImpact"
-                type="number"
-                value={formState.riskScoreImpact}
-                onChange={(e) => handleInputChange('riskScoreImpact', parseInt(e.target.value))}
-                className="w-full"
-              />
-              <span className="ml-2 text-sm text-gray-500">points</span>
-            </div>
-          </div>
-          <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-1">Status</Label>
-            <div className="flex items-center mt-2">
-              <Switch
-                checked={formState.status}
-                onCheckedChange={(checked) => handleInputChange('status', checked)}
-                id="status-switch"
-              />
-              <Label htmlFor="status-switch" className="ml-2 text-sm font-medium text-green-700">
-                {formState.status ? 'Active' : 'Inactive'}
-              </Label>
-            </div>
-          </div>
-          <div>
-            <Label htmlFor="action" className="block text-sm font-medium text-gray-700 mb-1">Action</Label>
-            <Select
-              value={formState.action}
-              onValueChange={(value) => handleInputChange('action', value)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select action" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="add_risk_score">Add risk score only</SelectItem>
-                <SelectItem value="flag_for_review">Flag for review</SelectItem>
-                <SelectItem value="block_transaction">Block transaction</SelectItem>
-                <SelectItem value="request_verification">Request additional verification</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        
-        <div className="mt-6">
+        {/* Description and Conditions at the top */}
+        <div className="mb-6">
           <Label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">Rule Description</Label>
           <Textarea
             id="description"
@@ -262,10 +244,16 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
             onChange={(e) => handleInputChange('description', e.target.value)}
             rows={2}
             className="w-full"
+            placeholder="Describe what this rule detects or prevents..."
           />
+          {suggestedName && (
+            <div className="mt-1 text-xs text-green-600">
+              Suggesting rule name: "{suggestedName}"
+            </div>
+          )}
         </div>
         
-        <div className="mt-6">
+        <div className="mb-6">
           <Label htmlFor="conditions" className="block text-sm font-medium text-gray-700 mb-1">Rule Conditions</Label>
           
           <Tabs defaultValue="builder" className="w-full">
@@ -357,6 +345,82 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
               </p>
             </TabsContent>
           </Tabs>
+        </div>
+        
+        {/* Rule metadata */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          <div>
+            <Label htmlFor="ruleName" className="block text-sm font-medium text-gray-700 mb-1">Rule Name</Label>
+            <Input
+              id="ruleName"
+              value={formState.name}
+              onChange={(e) => handleInputChange('name', e.target.value)}
+              className="w-full"
+              placeholder="A descriptive name for this rule"
+            />
+          </div>
+          <div>
+            <Label htmlFor="ruleId" className="block text-sm font-medium text-gray-700 mb-1">Rule ID</Label>
+            <Input
+              id="ruleId"
+              value={formState.ruleId}
+              disabled
+              className="w-full bg-gray-50"
+            />
+          </div>
+          <div>
+            <Label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">Category</Label>
+            <Select
+              value={formState.category}
+              onValueChange={(value) => handleInputChange('category', value)}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="device">Device</SelectItem>
+                <SelectItem value="location">Location</SelectItem>
+                <SelectItem value="transaction">Transaction</SelectItem>
+                <SelectItem value="user_profile">User Profile</SelectItem>
+                <SelectItem value="velocity">Velocity</SelectItem>
+              </SelectContent>
+            </Select>
+            {suggestedCategory && (
+              <div className="mt-1 text-xs text-green-600">
+                Suggesting category: "{suggestedCategory}"
+              </div>
+            )}
+          </div>
+          <div>
+            <Label htmlFor="action" className="block text-sm font-medium text-gray-700 mb-1">Action</Label>
+            <Select
+              value={formState.action}
+              onValueChange={(value) => handleInputChange('action', value)}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select action" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="add_risk_score">Add risk score only</SelectItem>
+                <SelectItem value="flag_for_review">Flag for review</SelectItem>
+                <SelectItem value="block_transaction">Block transaction</SelectItem>
+                <SelectItem value="request_verification">Request additional verification</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label className="block text-sm font-medium text-gray-700 mb-1">Status</Label>
+            <div className="flex items-center mt-2">
+              <Switch
+                checked={formState.status}
+                onCheckedChange={(checked) => handleInputChange('status', checked)}
+                id="status-switch"
+              />
+              <Label htmlFor="status-switch" className="ml-2 text-sm font-medium text-green-700">
+                {formState.status ? 'Active' : 'Inactive'}
+              </Label>
+            </div>
+          </div>
         </div>
         
         <div className="mt-6">
