@@ -6,8 +6,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
+import NaturalLanguageRule from './natural-language-rule';
 
 interface RuleEditorProps {
   rule?: {
@@ -265,54 +267,96 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
         
         <div className="mt-6">
           <Label htmlFor="conditions" className="block text-sm font-medium text-gray-700 mb-1">Rule Conditions</Label>
-          <div className="bg-gray-50 p-4 rounded-md border border-gray-200">
-            <div className="flex flex-wrap gap-2 mb-3">
-              {conditions.map((condition, index) => (
-                <div key={index} className={`
-                  flex items-center px-3 py-1 rounded-full text-sm border
-                  ${['AND', 'OR'].includes(condition) 
-                    ? 'bg-primary-100 text-primary-800 border-primary-200' 
-                    : 'bg-white border-gray-200 text-gray-800'}
-                `}>
-                  <span>{condition}</span>
-                  <button 
-                    className="ml-2 text-gray-400 hover:text-gray-600"
-                    onClick={() => {
-                      const newConditions = [...conditions];
-                      newConditions.splice(index, 1);
-                      setConditions(newConditions);
-                    }}
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                    </svg>
-                  </button>
-                </div>
-              ))}
-            </div>
-            <div className="flex justify-between items-center mt-2">
-              <Button variant="link" className="h-auto p-0 text-primary-600">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
-                </svg>
-                Add condition
-              </Button>
-              <div className="flex space-x-2">
-                <Button variant="ghost" size="sm" className="h-auto text-xs">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
-                  </svg>
-                  JSON View
-                </Button>
-                <Button variant="ghost" size="sm" className="h-auto text-xs">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                  </svg>
-                  Advanced
-                </Button>
+          
+          <Tabs defaultValue="builder" className="w-full">
+            <TabsList className="mb-2 w-full">
+              <TabsTrigger value="builder" className="flex-1">Condition Builder</TabsTrigger>
+              <TabsTrigger value="natural" className="flex-1">Natural Language</TabsTrigger>
+              <TabsTrigger value="json" className="flex-1">JSON View</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="builder" className="bg-gray-50 p-4 rounded-md border border-gray-200">
+              <div className="flex flex-wrap gap-2 mb-3">
+                {conditions.map((condition, index) => (
+                  <div key={index} className={`
+                    flex items-center px-3 py-1 rounded-full text-sm border
+                    ${['AND', 'OR'].includes(condition) 
+                      ? 'bg-primary-100 text-primary-800 border-primary-200' 
+                      : 'bg-white border-gray-200 text-gray-800'}
+                  `}>
+                    <span>{condition}</span>
+                    <button 
+                      className="ml-2 text-gray-400 hover:text-gray-600"
+                      onClick={() => {
+                        const newConditions = [...conditions];
+                        newConditions.splice(index, 1);
+                        setConditions(newConditions);
+                      }}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                      </svg>
+                    </button>
+                  </div>
+                ))}
               </div>
-            </div>
-          </div>
+              <div className="flex justify-between items-center mt-2">
+                <Button variant="link" className="h-auto p-0 text-primary-600">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
+                  </svg>
+                  Add condition
+                </Button>
+                <div className="flex space-x-2">
+                  <Button variant="ghost" size="sm" className="h-auto text-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                    Advanced
+                  </Button>
+                </div>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="natural">
+              <NaturalLanguageRule 
+                onRuleChange={(parsedRule) => {
+                  if (parsedRule && parsedRule.conditions) {
+                    // Update the form state with the new conditions
+                    handleInputChange('conditions', parsedRule);
+                    
+                    // If we have an action from the natural language, update that too
+                    if (parsedRule.action) {
+                      const actionMap: {[key: string]: string} = {
+                        'Decline': 'block_transaction',
+                        'Flag_For_Review': 'flag_for_review',
+                        'Request_Verification': 'request_verification',
+                        'Add_Risk_Score': 'add_risk_score'
+                      };
+                      
+                      const actionValue = actionMap[parsedRule.action] || formState.action;
+                      handleInputChange('action', actionValue);
+                    }
+                    
+                    // Update the conditions display
+                    setConditions(getRuleConditionsAsText({
+                      type: parsedRule.type,
+                      conditions: parsedRule.conditions
+                    }));
+                  }
+                }}
+              />
+            </TabsContent>
+            
+            <TabsContent value="json" className="bg-gray-50 p-4 rounded-md border border-gray-200">
+              <div className="font-mono text-xs bg-gray-100 p-3 rounded-lg whitespace-pre-wrap overflow-auto max-h-80">
+                {JSON.stringify(formState.conditions, null, 2)}
+              </div>
+              <p className="text-xs text-gray-500 mt-2">
+                Advanced: Edit the JSON directly if you're familiar with the rule format.
+              </p>
+            </TabsContent>
+          </Tabs>
         </div>
         
         <div className="mt-6">
