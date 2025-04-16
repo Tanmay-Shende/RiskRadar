@@ -85,12 +85,12 @@ interface Workflow {
 // Sample workflow template data
 const nodeTemplates: WorkflowNode[] = [
   {
-    id: 'advanced-protect',
+    id: 'account-model',
     type: 'model',
-    label: 'Advanced Protect A2A Fraud Model',
+    label: 'Account Model',
     category: 'model',
-    description: 'Uses advanced proprietary model to detect Account to Account fraud patterns',
-    inputs: ['transaction_data'],
+    description: 'Account fraud detection system for monitoring and analyzing account-level risk patterns',
+    inputs: ['transaction_data', 'account_history'],
     outputs: ['risk_score', 'reason_codes'],
     x: 0,
     y: 0
@@ -251,7 +251,7 @@ const useSpeechRecognition = () => {
     setIsListening(true);
     // Simulate receiving speech
     setTimeout(() => {
-      setTranscript('Create a workflow for transaction monitoring using the Authentication Model and Advanced Protect Model. Add a decision node to route high-risk transactions to the Block Transaction action.');
+      setTranscript('Create a workflow for transaction monitoring using the Authentication Model and Account Model. Add a decision node to route high-risk transactions to the Block Transaction action.');
       setIsListening(false);
     }, 3000);
   };
@@ -546,8 +546,8 @@ export default function WorkflowPage() {
           }
         }
         
-        if (transcript.toLowerCase().includes('advanced protect')) {
-          const template = nodeTemplates.find(t => t.id === 'advanced-protect');
+        if (transcript.toLowerCase().includes('account model')) {
+          const template = nodeTemplates.find(t => t.id === 'account-model');
           if (template) {
             const newNode: WorkflowNode = {
               ...template,
