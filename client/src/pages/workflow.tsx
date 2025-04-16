@@ -107,13 +107,13 @@ const nodeTemplates: WorkflowNode[] = [
     y: 0
   },
   {
-    id: 'vaa-model',
+    id: 'authentication-model',
     type: 'model',
-    label: 'VAA Model',
+    label: 'Authentication Model',
     category: 'model',
-    description: 'Velocity, Amount and Acceleration model for analyzing transaction patterns',
-    inputs: ['transaction_history', 'current_transaction'],
-    outputs: ['vaa_risk_score', 'velocity_signals'],
+    description: 'Advanced authentication model for analyzing identity verification and authentication patterns',
+    inputs: ['transaction_history', 'current_transaction', 'authentication_data'],
+    outputs: ['auth_risk_score', 'identity_signals'],
     x: 0,
     y: 0
   },
@@ -251,7 +251,7 @@ const useSpeechRecognition = () => {
     setIsListening(true);
     // Simulate receiving speech
     setTimeout(() => {
-      setTranscript('Create a workflow for transaction monitoring using the Authentication Risk Model and Advanced Protect Model. Add a decision node to route high-risk transactions to the Block Transaction action.');
+      setTranscript('Create a workflow for transaction monitoring using the Authentication Model and Advanced Protect Model. Add a decision node to route high-risk transactions to the Block Transaction action.');
       setIsListening(false);
     }, 3000);
   };
@@ -533,8 +533,8 @@ export default function WorkflowPage() {
       // Parse the transcript and create a workflow (simplified for demo)
       setTimeout(() => {
         // Create some nodes based on the transcript
-        if (transcript.toLowerCase().includes('authentication risk model')) {
-          const template = nodeTemplates.find(t => t.id === 'authentication-risk');
+        if (transcript.toLowerCase().includes('authentication model')) {
+          const template = nodeTemplates.find(t => t.id === 'authentication-model');
           if (template) {
             const newNode: WorkflowNode = {
               ...template,
