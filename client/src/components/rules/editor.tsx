@@ -43,6 +43,45 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
     conditions: { type: 'AND', conditions: [] }
   });
   
+  // Make the form state updater available to the VoiceInput component
+  React.useEffect(() => {
+    // This is a simplified approach for prototype purposes
+    // In a real app, we'd use React's context or props properly
+    (window as any).updateRuleFormState = (updates: any) => {
+      setFormState(prev => ({
+        ...prev,
+        ...updates
+      }));
+      
+      // If we have conditions, also update the conditions display
+      if (updates.conditions) {
+        setConditions(getRuleConditionsAsText(updates.conditions));
+      }
+    };
+    
+    // Listen for rule update events from voice input
+    const handleRuleUpdate = (e: CustomEvent) => {
+      const { rule, ruleText } = e.detail;
+      if (rule) {
+        setFormState(prev => ({
+          ...prev,
+          conditions: rule,
+          action: rule.action || prev.action
+        }));
+        
+        // Update the conditions display
+        setConditions(getRuleConditionsAsText(rule));
+      }
+    };
+    
+    document.addEventListener('rule:update', handleRuleUpdate as EventListener);
+    
+    return () => {
+      delete (window as any).updateRuleFormState;
+      document.removeEventListener('rule:update', handleRuleUpdate as EventListener);
+    };
+  }, []);
+  
   // For auto-suggesting rule name and category
   const [suggestedName, setSuggestedName] = useState('');
   const [suggestedCategory, setSuggestedCategory] = useState('');
