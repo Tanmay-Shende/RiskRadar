@@ -45,35 +45,39 @@ function Router() {
     setAppMode(mode);
   }, [location]);
   
+  // Redirect to login if not authenticated
   if (location !== '/login' && !isAuthenticated) {
     return <Redirect to="/login" />;
   }
+  
+  // If authenticated and on login page, redirect to dashboard
+  if (location === '/login' && isAuthenticated) {
+    return <Redirect to="/" />;
+  }
 
+  // Login route outside of DashboardLayout
+  if (location === '/login') {
+    return <Login />;
+  }
+  
+  // All other routes inside DashboardLayout
   return (
-    <>
+    <DashboardLayout appMode={appMode}>
       <Switch>
-        <Route path="/login" component={Login} />
-        
-        <Route path="/">
-          <DashboardLayout appMode={appMode}>
-            <Switch>
-              <Route path="/" component={Dashboard} />
-              <Route path="/transactions" component={Transactions} />
-              <Route path="/transactions/:id" component={TransactionDetail} />
-              <Route path="/rules" component={RulesEngine} />
-              <Route path="/alerts" component={Alerts} />
-              <Route path="/analytics" component={Analytics} />
-              <Route path="/cases" component={Cases} />
-              <Route path="/reports" component={Reports} />
-              <Route path="/settings" component={Settings} />
-              <Route path="/risk-graph" component={RiskGraph} />
-              <Route path="/workflow" component={Workflow} />
-              <Route component={NotFound} />
-            </Switch>
-          </DashboardLayout>
-        </Route>
+        <Route path="/" component={Dashboard} />
+        <Route path="/transactions" component={Transactions} />
+        <Route path="/transactions/:id" component={TransactionDetail} />
+        <Route path="/rules" component={RulesEngine} />
+        <Route path="/alerts" component={Alerts} />
+        <Route path="/analytics" component={Analytics} />
+        <Route path="/cases" component={Cases} />
+        <Route path="/reports" component={Reports} />
+        <Route path="/settings" component={Settings} />
+        <Route path="/risk-graph" component={RiskGraph} />
+        <Route path="/workflow" component={Workflow} />
+        <Route component={NotFound} />
       </Switch>
-    </>
+    </DashboardLayout>
   );
 }
 

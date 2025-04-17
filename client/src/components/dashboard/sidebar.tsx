@@ -20,9 +20,10 @@ import { UserAvatar } from '@/components/ui/avatar';
 interface SidebarProps {
   open: boolean;
   toggleSidebar: () => void;
+  onLogout?: () => void;
 }
 
-export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
+export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps) {
   const [location] = useLocation();
 
   const navItems = [
@@ -140,7 +141,11 @@ export default function Sidebar({ open, toggleSidebar }: SidebarProps) {
               <p className="text-xs text-gray-500">Risk Analyst</p>
             </div>
             <div className="ml-auto">
-              <button className="text-gray-500 hover:text-gray-700">
+              <button 
+                className="text-gray-500 hover:text-gray-700"
+                onClick={onLogout}
+                aria-label="Log out"
+              >
                 <LogOut className="h-4 w-4" />
               </button>
             </div>

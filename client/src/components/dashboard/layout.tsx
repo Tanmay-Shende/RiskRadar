@@ -35,7 +35,7 @@ export default function DashboardLayout({ children, appMode = 'test' }: Dashboar
       )}
       
       {/* Sidebar */}
-      <Sidebar open={sidebarOpen} toggleSidebar={toggleSidebar} />
+      <Sidebar open={sidebarOpen} toggleSidebar={toggleSidebar} onLogout={handleLogout} />
       
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
