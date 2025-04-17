@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
 import { AppMode } from '../../App';
 
 interface HeaderProps {
@@ -46,18 +47,33 @@ export default function Header({ toggleSidebar, onLogout, appMode = 'test' }: He
         </div>
 
         <div className="flex items-center space-x-1 sm:space-x-2 md:space-x-4">
-          {/* Environment Mode Indicator */}
-          <div className="hidden md:flex items-center mr-2">
-            <Badge 
-              variant="outline" 
-              className={`${appMode === 'live' ? 'bg-red-100 text-red-700 border-red-200' : 'bg-blue-100 text-blue-700 border-blue-200'} py-1`}
-            >
-              {appMode === 'live' ? (
-                <><AlertTriangle className="h-3 w-3 mr-1" /> Live Mode</>
-              ) : (
-                <><ShieldCheck className="h-3 w-3 mr-1" /> Test Mode</>
-              )}
-            </Badge>
+          {/* Environment Mode Toggle */}
+          <div className="hidden md:flex items-center mr-2 space-x-2">
+            <div className="flex items-center">
+              <Badge 
+                variant={appMode === 'test' ? "default" : "outline"}
+                className={appMode === 'test' ? "bg-blue-500" : ""}
+              >
+                <ShieldCheck className="h-3 w-3 mr-1" /> Test
+              </Badge>
+              
+              <Switch 
+                checked={appMode === 'live'}
+                onCheckedChange={(checked: boolean) => {
+                  const newMode = checked ? 'live' : 'test';
+                  localStorage.setItem('appMode', newMode);
+                  window.location.reload(); // Refresh to apply new mode
+                }}
+                className="mx-1"
+              />
+              
+              <Badge 
+                variant={appMode === 'live' ? "default" : "outline"}
+                className={appMode === 'live' ? "bg-red-500" : ""}
+              >
+                <AlertTriangle className="h-3 w-3 mr-1" /> Live
+              </Badge>
+            </div>
           </div>
 
           <div className="relative">
@@ -111,14 +127,27 @@ export default function Header({ toggleSidebar, onLogout, appMode = 'test' }: He
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 
-                {/* Mode Indicator */}
-                <DropdownMenuItem className="cursor-default">
-                  <div className={`flex items-center w-full ${appMode === 'live' ? 'text-red-600' : 'text-blue-600'}`}>
-                    {appMode === 'live' ? (
-                      <><AlertTriangle className="h-4 w-4 mr-2" /> Live Mode</>
-                    ) : (
-                      <><ShieldCheck className="h-4 w-4 mr-2" /> Test Mode</>
-                    )}
+                {/* Mode Toggle */}
+                <DropdownMenuItem className="cursor-default flex-col items-start">
+                  <div className="text-sm font-medium mb-1">Environment Mode</div>
+                  <div className="flex items-center w-full justify-between">
+                    <div className={`flex items-center ${appMode === 'live' ? 'text-gray-500' : 'text-blue-600 font-medium'}`}>
+                      <ShieldCheck className="h-4 w-4 mr-1" /> Test
+                    </div>
+                    
+                    <Switch 
+                      checked={appMode === 'live'}
+                      onCheckedChange={(checked: boolean) => {
+                        const newMode = checked ? 'live' : 'test';
+                        localStorage.setItem('appMode', newMode);
+                        window.location.reload();
+                      }}
+                      className="mx-2"
+                    />
+                    
+                    <div className={`flex items-center ${appMode === 'live' ? 'text-red-600 font-medium' : 'text-gray-500'}`}>
+                      <AlertTriangle className="h-4 w-4 mr-1" /> Live
+                    </div>
                   </div>
                 </DropdownMenuItem>
                 
