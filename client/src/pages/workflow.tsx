@@ -711,10 +711,13 @@ export default function WorkflowPage() {
                   className={`absolute inset-0 min-w-full min-h-full ${connectionSource ? 'connection-mode' : ''}`}
                   onDrop={handleDrop}
                   onDragOver={handleDragOver}
-                  style={{ background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'20\' height=\'20\' viewBox=\'0 0 20 20\'%3E%3Cg fill=\'%23ddd\' fill-opacity=\'0.4\'%3E%3Ccircle cx=\'1\' cy=\'1\' r=\'1\'/%3E%3C/g%3E%3C/svg%3E")' }}
+                  style={{ 
+                    background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'20\' height=\'20\' viewBox=\'0 0 20 20\'%3E%3Cg fill=\'%23ddd\' fill-opacity=\'0.4\'%3E%3Ccircle cx=\'1\' cy=\'1\' r=\'1\'/%3E%3C/g%3E%3C/svg%3E")',
+                    position: 'relative'
+                  }}
                 >
                   {/* Draw connections */}
-                  <svg className="absolute inset-0 pointer-events-none z-10">
+                  <svg className="absolute inset-0 pointer-events-none z-50 overflow-visible" style={{ pointerEvents: 'none' }}>
                     {connections.map(connection => {
                       const sourceNode = nodes.find(n => n.id === connection.source);
                       const targetNode = nodes.find(n => n.id === connection.target);
@@ -730,23 +733,38 @@ export default function WorkflowPage() {
                       // Control points for the curve
                       const dx = Math.abs(targetX - sourceX) * 0.5;
                       
+                      // Create a simple straight line instead of a curve for testing
+                      const pathData = `M${sourceX},${sourceY} L${targetX},${targetY}`;
+                      
                       return (
                         <g key={connection.id}>
-                          {/* Add a shadow/glow effect for the connection */}
-                          <path
-                            d={`M${sourceX},${sourceY} C${sourceX + dx},${sourceY} ${targetX - dx},${targetY} ${targetX},${targetY}`}
-                            stroke="rgba(37, 99, 235, 0.3)"
-                            strokeWidth="8"
-                            fill="none"
+                          {/* Thick black outline for high visibility */}
+                          <line 
+                            x1={sourceX} 
+                            y1={sourceY} 
+                            x2={targetX} 
+                            y2={targetY}
+                            stroke="black"
+                            strokeWidth="10"
+                            strokeLinecap="round"
                           />
-                          <path
-                            className="connection-line"
-                            d={`M${sourceX},${sourceY} C${sourceX + dx},${sourceY} ${targetX - dx},${targetY} ${targetX},${targetY}`}
+                          {/* Blue connection line */}
+                          <line 
+                            x1={sourceX} 
+                            y1={sourceY} 
+                            x2={targetX} 
+                            y2={targetY}
                             stroke="rgb(37, 99, 235)"
-                            strokeWidth="5"
-                            strokeDasharray="10,5"
-                            fill="none"
-                            markerEnd="url(#arrow)"
+                            strokeWidth="6"
+                            strokeLinecap="round"
+                            strokeDasharray="15,8"
+                            className="connection-line"
+                          />
+                          {/* Arrow at the end */}
+                          <polygon 
+                            points={`${targetX},${targetY} ${targetX-10},${targetY-6} ${targetX-10},${targetY+6}`}
+                            fill="black" 
+                            transform={`rotate(${Math.atan2(targetY - sourceY, targetX - sourceX) * 180 / Math.PI}, ${targetX}, ${targetY})`}
                           />
                           {/* Label for the connection */}
                           <g>
@@ -757,15 +775,14 @@ export default function WorkflowPage() {
                               height="18"
                               rx="4"
                               fill="white"
-                              stroke="#e2e8f0"
-                              strokeWidth="1.5"
-                              className="shadow-sm"
+                              stroke="black"
+                              strokeWidth="2"
                             />
                             <text
                               x={(sourceX + targetX) / 2}
                               y={(sourceY + targetY) / 2 - 8}
                               textAnchor="middle"
-                              fill="#1e40af"
+                              fill="black"
                               fontSize="11"
                               fontWeight="500"
                             >
@@ -797,11 +814,11 @@ export default function WorkflowPage() {
                     <div
                       key={node.id}
                       className={`
-                        absolute w-72 rounded-md workflow-node border
+                        absolute w-72 rounded-md workflow-node border 
                         ${selectedNode?.id === node.id ? 'ring-2 ring-primary ring-offset-2' : ''}
                         ${connectionSource === node.id ? 'ring-2 ring-blue-500 ring-offset-2 connection-source' : ''}
                         ${connectionSource && connectionSource !== node.id ? 'border-blue-300 border-2 border-dashed connection-target' : 'cursor-pointer'}
-                        bg-white dark:bg-card
+                        bg-white dark:bg-card z-20
                       `}
                       style={{ left: `${node.x}px`, top: `${node.y}px` }}
                       onClick={() => handleNodeClick(node)}
