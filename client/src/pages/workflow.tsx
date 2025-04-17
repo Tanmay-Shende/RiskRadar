@@ -130,6 +130,17 @@ const nodeTemplates: WorkflowNode[] = [
     y: 0
   },
   {
+    id: 'network-token-model',
+    type: 'model',
+    label: 'Network Token Model',
+    category: 'model',
+    description: 'Analyzes payment network tokenization data for fraud detection',
+    inputs: ['payment_data', 'token_metadata'],
+    outputs: ['token_risk_score', 'token_validity'],
+    x: 0,
+    y: 0
+  },
+  {
     id: 'decision-node',
     type: 'condition',
     label: 'Decision Node',
@@ -174,13 +185,35 @@ const nodeTemplates: WorkflowNode[] = [
     y: 0
   },
   {
-    id: 'third-party-api',
+    id: 'threatmatrix-api',
     type: 'service',
-    label: 'Third Party API',
+    label: '3rd Party ThreatMatrix API',
     category: 'service',
-    description: 'Integrates with external services and APIs',
-    inputs: ['request_data'],
-    outputs: ['response_data'],
+    description: 'Connects to external threat intelligence database for validating transaction patterns',
+    inputs: ['transaction_data', 'ip_address', 'device_id'],
+    outputs: ['threat_score', 'risk_indicators'],
+    x: 0,
+    y: 0
+  },
+  {
+    id: 'callsign-api',
+    type: 'service',
+    label: 'CallSign API',
+    category: 'service',
+    description: 'Identity verification service for phone number validation and call verification',
+    inputs: ['phone_number', 'customer_id'],
+    outputs: ['verification_result', 'call_data'],
+    x: 0,
+    y: 0
+  },
+  {
+    id: 'identity-api',
+    type: 'service',
+    label: 'Identity API',
+    category: 'service',
+    description: 'Advanced identity verification service for document and biometric validation',
+    inputs: ['customer_data', 'document_ids'],
+    outputs: ['identity_score', 'verification_details'],
     x: 0,
     y: 0
   },
