@@ -235,10 +235,32 @@ export default function VoiceInput({ onTextUpdate, currentText }: VoiceInputProp
   const applyRule = () => {
     setShowRuleDialog(false);
     
-    // In a real implementation, we would use the rule parser
+    // Find the natural language tab and update it with the rule
+    const naturalTab = document.querySelector('[value="natural"]');
+    if (naturalTab) {
+      // Click the Natural Script tab to make it active
+      (naturalTab as HTMLElement).click();
+      
+      // Find the textarea in the Natural Script tab and update its value
+      setTimeout(() => {
+        const textareas = document.querySelectorAll('textarea');
+        // Look for the textarea with the placeholder for natural language rules
+        for (let i = 0; i < textareas.length; i++) {
+          const textarea = textareas[i];
+          if (textarea.placeholder?.includes('Field_Name')) {
+            textarea.value = ruleText;
+            // Trigger change event
+            const event = new Event('input', { bubbles: true });
+            textarea.dispatchEvent(event);
+            break;
+          }
+        }
+      }, 100);
+    }
+    
     toast({
       title: "Rule applied",
-      description: "The rule has been generated from your voice command and applied to the form"
+      description: "The rule has been generated from your voice command and applied to the Natural Script tab"
     });
   };
   
@@ -283,6 +305,7 @@ export default function VoiceInput({ onTextUpdate, currentText }: VoiceInputProp
           }`}
           onClick={toggleListening}
           disabled={isProcessing}
+          title="Prototype: Click to simulate voice input"
         >
           {isListening ? (
             <>
@@ -297,7 +320,7 @@ export default function VoiceInput({ onTextUpdate, currentText }: VoiceInputProp
           ) : (
             <>
               <Mic className="h-4 w-4 mr-1" />
-              {selectedLanguage.code === 'en-US' ? 'Speak' : 'Voice'}
+              {selectedLanguage.code === 'en-US' ? 'Speak (Demo)' : 'Voice (Demo)'}
             </>
           )}
         </Button>
@@ -307,7 +330,10 @@ export default function VoiceInput({ onTextUpdate, currentText }: VoiceInputProp
       {isListening && (
         <div className="fixed top-0 left-0 right-0 p-2 bg-red-100 z-50 flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-red-800">Recording in {selectedLanguage.name}...</span>
+            <div>
+              <span className="text-sm font-medium text-red-800">Simulating recording in {selectedLanguage.name}...</span>
+              <span className="text-xs ml-2 text-red-600">(Demo: actual voice recognition will be implemented later)</span>
+            </div>
             <Button 
               variant="ghost" 
               size="sm" 
@@ -318,7 +344,7 @@ export default function VoiceInput({ onTextUpdate, currentText }: VoiceInputProp
               Stop
             </Button>
           </div>
-          <Progress value={progress} className="h-1 bg-red-200" indicatorClassName="bg-red-500" />
+          <Progress value={progress} className="h-1 bg-red-200" />
         </div>
       )}
       
@@ -328,7 +354,10 @@ export default function VoiceInput({ onTextUpdate, currentText }: VoiceInputProp
           <DialogHeader>
             <DialogTitle>Generated Rule</DialogTitle>
             <DialogDescription>
-              We've converted your voice command into a rule.
+              We've converted your voice command into a rule. 
+              <span className="text-amber-600 font-medium">
+                (Prototype: This is a simulated conversion - actual voice recognition will be implemented later)
+              </span>
             </DialogDescription>
           </DialogHeader>
           
