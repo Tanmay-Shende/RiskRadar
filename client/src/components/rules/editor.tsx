@@ -359,7 +359,7 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
           <Tabs defaultValue="builder" className="w-full">
             <TabsList className="mb-2 w-full">
               <TabsTrigger value="builder" className="flex-1">Condition Builder</TabsTrigger>
-              <TabsTrigger value="natural" className="flex-1">Natural Language</TabsTrigger>
+              <TabsTrigger value="natural" className="flex-1">Natural Script</TabsTrigger>
               <TabsTrigger value="json" className="flex-1">JSON View</TabsTrigger>
             </TabsList>
             

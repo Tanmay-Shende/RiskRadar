@@ -153,7 +153,7 @@ export default function NaturalLanguageRule({ onRuleChange, initialValue = '' }:
     <div className="space-y-4">
       <div>
         <Label htmlFor="natural-rule" className="block text-sm font-medium mb-1">
-          Enter Rule in Natural Language
+          Enter Rule in Natural Script
         </Label>
         <Textarea
           id="natural-rule"
@@ -185,7 +185,7 @@ export default function NaturalLanguageRule({ onRuleChange, initialValue = '' }:
       )}
 
       <div className="bg-blue-50 p-4 rounded-md border border-blue-100">
-        <h4 className="text-sm font-medium text-blue-800 mb-2">Example Rules</h4>
+        <h4 className="text-sm font-medium text-blue-800 mb-2">Example Scripts</h4>
         <ul className="list-disc pl-5 space-y-1">
           {examples.map((example, index) => (
             <li key={index} className="text-sm text-blue-700">
