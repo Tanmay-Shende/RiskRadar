@@ -4,7 +4,20 @@ import SummaryCards from '@/components/dashboard/summary-cards';
 import { ActivityTrendsChart, RiskDistributionChart } from '@/components/dashboard/charts';
 import FlaggedTransactions from '@/components/dashboard/flagged-transactions';
 import AlertsList from '@/components/dashboard/alerts-list';
-import { DownloadIcon, RefreshCcwIcon } from 'lucide-react';
+import CustomizeDialog from '@/components/dashboard/customize-dialog';
+import { 
+  CustomizationRequest, 
+  CustomizationResult,
+  processCustomizationRequest, 
+  applyCustomization 
+} from '@/lib/dashboardCustomizer';
+import { 
+  DownloadIcon, 
+  RefreshCcwIcon, 
+  Sparkles,
+  Settings as SettingsIcon
+} from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 
 type TimePeriod = 'day' | 'week' | 'month';
@@ -33,6 +46,25 @@ interface RiskData {
 
 export default function Dashboard() {
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('day');
+  const [isCustomizeDialogOpen, setIsCustomizeDialogOpen] = useState(false);
+  const [customization, setCustomization] = useState<CustomizationResult | null>(null);
+  const [isCustomized, setIsCustomized] = useState(false);
+
+  // Handle customization request
+  const handleCustomize = async (request: CustomizationRequest) => {
+    try {
+      const result = await processCustomizationRequest(request);
+      setCustomization(result);
+      setIsCustomized(true);
+      
+      // Update time period if specified in customization
+      if (result.filterCriteria.timePeriod) {
+        setTimePeriod(result.filterCriteria.timePeriod);
+      }
+    } catch (error) {
+      console.error('Error processing customization request:', error);
+    }
+  };
 
   // Fetch dashboard summary data
   const { data, isLoading, isError, refetch } = useQuery<DashboardSummary>({
@@ -189,7 +221,20 @@ export default function Dashboard() {
     <div>
       {/* Page title and actions */}
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-gray-900">Risk Dashboard</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-semibold text-gray-900">
+            {isCustomized && customization ? customization.title : "Risk Dashboard"}
+          </h1>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="flex items-center gap-1 text-primary-600 hover:text-primary-700 font-medium"
+            onClick={() => setIsCustomizeDialogOpen(true)}
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>Customize</span>
+          </Button>
+        </div>
         <div className="flex items-center space-x-3">
           <div className="bg-white flex items-center rounded-md border border-gray-200 p-1">
             <Button 
@@ -237,6 +282,15 @@ export default function Dashboard() {
           </Button>
         </div>
       </div>
+      
+      {/* Display customization info when active */}
+      {isCustomized && customization && (
+        <Alert className="mb-6 bg-primary-50 text-primary-700 border-primary-200">
+          <Sparkles className="h-4 w-4" />
+          <AlertTitle>Customized Dashboard</AlertTitle>
+          <AlertDescription>{customization.description}</AlertDescription>
+        </Alert>
+      )}
 
       {/* Risk summary cards */}
       <SummaryCards data={summaryData} loading={isLoading} timePeriod={timePeriod} />
@@ -258,6 +312,13 @@ export default function Dashboard() {
           loading={isLoading} 
         />
       </div>
+      
+      {/* Customization Dialog */}
+      <CustomizeDialog
+        open={isCustomizeDialogOpen}
+        onClose={() => setIsCustomizeDialogOpen(false)}
+        onCustomize={handleCustomize}
+      />
     </div>
   );
 }
