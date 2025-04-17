@@ -27,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { BadgeExtended } from '@/components/ui/badge-extended';
 import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import {
   Select,
@@ -278,6 +279,7 @@ export default function WorkflowPage() {
   const [connectionTarget, setConnectionTarget] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showHelp, setShowHelp] = useState(false);
+  const [showDescriptions, setShowDescriptions] = useState(true);
   const canvasRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const { transcript, isListening, startListening, stopListening } = useSpeechRecognition();
@@ -705,7 +707,16 @@ export default function WorkflowPage() {
                 <Separator className="my-4" />
                 
                 <div>
-                  <h3 className="font-medium mb-2">Components</h3>
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-medium">Components</h3>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground">Description</span>
+                      <Switch 
+                        checked={showDescriptions} 
+                        onCheckedChange={setShowDescriptions}
+                      />
+                    </div>
+                  </div>
                   <div className="space-y-2">
                     {filteredTemplates.map((template) => (
                       <div 
@@ -718,10 +729,14 @@ export default function WorkflowPage() {
                           hover:border-red-500 hover:border-2 hover:bg-red-50 hover:shadow-md transition-colors
                           ${categoryColors[template.category as keyof typeof categoryColors]}
                           hover:text-black
+                          ${showDescriptions ? '' : 'py-2'}
                         `}
+                        title={showDescriptions ? "" : template.description} /* Show as tooltip when descriptions are hidden */
                       >
                         <div className="font-medium text-sm">{template.label}</div>
-                        <div className="text-xs mt-1 opacity-90">{template.description}</div>
+                        {showDescriptions && (
+                          <div className="text-xs mt-1 opacity-90">{template.description}</div>
+                        )}
                       </div>
                     ))}
                   </div>
