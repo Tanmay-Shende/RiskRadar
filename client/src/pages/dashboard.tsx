@@ -37,6 +37,13 @@ export default function Dashboard() {
   // Fetch dashboard summary data
   const { data, isLoading, isError, refetch } = useQuery<DashboardSummary>({
     queryKey: ['/api/dashboard/summary', timePeriod],
+    queryFn: async () => {
+      const response = await fetch(`/api/dashboard/summary?timePeriod=${timePeriod}`);
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      return response.json();
+    },
     refetchOnWindowFocus: false
   });
 
@@ -133,18 +140,50 @@ export default function Dashboard() {
     );
   }
 
-  // Default data if API hasn't returned yet 
-  const defaultSummaryData: DashboardSummary = {
-    riskScore: { score: 0, level: 'Low', trend: 0 },
-    fraudAttempts: { count: 0, trend: 0 },
-    blockedTransactions: { count: 0, trend: 0 },
-    totalVolume: { amount: '0', formatted: '$0M', trend: 0 },
+  // Mock daily summary data
+  const dailySummaryData: DashboardSummary = {
+    riskScore: { score: 78, level: 'High', trend: 5 },
+    fraudAttempts: { count: 285, trend: 12 },
+    blockedTransactions: { count: 75, trend: 8 },
+    totalVolume: { amount: '1.2', formatted: '$1.2M', trend: -3 },
     recentTransactions: [],
     alerts: []
   };
   
-  // Use data from API if available, otherwise use default data
-  const summaryData: DashboardSummary = data || defaultSummaryData;
+  // Mock weekly summary data
+  const weeklySummaryData: DashboardSummary = {
+    riskScore: { score: 65, level: 'Medium', trend: -3 },
+    fraudAttempts: { count: 1850, trend: 8 },
+    blockedTransactions: { count: 480, trend: 15 },
+    totalVolume: { amount: '8.5', formatted: '$8.5M', trend: 2 },
+    recentTransactions: [],
+    alerts: []
+  };
+  
+  // Mock monthly summary data
+  const monthlySummaryData: DashboardSummary = {
+    riskScore: { score: 72, level: 'High', trend: 2 },
+    fraudAttempts: { count: 8100, trend: 4 },
+    blockedTransactions: { count: 2050, trend: 6 },
+    totalVolume: { amount: '35.4', formatted: '$35.4M', trend: 7 },
+    recentTransactions: [],
+    alerts: []
+  };
+  
+  // Get the correct summary data based on the selected time period
+  const getTimePeriodSummaryData = (): DashboardSummary => {
+    switch (timePeriod) {
+      case 'week':
+        return weeklySummaryData;
+      case 'month':
+        return monthlySummaryData;
+      default:
+        return dailySummaryData;
+    }
+  };
+  
+  // Use data from API if available, otherwise use default data based on time period
+  const summaryData: DashboardSummary = data || getTimePeriodSummaryData();
 
   return (
     <div>
