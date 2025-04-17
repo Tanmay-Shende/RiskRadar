@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import NaturalLanguageRule from './natural-language-rule';
+import VoiceInput from './voice-input';
 import { convertDescriptionToRule } from '@/lib/mockNlpRuleConverter';
 import { Wand2, CheckCircle, AlertCircle } from 'lucide-react';
 
@@ -247,71 +248,78 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
         <div className="mb-6">
           <div className="flex justify-between items-center">
             <Label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">Rule Description</Label>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="h-7 px-2 flex items-center"
-              onClick={() => {
-                // Reset previous conversion states
-                setConversionSuccess(false);
-                setConversionError(null);
-                
-                if (!formState.description || formState.description.length < 10) {
-                  setConversionError("Please provide a more detailed description to create a rule.");
-                  return;
-                }
-                
-                setIsConverting(true);
-                
-                // Simulate a short delay for the NLP processing
-                setTimeout(() => {
-                  try {
-                    const result = convertDescriptionToRule(formState.description);
-                    
-                    if (result) {
-                      // Update form state with the converted rule
-                      setFormState(prev => ({
-                        ...prev,
-                        conditions: result,
-                        action: result.action || prev.action
-                      }));
-                      
-                      // Update the conditions display
-                      setConditions(getRuleConditionsAsText(result));
-                      
-                      setConversionSuccess(true);
-                      
-                      toast({
-                        title: "Rule created from description",
-                        description: "Successfully converted your description into rule conditions."
-                      });
-                    } else {
-                      setConversionError("Could not create a rule from this description. Please provide more specific details.");
-                    }
-                  } catch (error) {
-                    setConversionError("There was an error creating the rule. Please try again with a different description.");
-                  } finally {
-                    setIsConverting(false);
+            <div className="flex space-x-2">
+              <VoiceInput 
+                onTextUpdate={(text) => handleInputChange('description', text)} 
+                currentText={formState.description}
+              />
+              
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="h-7 px-2 flex items-center"
+                onClick={() => {
+                  // Reset previous conversion states
+                  setConversionSuccess(false);
+                  setConversionError(null);
+                  
+                  if (!formState.description || formState.description.length < 10) {
+                    setConversionError("Please provide a more detailed description to create a rule.");
+                    return;
                   }
-                }, 1000);
-              }}
-              disabled={isConverting || !formState.description || formState.description.length < 10}
-            >
-              {isConverting ? (
-                <>
-                  <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Converting...
-                </>
-              ) : (
-                <>
-                  <Wand2 className="h-4 w-4 mr-1" />
-                  Convert to Rule
-                </>
-              )}
-            </Button>
+                  
+                  setIsConverting(true);
+                  
+                  // Simulate a short delay for the NLP processing
+                  setTimeout(() => {
+                    try {
+                      const result = convertDescriptionToRule(formState.description);
+                      
+                      if (result) {
+                        // Update form state with the converted rule
+                        setFormState(prev => ({
+                          ...prev,
+                          conditions: result,
+                          action: result.action || prev.action
+                        }));
+                        
+                        // Update the conditions display
+                        setConditions(getRuleConditionsAsText(result));
+                        
+                        setConversionSuccess(true);
+                        
+                        toast({
+                          title: "Rule created from description",
+                          description: "Successfully converted your description into rule conditions."
+                        });
+                      } else {
+                        setConversionError("Could not create a rule from this description. Please provide more specific details.");
+                      }
+                    } catch (error) {
+                      setConversionError("There was an error creating the rule. Please try again with a different description.");
+                    } finally {
+                      setIsConverting(false);
+                    }
+                  }, 1000);
+                }}
+                disabled={isConverting || !formState.description || formState.description.length < 10}
+              >
+                {isConverting ? (
+                  <>
+                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Converting...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="h-4 w-4 mr-1" />
+                    Convert to Rule
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
           <Textarea
             id="description"
