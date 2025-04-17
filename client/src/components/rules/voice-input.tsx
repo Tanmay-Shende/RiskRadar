@@ -310,6 +310,15 @@ export default function VoiceInput({ onTextUpdate, currentText }: VoiceInputProp
       });
       document.dispatchEvent(event);
       
+      // Also dispatch an event specifically for the Natural Script component
+      const naturalEvent = new CustomEvent('natural-rule:update', { 
+        bubbles: true,
+        detail: { 
+          ruleText: ruleText
+        }
+      });
+      document.dispatchEvent(naturalEvent);
+      
       // 2. Find the natural language tab and update it with the rule
       const naturalTab = document.querySelector('[value="natural"]');
       if (naturalTab) {
@@ -319,15 +328,25 @@ export default function VoiceInput({ onTextUpdate, currentText }: VoiceInputProp
         // Find the textarea in the Natural Script tab and update its value
         setTimeout(() => {
           const textareas = document.querySelectorAll('textarea');
-          // Look for the textarea with the placeholder for natural language rules
+          // Look for all textareas in the Natural Script tab
           for (let i = 0; i < textareas.length; i++) {
             const textarea = textareas[i];
-            if (textarea.placeholder?.includes('Field_Name')) {
+            // We'll update all textareas in the component that aren't the description
+            if (textarea.id !== 'description') { 
+              console.log("Updating textarea:", textarea);
               textarea.value = ruleText;
-              // Trigger change event
-              const event = new Event('input', { bubbles: true });
-              textarea.dispatchEvent(event);
-              break;
+              
+              // Trigger multiple events to ensure React components register the change
+              const inputEvent = new Event('input', { bubbles: true });
+              const changeEvent = new Event('change', { bubbles: true });
+              textarea.dispatchEvent(inputEvent);
+              textarea.dispatchEvent(changeEvent);
+              
+              // Also manually set the value property to trigger React's synthetic events
+              const nativeTextAreaValueSetter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+              if (nativeTextAreaValueSetter) {
+                nativeTextAreaValueSetter.call(textarea, ruleText);
+              }
             }
           }
           

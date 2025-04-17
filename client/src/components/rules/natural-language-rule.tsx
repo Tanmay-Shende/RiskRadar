@@ -15,6 +15,24 @@ export default function NaturalLanguageRule({ onRuleChange, initialValue = '' }:
   const [parsedRules, setParsedRules] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isValid, setIsValid] = useState(false);
+  
+  // Add a global hook so the voice input can update this state
+  useEffect(() => {
+    // Create a global event listener for rule text updates
+    const handleRuleTextUpdate = (e: CustomEvent) => {
+      if (e.detail && e.detail.ruleText) {
+        setRuleText(e.detail.ruleText);
+        // Process the rule to ensure it's parsed
+        parseRule(e.detail.ruleText);
+      }
+    };
+    
+    document.addEventListener('natural-rule:update', handleRuleTextUpdate as EventListener);
+    
+    return () => {
+      document.removeEventListener('natural-rule:update', handleRuleTextUpdate as EventListener);
+    };
+  }, []);
 
   // Examples to help users understand the format
   const examples = [
@@ -157,6 +175,7 @@ export default function NaturalLanguageRule({ onRuleChange, initialValue = '' }:
         </Label>
         <Textarea
           id="natural-rule"
+          data-testid="natural-script-textarea"
           value={ruleText}
           onChange={(e) => setRuleText(e.target.value)}
           placeholder="If :Field_Name: is operator value then ::Action::"
