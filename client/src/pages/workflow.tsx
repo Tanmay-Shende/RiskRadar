@@ -737,46 +737,49 @@ export default function WorkflowPage() {
                       // Determine which edges to connect based on relative positions
                       let sourceX, sourceY, targetX, targetY;
                       
-                      // Calculate angle between nodes to determine the best connecting points
+                      // Get the angle between node centers for accurate edge detection
                       const angle = Math.atan2(targetNodeCenterY - sourceNodeCenterY, targetNodeCenterX - sourceNodeCenterX);
                       const angleDeg = angle * 180 / Math.PI;
                       
+                      // Debug with comment to ensure it's working
+                      // console.log(`Connection angle: ${angleDeg}°`); 
+                      
                       // Determine source connection point (which edge of source node)
                       if (angleDeg >= -45 && angleDeg < 45) {
-                        // Connect from right edge of source
-                        sourceX = sourceNode.x + nodeWidth;
-                        sourceY = sourceNode.y + nodeHeight/2;
+                        // Connect from right edge of source - align with the connection point
+                        sourceX = sourceNode.x + nodeWidth + 1; // Adjust to exact edge
+                        sourceY = sourceNode.y + nodeHeight/2; // Middle of the node
                       } else if (angleDeg >= 45 && angleDeg < 135) {
                         // Connect from bottom edge of source
-                        sourceX = sourceNode.x + nodeWidth/2;
-                        sourceY = sourceNode.y + nodeHeight;
+                        sourceX = sourceNode.x + nodeWidth/2; // Center horizontally
+                        sourceY = sourceNode.y + nodeHeight + 1; // Adjust to exact edge
                       } else if (angleDeg >= -135 && angleDeg < -45) {
                         // Connect from top edge of source
-                        sourceX = sourceNode.x + nodeWidth/2;
-                        sourceY = sourceNode.y;
+                        sourceX = sourceNode.x + nodeWidth/2; // Center horizontally
+                        sourceY = sourceNode.y - 1; // Align with top port
                       } else {
                         // Connect from left edge of source
-                        sourceX = sourceNode.x;
-                        sourceY = sourceNode.y + nodeHeight/2;
+                        sourceX = sourceNode.x - 1; // Align with left port
+                        sourceY = sourceNode.y + nodeHeight/2; // Middle of the node
                       }
                       
                       // Determine target connection point (which edge of target node)
                       if (angleDeg >= -45 && angleDeg < 45) {
                         // Connect to left edge of target
-                        targetX = targetNode.x;
-                        targetY = targetNode.y + nodeHeight/2;
+                        targetX = targetNode.x - 1; // Align with left port
+                        targetY = targetNode.y + nodeHeight/2; // Middle of node
                       } else if (angleDeg >= 45 && angleDeg < 135) {
                         // Connect to top edge of target
-                        targetX = targetNode.x + nodeWidth/2;
-                        targetY = targetNode.y;
+                        targetX = targetNode.x + nodeWidth/2; // Center horizontally
+                        targetY = targetNode.y - 1; // Align with top port
                       } else if (angleDeg >= -135 && angleDeg < -45) {
                         // Connect to bottom edge of target
-                        targetX = targetNode.x + nodeWidth/2;
-                        targetY = targetNode.y + nodeHeight;
+                        targetX = targetNode.x + nodeWidth/2; // Center horizontally
+                        targetY = targetNode.y + nodeHeight + 1; // Align with bottom port
                       } else {
                         // Connect to right edge of target
-                        targetX = targetNode.x + nodeWidth;
-                        targetY = targetNode.y + nodeHeight/2;
+                        targetX = targetNode.x + nodeWidth + 1; // Align with right port
+                        targetY = targetNode.y + nodeHeight/2; // Middle of node
                       }
                       
                       // Control points for a natural curve
@@ -789,13 +792,13 @@ export default function WorkflowPage() {
                       let controlPoint1X, controlPoint1Y, controlPoint2X, controlPoint2Y;
                       
                       // Calculate control points based on source/target edge positions
-                      if (sourceX === sourceNode.x) { // if source is on left edge
+                      if (sourceX <= sourceNode.x) { // if source is on left edge
                         controlPoint1X = sourceX - controlDistance;
                         controlPoint1Y = sourceY;
-                      } else if (sourceX === sourceNode.x + nodeWidth) { // if source is on right edge
+                      } else if (sourceX >= sourceNode.x + nodeWidth) { // if source is on right edge
                         controlPoint1X = sourceX + controlDistance;
                         controlPoint1Y = sourceY;
-                      } else if (sourceY === sourceNode.y) { // if source is on top edge
+                      } else if (sourceY <= sourceNode.y) { // if source is on top edge
                         controlPoint1X = sourceX;
                         controlPoint1Y = sourceY - controlDistance;
                       } else { // source is on bottom edge
@@ -803,13 +806,13 @@ export default function WorkflowPage() {
                         controlPoint1Y = sourceY + controlDistance;
                       }
                       
-                      if (targetX === targetNode.x) { // if target is on left edge
+                      if (targetX <= targetNode.x) { // if target is on left edge
                         controlPoint2X = targetX - controlDistance;
                         controlPoint2Y = targetY;
-                      } else if (targetX === targetNode.x + nodeWidth) { // if target is on right edge
+                      } else if (targetX >= targetNode.x + nodeWidth) { // if target is on right edge
                         controlPoint2X = targetX + controlDistance;
                         controlPoint2Y = targetY;
-                      } else if (targetY === targetNode.y) { // if target is on top edge
+                      } else if (targetY <= targetNode.y) { // if target is on top edge
                         controlPoint2X = targetX;
                         controlPoint2Y = targetY - controlDistance;
                       } else { // target is on bottom edge
@@ -917,10 +920,21 @@ export default function WorkflowPage() {
                       onClick={() => handleNodeClick(node)}
                       onMouseDown={(e) => handleNodeDragStart(e, node)}
                     >
-                      <div className={`px-4 py-2 rounded-t-md font-medium transition-colors ${categoryColors[node.category as keyof typeof categoryColors]}`}>
+                      <div className={`px-4 py-2 rounded-t-md font-medium transition-colors ${categoryColors[node.category as keyof typeof categoryColors]} relative`}>
+                        {/* Top connection point */}
+                        <div className="absolute w-3 h-3 rounded-full bg-blue-500 border-2 border-white left-1/2 -top-1.5 transform -translate-x-1/2 z-30 connection-point" />
                         {node.label}
                       </div>
-                      <div className="p-4">
+                      <div className="p-4 relative">
+                        {/* Left connection point */}
+                        <div className="absolute w-3 h-3 rounded-full bg-blue-500 border-2 border-white -left-1.5 top-1/2 transform -translate-y-1/2 z-30 connection-point" />
+                        
+                        {/* Right connection point */}
+                        <div className="absolute w-3 h-3 rounded-full bg-blue-500 border-2 border-white -right-1.5 top-1/2 transform -translate-y-1/2 z-30 connection-point" />
+                        
+                        {/* Bottom connection point */}
+                        <div className="absolute w-3 h-3 rounded-full bg-blue-500 border-2 border-white left-1/2 -bottom-1.5 transform -translate-x-1/2 z-30 connection-point" />
+                        
                         <div className="text-sm text-muted-foreground mb-2">
                           {node.description}
                         </div>
