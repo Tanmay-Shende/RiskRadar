@@ -691,7 +691,7 @@ export default function WorkflowPage() {
                         onDragEnd={handleDragEnd}
                         className={`
                           p-3 rounded-md border cursor-grab 
-                          hover:border-primary hover:bg-muted/50 transition-colors
+                          hover:border-red-500 hover:border-2 hover:bg-red-50 hover:shadow-md transition-colors
                           ${categoryColors[template.category as keyof typeof categoryColors]}
                         `}
                       >
