@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import SummaryCards from '@/components/dashboard/summary-cards';
 import { ActivityTrendsChart, RiskDistributionChart } from '@/components/dashboard/charts';
@@ -7,10 +7,36 @@ import AlertsList from '@/components/dashboard/alerts-list';
 import { DownloadIcon, RefreshCcwIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+type TimePeriod = 'day' | 'week' | 'month';
+
+// Types for dashboard data
+interface DashboardSummary {
+  riskScore: { score: number; level: string; trend: number };
+  fraudAttempts: { count: number; trend: number };
+  blockedTransactions: { count: number; trend: number };
+  totalVolume: { amount: string; formatted: string; trend: number };
+  recentTransactions: Array<any>;
+  alerts: Array<any>;
+}
+
+interface ActivityData {
+  name: string;
+  fraudAttempts: number;
+  blockedTransactions: number;
+}
+
+interface RiskData {
+  name: string;
+  value: number;
+  color: string;
+}
+
 export default function Dashboard() {
+  const [timePeriod, setTimePeriod] = useState<TimePeriod>('day');
+
   // Fetch dashboard summary data
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['/api/dashboard/summary'],
+  const { data, isLoading, isError, refetch } = useQuery<DashboardSummary>({
+    queryKey: ['/api/dashboard/summary', timePeriod],
     refetchOnWindowFocus: false
   });
 
@@ -19,8 +45,8 @@ export default function Dashboard() {
     refetch();
   };
 
-  // Activity trends data for the chart
-  const activityTrendsData = [
+  // Dataset for daily activity
+  const dailyActivityData = [
     { name: 'Mon', fraudAttempts: 285, blockedTransactions: 75 },
     { name: 'Tue', fraudAttempts: 320, blockedTransactions: 85 },
     { name: 'Wed', fraudAttempts: 365, blockedTransactions: 95 },
@@ -30,13 +56,71 @@ export default function Dashboard() {
     { name: 'Sun', fraudAttempts: 380, blockedTransactions: 90 }
   ];
 
-  // Risk distribution data for the chart
-  const riskDistributionData = [
+  // Dataset for weekly activity
+  const weeklyActivityData = [
+    { name: 'Week 1', fraudAttempts: 1850, blockedTransactions: 480 },
+    { name: 'Week 2', fraudAttempts: 2100, blockedTransactions: 520 },
+    { name: 'Week 3', fraudAttempts: 1920, blockedTransactions: 510 },
+    { name: 'Week 4', fraudAttempts: 2240, blockedTransactions: 580 }
+  ];
+
+  // Dataset for monthly activity
+  const monthlyActivityData = [
+    { name: 'Jan', fraudAttempts: 7200, blockedTransactions: 1850 },
+    { name: 'Feb', fraudAttempts: 6500, blockedTransactions: 1680 },
+    { name: 'Mar', fraudAttempts: 8100, blockedTransactions: 2050 },
+    { name: 'Apr', fraudAttempts: 7800, blockedTransactions: 1950 },
+    { name: 'May', fraudAttempts: 8500, blockedTransactions: 2180 },
+    { name: 'Jun', fraudAttempts: 9200, blockedTransactions: 2350 }
+  ];
+
+  // Get the correct data based on the selected time period
+  const getActivityTrendsData = () => {
+    switch (timePeriod) {
+      case 'week':
+        return weeklyActivityData;
+      case 'month':
+        return monthlyActivityData;
+      default:
+        return dailyActivityData;
+    }
+  };
+
+  // Daily risk distribution
+  const dailyRiskDistribution = [
     { name: 'High Risk', value: 18, color: '#ef4444' },
     { name: 'Medium Risk', value: 32, color: '#f59e0b' },
     { name: 'Low Risk', value: 42, color: '#60a5fa' },
     { name: 'No Risk', value: 8, color: '#d1d5db' }
   ];
+  
+  // Weekly risk distribution
+  const weeklyRiskDistribution = [
+    { name: 'High Risk', value: 22, color: '#ef4444' },
+    { name: 'Medium Risk', value: 28, color: '#f59e0b' },
+    { name: 'Low Risk', value: 38, color: '#60a5fa' },
+    { name: 'No Risk', value: 12, color: '#d1d5db' }
+  ];
+  
+  // Monthly risk distribution
+  const monthlyRiskDistribution = [
+    { name: 'High Risk', value: 25, color: '#ef4444' },
+    { name: 'Medium Risk', value: 35, color: '#f59e0b' },
+    { name: 'Low Risk', value: 30, color: '#60a5fa' },
+    { name: 'No Risk', value: 10, color: '#d1d5db' }
+  ];
+  
+  // Get the correct data based on the selected time period
+  const getRiskDistributionData = () => {
+    switch (timePeriod) {
+      case 'week':
+        return weeklyRiskDistribution;
+      case 'month':
+        return monthlyRiskDistribution;
+      default:
+        return dailyRiskDistribution;
+    }
+  };
 
   if (isError) {
     return (
@@ -49,8 +133,8 @@ export default function Dashboard() {
     );
   }
 
-  // Default data if API hasn't returned yet
-  const summaryData = data || {
+  // Default data if API hasn't returned yet 
+  const defaultSummaryData: DashboardSummary = {
     riskScore: { score: 0, level: 'Low', trend: 0 },
     fraudAttempts: { count: 0, trend: 0 },
     blockedTransactions: { count: 0, trend: 0 },
@@ -58,6 +142,9 @@ export default function Dashboard() {
     recentTransactions: [],
     alerts: []
   };
+  
+  // Use data from API if available, otherwise use default data
+  const summaryData: DashboardSummary = data || defaultSummaryData;
 
   return (
     <div>
@@ -66,13 +153,40 @@ export default function Dashboard() {
         <h1 className="text-2xl font-semibold text-gray-900">Risk Dashboard</h1>
         <div className="flex items-center space-x-3">
           <div className="bg-white flex items-center rounded-md border border-gray-200 p-1">
-            <Button variant="ghost" size="sm" className="py-1 px-3 h-auto text-sm rounded-md bg-primary-50 text-primary-700 font-medium">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className={`py-1 px-3 h-auto text-sm rounded-md ${
+                timePeriod === 'day' 
+                  ? 'bg-primary-50 text-primary-700 font-medium' 
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+              onClick={() => setTimePeriod('day')}
+            >
               Day
             </Button>
-            <Button variant="ghost" size="sm" className="py-1 px-3 h-auto text-sm rounded-md text-gray-500 hover:text-gray-700">
+            <Button 
+              variant="ghost" 
+              size="sm"  
+              className={`py-1 px-3 h-auto text-sm rounded-md ${
+                timePeriod === 'week' 
+                  ? 'bg-primary-50 text-primary-700 font-medium' 
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+              onClick={() => setTimePeriod('week')}
+            >
               Week
             </Button>
-            <Button variant="ghost" size="sm" className="py-1 px-3 h-auto text-sm rounded-md text-gray-500 hover:text-gray-700">
+            <Button 
+              variant="ghost" 
+              size="sm"  
+              className={`py-1 px-3 h-auto text-sm rounded-md ${
+                timePeriod === 'month' 
+                  ? 'bg-primary-50 text-primary-700 font-medium' 
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+              onClick={() => setTimePeriod('month')}
+            >
               Month
             </Button>
           </div>
@@ -90,18 +204,18 @@ export default function Dashboard() {
 
       {/* Risk visualization charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        <ActivityTrendsChart data={activityTrendsData} loading={isLoading} />
-        <RiskDistributionChart data={riskDistributionData} loading={isLoading} />
+        <ActivityTrendsChart data={getActivityTrendsData()} loading={isLoading} />
+        <RiskDistributionChart data={getRiskDistributionData()} loading={isLoading} />
       </div>
 
       {/* Recent activities and alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <FlaggedTransactions 
-          transactions={summaryData.recentTransactions} 
+          transactions={summaryData.recentTransactions || []} 
           loading={isLoading} 
         />
         <AlertsList 
-          alerts={summaryData.alerts} 
+          alerts={summaryData.alerts || []} 
           loading={isLoading} 
         />
       </div>
