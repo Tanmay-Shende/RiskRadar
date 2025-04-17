@@ -1,12 +1,25 @@
 import React from 'react';
-import { Search, Bell, HelpCircle, Clock } from 'lucide-react';
+import { Search, Bell, HelpCircle, Clock, LogOut, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuLabel, 
+  DropdownMenuSeparator, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { AppMode } from '../../App';
 
 interface HeaderProps {
   toggleSidebar: () => void;
+  onLogout?: () => void;
+  appMode?: AppMode;
 }
 
-export default function Header({ toggleSidebar }: HeaderProps) {
+export default function Header({ toggleSidebar, onLogout, appMode = 'test' }: HeaderProps) {
   return (
     <header className="bg-white border-b border-gray-200 shadow-sm z-20">
       <div className="flex justify-between items-center py-3 px-4 md:px-6">
@@ -33,6 +46,20 @@ export default function Header({ toggleSidebar }: HeaderProps) {
         </div>
 
         <div className="flex items-center space-x-1 sm:space-x-2 md:space-x-4">
+          {/* Environment Mode Indicator */}
+          <div className="hidden md:flex items-center mr-2">
+            <Badge 
+              variant="outline" 
+              className={`${appMode === 'live' ? 'bg-red-100 text-red-700 border-red-200' : 'bg-blue-100 text-blue-700 border-blue-200'} py-1`}
+            >
+              {appMode === 'live' ? (
+                <><AlertTriangle className="h-3 w-3 mr-1" /> Live Mode</>
+              ) : (
+                <><ShieldCheck className="h-3 w-3 mr-1" /> Test Mode</>
+              )}
+            </Badge>
+          </div>
+
           <div className="relative">
             <button className="relative p-1 text-gray-500 rounded-full hover:bg-gray-100 hover:text-gray-600">
               <Bell className="h-5 w-5" />
@@ -62,6 +89,50 @@ export default function Header({ toggleSidebar }: HeaderProps) {
             <Button size="sm" className="px-2 sm:px-3">
               Scan
             </Button>
+          </div>
+          
+          {/* User Profile Dropdown */}
+          <div className="ml-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex items-center focus:outline-none">
+                  <Avatar className="h-8 w-8 cursor-pointer">
+                    <AvatarImage src="/avatar-placeholder.jpg" alt="User" />
+                    <AvatarFallback>AD</AvatarFallback>
+                  </Avatar>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                  <div className="flex flex-col">
+                    <span>Admin User</span>
+                    <span className="text-xs text-muted-foreground">admin@example.com</span>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                
+                {/* Mode Indicator */}
+                <DropdownMenuItem className="cursor-default">
+                  <div className={`flex items-center w-full ${appMode === 'live' ? 'text-red-600' : 'text-blue-600'}`}>
+                    {appMode === 'live' ? (
+                      <><AlertTriangle className="h-4 w-4 mr-2" /> Live Mode</>
+                    ) : (
+                      <><ShieldCheck className="h-4 w-4 mr-2" /> Test Mode</>
+                    )}
+                  </div>
+                </DropdownMenuItem>
+                
+                <DropdownMenuSeparator />
+                
+                <DropdownMenuItem 
+                  className="cursor-pointer" 
+                  onClick={onLogout}
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  <span>Log out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </div>

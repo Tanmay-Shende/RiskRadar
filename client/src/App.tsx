@@ -1,4 +1,5 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation, Redirect } from "wouter";
+import { useState, useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -14,27 +15,65 @@ import Reports from "@/pages/reports";
 import Settings from "@/pages/settings";
 import RiskGraph from "@/pages/risk-graph";
 import Workflow from "@/pages/workflow";
+import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import DashboardLayout from "@/components/dashboard/layout";
 
+// Auth & mode context
+export type AppMode = 'test' | 'live';
+
+function ProtectedRoute({ component: Component, ...rest }: any) {
+  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+  
+  if (!isAuthenticated) {
+    return <Redirect to="/login" />;
+  }
+  
+  return <Component {...rest} />;
+}
+
 function Router() {
+  const [location] = useLocation();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [appMode, setAppMode] = useState<AppMode>('test');
+  
+  useEffect(() => {
+    const authenticated = localStorage.getItem('isAuthenticated') === 'true';
+    setIsAuthenticated(authenticated);
+    
+    const mode = localStorage.getItem('appMode') as AppMode || 'test';
+    setAppMode(mode);
+  }, [location]);
+  
+  if (location !== '/login' && !isAuthenticated) {
+    return <Redirect to="/login" />;
+  }
+
   return (
-    <DashboardLayout>
+    <>
       <Switch>
-        <Route path="/" component={Dashboard}/>
-        <Route path="/transactions" component={Transactions}/>
-        <Route path="/transactions/:id" component={TransactionDetail}/>
-        <Route path="/rules" component={RulesEngine}/>
-        <Route path="/alerts" component={Alerts}/>
-        <Route path="/analytics" component={Analytics}/>
-        <Route path="/cases" component={Cases}/>
-        <Route path="/reports" component={Reports}/>
-        <Route path="/settings" component={Settings}/>
-        <Route path="/risk-graph" component={RiskGraph}/>
-        <Route path="/workflow" component={Workflow}/>
-        <Route component={NotFound} />
+        <Route path="/login" component={Login} />
+        
+        <Route path="/">
+          <DashboardLayout appMode={appMode}>
+            <Switch>
+              <Route path="/" component={Dashboard} />
+              <Route path="/transactions" component={Transactions} />
+              <Route path="/transactions/:id" component={TransactionDetail} />
+              <Route path="/rules" component={RulesEngine} />
+              <Route path="/alerts" component={Alerts} />
+              <Route path="/analytics" component={Analytics} />
+              <Route path="/cases" component={Cases} />
+              <Route path="/reports" component={Reports} />
+              <Route path="/settings" component={Settings} />
+              <Route path="/risk-graph" component={RiskGraph} />
+              <Route path="/workflow" component={Workflow} />
+              <Route component={NotFound} />
+            </Switch>
+          </DashboardLayout>
+        </Route>
       </Switch>
-    </DashboardLayout>
+    </>
   );
 }
 
