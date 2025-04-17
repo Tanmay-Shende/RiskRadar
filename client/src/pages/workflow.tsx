@@ -726,7 +726,7 @@ export default function WorkflowPage() {
                       
                       // Node dimensions for calculation
                       const nodeWidth = 288; // 72rem = 288px
-                      const nodeHeight = 160; // Approximation
+                      const nodeHeight = 200; // Better approximation based on typical content height
                       
                       // Source and target node centers
                       const sourceNodeCenterX = sourceNode.x + nodeWidth/2;
