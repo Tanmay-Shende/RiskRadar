@@ -854,44 +854,46 @@ export default function WorkflowPage() {
                       `;
                       
                       // Calculate the angle for the arrow at target point based on the curve's tangent
-                      const tangentX = targetX - controlPoint2X;
-                      const tangentY = targetY - controlPoint2Y;
+                      // Add nullish coalescing for TypeScript safety
+                      const tangentX = targetX - (controlPoint2X ?? targetX);
+                      const tangentY = targetY - (controlPoint2Y ?? targetY);
                       const arrowAngle = Math.atan2(tangentY, tangentX) * 180 / Math.PI;
                       
                       return (
                         <g key={connection.id}>
-                          {/* Black shadow for the curved path */}
+                          {/* Black shadow for the curved path - thinner now */}
                           <path
                             d={pathData}
                             stroke="black"
-                            strokeWidth="10"
+                            strokeWidth="6"
                             fill="none"
                             strokeLinecap="round"
                           />
-                          {/* Blue dashed curve */}
+                          {/* Blue dashed curve - thinner now */}
                           <path
                             d={pathData}
                             stroke="rgb(37, 99, 235)"
-                            strokeWidth="6"
-                            strokeDasharray="15,8"
+                            strokeWidth="4"
+                            strokeDasharray="10,6"
                             fill="none"
                             strokeLinecap="round"
                             className="connection-line"
                           />
-                          {/* Arrow at the end */}
+                          {/* Enlarged arrow at the end for better visibility */}
                           <polygon 
-                            points={`${targetX},${targetY} ${targetX-14},${targetY-8} ${targetX-10},${targetY} ${targetX-14},${targetY+8}`}
+                            points={`${targetX},${targetY} ${targetX-18},${targetY-10} ${targetX-12},${targetY} ${targetX-18},${targetY+10}`}
                             fill="black" 
                             transform={`rotate(${arrowAngle}, ${targetX}, ${targetY})`}
-                            filter="drop-shadow(0 0 1px rgba(0,0,0,0.5))"
+                            filter="drop-shadow(0 0 2px rgba(0,0,0,0.6))"
+                            className="connection-arrow"
                           />
                           
                           {/* Label for the connection */}
                           <g>
-                            {/* Calculate optimal position along the cubic bezier curve */}
+                            {/* Calculate optimal position along the cubic bezier curve with null safety */}
                             <rect 
-                              x={(controlPoint1X + controlPoint2X) / 2 - ((connection.label || 'Connection').length * 3.5)}
-                              y={(controlPoint1Y + controlPoint2Y) / 2 - 15}
+                              x={((controlPoint1X ?? sourceX) + (controlPoint2X ?? targetX)) / 2 - ((connection.label || 'Connection').length * 3.5)}
+                              y={((controlPoint1Y ?? sourceY) + (controlPoint2Y ?? targetY)) / 2 - 15}
                               width={(connection.label || 'Connection').length * 7}
                               height="20"
                               rx="4"
@@ -901,8 +903,8 @@ export default function WorkflowPage() {
                               filter="drop-shadow(0px 1px 2px rgba(0,0,0,0.15))"
                             />
                             <text
-                              x={(controlPoint1X + controlPoint2X) / 2}
-                              y={(controlPoint1Y + controlPoint2Y) / 2}
+                              x={((controlPoint1X ?? sourceX) + (controlPoint2X ?? targetX)) / 2}
+                              y={((controlPoint1Y ?? sourceY) + (controlPoint2Y ?? targetY)) / 2}
                               textAnchor="middle"
                               dominantBaseline="middle"
                               fill="#1e40af"
