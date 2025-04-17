@@ -717,28 +717,50 @@ export default function WorkflowPage() {
                       />
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    {filteredTemplates.map((template) => (
-                      <div 
-                        key={template.id}
-                        draggable
-                        onDragStart={(e) => handleDragStart(e, template)}
-                        onDragEnd={handleDragEnd}
-                        className={`
-                          p-3 rounded-md border cursor-grab 
-                          hover:border-red-500 hover:border-2 hover:bg-red-50 hover:shadow-md transition-colors
-                          ${categoryColors[template.category as keyof typeof categoryColors]}
-                          hover:text-black
-                          ${showDescriptions ? '' : 'py-2'}
-                        `}
-                        title={showDescriptions ? "" : template.description} /* Show as tooltip when descriptions are hidden */
-                      >
-                        <div className="font-medium text-sm">{template.label}</div>
-                        {showDescriptions && (
-                          <div className="text-xs mt-1 opacity-90">{template.description}</div>
-                        )}
-                      </div>
-                    ))}
+                  <div className="space-y-4">
+                    {/* Group components by category */}
+                    {['model', 'condition', 'action', 'service', 'data'].map(category => {
+                      // Filter templates by the current category
+                      const categoryTemplates = filteredTemplates.filter(
+                        template => template.category === category
+                      );
+                      
+                      // Skip if there are no components in this category
+                      if (categoryTemplates.length === 0) return null;
+                      
+                      return (
+                        <div key={category} className="space-y-2">
+                          <div className="flex items-center">
+                            <div className={`w-2 h-2 rounded-full mr-2 ${categoryColors[category as keyof typeof categoryColors].split(' ')[0]}`}></div>
+                            <h4 className="text-xs font-semibold uppercase text-muted-foreground">
+                              {category.charAt(0).toUpperCase() + category.slice(1)}s
+                            </h4>
+                          </div>
+                          
+                          {categoryTemplates.map((template) => (
+                            <div 
+                              key={template.id}
+                              draggable
+                              onDragStart={(e) => handleDragStart(e, template)}
+                              onDragEnd={handleDragEnd}
+                              className={`
+                                p-3 rounded-md border cursor-grab 
+                                hover:border-red-500 hover:border-2 hover:bg-red-50 hover:shadow-md transition-colors
+                                ${categoryColors[template.category as keyof typeof categoryColors]}
+                                hover:text-black
+                                ${showDescriptions ? '' : 'py-2'}
+                              `}
+                              title={showDescriptions ? "" : template.description} /* Show as tooltip when descriptions are hidden */
+                            >
+                              <div className="font-medium text-sm">{template.label}</div>
+                              {showDescriptions && (
+                                <div className="text-xs mt-1 opacity-90">{template.description}</div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
