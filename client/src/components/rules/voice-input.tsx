@@ -327,25 +327,40 @@ export default function VoiceInput({ onTextUpdate, currentText }: VoiceInputProp
         
         // Find the textarea in the Natural Script tab and update its value
         setTimeout(() => {
-          const textareas = document.querySelectorAll('textarea');
-          // Look for all textareas in the Natural Script tab
-          for (let i = 0; i < textareas.length; i++) {
-            const textarea = textareas[i];
-            // We'll update all textareas in the component that aren't the description
-            if (textarea.id !== 'description') { 
-              console.log("Updating textarea:", textarea);
-              textarea.value = ruleText;
-              
-              // Trigger multiple events to ensure React components register the change
-              const inputEvent = new Event('input', { bubbles: true });
-              const changeEvent = new Event('change', { bubbles: true });
-              textarea.dispatchEvent(inputEvent);
-              textarea.dispatchEvent(changeEvent);
-              
-              // Also manually set the value property to trigger React's synthetic events
-              const nativeTextAreaValueSetter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
-              if (nativeTextAreaValueSetter) {
-                nativeTextAreaValueSetter.call(textarea, ruleText);
+          // Specifically look for the Natural Script textarea by its identifier
+          const naturalScriptTextarea = document.querySelector('#natural-rule, [data-testid="natural-script-textarea"]');
+          console.log("Found Natural Script textarea:", naturalScriptTextarea);
+          
+          if (naturalScriptTextarea && naturalScriptTextarea instanceof HTMLTextAreaElement) {
+            // First, set the value directly
+            naturalScriptTextarea.value = ruleText;
+            
+            // Trigger multiple events to ensure React components register the change
+            const inputEvent = new Event('input', { bubbles: true });
+            const changeEvent = new Event('change', { bubbles: true });
+            naturalScriptTextarea.dispatchEvent(inputEvent);
+            naturalScriptTextarea.dispatchEvent(changeEvent);
+            
+            // Also use the native setter to ensure React's synthetic events are triggered
+            const nativeTextAreaValueSetter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+            if (nativeTextAreaValueSetter) {
+              nativeTextAreaValueSetter.call(naturalScriptTextarea, ruleText);
+            }
+          } else {
+            console.warn("Could not find Natural Script textarea by ID or data-testid");
+            
+            // Fallback: try to find any textarea in the Natural tab that's not the description
+            const textareas = document.querySelectorAll('textarea');
+            for (let i = 0; i < textareas.length; i++) {
+              const textarea = textareas[i];
+              if (textarea.id !== 'description') {
+                console.log("Fallback: Updating textarea:", textarea);
+                textarea.value = ruleText;
+                
+                const inputEvent = new Event('input', { bubbles: true });
+                const changeEvent = new Event('change', { bubbles: true });
+                textarea.dispatchEvent(inputEvent);
+                textarea.dispatchEvent(changeEvent);
               }
             }
           }

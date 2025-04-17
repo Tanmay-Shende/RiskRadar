@@ -63,14 +63,20 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
     const handleRuleUpdate = (e: CustomEvent) => {
       const { rule, ruleText } = e.detail;
       if (rule) {
+        // Create a properly typed rule object that matches the expected structure
+        const typedRule = {
+          type: rule.type || 'AND',
+          conditions: Array.isArray(rule.conditions) ? rule.conditions : [],
+        };
+        
         setFormState(prev => ({
           ...prev,
-          conditions: rule,
+          conditions: typedRule,
           action: rule.action || prev.action
         }));
         
         // Update the conditions display
-        setConditions(getRuleConditionsAsText(rule));
+        setConditions(getRuleConditionsAsText(typedRule));
       }
     };
     
@@ -316,14 +322,20 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                       
                       if (result) {
                         // Update form state with the converted rule
+                        // Ensure we're using a properly typed rule object
+                        const typedResult = {
+                          type: result.type,
+                          conditions: Array.isArray(result.conditions) ? result.conditions : []
+                        };
+                        
                         setFormState(prev => ({
                           ...prev,
-                          conditions: result,
+                          conditions: typedResult,
                           action: result.action || prev.action
                         }));
                         
                         // Update the conditions display
-                        setConditions(getRuleConditionsAsText(result));
+                        setConditions(getRuleConditionsAsText(typedResult));
                         
                         setConversionSuccess(true);
                         
