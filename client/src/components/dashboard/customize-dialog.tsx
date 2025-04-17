@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { MicIcon, KeyboardIcon, SendIcon, XIcon } from 'lucide-react';
+import { MicIcon, SendIcon, XIcon } from 'lucide-react';
 
 import {
   Dialog,
@@ -12,7 +12,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface CustomizationRequest {
   type: string;
@@ -26,11 +25,11 @@ interface CustomizeDialogProps {
 }
 
 export default function CustomizeDialog({ open, onClose, onCustomize }: CustomizeDialogProps) {
-  const [inputMethod, setInputMethod] = useState<'text' | 'voice'>('text');
   const [customizationText, setCustomizationText] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   
   // For voice recognition
   const startRecording = () => {
@@ -61,7 +60,7 @@ export default function CustomizeDialog({ open, onClose, onCustomize }: Customiz
   const handleSubmit = () => {
     if (customizationText.trim()) {
       onCustomize({
-        type: inputMethod === 'text' ? 'text' : 'voice',
+        type: 'text',
         content: customizationText.trim()
       });
       setCustomizationText('');
@@ -74,6 +73,12 @@ export default function CustomizeDialog({ open, onClose, onCustomize }: Customiz
     const secs = seconds % 60;
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSubmit();
+    }
+  };
   
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -81,109 +86,80 @@ export default function CustomizeDialog({ open, onClose, onCustomize }: Customiz
         <DialogHeader>
           <DialogTitle>Customize Your Dashboard</DialogTitle>
           <DialogDescription>
-            Tell us what you want to see in your dashboard. You can type or speak your preferences.
+            Tell us what you want to see in your dashboard. You can type or use voice input.
           </DialogDescription>
         </DialogHeader>
         
-        <Tabs 
-          defaultValue="text" 
-          value={inputMethod} 
-          onValueChange={(value) => setInputMethod(value as 'text' | 'voice')}
-          className="mt-4"
-        >
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="text" className="flex items-center gap-2">
-              <KeyboardIcon className="h-4 w-4" />
-              <span>Type</span>
-            </TabsTrigger>
-            <TabsTrigger value="voice" className="flex items-center gap-2">
-              <MicIcon className="h-4 w-4" />
-              <span>Speak</span>
-            </TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="text" className="mt-4">
-            <div className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="customization-text">What would you like to see?</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="customization-text"
-                    placeholder="e.g., Show me high-risk transactions from last week"
-                    value={customizationText}
-                    onChange={(e) => setCustomizationText(e.target.value)}
-                    className="flex-1"
-                  />
-                  <Button onClick={handleSubmit} size="icon">
+        <div className="mt-4">
+          <div className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="customization-text">What would you like to see?</Label>
+              <div className="relative">
+                <Input
+                  ref={inputRef}
+                  id="customization-text"
+                  placeholder="e.g., Show me high-risk transactions from last week"
+                  value={customizationText}
+                  onChange={(e) => setCustomizationText(e.target.value)}
+                  className="pr-16" // Add padding for the buttons
+                  onKeyPress={handleKeyPress}
+                />
+                <div className="absolute right-0 top-0 h-full flex items-center pr-2 gap-1">
+                  {isRecording ? (
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      size="icon"
+                      className="h-8 w-8 text-red-500 animate-pulse"
+                      onClick={stopRecording}
+                    >
+                      <XIcon className="h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      size="icon"
+                      className="h-8 w-8 text-gray-500 hover:text-primary-500"
+                      onClick={startRecording}
+                    >
+                      <MicIcon className="h-4 w-4" />
+                    </Button>
+                  )}
+                  <Button 
+                    type="button" 
+                    variant="ghost" 
+                    size="icon"
+                    className="h-8 w-8 text-primary-500"
+                    onClick={handleSubmit}
+                  >
                     <SendIcon className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
-              <div className="text-sm text-muted-foreground">
-                <p>Example requests:</p>
-                <ul className="list-disc pl-5 mt-1">
-                  <li>Show me a dashboard focused on high-risk transactions</li>
-                  <li>I want to see more information about blocked transactions</li>
-                  <li>Focus on fraud attempts from Nigeria</li>
-                </ul>
-              </div>
-            </div>
-          </TabsContent>
-          
-          <TabsContent value="voice" className="mt-4">
-            <div className="grid gap-4">
-              <div className="flex flex-col items-center justify-center gap-4 p-6 border rounded-md">
-                {isRecording ? (
-                  <>
-                    <div className="relative">
-                      <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center">
-                        <MicIcon className="h-10 w-10 text-red-500" />
-                      </div>
-                      <div className="absolute inset-0 bg-red-100 rounded-full animate-ping opacity-75"></div>
-                    </div>
-                    <p className="text-sm font-medium">Recording... {formatTime(recordingTime)}</p>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={stopRecording}
-                      className="flex items-center gap-2"
-                    >
-                      <XIcon className="h-4 w-4" />
-                      <span>Stop Recording</span>
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button 
-                      variant="outline" 
-                      size="lg" 
-                      className="w-20 h-20 rounded-full flex items-center justify-center"
-                      onClick={startRecording}
-                    >
-                      <MicIcon className="h-10 w-10" />
-                    </Button>
-                    <p className="text-sm font-medium">Click to start speaking</p>
-                    {customizationText && (
-                      <div className="w-full mt-4 p-3 bg-gray-50 rounded-md">
-                        <p className="text-sm italic">"{customizationText}"</p>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-              
-              {customizationText && !isRecording && (
-                <Button onClick={handleSubmit} className="w-full">
-                  Apply Customization
-                </Button>
+              {isRecording && (
+                <div className="flex items-center justify-center text-sm text-red-500 font-medium mt-1">
+                  Recording... {formatTime(recordingTime)}
+                </div>
               )}
             </div>
-          </TabsContent>
-        </Tabs>
+            <div className="text-sm text-muted-foreground">
+              <p>Example requests:</p>
+              <ul className="list-disc pl-5 mt-1">
+                <li>Show me a dashboard focused on high-risk transactions</li>
+                <li>I want to see more information about blocked transactions</li>
+                <li>Focus on fraud attempts from Nigeria</li>
+              </ul>
+            </div>
+          </div>
+        </div>
         
         <DialogFooter className="mt-6">
           <Button variant="outline" onClick={onClose}>
             Cancel
+          </Button>
+          <Button onClick={handleSubmit} disabled={!customizationText.trim()}>
+            Apply
           </Button>
         </DialogFooter>
       </DialogContent>
