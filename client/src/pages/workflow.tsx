@@ -238,7 +238,7 @@ const categoryColors = {
   model: 'bg-blue-500 text-white',
   service: 'bg-purple-500 text-white',
   condition: 'bg-amber-500 text-white',
-  action: 'bg-green-500 text-white',
+  action: 'bg-red-700 text-white', // Changed from green to maroon/dark red
   data: 'bg-slate-500 text-white'
 };
 
