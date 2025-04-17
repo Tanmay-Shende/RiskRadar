@@ -788,7 +788,7 @@ export default function WorkflowPage() {
                     <div
                       key={node.id}
                       className={`
-                        absolute w-72 rounded-md workflow-node
+                        absolute w-72 rounded-md workflow-node border
                         ${selectedNode?.id === node.id ? 'ring-2 ring-primary ring-offset-2' : ''}
                         ${connectionSource === node.id ? 'ring-2 ring-blue-500 ring-offset-2 connection-source' : ''}
                         ${connectionSource && connectionSource !== node.id ? 'border-blue-300 border-2 border-dashed connection-target' : 'cursor-pointer'}
@@ -798,7 +798,7 @@ export default function WorkflowPage() {
                       onClick={() => handleNodeClick(node)}
                       onMouseDown={(e) => handleNodeDragStart(e, node)}
                     >
-                      <div className={`px-4 py-2 rounded-t-md font-medium ${categoryColors[node.category as keyof typeof categoryColors]}`}>
+                      <div className={`px-4 py-2 rounded-t-md font-medium transition-colors ${categoryColors[node.category as keyof typeof categoryColors]}`}>
                         {node.label}
                       </div>
                       <div className="p-4">
