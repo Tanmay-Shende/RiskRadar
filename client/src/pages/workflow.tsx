@@ -714,7 +714,7 @@ export default function WorkflowPage() {
                   style={{ background: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'20\' height=\'20\' viewBox=\'0 0 20 20\'%3E%3Cg fill=\'%23ddd\' fill-opacity=\'0.4\'%3E%3Ccircle cx=\'1\' cy=\'1\' r=\'1\'/%3E%3C/g%3E%3C/svg%3E")' }}
                 >
                   {/* Draw connections */}
-                  <svg className="absolute inset-0 pointer-events-none">
+                  <svg className="absolute inset-0 pointer-events-none z-10">
                     {connections.map(connection => {
                       const sourceNode = nodes.find(n => n.id === connection.source);
                       const targetNode = nodes.find(n => n.id === connection.target);
@@ -732,11 +732,18 @@ export default function WorkflowPage() {
                       
                       return (
                         <g key={connection.id}>
+                          {/* Add a shadow/glow effect for the connection */}
+                          <path
+                            d={`M${sourceX},${sourceY} C${sourceX + dx},${sourceY} ${targetX - dx},${targetY} ${targetX},${targetY}`}
+                            stroke="rgba(37, 99, 235, 0.3)"
+                            strokeWidth="8"
+                            fill="none"
+                          />
                           <path
                             className="connection-line"
                             d={`M${sourceX},${sourceY} C${sourceX + dx},${sourceY} ${targetX - dx},${targetY} ${targetX},${targetY}`}
-                            stroke="rgb(59, 130, 246)"
-                            strokeWidth="4"
+                            stroke="rgb(37, 99, 235)"
+                            strokeWidth="5"
                             strokeDasharray="10,5"
                             fill="none"
                             markerEnd="url(#arrow)"
@@ -751,7 +758,8 @@ export default function WorkflowPage() {
                               rx="4"
                               fill="white"
                               stroke="#e2e8f0"
-                              strokeWidth="1"
+                              strokeWidth="1.5"
+                              className="shadow-sm"
                             />
                             <text
                               x={(sourceX + targetX) / 2}
@@ -775,11 +783,11 @@ export default function WorkflowPage() {
                         viewBox="0 0 10 10"
                         refX="5"
                         refY="5"
-                        markerWidth="6"
-                        markerHeight="6"
+                        markerWidth="8"
+                        markerHeight="8"
                         orient="auto"
                       >
-                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000" />
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
                       </marker>
                     </defs>
                   </svg>

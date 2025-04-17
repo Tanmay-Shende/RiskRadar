@@ -33,10 +33,12 @@
 
 .connection-line {
   transition: all 0.2s ease;
+  filter: drop-shadow(0 0 2px rgba(37, 99, 235, 0.5));
 }
 
 .connection-line:hover {
-  stroke-width: 4px;
+  stroke-width: 6px;
+  filter: drop-shadow(0 0 4px rgba(37, 99, 235, 0.7));
 }
 
 /* Editor styles */
