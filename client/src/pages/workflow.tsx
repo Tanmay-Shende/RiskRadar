@@ -99,9 +99,9 @@ const nodeTemplates: WorkflowNode[] = [
   {
     id: 'authentication-risk',
     type: 'model',
-    label: 'Authentication Risk Model',
+    label: 'Authorization Model',
     category: 'model',
-    description: 'Assesses risk based on authentication patterns, device, and behavioral signals',
+    description: 'Evaluates permissions and access control for transactions based on user roles and behavioral signals',
     inputs: ['authentication_data', 'device_data'],
     outputs: ['auth_risk_score', 'anomaly_signals'],
     x: 0,
