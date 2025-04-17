@@ -724,100 +724,118 @@ export default function WorkflowPage() {
                       
                       if (!sourceNode || !targetNode) return null;
                       
-                      // Node dimensions for calculation
+                      // Fixed node dimensions
                       const nodeWidth = 288; // 72rem = 288px
-                      const nodeHeight = 200; // Better approximation based on typical content height
+                      const nodeHeight = 200; // Height based on content
                       
-                      // Source and target node centers
-                      const sourceNodeCenterX = sourceNode.x + nodeWidth/2;
-                      const sourceNodeCenterY = sourceNode.y + nodeHeight/2;
-                      const targetNodeCenterX = targetNode.x + nodeWidth/2;
-                      const targetNodeCenterY = targetNode.y + nodeHeight/2;
+                      // Point coordinates for the four connection ports on each node
+                      const sourcePoints = {
+                        top: { x: sourceNode.x + nodeWidth/2, y: sourceNode.y },
+                        right: { x: sourceNode.x + nodeWidth, y: sourceNode.y + nodeHeight/2 },
+                        bottom: { x: sourceNode.x + nodeWidth/2, y: sourceNode.y + nodeHeight },
+                        left: { x: sourceNode.x, y: sourceNode.y + nodeHeight/2 }
+                      };
                       
-                      // Determine which edges to connect based on relative positions
-                      let sourceX, sourceY, targetX, targetY;
+                      const targetPoints = {
+                        top: { x: targetNode.x + nodeWidth/2, y: targetNode.y },
+                        right: { x: targetNode.x + nodeWidth, y: targetNode.y + nodeHeight/2 },
+                        bottom: { x: targetNode.x + nodeWidth/2, y: targetNode.y + nodeHeight },
+                        left: { x: targetNode.x, y: targetNode.y + nodeHeight/2 }
+                      };
                       
-                      // Get the angle between node centers for accurate edge detection
-                      const angle = Math.atan2(targetNodeCenterY - sourceNodeCenterY, targetNodeCenterX - sourceNodeCenterX);
-                      const angleDeg = angle * 180 / Math.PI;
+                      // Find best connection points by calculating distance between all possible pairs
+                      const connections = [
+                        { source: 'top', target: 'top' },
+                        { source: 'top', target: 'right' },
+                        { source: 'top', target: 'bottom' },
+                        { source: 'top', target: 'left' },
+                        { source: 'right', target: 'top' },
+                        { source: 'right', target: 'right' },
+                        { source: 'right', target: 'bottom' },
+                        { source: 'right', target: 'left' },
+                        { source: 'bottom', target: 'top' },
+                        { source: 'bottom', target: 'right' },
+                        { source: 'bottom', target: 'bottom' },
+                        { source: 'bottom', target: 'left' },
+                        { source: 'left', target: 'top' },
+                        { source: 'left', target: 'right' },
+                        { source: 'left', target: 'bottom' },
+                        { source: 'left', target: 'left' }
+                      ];
                       
-                      // Debug with comment to ensure it's working
-                      // console.log(`Connection angle: ${angleDeg}°`); 
+                      // For each possible connection, calculate which has the shortest direct path
+                      const distanceMap = connections.map(conn => {
+                        const sourcePoint = sourcePoints[conn.source];
+                        const targetPoint = targetPoints[conn.target];
+                        const distance = Math.hypot(
+                          targetPoint.x - sourcePoint.x,
+                          targetPoint.y - sourcePoint.y
+                        );
+                        return {
+                          ...conn,
+                          sourcePoint,
+                          targetPoint,
+                          distance
+                        };
+                      });
                       
-                      // Determine source connection point (which edge of source node)
-                      if (angleDeg >= -45 && angleDeg < 45) {
-                        // Connect from right edge of source - align with the connection point
-                        sourceX = sourceNode.x + nodeWidth + 1; // Adjust to exact edge
-                        sourceY = sourceNode.y + nodeHeight/2; // Middle of the node
-                      } else if (angleDeg >= 45 && angleDeg < 135) {
-                        // Connect from bottom edge of source
-                        sourceX = sourceNode.x + nodeWidth/2; // Center horizontally
-                        sourceY = sourceNode.y + nodeHeight + 1; // Adjust to exact edge
-                      } else if (angleDeg >= -135 && angleDeg < -45) {
-                        // Connect from top edge of source
-                        sourceX = sourceNode.x + nodeWidth/2; // Center horizontally
-                        sourceY = sourceNode.y - 1; // Align with top port
-                      } else {
-                        // Connect from left edge of source
-                        sourceX = sourceNode.x - 1; // Align with left port
-                        sourceY = sourceNode.y + nodeHeight/2; // Middle of the node
-                      }
+                      // Sort by distance to find the shortest path
+                      distanceMap.sort((a, b) => a.distance - b.distance);
                       
-                      // Determine target connection point (which edge of target node)
-                      if (angleDeg >= -45 && angleDeg < 45) {
-                        // Connect to left edge of target
-                        targetX = targetNode.x - 1; // Align with left port
-                        targetY = targetNode.y + nodeHeight/2; // Middle of node
-                      } else if (angleDeg >= 45 && angleDeg < 135) {
-                        // Connect to top edge of target
-                        targetX = targetNode.x + nodeWidth/2; // Center horizontally
-                        targetY = targetNode.y - 1; // Align with top port
-                      } else if (angleDeg >= -135 && angleDeg < -45) {
-                        // Connect to bottom edge of target
-                        targetX = targetNode.x + nodeWidth/2; // Center horizontally
-                        targetY = targetNode.y + nodeHeight + 1; // Align with bottom port
-                      } else {
-                        // Connect to right edge of target
-                        targetX = targetNode.x + nodeWidth + 1; // Align with right port
-                        targetY = targetNode.y + nodeHeight/2; // Middle of node
-                      }
+                      // Get the best connection (shortest path between node edges)
+                      const bestConnection = distanceMap[0];
                       
-                      // Control points for a natural curve
-                      const distance = Math.hypot(targetX - sourceX, targetY - sourceY);
-                      const midX = (sourceX + targetX) / 2;
-                      const midY = (sourceY + targetY) / 2;
+                      // Use the connection points
+                      const sourceX = bestConnection.sourcePoint.x;
+                      const sourceY = bestConnection.sourcePoint.y;
+                      const targetX = bestConnection.targetPoint.x;
+                      const targetY = bestConnection.targetPoint.y;
                       
-                      // Determine curve control points for more natural looking flow
-                      const controlDistance = Math.min(150, distance * 0.5);
+                      // Calculate control points for a nice curve
+                      const distance = bestConnection.distance;
+                      const controlDistance = Math.min(120, distance * 0.4);
+                      
+                      // Set control points based on which edges we're connecting
                       let controlPoint1X, controlPoint1Y, controlPoint2X, controlPoint2Y;
                       
-                      // Calculate control points based on source/target edge positions
-                      if (sourceX <= sourceNode.x) { // if source is on left edge
-                        controlPoint1X = sourceX - controlDistance;
-                        controlPoint1Y = sourceY;
-                      } else if (sourceX >= sourceNode.x + nodeWidth) { // if source is on right edge
-                        controlPoint1X = sourceX + controlDistance;
-                        controlPoint1Y = sourceY;
-                      } else if (sourceY <= sourceNode.y) { // if source is on top edge
-                        controlPoint1X = sourceX;
-                        controlPoint1Y = sourceY - controlDistance;
-                      } else { // source is on bottom edge
-                        controlPoint1X = sourceX;
-                        controlPoint1Y = sourceY + controlDistance;
+                      // Source control point
+                      switch (bestConnection.source) {
+                        case 'top':
+                          controlPoint1X = sourceX;
+                          controlPoint1Y = sourceY - controlDistance;
+                          break;
+                        case 'right':
+                          controlPoint1X = sourceX + controlDistance;
+                          controlPoint1Y = sourceY;
+                          break;
+                        case 'bottom':
+                          controlPoint1X = sourceX;
+                          controlPoint1Y = sourceY + controlDistance;
+                          break;
+                        case 'left':
+                          controlPoint1X = sourceX - controlDistance;
+                          controlPoint1Y = sourceY;
+                          break;
                       }
                       
-                      if (targetX <= targetNode.x) { // if target is on left edge
-                        controlPoint2X = targetX - controlDistance;
-                        controlPoint2Y = targetY;
-                      } else if (targetX >= targetNode.x + nodeWidth) { // if target is on right edge
-                        controlPoint2X = targetX + controlDistance;
-                        controlPoint2Y = targetY;
-                      } else if (targetY <= targetNode.y) { // if target is on top edge
-                        controlPoint2X = targetX;
-                        controlPoint2Y = targetY - controlDistance;
-                      } else { // target is on bottom edge
-                        controlPoint2X = targetX;
-                        controlPoint2Y = targetY + controlDistance;
+                      // Target control point
+                      switch (bestConnection.target) {
+                        case 'top':
+                          controlPoint2X = targetX;
+                          controlPoint2Y = targetY - controlDistance;
+                          break;
+                        case 'right':
+                          controlPoint2X = targetX + controlDistance;
+                          controlPoint2Y = targetY;
+                          break;
+                        case 'bottom':
+                          controlPoint2X = targetX;
+                          controlPoint2Y = targetY + controlDistance;
+                          break;
+                        case 'left':
+                          controlPoint2X = targetX - controlDistance;
+                          controlPoint2Y = targetY;
+                          break;
                       }
                       
                       // Path for curved line using cubic bezier for natural flow
