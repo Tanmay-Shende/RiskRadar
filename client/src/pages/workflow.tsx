@@ -724,67 +724,160 @@ export default function WorkflowPage() {
                       
                       if (!sourceNode || !targetNode) return null;
                       
-                      // Calculate source and target points
-                      const sourceX = sourceNode.x + 288; // Adjusted for the actual width of the nodes (w-72 = 288px)
-                      const sourceY = sourceNode.y + 80; // Adjusted for a better middle position
-                      const targetX = targetNode.x;
-                      const targetY = targetNode.y + 80;
+                      // Node dimensions for calculation
+                      const nodeWidth = 288; // 72rem = 288px
+                      const nodeHeight = 160; // Approximation
                       
-                      // Control points for the curve
-                      const dx = Math.abs(targetX - sourceX) * 0.5;
+                      // Source and target node centers
+                      const sourceNodeCenterX = sourceNode.x + nodeWidth/2;
+                      const sourceNodeCenterY = sourceNode.y + nodeHeight/2;
+                      const targetNodeCenterX = targetNode.x + nodeWidth/2;
+                      const targetNodeCenterY = targetNode.y + nodeHeight/2;
                       
-                      // Create a simple straight line instead of a curve for testing
-                      const pathData = `M${sourceX},${sourceY} L${targetX},${targetY}`;
+                      // Determine which edges to connect based on relative positions
+                      let sourceX, sourceY, targetX, targetY;
+                      
+                      // Calculate angle between nodes to determine the best connecting points
+                      const angle = Math.atan2(targetNodeCenterY - sourceNodeCenterY, targetNodeCenterX - sourceNodeCenterX);
+                      const angleDeg = angle * 180 / Math.PI;
+                      
+                      // Determine source connection point (which edge of source node)
+                      if (angleDeg >= -45 && angleDeg < 45) {
+                        // Connect from right edge of source
+                        sourceX = sourceNode.x + nodeWidth;
+                        sourceY = sourceNode.y + nodeHeight/2;
+                      } else if (angleDeg >= 45 && angleDeg < 135) {
+                        // Connect from bottom edge of source
+                        sourceX = sourceNode.x + nodeWidth/2;
+                        sourceY = sourceNode.y + nodeHeight;
+                      } else if (angleDeg >= -135 && angleDeg < -45) {
+                        // Connect from top edge of source
+                        sourceX = sourceNode.x + nodeWidth/2;
+                        sourceY = sourceNode.y;
+                      } else {
+                        // Connect from left edge of source
+                        sourceX = sourceNode.x;
+                        sourceY = sourceNode.y + nodeHeight/2;
+                      }
+                      
+                      // Determine target connection point (which edge of target node)
+                      if (angleDeg >= -45 && angleDeg < 45) {
+                        // Connect to left edge of target
+                        targetX = targetNode.x;
+                        targetY = targetNode.y + nodeHeight/2;
+                      } else if (angleDeg >= 45 && angleDeg < 135) {
+                        // Connect to top edge of target
+                        targetX = targetNode.x + nodeWidth/2;
+                        targetY = targetNode.y;
+                      } else if (angleDeg >= -135 && angleDeg < -45) {
+                        // Connect to bottom edge of target
+                        targetX = targetNode.x + nodeWidth/2;
+                        targetY = targetNode.y + nodeHeight;
+                      } else {
+                        // Connect to right edge of target
+                        targetX = targetNode.x + nodeWidth;
+                        targetY = targetNode.y + nodeHeight/2;
+                      }
+                      
+                      // Control points for a natural curve
+                      const distance = Math.hypot(targetX - sourceX, targetY - sourceY);
+                      const midX = (sourceX + targetX) / 2;
+                      const midY = (sourceY + targetY) / 2;
+                      
+                      // Determine curve control points for more natural looking flow
+                      const controlDistance = Math.min(150, distance * 0.5);
+                      let controlPoint1X, controlPoint1Y, controlPoint2X, controlPoint2Y;
+                      
+                      // Calculate control points based on source/target edge positions
+                      if (sourceX === sourceNode.x) { // if source is on left edge
+                        controlPoint1X = sourceX - controlDistance;
+                        controlPoint1Y = sourceY;
+                      } else if (sourceX === sourceNode.x + nodeWidth) { // if source is on right edge
+                        controlPoint1X = sourceX + controlDistance;
+                        controlPoint1Y = sourceY;
+                      } else if (sourceY === sourceNode.y) { // if source is on top edge
+                        controlPoint1X = sourceX;
+                        controlPoint1Y = sourceY - controlDistance;
+                      } else { // source is on bottom edge
+                        controlPoint1X = sourceX;
+                        controlPoint1Y = sourceY + controlDistance;
+                      }
+                      
+                      if (targetX === targetNode.x) { // if target is on left edge
+                        controlPoint2X = targetX - controlDistance;
+                        controlPoint2Y = targetY;
+                      } else if (targetX === targetNode.x + nodeWidth) { // if target is on right edge
+                        controlPoint2X = targetX + controlDistance;
+                        controlPoint2Y = targetY;
+                      } else if (targetY === targetNode.y) { // if target is on top edge
+                        controlPoint2X = targetX;
+                        controlPoint2Y = targetY - controlDistance;
+                      } else { // target is on bottom edge
+                        controlPoint2X = targetX;
+                        controlPoint2Y = targetY + controlDistance;
+                      }
+                      
+                      // Path for curved line using cubic bezier for natural flow
+                      const pathData = `
+                        M ${sourceX} ${sourceY}
+                        C ${controlPoint1X} ${controlPoint1Y}, ${controlPoint2X} ${controlPoint2Y}, ${targetX} ${targetY}
+                      `;
+                      
+                      // Calculate the angle for the arrow at target point based on the curve's tangent
+                      const tangentX = targetX - controlPoint2X;
+                      const tangentY = targetY - controlPoint2Y;
+                      const arrowAngle = Math.atan2(tangentY, tangentX) * 180 / Math.PI;
                       
                       return (
                         <g key={connection.id}>
-                          {/* Thick black outline for high visibility */}
-                          <line 
-                            x1={sourceX} 
-                            y1={sourceY} 
-                            x2={targetX} 
-                            y2={targetY}
+                          {/* Black shadow for the curved path */}
+                          <path
+                            d={pathData}
                             stroke="black"
                             strokeWidth="10"
+                            fill="none"
                             strokeLinecap="round"
                           />
-                          {/* Blue connection line */}
-                          <line 
-                            x1={sourceX} 
-                            y1={sourceY} 
-                            x2={targetX} 
-                            y2={targetY}
+                          {/* Blue dashed curve */}
+                          <path
+                            d={pathData}
                             stroke="rgb(37, 99, 235)"
                             strokeWidth="6"
-                            strokeLinecap="round"
                             strokeDasharray="15,8"
+                            fill="none"
+                            strokeLinecap="round"
                             className="connection-line"
                           />
                           {/* Arrow at the end */}
                           <polygon 
-                            points={`${targetX},${targetY} ${targetX-10},${targetY-6} ${targetX-10},${targetY+6}`}
+                            points={`${targetX},${targetY} ${targetX-14},${targetY-8} ${targetX-10},${targetY} ${targetX-14},${targetY+8}`}
                             fill="black" 
-                            transform={`rotate(${Math.atan2(targetY - sourceY, targetX - sourceX) * 180 / Math.PI}, ${targetX}, ${targetY})`}
+                            transform={`rotate(${arrowAngle}, ${targetX}, ${targetY})`}
+                            filter="drop-shadow(0 0 1px rgba(0,0,0,0.5))"
                           />
+                          
                           {/* Label for the connection */}
                           <g>
+                            {/* Calculate optimal position along the cubic bezier curve */}
                             <rect 
-                              x={(sourceX + targetX) / 2 - ((connection.label || 'Connection').length * 3.5)}
-                              y={(sourceY + targetY) / 2 - 20}
+                              x={(controlPoint1X + controlPoint2X) / 2 - ((connection.label || 'Connection').length * 3.5)}
+                              y={(controlPoint1Y + controlPoint2Y) / 2 - 15}
                               width={(connection.label || 'Connection').length * 7}
-                              height="18"
+                              height="20"
                               rx="4"
                               fill="white"
-                              stroke="black"
-                              strokeWidth="2"
+                              stroke="#1e40af"
+                              strokeWidth="1"
+                              filter="drop-shadow(0px 1px 2px rgba(0,0,0,0.15))"
                             />
                             <text
-                              x={(sourceX + targetX) / 2}
-                              y={(sourceY + targetY) / 2 - 8}
+                              x={(controlPoint1X + controlPoint2X) / 2}
+                              y={(controlPoint1Y + controlPoint2Y) / 2}
                               textAnchor="middle"
-                              fill="black"
+                              dominantBaseline="middle"
+                              fill="#1e40af"
                               fontSize="11"
-                              fontWeight="500"
+                              fontWeight="600"
                             >
                               {connection.label || 'Connection'}
                             </text>
