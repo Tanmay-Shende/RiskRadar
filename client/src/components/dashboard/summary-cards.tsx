@@ -16,6 +16,7 @@ interface SummaryCardProps {
   color?: string;
   chartData?: { value: number }[];
   icon?: React.ReactNode;
+  timePeriod?: 'day' | 'week' | 'month';
 }
 
 export const SummaryCard = ({
@@ -26,7 +27,8 @@ export const SummaryCard = ({
   trendDirection = 'up',
   color = 'bg-primary-600',
   chartData,
-  icon
+  icon,
+  timePeriod = 'day'
 }: SummaryCardProps) => {
   const renderTrend = () => {
     if (trend === undefined) return null;
@@ -45,10 +47,20 @@ export const SummaryCard = ({
       return isPositive ? 'text-red-600' : 'text-green-600';
     })();
     
+    // Get comparison period based on time period
+    const comparisonPeriod = (() => {
+      switch (timePeriod) {
+        case 'day': return 'yesterday';
+        case 'week': return 'last week';
+        case 'month': return 'last month';
+        default: return 'yesterday';
+      }
+    })();
+    
     return (
       <p className={`text-sm flex items-center ${trendClass}`}>
         <TrendIcon className="mr-1 h-3 w-3" />
-        {trend}% from yesterday
+        {trend}% from {comparisonPeriod}
       </p>
     );
   };
@@ -58,7 +70,9 @@ export const SummaryCard = ({
       <CardContent className="p-5">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-medium text-gray-500">{title}</h3>
-          <span className="text-xs font-medium text-gray-500">Today</span>
+          <span className="text-xs font-medium text-gray-500">
+            {timePeriod === 'day' ? 'Today' : timePeriod === 'week' ? 'This Week' : 'This Month'}
+          </span>
         </div>
         
         {icon ? (
@@ -126,9 +140,10 @@ interface SummaryCardsProps {
     };
   };
   loading?: boolean;
+  timePeriod: 'day' | 'week' | 'month';
 }
 
-export default function SummaryCards({ data, loading = false }: SummaryCardsProps) {
+export default function SummaryCards({ data, loading = false, timePeriod = 'day' }: SummaryCardsProps) {
   // Sample chart data
   const fraudChartData = [
     { value: 12 },
@@ -192,6 +207,7 @@ export default function SummaryCards({ data, loading = false }: SummaryCardsProp
             : 'from-green-500 to-blue-500'
         }`}
         icon={data.riskScore.score.toString()}
+        timePeriod={timePeriod}
       />
       
       <SummaryCard
@@ -201,6 +217,7 @@ export default function SummaryCards({ data, loading = false }: SummaryCardsProp
         trendDirection="up"
         color="bg-red-500"
         chartData={fraudChartData}
+        timePeriod={timePeriod}
       />
       
       <SummaryCard
@@ -210,6 +227,7 @@ export default function SummaryCards({ data, loading = false }: SummaryCardsProp
         trendDirection="down"
         color="bg-amber-500"
         chartData={blockedChartData}
+        timePeriod={timePeriod}
       />
       
       <SummaryCard
@@ -219,6 +237,7 @@ export default function SummaryCards({ data, loading = false }: SummaryCardsProp
         trendDirection="up"
         color="bg-primary-600"
         chartData={volumeChartData}
+        timePeriod={timePeriod}
       />
     </div>
   );

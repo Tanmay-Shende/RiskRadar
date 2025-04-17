@@ -239,7 +239,7 @@ export default function Dashboard() {
       </div>
 
       {/* Risk summary cards */}
-      <SummaryCards data={summaryData} loading={isLoading} />
+      <SummaryCards data={summaryData} loading={isLoading} timePeriod={timePeriod} />
 
       {/* Risk visualization charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
