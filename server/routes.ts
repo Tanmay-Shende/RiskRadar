@@ -11,6 +11,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/dashboard/summary", async (req, res) => {
     try {
       const timePeriod = req.query.timePeriod as string || 'day';
+      console.log(`Dashboard summary requested with time period: ${timePeriod}`);
       const flaggedTransactions = await storage.getFlaggedTransactions(10);
       const riskRules = await storage.getRiskRules();
       const alerts = await storage.getAlerts(5);
@@ -92,6 +93,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get the appropriate metrics for the requested time period
       const selectedPeriod = summaryData[timePeriod as keyof typeof summaryData] || summaryData.day;
+      console.log(`Selected time period data: ${JSON.stringify(selectedPeriod.riskScore)}`);
+      console.log(`Selected time period: ${timePeriod}`);
+      
       
       return res.json({
         ...selectedPeriod,
