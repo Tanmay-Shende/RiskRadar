@@ -693,6 +693,7 @@ export default function WorkflowPage() {
                           p-3 rounded-md border cursor-grab 
                           hover:border-red-500 hover:border-2 hover:bg-red-50 hover:shadow-md transition-colors
                           ${categoryColors[template.category as keyof typeof categoryColors]}
+                          hover:text-black
                         `}
                       >
                         <div className="font-medium text-sm">{template.label}</div>
