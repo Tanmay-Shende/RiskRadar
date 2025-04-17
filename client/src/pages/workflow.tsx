@@ -716,8 +716,17 @@ export default function WorkflowPage() {
                     position: 'relative'
                   }}
                 >
-                  {/* Draw connections */}
-                  <svg className="absolute inset-0 pointer-events-none z-50 overflow-visible" style={{ pointerEvents: 'none' }}>
+                  {/* 
+                    Simple direct line connections - we'll set this as a low z-index to ensure
+                    it renders behind the nodes.
+                  */}
+                  <svg className="absolute inset-0 pointer-events-none overflow-visible" 
+                       style={{ 
+                         pointerEvents: 'none',
+                         zIndex: 5,
+                         width: '100%',
+                         height: '100%'
+                       }}>
                     {connections.map(connection => {
                       const sourceNode = nodes.find(n => n.id === connection.source);
                       const targetNode = nodes.find(n => n.id === connection.target);
@@ -765,8 +774,8 @@ export default function WorkflowPage() {
                       
                       // For each possible connection, calculate which has the shortest direct path
                       const distanceMap = connections.map(conn => {
-                        const sourcePoint = sourcePoints[conn.source];
-                        const targetPoint = targetPoints[conn.target];
+                        const sourcePoint = sourcePoints[conn.source as keyof typeof sourcePoints];
+                        const targetPoint = targetPoints[conn.target as keyof typeof targetPoints];
                         const distance = Math.hypot(
                           targetPoint.x - sourcePoint.x,
                           targetPoint.y - sourcePoint.y
