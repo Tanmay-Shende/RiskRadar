@@ -869,22 +869,21 @@ export default function WorkflowPage() {
                             fill="none"
                             strokeLinecap="round"
                           />
-                          {/* Blue dashed curve - thinner now */}
+                          {/* Solid blue line - no dashes */}
                           <path
                             d={pathData}
                             stroke="rgb(37, 99, 235)"
                             strokeWidth="4"
-                            strokeDasharray="10,6"
                             fill="none"
                             strokeLinecap="round"
                             className="connection-line"
                           />
-                          {/* Enlarged arrow at the end for better visibility */}
+                          {/* Enlarged arrow with bright color for better visibility */}
                           <polygon 
                             points={`${targetX},${targetY} ${targetX-18},${targetY-10} ${targetX-12},${targetY} ${targetX-18},${targetY+10}`}
-                            fill="black" 
+                            fill="#FF5500" 
                             transform={`rotate(${arrowAngle}, ${targetX}, ${targetY})`}
-                            filter="drop-shadow(0 0 2px rgba(0,0,0,0.6))"
+                            filter="drop-shadow(0 0 3px rgba(0,0,0,0.7))"
                             className="connection-arrow"
                           />
                           
