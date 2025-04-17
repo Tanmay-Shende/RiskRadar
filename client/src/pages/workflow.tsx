@@ -421,6 +421,23 @@ export default function WorkflowPage() {
     e.preventDefault();
   };
   
+  // Handle deleting a connection
+  const handleDeleteConnection = (connectionId: string) => {
+    setConnections(connections.filter(conn => conn.id !== connectionId));
+    toast({
+      title: 'Connection Deleted',
+      description: 'Connection has been removed',
+    });
+  };
+  
+  // Handle deleting all connections for a node
+  const handleDeleteNodeConnections = (nodeId: string) => {
+    // Filter out any connections where this node is either source or target
+    setConnections(connections.filter(conn => 
+      conn.source !== nodeId && conn.target !== nodeId
+    ));
+  };
+  
   // Handle node selection and connections
   const handleNodeClick = (node: WorkflowNode) => {
     // If we're in the process of creating a connection
@@ -433,7 +450,7 @@ export default function WorkflowPage() {
           source: connectionSource,
           target: node.id,
           label: 'Connection',
-          type: 'dashed' // Set connection type to dashed
+          type: 'solid' // Updated to solid type
         };
         
         setConnections([...connections, newConnection]);
@@ -442,6 +459,13 @@ export default function WorkflowPage() {
         toast({
           title: 'Connection Created',
           description: 'Connection established between components',
+        });
+      } else {
+        // Clicking the source node again cancels the connection
+        setConnectionSource(null);
+        toast({
+          title: 'Connection Cancelled',
+          description: 'Connection creation has been cancelled',
         });
       }
     } else {
@@ -887,13 +911,13 @@ export default function WorkflowPage() {
                             className="connection-arrow"
                           />
                           
-                          {/* Label for the connection */}
-                          <g>
+                          {/* Label for the connection with delete button */}
+                          <g style={{ pointerEvents: 'all' }}>
                             {/* Calculate optimal position along the cubic bezier curve with null safety */}
                             <rect 
-                              x={((controlPoint1X ?? sourceX) + (controlPoint2X ?? targetX)) / 2 - ((connection.label || 'Connection').length * 3.5)}
+                              x={((controlPoint1X ?? sourceX) + (controlPoint2X ?? targetX)) / 2 - ((connection.label || 'Connection').length * 3.5) - 10}
                               y={((controlPoint1Y ?? sourceY) + (controlPoint2Y ?? targetY)) / 2 - 15}
-                              width={(connection.label || 'Connection').length * 7}
+                              width={(connection.label || 'Connection').length * 7 + 20}
                               height="20"
                               rx="4"
                               fill="white"
@@ -912,6 +936,28 @@ export default function WorkflowPage() {
                             >
                               {connection.label || 'Connection'}
                             </text>
+                            
+                            {/* Delete button */}
+                            <g 
+                              transform={`translate(${((controlPoint1X ?? sourceX) + (controlPoint2X ?? targetX)) / 2 + ((connection.label || 'Connection').length * 3.5) - 5}, ${((controlPoint1Y ?? sourceY) + (controlPoint2Y ?? targetY)) / 2 - 0.5})`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteConnection(connection.id);
+                              }}
+                              style={{ cursor: 'pointer' }}
+                              className="connection-delete-btn"
+                            >
+                              <circle r="7" fill="#ff5500" />
+                              <text 
+                                x="0" 
+                                y="0" 
+                                textAnchor="middle" 
+                                dominantBaseline="middle" 
+                                fill="white"
+                                fontSize="10"
+                                fontWeight="bold"
+                              >×</text>
+                            </g>
                           </g>
                         </g>
                       );
