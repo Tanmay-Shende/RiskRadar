@@ -349,6 +349,12 @@ export default function WorkflowPage() {
     });
   };
   
+  // This function is called when clicking "Create Workflow" from the main menu
+  const handleCreateWorkflowButton = () => {
+    // Instead of showing a dialog with options, go directly to the workflow list
+    setActiveTab('list');
+  };
+  
   // Handle loading a workflow
   const handleLoadWorkflow = (workflow: Workflow) => {
     setCurrentWorkflow(workflow);
@@ -1312,7 +1318,7 @@ export default function WorkflowPage() {
                 <CardContent className="space-y-4">
                   <Button 
                     className="w-full" 
-                    onClick={handleCreateWorkflow}
+                    onClick={handleCreateWorkflowButton}
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Create New Workflow
