@@ -36,6 +36,11 @@ import {
   Calendar as CalendarIcon,
   CreditCard,
   ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
+  MapPin,
+  Truck,
+  Globe,
 } from 'lucide-react';
 import { timeAgo } from '@/lib/utils';
 
@@ -49,6 +54,9 @@ interface RelatedTransaction {
   riskScore: number;
   merchant?: string;
   location?: string;
+  ipAddress?: string;
+  billingAddress?: string;
+  shippingAddress?: string;
 }
 
 interface AIInsight {
@@ -70,6 +78,9 @@ interface Case {
   relatedTransactions: string[];
   transactions?: RelatedTransaction[];
   insights?: AIInsight[];
+  ipAddress?: string;
+  billingAddress?: string;
+  shippingAddress?: string;
 }
 
 export default function Cases() {
@@ -96,7 +107,10 @@ export default function Cases() {
         status: 'rejected',
         riskScore: 87,
         merchant: 'Electronics Store XYZ',
-        location: 'Lagos, Nigeria'
+        location: 'Lagos, Nigeria',
+        ipAddress: '197.210.53.124',
+        billingAddress: '123 Main St, Apt 4B, New York, NY 10001, USA',
+        shippingAddress: '123 Main St, Apt 4B, New York, NY 10001, USA'
       },
       {
         id: 'TX8429735',
@@ -107,7 +121,10 @@ export default function Cases() {
         status: 'rejected',
         riskScore: 92,
         merchant: 'Digital Gadgets Ltd',
-        location: 'Lagos, Nigeria'
+        location: 'Lagos, Nigeria',
+        ipAddress: '197.210.53.124',
+        billingAddress: '123 Main St, Apt 4B, New York, NY 10001, USA',
+        shippingAddress: '456 Market St, Suite 201, Miami, FL 33132, USA'
       }
     ],
     'CASE-2023-1238': [
@@ -120,7 +137,10 @@ export default function Cases() {
         status: 'completed',
         riskScore: 35,
         merchant: 'Coffee Shop Inc',
-        location: 'New York, USA'
+        location: 'New York, USA',
+        ipAddress: '172.58.222.18',
+        billingAddress: '789 Broadway, Apt 5C, New York, NY 10003, USA',
+        shippingAddress: '789 Broadway, Apt 5C, New York, NY 10003, USA'
       },
       {
         id: 'TX8428505',
@@ -131,7 +151,10 @@ export default function Cases() {
         status: 'completed',
         riskScore: 38,
         merchant: 'News Subscription',
-        location: 'New York, USA'
+        location: 'New York, USA',
+        ipAddress: '172.58.222.18',
+        billingAddress: '789 Broadway, Apt 5C, New York, NY 10003, USA',
+        shippingAddress: '789 Broadway, Apt 5C, New York, NY 10003, USA'
       },
       {
         id: 'TX8428510',
@@ -142,7 +165,10 @@ export default function Cases() {
         status: 'completed',
         riskScore: 42,
         merchant: 'Online Games Store',
-        location: 'New York, USA'
+        location: 'New York, USA',
+        ipAddress: '172.58.222.18',
+        billingAddress: '789 Broadway, Apt 5C, New York, NY 10003, USA',
+        shippingAddress: '789 Broadway, Apt 5C, New York, NY 10003, USA'
       },
       {
         id: 'TX8428520',
@@ -153,7 +179,10 @@ export default function Cases() {
         status: 'blocked',
         riskScore: 94,
         merchant: 'Luxury Watches Online',
-        location: 'New York, USA'
+        location: 'New York, USA',
+        ipAddress: '172.58.222.18',
+        billingAddress: '789 Broadway, Apt 5C, New York, NY 10003, USA',
+        shippingAddress: '42 Park Ave, Apt 11D, New York, NY 10016, USA'
       }
     ]
   };
@@ -213,7 +242,10 @@ export default function Cases() {
       assignee: 'Sarah Johnson',
       createdAt: '2023-11-29T10:30:00Z',
       updatedAt: '2023-11-29T14:15:00Z',
-      relatedTransactions: ['TX8429731', 'TX8429735']
+      relatedTransactions: ['TX8429731', 'TX8429735'],
+      ipAddress: '197.210.53.124',
+      billingAddress: '123 Main St, Apt 4B, New York, NY 10001, USA',
+      shippingAddress: '123 Main St, Apt 4B, New York, NY 10001, USA'
     },
     {
       id: 'CASE-2023-1235',
@@ -257,7 +289,10 @@ export default function Cases() {
       assignee: 'James Wilson',
       createdAt: '2023-11-25T11:20:00Z',
       updatedAt: '2023-11-29T16:10:00Z',
-      relatedTransactions: ['TX8428501', 'TX8428505', 'TX8428510', 'TX8428520']
+      relatedTransactions: ['TX8428501', 'TX8428505', 'TX8428510', 'TX8428520'],
+      ipAddress: '172.58.222.18',
+      billingAddress: '789 Broadway, Apt 5C, New York, NY 10003, USA',
+      shippingAddress: '42 Park Ave, Apt 11D, New York, NY 10016, USA'
     },
     {
       id: 'CASE-2023-1239',
@@ -767,6 +802,21 @@ export default function Cases() {
                           
                           <dt className="col-span-1 text-gray-500">Related Txs:</dt>
                           <dd className="col-span-2 font-medium">{selectedCase.relatedTransactions.length}</dd>
+                          
+                          <dt className="col-span-1 text-gray-500">IP Address:</dt>
+                          <dd className="col-span-2 font-medium">
+                            {selectedCase.ipAddress || (selectedCase.transactions && selectedCase.transactions[0]?.ipAddress) || "192.168.1.1"}
+                          </dd>
+                          
+                          <dt className="col-span-1 text-gray-500">Billing Address:</dt>
+                          <dd className="col-span-2 font-medium">
+                            {selectedCase.billingAddress || "123 Main St, Apt 4B, New York, NY 10001, USA"}
+                          </dd>
+                          
+                          <dt className="col-span-1 text-gray-500">Shipping Address:</dt>
+                          <dd className="col-span-2 font-medium">
+                            {selectedCase.shippingAddress || "123 Main St, Apt 4B, New York, NY 10001, USA"}
+                          </dd>
                         </dl>
                       </CardContent>
                     </Card>
@@ -824,6 +874,8 @@ export default function Cases() {
                               <TableHead>Amount</TableHead>
                               <TableHead>Status</TableHead>
                               <TableHead>Risk Score</TableHead>
+                              <TableHead>IP Address</TableHead>
+                              <TableHead>Location</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -860,6 +912,13 @@ export default function Cases() {
                                     {tx.riskScore}
                                   </span>
                                 </TableCell>
+                                <TableCell>
+                                  <div className="flex items-center">
+                                    <Globe className="h-3.5 w-3.5 mr-1 text-gray-500" />
+                                    <span>{tx.ipAddress || '—'}</span>
+                                  </div>
+                                </TableCell>
+                                <TableCell>{tx.location || '—'}</TableCell>
                               </TableRow>
                             ))}
                           </TableBody>
