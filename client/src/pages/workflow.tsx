@@ -349,12 +349,6 @@ export default function WorkflowPage() {
     });
   };
   
-  // This function is called when clicking "Create Workflow" from the main menu
-  const handleCreateWorkflowButton = () => {
-    // Instead of showing a dialog with options, go directly to the workflow list
-    setActiveTab('list');
-  };
-  
   // Handle loading a workflow
   const handleLoadWorkflow = (workflow: Workflow) => {
     setCurrentWorkflow(workflow);
@@ -1318,7 +1312,7 @@ export default function WorkflowPage() {
                 <CardContent className="space-y-4">
                   <Button 
                     className="w-full" 
-                    onClick={handleCreateWorkflowButton}
+                    onClick={handleCreateWorkflow}
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Create New Workflow
@@ -1339,7 +1333,7 @@ export default function WorkflowPage() {
         
         <TabsContent value="list" className="flex-1 p-6 overflow-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Card className="bg-primary/5 border-dashed cursor-pointer hover:border-primary/50 transition-colors" onClick={handleCreateWorkflowButton}>
+            <Card className="bg-primary/5 border-dashed cursor-pointer hover:border-primary/50 transition-colors" onClick={handleCreateWorkflow}>
               <CardContent className="flex flex-col items-center justify-center h-[220px]">
                 <div className="rounded-full bg-primary/10 p-3">
                   <Plus className="h-6 w-6 text-primary" />
