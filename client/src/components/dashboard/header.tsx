@@ -113,16 +113,19 @@ export default function Header({ toggleSidebar, onLogout, appMode = 'test' }: He
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center focus:outline-none">
                   <Avatar className="h-8 w-8 cursor-pointer">
-                    <AvatarImage src="/avatar-placeholder.jpg" alt="User" />
-                    <AvatarFallback>AD</AvatarFallback>
+                    <AvatarImage 
+                      src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=facearea&facepad=2&w=300&h=300&q=80" 
+                      alt="Sarah Johnson" 
+                    />
+                    <AvatarFallback>SJ</AvatarFallback>
                   </Avatar>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>
                   <div className="flex flex-col">
-                    <span>Admin User</span>
-                    <span className="text-xs text-muted-foreground">admin@example.com</span>
+                    <span>Sarah Johnson</span>
+                    <span className="text-xs text-muted-foreground">sarah.johnson@example.com</span>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
