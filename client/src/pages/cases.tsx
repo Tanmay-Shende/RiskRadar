@@ -80,6 +80,10 @@ export default function Cases() {
   const [newCaseOpen, setNewCaseOpen] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
   
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  
   // Sample transaction data
   const sampleTransactions: Record<string, RelatedTransaction[]> = {
     'CASE-2023-1234': [
@@ -277,6 +281,149 @@ export default function Cases() {
       updatedAt: '2023-11-24T10:20:00Z',
       relatedTransactions: []
     },
+    {
+      id: 'CASE-2023-1241',
+      title: 'Unusual cross-border activity',
+      description: 'Series of transactions from different countries within a short time period, inconsistent with customer travel patterns.',
+      status: 'open',
+      priority: 'high',
+      assignee: 'Sarah Johnson',
+      createdAt: '2023-11-22T08:25:00Z',
+      updatedAt: '2023-11-22T16:30:00Z',
+      relatedTransactions: ['TX8427501', 'TX8427510', 'TX8427515']
+    },
+    {
+      id: 'CASE-2023-1242',
+      title: 'Suspicious IP address patterns',
+      description: 'Login attempts from Tor exit nodes and VPN services from high-risk jurisdictions.',
+      status: 'in_progress',
+      priority: 'medium',
+      assignee: 'James Wilson',
+      createdAt: '2023-11-21T13:45:00Z',
+      updatedAt: '2023-11-21T17:20:00Z',
+      relatedTransactions: []
+    },
+    {
+      id: 'CASE-2023-1243',
+      title: 'Forged document submission',
+      description: 'Multiple identity documents submitted with inconsistent personal information. Image analysis shows digital manipulation.',
+      status: 'open',
+      priority: 'high',
+      assignee: 'Emily Rodriguez',
+      createdAt: '2023-11-20T10:15:00Z',
+      updatedAt: '2023-11-20T14:30:00Z',
+      relatedTransactions: []
+    },
+    {
+      id: 'CASE-2023-1244',
+      title: 'First-party fraud alert',
+      description: 'Customer disputed charges but device fingerprinting confirms they initiated the transactions. History of similar claim patterns.',
+      status: 'closed',
+      priority: 'medium',
+      assignee: 'Michael Chen',
+      createdAt: '2023-11-19T09:20:00Z',
+      updatedAt: '2023-11-19T16:45:00Z',
+      relatedTransactions: ['TX8426999', 'TX8427001']
+    },
+    {
+      id: 'CASE-2023-1245',
+      title: 'Merchant fraud investigation',
+      description: 'Multiple customers reported unauthorized charges from merchant. Investigation into potential data breach or merchant fraud.',
+      status: 'in_progress',
+      priority: 'high',
+      assignee: 'Sarah Johnson',
+      createdAt: '2023-11-18T11:30:00Z',
+      updatedAt: '2023-11-18T15:40:00Z',
+      relatedTransactions: ['TX8426500', 'TX8426525', 'TX8426550', 'TX8426575']
+    },
+    {
+      id: 'CASE-2023-1246',
+      title: 'Synthetic identity detection',
+      description: 'Account created with combination of real and fake identity elements. Credit behavior consistent with synthetic identity patterns.',
+      status: 'open',
+      priority: 'medium',
+      assignee: 'James Wilson',
+      createdAt: '2023-11-17T14:15:00Z',
+      updatedAt: '2023-11-17T17:30:00Z',
+      relatedTransactions: ['TX8426100']
+    },
+    {
+      id: 'CASE-2023-1247',
+      title: 'Unusual withdrawal pattern',
+      description: 'Multiple ATM withdrawals at maximum limit across different locations within short timeframe.',
+      status: 'closed',
+      priority: 'high',
+      assignee: 'Emily Rodriguez',
+      createdAt: '2023-11-16T09:50:00Z',
+      updatedAt: '2023-11-16T16:20:00Z',
+      relatedTransactions: ['TX8425800', 'TX8425810', 'TX8425820', 'TX8425830']
+    },
+    {
+      id: 'CASE-2023-1248',
+      title: 'Phishing attack victim',
+      description: 'Customer reported clicking on phishing email and entering credentials. Account accessed from unknown device shortly after.',
+      status: 'in_progress',
+      priority: 'high',
+      assignee: 'Michael Chen',
+      createdAt: '2023-11-15T10:10:00Z',
+      updatedAt: '2023-11-15T14:25:00Z',
+      relatedTransactions: ['TX8425600']
+    },
+    {
+      id: 'CASE-2023-1249',
+      title: 'Phone number change followed by large transfer',
+      description: 'Phone number updated on account followed by large transfer to new beneficiary within 24 hours.',
+      status: 'open',
+      priority: 'high',
+      assignee: 'Sarah Johnson',
+      createdAt: '2023-11-14T13:30:00Z',
+      updatedAt: '2023-11-14T16:45:00Z',
+      relatedTransactions: ['TX8425300']
+    },
+    {
+      id: 'CASE-2023-1250',
+      title: 'Multiple declined transactions',
+      description: 'Series of declined transactions with increasing amounts, possible card testing behavior.',
+      status: 'closed',
+      priority: 'medium',
+      assignee: 'James Wilson',
+      createdAt: '2023-11-13T09:20:00Z',
+      updatedAt: '2023-11-13T15:35:00Z',
+      relatedTransactions: ['TX8424900', 'TX8424910', 'TX8424920', 'TX8424930']
+    },
+    {
+      id: 'CASE-2023-1251',
+      title: 'Business email compromise attempt',
+      description: 'Suspicious email requesting urgent wire transfer from company account with spoofed executive email address.',
+      status: 'closed',
+      priority: 'high',
+      assignee: 'Emily Rodriguez',
+      createdAt: '2023-11-12T11:15:00Z',
+      updatedAt: '2023-11-12T16:30:00Z',
+      relatedTransactions: []
+    },
+    {
+      id: 'CASE-2023-1252',
+      title: 'Money mule investigation',
+      description: 'Account showing patterns consistent with money mule activity. Multiple incoming transfers quickly transferred out to various accounts.',
+      status: 'in_progress',
+      priority: 'high',
+      assignee: 'Michael Chen',
+      createdAt: '2023-11-11T09:40:00Z',
+      updatedAt: '2023-11-11T14:15:00Z',
+      relatedTransactions: ['TX8424500', 'TX8424510', 'TX8424520', 'TX8424530', 'TX8424540']
+    },
+    {
+      id: 'CASE-2023-1253',
+      title: 'Cryptocurrency scam victim',
+      description: 'Customer transferred funds to cryptocurrency addresses linked to known investment scam. Multiple transfers over two-week period.',
+      status: 'open',
+      priority: 'medium',
+      assignee: 'Sarah Johnson',
+      createdAt: '2023-11-10T13:20:00Z',
+      updatedAt: '2023-11-10T17:30:00Z',
+      relatedTransactions: ['TX8424200', 'TX8424250', 'TX8424300']
+    }
   ];
 
   // Filter cases based on tab and search query
@@ -414,30 +561,89 @@ export default function Cases() {
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredCases.map((caseItem) => (
-                  <TableRow 
-                    key={caseItem.id} 
-                    className="cursor-pointer hover:bg-gray-50"
-                    onClick={() => handleViewCase(caseItem)}
-                  >
-                    <TableCell className="font-medium">{caseItem.id}</TableCell>
-                    <TableCell>
-                      <div className="font-medium">{caseItem.title}</div>
-                      <div className="text-sm text-muted-foreground line-clamp-1">
-                        {caseItem.description}
-                      </div>
-                    </TableCell>
-                    <TableCell>{renderStatusBadge(caseItem.status)}</TableCell>
-                    <TableCell>{renderPriorityBadge(caseItem.priority)}</TableCell>
-                    <TableCell>{caseItem.assignee}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {timeAgo(new Date(caseItem.updatedAt))}
-                    </TableCell>
-                  </TableRow>
-                ))
+                // Apply pagination to the filtered cases
+                filteredCases
+                  .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+                  .map((caseItem) => (
+                    <TableRow 
+                      key={caseItem.id} 
+                      className="cursor-pointer hover:bg-gray-50"
+                      onClick={() => handleViewCase(caseItem)}
+                    >
+                      <TableCell className="font-medium">{caseItem.id}</TableCell>
+                      <TableCell>
+                        <div className="font-medium">{caseItem.title}</div>
+                        <div className="text-sm text-muted-foreground line-clamp-1">
+                          {caseItem.description}
+                        </div>
+                      </TableCell>
+                      <TableCell>{renderStatusBadge(caseItem.status)}</TableCell>
+                      <TableCell>{renderPriorityBadge(caseItem.priority)}</TableCell>
+                      <TableCell>{caseItem.assignee}</TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {timeAgo(new Date(caseItem.updatedAt))}
+                      </TableCell>
+                    </TableRow>
+                  ))
               )}
             </TableBody>
           </Table>
+          
+          {/* Pagination controls */}
+          {filteredCases.length > 0 && (
+            <div className="flex items-center justify-between px-4 py-4 border-t">
+              <div className="text-sm text-gray-500">
+                Showing {Math.min(filteredCases.length, (currentPage - 1) * itemsPerPage + 1)} to {Math.min(filteredCases.length, currentPage * itemsPerPage)} of {filteredCases.length} cases
+              </div>
+              <div className="flex items-center space-x-2">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                >
+                  Previous
+                </Button>
+                
+                {/* Page number indicators */}
+                <div className="flex items-center space-x-1">
+                  {Array.from({ length: Math.ceil(filteredCases.length / itemsPerPage) }, (_, i) => i + 1)
+                    .filter(page => {
+                      // Show current page, first page, last page, and pages around current page
+                      const totalPages = Math.ceil(filteredCases.length / itemsPerPage);
+                      return page === 1 || 
+                             page === totalPages || 
+                             (page >= currentPage - 1 && page <= currentPage + 1);
+                    })
+                    .map((page, index, array) => (
+                      <React.Fragment key={page}>
+                        {index > 0 && array[index - 1] !== page - 1 && (
+                          <span className="px-2 py-1">...</span>
+                        )}
+                        <Button
+                          variant={currentPage === page ? "default" : "outline"}
+                          size="sm"
+                          className="w-9 h-9 p-0"
+                          onClick={() => setCurrentPage(page)}
+                        >
+                          {page}
+                        </Button>
+                      </React.Fragment>
+                    ))
+                  }
+                </div>
+                
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setCurrentPage(p => Math.min(Math.ceil(filteredCases.length / itemsPerPage), p + 1))}
+                  disabled={currentPage >= Math.ceil(filteredCases.length / itemsPerPage)}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -511,6 +717,36 @@ export default function Cases() {
             {/* Content - Scrollable */}
             <div className="flex-1 overflow-y-auto p-6">
               <div className="space-y-8">
+                {/* AI Insights at top right */}
+                {selectedCase.insights && selectedCase.insights.length > 0 && (
+                  <div className="mb-6">
+                    <h3 className="text-base font-semibold mb-3 flex items-center">
+                      <Sparkles className="h-5 w-5 mr-2 text-purple-500" />
+                      AI Insights & Recommendations
+                    </h3>
+                    <div className="space-y-4">
+                      {selectedCase.insights.map((insight, index) => (
+                        <Card key={index}>
+                          <CardContent className="p-4">
+                            <div className="flex justify-between items-start mb-2">
+                              <h4 className="font-medium flex items-center">
+                                {insight.type === 'risk' && <AlertTriangle className="h-4 w-4 mr-2 text-red-500" />}
+                                {insight.type === 'pattern' && <ArrowUpRight className="h-4 w-4 mr-2 text-blue-500" />}
+                                {insight.type === 'suggestion' && <Sparkles className="h-4 w-4 mr-2 text-purple-500" />}
+                                {insight.title}
+                              </h4>
+                              <Badge className="bg-purple-100 text-purple-800 border-purple-200 border">
+                                {Math.round(insight.confidence * 100)}% confidence
+                              </Badge>
+                            </div>
+                            <p className="text-gray-700">{insight.description}</p>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
                 <div>
                   <div className="flex flex-wrap gap-3 items-start justify-between mb-4">
                     <div>
@@ -701,35 +937,7 @@ export default function Cases() {
                   </div>
                 )}
                 
-                {/* AI Insights */}
-                {selectedCase.insights && selectedCase.insights.length > 0 && (
-                  <div>
-                    <h3 className="text-base font-semibold mb-3 flex items-center">
-                      <Sparkles className="h-5 w-5 mr-2 text-purple-500" />
-                      AI Insights & Recommendations
-                    </h3>
-                    <div className="space-y-4">
-                      {selectedCase.insights.map((insight, index) => (
-                        <Card key={index}>
-                          <CardContent className="p-4">
-                            <div className="flex justify-between items-start mb-2">
-                              <h4 className="font-medium flex items-center">
-                                {insight.type === 'risk' && <AlertTriangle className="h-4 w-4 mr-2 text-red-500" />}
-                                {insight.type === 'pattern' && <ArrowUpRight className="h-4 w-4 mr-2 text-blue-500" />}
-                                {insight.type === 'suggestion' && <Sparkles className="h-4 w-4 mr-2 text-purple-500" />}
-                                {insight.title}
-                              </h4>
-                              <Badge className="bg-purple-100 text-purple-800 border-purple-200 border">
-                                {Math.round(insight.confidence * 100)}% confidence
-                              </Badge>
-                            </div>
-                            <p className="text-gray-700">{insight.description}</p>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  </div>
-                )}
+
                 
                 {/* Case Activity Timeline */}
                 <div>
