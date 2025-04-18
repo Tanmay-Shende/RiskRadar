@@ -26,19 +26,33 @@ interface SidebarProps {
 export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps) {
   const [location] = useLocation();
 
-  const navItems = [
+  // 1. Main category
+  const mainItems = [
     { icon: <LayoutDashboard className="mr-3 h-5 w-5" />, label: 'Dashboard', href: '/' },
     { icon: <BarChartHorizontal className="mr-3 h-5 w-5" />, label: 'Transactions', href: '/transactions' },
+  ];
+  
+  // 2. Manage category
+  const manageItems = [
     { icon: <Bell className="mr-3 h-5 w-5" />, label: 'Alerts', href: '/alerts', badge: 24 },
     { icon: <FolderMinus className="mr-3 h-5 w-5" />, label: 'Cases', href: '/cases' },
+  ];
+  
+  // 3. Risk Configuration category
+  const riskConfigItems = [
+    { icon: <WorkflowIcon className="mr-3 h-5 w-5" />, label: 'Risk Workflow', href: '/workflow' },
+    { icon: <GitBranch className="mr-3 h-5 w-5" />, label: 'Rules Engine', href: '/rules' },
     { icon: <Network className="mr-3 h-5 w-5" />, label: 'Risk Graph', href: '/risk-graph' },
   ];
-
-  const configItems = [
-    { icon: <GitBranch className="mr-3 h-5 w-5" />, label: 'Rules Engine', href: '/rules' },
-    { icon: <WorkflowIcon className="mr-3 h-5 w-5" />, label: 'Risk Workflow', href: '/workflow' },
+  
+  // 4. Analytics category
+  const analyticsItems = [
     { icon: <LineChart className="mr-3 h-5 w-5" />, label: 'Analytics', href: '/analytics' },
     { icon: <FileBarChart className="mr-3 h-5 w-5" />, label: 'Reports', href: '/reports' },
+  ];
+  
+  // Settings (separate category)
+  const settingsItems = [
     { icon: <Settings className="mr-3 h-5 w-5" />, label: 'Settings', href: '/settings' },
   ];
 
@@ -88,11 +102,12 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
 
         {/* Navigation */}
         <nav className="flex-1 py-4 overflow-y-auto">
+          {/* 1. Main Category */}
           <div className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
             Main
           </div>
-          <ul className="space-y-1">
-            {navItems.map((item) => (
+          <ul className="space-y-1 mb-6">
+            {mainItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number }) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
                   <div className={navLinkClasses(item.href)}>
@@ -109,16 +124,88 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
             ))}
           </ul>
 
-          <div className="px-4 mt-6 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
-            Configuration
+          {/* 2. Manage Category */}
+          <div className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
+            Manage
           </div>
-          <ul className="space-y-1">
-            {configItems.map((item) => (
+          <ul className="space-y-1 mb-6">
+            {manageItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number }) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
                   <div className={navLinkClasses(item.href)}>
                     {item.icon}
                     {item.label}
+                    {item.badge && (
+                      <span className="ml-auto bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {/* 3. Risk Configuration Category */}
+          <div className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
+            Risk Configuration
+          </div>
+          <ul className="space-y-1 mb-6">
+            {riskConfigItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number }) => (
+              <li key={item.href}>
+                <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
+                  <div className={navLinkClasses(item.href)}>
+                    {item.icon}
+                    {item.label}
+                    {item.badge && (
+                      <span className="ml-auto bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {/* 4. Analytics Category */}
+          <div className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
+            Analytics
+          </div>
+          <ul className="space-y-1 mb-6">
+            {analyticsItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number }) => (
+              <li key={item.href}>
+                <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
+                  <div className={navLinkClasses(item.href)}>
+                    {item.icon}
+                    {item.label}
+                    {item.badge && (
+                      <span className="ml-auto bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {/* Settings Category */}
+          <div className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
+            Settings
+          </div>
+          <ul className="space-y-1">
+            {settingsItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number }) => (
+              <li key={item.href}>
+                <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
+                  <div className={navLinkClasses(item.href)}>
+                    {item.icon}
+                    {item.label}
+                    {item.badge && (
+                      <span className="ml-auto bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
+                        {item.badge}
+                      </span>
+                    )}
                   </div>
                 </Link>
               </li>
