@@ -717,37 +717,8 @@ export default function Cases() {
             {/* Content - Scrollable */}
             <div className="flex-1 overflow-y-auto p-6">
               <div className="space-y-8">
-                {/* AI Insights at top right */}
-                {selectedCase.insights && selectedCase.insights.length > 0 && (
-                  <div className="mb-6">
-                    <h3 className="text-base font-semibold mb-3 flex items-center">
-                      <Sparkles className="h-5 w-5 mr-2 text-purple-500" />
-                      AI Insights & Recommendations
-                    </h3>
-                    <div className="space-y-4">
-                      {selectedCase.insights.map((insight, index) => (
-                        <Card key={index}>
-                          <CardContent className="p-4">
-                            <div className="flex justify-between items-start mb-2">
-                              <h4 className="font-medium flex items-center">
-                                {insight.type === 'risk' && <AlertTriangle className="h-4 w-4 mr-2 text-red-500" />}
-                                {insight.type === 'pattern' && <ArrowUpRight className="h-4 w-4 mr-2 text-blue-500" />}
-                                {insight.type === 'suggestion' && <Sparkles className="h-4 w-4 mr-2 text-purple-500" />}
-                                {insight.title}
-                              </h4>
-                              <Badge className="bg-purple-100 text-purple-800 border-purple-200 border">
-                                {Math.round(insight.confidence * 100)}% confidence
-                              </Badge>
-                            </div>
-                            <p className="text-gray-700">{insight.description}</p>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                
-                <div>
+                {/* Top section with Case Summary and AI Insights in side-by-side panels */}
+                <div className="mb-6">
                   <div className="flex flex-wrap gap-3 items-start justify-between mb-4">
                     <div>
                       <h3 className="text-lg font-semibold">{selectedCase.title}</h3>
@@ -762,35 +733,81 @@ export default function Cases() {
                     </div>
                   </div>
                   
-                  <div className="border-t border-b py-4 border-gray-100">
+                  <div className="border-t border-b py-4 border-gray-100 mb-6">
                     <h3 className="text-sm font-medium text-gray-500 mb-2">Description</h3>
                     <p className="text-gray-700">{selectedCase.description}</p>
                   </div>
-                </div>
-
-                {/* Case Information */}
-                <div>
-                  <h3 className="text-base font-semibold mb-3">Case Information</h3>
-                  <Card>
-                    <CardContent className="p-4">
-                      <dl className="grid grid-cols-3 gap-2 text-sm">
-                        <dt className="col-span-1 text-gray-500">Status:</dt>
-                        <dd className="col-span-2 font-medium">{selectedCase.status}</dd>
-                        
-                        <dt className="col-span-1 text-gray-500">Priority:</dt>
-                        <dd className="col-span-2 font-medium">{selectedCase.priority}</dd>
-                        
-                        <dt className="col-span-1 text-gray-500">Assignee:</dt>
-                        <dd className="col-span-2 font-medium">{selectedCase.assignee}</dd>
-                        
-                        <dt className="col-span-1 text-gray-500">Created:</dt>
-                        <dd className="col-span-2 font-medium">{new Date(selectedCase.createdAt).toLocaleString()}</dd>
-                        
-                        <dt className="col-span-1 text-gray-500">Updated:</dt>
-                        <dd className="col-span-2 font-medium">{new Date(selectedCase.updatedAt).toLocaleString()}</dd>
-                      </dl>
-                    </CardContent>
-                  </Card>
+                  
+                  {/* Two panel layout */}
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {/* Left panel - Case Information */}
+                    <Card className="h-full">
+                      <CardHeader className="pb-2">
+                        <h3 className="text-base font-semibold">Case Information</h3>
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        <dl className="grid grid-cols-3 gap-2 text-sm">
+                          <dt className="col-span-1 text-gray-500">Status:</dt>
+                          <dd className="col-span-2 font-medium">{selectedCase.status}</dd>
+                          
+                          <dt className="col-span-1 text-gray-500">Priority:</dt>
+                          <dd className="col-span-2 font-medium">{selectedCase.priority}</dd>
+                          
+                          <dt className="col-span-1 text-gray-500">Assignee:</dt>
+                          <dd className="col-span-2 font-medium">{selectedCase.assignee}</dd>
+                          
+                          <dt className="col-span-1 text-gray-500">Created:</dt>
+                          <dd className="col-span-2 font-medium">{new Date(selectedCase.createdAt).toLocaleString()}</dd>
+                          
+                          <dt className="col-span-1 text-gray-500">Updated:</dt>
+                          <dd className="col-span-2 font-medium">{new Date(selectedCase.updatedAt).toLocaleString()}</dd>
+                          
+                          <dt className="col-span-1 text-gray-500">Case ID:</dt>
+                          <dd className="col-span-2 font-medium">{selectedCase.id}</dd>
+                          
+                          <dt className="col-span-1 text-gray-500">Related Txs:</dt>
+                          <dd className="col-span-2 font-medium">{selectedCase.relatedTransactions.length}</dd>
+                        </dl>
+                      </CardContent>
+                    </Card>
+                    
+                    {/* Right panel - AI Insights */}
+                    <Card className="h-full">
+                      <CardHeader className="pb-2">
+                        <h3 className="text-base font-semibold flex items-center">
+                          <Sparkles className="h-5 w-5 mr-2 text-purple-500" />
+                          AI Insights & Recommendations
+                        </h3>
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        {selectedCase.insights && selectedCase.insights.length > 0 ? (
+                          <div className="space-y-4">
+                            {selectedCase.insights.map((insight, index) => (
+                              <div key={index} className="border-b pb-3 last:border-b-0 last:pb-0">
+                                <div className="flex justify-between items-start mb-2">
+                                  <h4 className="font-medium flex items-center">
+                                    {insight.type === 'risk' && <AlertTriangle className="h-4 w-4 mr-2 text-red-500" />}
+                                    {insight.type === 'pattern' && <ArrowUpRight className="h-4 w-4 mr-2 text-blue-500" />}
+                                    {insight.type === 'suggestion' && <Sparkles className="h-4 w-4 mr-2 text-purple-500" />}
+                                    {insight.title}
+                                  </h4>
+                                  <Badge className="bg-purple-100 text-purple-800 border-purple-200 border">
+                                    {Math.round(insight.confidence * 100)}% confidence
+                                  </Badge>
+                                </div>
+                                <p className="text-gray-700 text-sm">{insight.description}</p>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-6 text-gray-500">
+                            <Sparkles className="h-8 w-8 mx-auto mb-2 opacity-40" />
+                            <p>No AI insights available for this case</p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </div>
                 </div>
                 
                 {/* Related Transactions Table */}
@@ -857,87 +874,6 @@ export default function Cases() {
                     </Card>
                   )}
                 </div>
-                
-                {/* Transaction Details Cards */}
-                {selectedCase.transactions && selectedCase.transactions.length > 0 && (
-                  <div>
-                    <h3 className="text-base font-semibold mb-3">Transaction Details</h3>
-                    <div className="space-y-4">
-                      {selectedCase.transactions.map((tx) => (
-                        <Card key={tx.id}>
-                          <CardContent className="p-4">
-                            <div className="flex justify-between items-start mb-3">
-                              <div>
-                                <h4 className="font-medium">{tx.id}</h4>
-                                <div className="text-sm text-gray-500">{new Date(tx.date).toLocaleString()}</div>
-                              </div>
-                              <Badge className={`${
-                                tx.riskScore > 80 ? 'bg-red-100 text-red-800 border-red-200' :
-                                tx.riskScore > 50 ? 'bg-yellow-100 text-yellow-800 border-yellow-200' :
-                                'bg-green-100 text-green-800 border-green-200'
-                              } border`}>
-                                Risk Score: {tx.riskScore}
-                              </Badge>
-                            </div>
-                            
-                            <div className="grid grid-cols-2 gap-4 text-sm">
-                              <div>
-                                <div className="text-gray-500 mb-1">Amount</div>
-                                <div className="font-medium text-lg">
-                                  {tx.currency} {tx.amount.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })}
-                                </div>
-                              </div>
-                              
-                              <div>
-                                <div className="text-gray-500 mb-1">Status</div>
-                                <div>
-                                  {tx.status === 'completed' && (
-                                    <Badge className="bg-green-100 text-green-800 border-green-200 border">Completed</Badge>
-                                  )}
-                                  {tx.status === 'rejected' && (
-                                    <Badge className="bg-red-100 text-red-800 border-red-200 border">Rejected</Badge>
-                                  )}
-                                  {tx.status === 'blocked' && (
-                                    <Badge className="bg-red-100 text-red-800 border-red-200 border">Blocked</Badge>
-                                  )}
-                                </div>
-                              </div>
-                              
-                              <div>
-                                <div className="text-gray-500 mb-1">Payment Method</div>
-                                <div className="font-medium">
-                                  <div className="flex items-center">
-                                    <CreditCard className="h-4 w-4 mr-1 text-blue-600" />
-                                    <span>{tx.cardType}</span>
-                                  </div>
-                                </div>
-                              </div>
-                              
-                              <div>
-                                <div className="text-gray-500 mb-1">Location</div>
-                                <div className="font-medium">
-                                  <div className="flex items-center">
-                                    <span>{tx.location}</span>
-                                  </div>
-                                </div>
-                              </div>
-                              
-                              <div>
-                                <div className="text-gray-500 mb-1">Merchant</div>
-                                <div className="font-medium">{tx.merchant}</div>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                
-
                 
                 {/* Case Activity Timeline */}
                 <div>
