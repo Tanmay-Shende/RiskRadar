@@ -441,149 +441,6 @@ export default function Cases() {
         </CardContent>
       </Card>
 
-      {/* Case Details Dialog */}
-      {selectedCase && (
-        <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-          <DialogContent className="max-w-3xl">
-            <DialogHeader>
-              <DialogTitle>Case Details: {selectedCase.id}</DialogTitle>
-            </DialogHeader>
-            
-            <div className="space-y-6">
-              <div className="flex flex-wrap gap-3 items-start justify-between">
-                <div>
-                  <h2 className="text-lg font-semibold">{selectedCase.title}</h2>
-                  <div className="flex gap-2 mt-2 items-center text-sm text-muted-foreground">
-                    <Calendar className="h-4 w-4" />
-                    <span>Created on {new Date(selectedCase.createdAt).toLocaleDateString()}</span>
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  {renderStatusBadge(selectedCase.status)}
-                  {renderPriorityBadge(selectedCase.priority)}
-                </div>
-              </div>
-              
-              <div className="border-t border-b py-4 border-gray-100">
-                <h3 className="text-sm font-medium text-gray-500 mb-2">Description</h3>
-                <p className="text-gray-700">{selectedCase.description}</p>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <h3 className="text-sm font-medium text-gray-500 mb-3">Case Information</h3>
-                  <dl className="grid grid-cols-3 gap-1 text-sm">
-                    <dt className="col-span-1 text-gray-500">Status:</dt>
-                    <dd className="col-span-2 font-medium">{selectedCase.status}</dd>
-                    
-                    <dt className="col-span-1 text-gray-500">Priority:</dt>
-                    <dd className="col-span-2 font-medium">{selectedCase.priority}</dd>
-                    
-                    <dt className="col-span-1 text-gray-500">Assignee:</dt>
-                    <dd className="col-span-2 font-medium">{selectedCase.assignee}</dd>
-                    
-                    <dt className="col-span-1 text-gray-500">Created:</dt>
-                    <dd className="col-span-2 font-medium">{new Date(selectedCase.createdAt).toLocaleString()}</dd>
-                    
-                    <dt className="col-span-1 text-gray-500">Updated:</dt>
-                    <dd className="col-span-2 font-medium">{new Date(selectedCase.updatedAt).toLocaleString()}</dd>
-                  </dl>
-                </div>
-                
-                <div>
-                  <h3 className="text-sm font-medium text-gray-500 mb-3">Related Transactions</h3>
-                  {selectedCase.relatedTransactions.length > 0 ? (
-                    <ul className="space-y-2">
-                      {selectedCase.relatedTransactions.map((txId) => (
-                        <li key={txId} className="flex items-center gap-2 bg-gray-50 p-2 rounded">
-                          <FileText className="h-4 w-4 text-blue-500" />
-                          <span className="text-sm font-medium">{txId}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-sm text-gray-500">No related transactions</p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-sm font-medium text-gray-500 mb-3">Case Activity</h3>
-                <div className="space-y-4">
-                  <div className="flex gap-3">
-                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                      <AlertCircle className="h-4 w-4 text-blue-600" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-medium">Case Created</div>
-                      <div className="text-xs text-gray-500">{new Date(selectedCase.createdAt).toLocaleString()}</div>
-                      <div className="text-sm mt-1">
-                        Case was created and assigned to {selectedCase.assignee !== 'Unassigned' ? selectedCase.assignee : 'the queue'}.
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {selectedCase.status !== 'open' && (
-                    <div className="flex gap-3">
-                      <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
-                        <Clock className="h-4 w-4 text-yellow-600" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-medium">Investigation Started</div>
-                        <div className="text-xs text-gray-500">{new Date(selectedCase.updatedAt).toLocaleString()}</div>
-                        <div className="text-sm mt-1">
-                          {selectedCase.assignee} began investigating the case.
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  
-                  {selectedCase.status === 'closed' && (
-                    <div className="flex gap-3">
-                      <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                        <CheckCircle className="h-4 w-4 text-green-600" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-medium">Case Closed</div>
-                        <div className="text-xs text-gray-500">{new Date(selectedCase.updatedAt).toLocaleString()}</div>
-                        <div className="text-sm mt-1">
-                          {selectedCase.assignee} closed the case.
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-              
-              <div>
-                <h3 className="text-sm font-medium text-gray-500 mb-2">Add Comment</h3>
-                <Textarea placeholder="Add a comment to this case..." />
-              </div>
-            </div>
-            
-            <DialogFooter className="flex justify-between items-center">
-              <div className="flex gap-2">
-                {selectedCase.status !== 'closed' && (
-                  <Button variant="destructive">
-                    <XCircle className="mr-2 h-4 w-4" />
-                    Close Case
-                  </Button>
-                )}
-                {selectedCase.status === 'open' && (
-                  <Button>
-                    <Clock className="mr-2 h-4 w-4" />
-                    Start Investigation
-                  </Button>
-                )}
-              </div>
-              <Button variant="outline" onClick={() => setDetailsOpen(false)}>
-                Close
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
-
       {/* New Case Dialog */}
       <Dialog open={newCaseOpen} onOpenChange={setNewCaseOpen}>
         <DialogContent>
@@ -591,38 +448,30 @@ export default function Cases() {
             <DialogTitle>Create New Case</DialogTitle>
           </DialogHeader>
           
-          <div className="space-y-4">
+          <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <label className="text-sm font-medium" htmlFor="case-title">
-                Title
-              </label>
-              <Input id="case-title" placeholder="Case title" />
+              <label htmlFor="title" className="text-sm font-medium">Title</label>
+              <Input id="title" placeholder="Enter case title" />
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm font-medium" htmlFor="case-description">
-                Description
-              </label>
-              <Textarea id="case-description" placeholder="Describe the case details..." />
+              <label htmlFor="description" className="text-sm font-medium">Description</label>
+              <Textarea id="description" placeholder="Describe the issue in detail..." className="min-h-[100px]" />
             </div>
             
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium" htmlFor="case-priority">
-                  Priority
-                </label>
-                <select id="case-priority" className="w-full border border-gray-300 rounded-md p-2">
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
+                <label htmlFor="priority" className="text-sm font-medium">Priority</label>
+                <select id="priority" className="w-full rounded-md border border-input bg-background px-3 py-2">
                   <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
                 </select>
               </div>
               
               <div className="space-y-2">
-                <label className="text-sm font-medium" htmlFor="case-assignee">
-                  Assignee
-                </label>
-                <select id="case-assignee" className="w-full border border-gray-300 rounded-md p-2">
+                <label htmlFor="assignee" className="text-sm font-medium">Assignee</label>
+                <select id="assignee" className="w-full rounded-md border border-input bg-background px-3 py-2">
                   <option value="">Unassigned</option>
                   <option value="Sarah Johnson">Sarah Johnson</option>
                   <option value="Michael Chen">Michael Chen</option>
@@ -631,25 +480,349 @@ export default function Cases() {
                 </select>
               </div>
             </div>
-            
-            <div className="space-y-2">
-              <label className="text-sm font-medium">
-                Related Transactions
-              </label>
-              <Input placeholder="Transaction IDs (comma separated)" />
-            </div>
           </div>
           
           <DialogFooter>
-            <Button variant="outline" onClick={() => setNewCaseOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={() => setNewCaseOpen(false)}>
-              Create Case
-            </Button>
+            <Button variant="outline" onClick={() => setNewCaseOpen(false)}>Cancel</Button>
+            <Button onClick={() => setNewCaseOpen(false)}>Create Case</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Case Details Side Panel */}
+      {selectedCase && (
+        <div className={`fixed inset-y-0 right-0 z-40 bg-white shadow-lg transform transition-all duration-300 ease-in-out ${detailsOpen ? 'translate-x-0' : 'translate-x-full'} ${isFullScreen ? 'w-full' : 'w-[600px]'}`}>
+          <div className="flex flex-col h-full">
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b">
+              <div className="flex items-center">
+                <h2 className="text-xl font-semibold">Case: {selectedCase.id}</h2>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Button variant="ghost" size="icon" onClick={() => setIsFullScreen(!isFullScreen)}>
+                  {isFullScreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => setDetailsOpen(false)}>
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
+            </div>
+            
+            {/* Content - Scrollable */}
+            <div className="flex-1 overflow-y-auto p-6">
+              <div className="space-y-8">
+                <div>
+                  <div className="flex flex-wrap gap-3 items-start justify-between mb-4">
+                    <div>
+                      <h3 className="text-lg font-semibold">{selectedCase.title}</h3>
+                      <div className="flex gap-2 mt-2 items-center text-sm text-muted-foreground">
+                        <Calendar className="h-4 w-4" />
+                        <span>Created on {new Date(selectedCase.createdAt).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      {renderStatusBadge(selectedCase.status)}
+                      {renderPriorityBadge(selectedCase.priority)}
+                    </div>
+                  </div>
+                  
+                  <div className="border-t border-b py-4 border-gray-100">
+                    <h3 className="text-sm font-medium text-gray-500 mb-2">Description</h3>
+                    <p className="text-gray-700">{selectedCase.description}</p>
+                  </div>
+                </div>
+
+                {/* Case Information */}
+                <div>
+                  <h3 className="text-base font-semibold mb-3">Case Information</h3>
+                  <Card>
+                    <CardContent className="p-4">
+                      <dl className="grid grid-cols-3 gap-2 text-sm">
+                        <dt className="col-span-1 text-gray-500">Status:</dt>
+                        <dd className="col-span-2 font-medium">{selectedCase.status}</dd>
+                        
+                        <dt className="col-span-1 text-gray-500">Priority:</dt>
+                        <dd className="col-span-2 font-medium">{selectedCase.priority}</dd>
+                        
+                        <dt className="col-span-1 text-gray-500">Assignee:</dt>
+                        <dd className="col-span-2 font-medium">{selectedCase.assignee}</dd>
+                        
+                        <dt className="col-span-1 text-gray-500">Created:</dt>
+                        <dd className="col-span-2 font-medium">{new Date(selectedCase.createdAt).toLocaleString()}</dd>
+                        
+                        <dt className="col-span-1 text-gray-500">Updated:</dt>
+                        <dd className="col-span-2 font-medium">{new Date(selectedCase.updatedAt).toLocaleString()}</dd>
+                      </dl>
+                    </CardContent>
+                  </Card>
+                </div>
+                
+                {/* Related Transactions Table */}
+                <div>
+                  <h3 className="text-base font-semibold mb-3">Related Transactions</h3>
+                  {selectedCase.transactions && selectedCase.transactions.length > 0 ? (
+                    <Card>
+                      <CardContent className="p-0">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Transaction ID</TableHead>
+                              <TableHead>Date</TableHead>
+                              <TableHead>Amount</TableHead>
+                              <TableHead>Status</TableHead>
+                              <TableHead>Risk Score</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {selectedCase.transactions.map((tx) => (
+                              <TableRow key={tx.id} className="cursor-pointer hover:bg-gray-50">
+                                <TableCell className="font-medium">{tx.id}</TableCell>
+                                <TableCell>{new Date(tx.date).toLocaleString()}</TableCell>
+                                <TableCell>
+                                  <div className="flex items-center">
+                                    <DollarSign className="h-3.5 w-3.5 mr-1 text-gray-500" />
+                                    <span className="font-medium">{tx.amount.toLocaleString('en-US', {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2
+                                    })}</span>
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  {tx.status === 'completed' && (
+                                    <Badge className="bg-green-100 text-green-800 border-green-200 border">Completed</Badge>
+                                  )}
+                                  {tx.status === 'rejected' && (
+                                    <Badge className="bg-red-100 text-red-800 border-red-200 border">Rejected</Badge>
+                                  )}
+                                  {tx.status === 'blocked' && (
+                                    <Badge className="bg-red-100 text-red-800 border-red-200 border">Blocked</Badge>
+                                  )}
+                                </TableCell>
+                                <TableCell>
+                                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                    tx.riskScore > 80 ? 'bg-red-100 text-red-800' :
+                                    tx.riskScore > 50 ? 'bg-yellow-100 text-yellow-800' :
+                                    'bg-green-100 text-green-800'
+                                  }`}>
+                                    {tx.riskScore}
+                                  </span>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <Card>
+                      <CardContent className="p-6 text-center">
+                        <p className="text-gray-500">No related transactions found for this case</p>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+                
+                {/* Transaction Details Cards */}
+                {selectedCase.transactions && selectedCase.transactions.length > 0 && (
+                  <div>
+                    <h3 className="text-base font-semibold mb-3">Transaction Details</h3>
+                    <div className="space-y-4">
+                      {selectedCase.transactions.map((tx) => (
+                        <Card key={tx.id}>
+                          <CardContent className="p-4">
+                            <div className="flex justify-between items-start mb-3">
+                              <div>
+                                <h4 className="font-medium">{tx.id}</h4>
+                                <div className="text-sm text-gray-500">{new Date(tx.date).toLocaleString()}</div>
+                              </div>
+                              <Badge className={`${
+                                tx.riskScore > 80 ? 'bg-red-100 text-red-800 border-red-200' :
+                                tx.riskScore > 50 ? 'bg-yellow-100 text-yellow-800 border-yellow-200' :
+                                'bg-green-100 text-green-800 border-green-200'
+                              } border`}>
+                                Risk Score: {tx.riskScore}
+                              </Badge>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-4 text-sm">
+                              <div>
+                                <div className="text-gray-500 mb-1">Amount</div>
+                                <div className="font-medium text-lg">
+                                  {tx.currency} {tx.amount.toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                  })}
+                                </div>
+                              </div>
+                              
+                              <div>
+                                <div className="text-gray-500 mb-1">Status</div>
+                                <div>
+                                  {tx.status === 'completed' && (
+                                    <Badge className="bg-green-100 text-green-800 border-green-200 border">Completed</Badge>
+                                  )}
+                                  {tx.status === 'rejected' && (
+                                    <Badge className="bg-red-100 text-red-800 border-red-200 border">Rejected</Badge>
+                                  )}
+                                  {tx.status === 'blocked' && (
+                                    <Badge className="bg-red-100 text-red-800 border-red-200 border">Blocked</Badge>
+                                  )}
+                                </div>
+                              </div>
+                              
+                              <div>
+                                <div className="text-gray-500 mb-1">Payment Method</div>
+                                <div className="font-medium">
+                                  <div className="flex items-center">
+                                    <CreditCard className="h-4 w-4 mr-1 text-blue-600" />
+                                    <span>{tx.cardType}</span>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <div>
+                                <div className="text-gray-500 mb-1">Location</div>
+                                <div className="font-medium">
+                                  <div className="flex items-center">
+                                    <span>{tx.location}</span>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <div>
+                                <div className="text-gray-500 mb-1">Merchant</div>
+                                <div className="font-medium">{tx.merchant}</div>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {/* AI Insights */}
+                {selectedCase.insights && selectedCase.insights.length > 0 && (
+                  <div>
+                    <h3 className="text-base font-semibold mb-3 flex items-center">
+                      <Sparkles className="h-5 w-5 mr-2 text-purple-500" />
+                      AI Insights & Recommendations
+                    </h3>
+                    <div className="space-y-4">
+                      {selectedCase.insights.map((insight, index) => (
+                        <Card key={index}>
+                          <CardContent className="p-4">
+                            <div className="flex justify-between items-start mb-2">
+                              <h4 className="font-medium flex items-center">
+                                {insight.type === 'risk' && <AlertTriangle className="h-4 w-4 mr-2 text-red-500" />}
+                                {insight.type === 'pattern' && <ArrowUpRight className="h-4 w-4 mr-2 text-blue-500" />}
+                                {insight.type === 'suggestion' && <Sparkles className="h-4 w-4 mr-2 text-purple-500" />}
+                                {insight.title}
+                              </h4>
+                              <Badge className="bg-purple-100 text-purple-800 border-purple-200 border">
+                                {Math.round(insight.confidence * 100)}% confidence
+                              </Badge>
+                            </div>
+                            <p className="text-gray-700">{insight.description}</p>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {/* Case Activity Timeline */}
+                <div>
+                  <h3 className="text-base font-semibold mb-3">Case Activity</h3>
+                  <div className="space-y-4">
+                    <div className="flex gap-3">
+                      <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                        <AlertCircle className="h-4 w-4 text-blue-600" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-medium">Case Created</div>
+                        <div className="text-xs text-gray-500">{new Date(selectedCase.createdAt).toLocaleString()}</div>
+                        <div className="text-sm mt-1">
+                          Case was created and assigned to {selectedCase.assignee !== 'Unassigned' ? selectedCase.assignee : 'the queue'}.
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {selectedCase.status !== 'open' && (
+                      <div className="flex gap-3">
+                        <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                          <Clock className="h-4 w-4 text-yellow-600" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium">Investigation Started</div>
+                          <div className="text-xs text-gray-500">{new Date(selectedCase.updatedAt).toLocaleString()}</div>
+                          <div className="text-sm mt-1">
+                            {selectedCase.assignee} began investigating the case.
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {selectedCase.status === 'closed' && (
+                      <div className="flex gap-3">
+                        <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                          <CheckCircle className="h-4 w-4 text-green-600" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium">Case Closed</div>
+                          <div className="text-xs text-gray-500">{new Date(selectedCase.updatedAt).toLocaleString()}</div>
+                          <div className="text-sm mt-1">
+                            {selectedCase.assignee} closed the case.
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                
+                {/* Comment Section */}
+                <div>
+                  <h3 className="text-base font-semibold mb-3">Add Comment</h3>
+                  <Textarea placeholder="Add a comment to this case..." className="min-h-[120px]" />
+                </div>
+              </div>
+            </div>
+            
+            {/* Footer */}
+            <div className="px-6 py-4 border-t">
+              <div className="flex justify-between items-center">
+                <div className="flex gap-2">
+                  {selectedCase.status !== 'closed' && (
+                    <Button variant="destructive">
+                      <XCircle className="mr-2 h-4 w-4" />
+                      Close Case
+                    </Button>
+                  )}
+                  {selectedCase.status === 'open' && (
+                    <Button>
+                      <Clock className="mr-2 h-4 w-4" />
+                      Start Investigation
+                    </Button>
+                  )}
+                </div>
+                
+                <Button variant="outline">
+                  <FileText className="mr-2 h-4 w-4" />
+                  Export Details
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Overlay when side panel is open */}
+      {detailsOpen && (
+        <div
+          className="fixed inset-0 bg-black/20 z-30 cursor-pointer"
+          onClick={() => setDetailsOpen(false)}
+        />
+      )}
     </div>
   );
 }
