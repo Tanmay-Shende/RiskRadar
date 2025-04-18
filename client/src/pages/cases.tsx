@@ -26,8 +26,37 @@ import {
   XCircle,
   AlertCircle,
   Calendar,
+  Maximize,
+  Minimize,
+  X,
+  Sparkles,
+  ExternalLink,
+  DollarSign,
+  AlertTriangle,
+  Calendar as CalendarIcon,
+  CreditCard,
+  ArrowUpRight,
 } from 'lucide-react';
 import { timeAgo } from '@/lib/utils';
+
+interface RelatedTransaction {
+  id: string;
+  date: string;
+  amount: number;
+  currency: string;
+  cardType?: string;
+  status: string;
+  riskScore: number;
+  merchant?: string;
+  location?: string;
+}
+
+interface AIInsight {
+  type: 'risk' | 'pattern' | 'suggestion';
+  title: string;
+  description: string;
+  confidence: number;
+}
 
 interface Case {
   id: string;
@@ -39,6 +68,8 @@ interface Case {
   createdAt: string;
   updatedAt: string;
   relatedTransactions: string[];
+  transactions?: RelatedTransaction[];
+  insights?: AIInsight[];
 }
 
 export default function Cases() {
@@ -47,6 +78,125 @@ export default function Cases() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [selectedCase, setSelectedCase] = useState<Case | null>(null);
   const [newCaseOpen, setNewCaseOpen] = useState(false);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  
+  // Sample transaction data
+  const sampleTransactions: Record<string, RelatedTransaction[]> = {
+    'CASE-2023-1234': [
+      {
+        id: 'TX8429731',
+        date: '2023-11-28T14:22:45Z',
+        amount: 5750.00,
+        currency: 'USD',
+        cardType: 'Visa ending in 4832',
+        status: 'rejected',
+        riskScore: 87,
+        merchant: 'Electronics Store XYZ',
+        location: 'Lagos, Nigeria'
+      },
+      {
+        id: 'TX8429735',
+        date: '2023-11-28T14:35:12Z',
+        amount: 4999.99,
+        currency: 'USD',
+        cardType: 'Visa ending in 4832',
+        status: 'rejected',
+        riskScore: 92,
+        merchant: 'Digital Gadgets Ltd',
+        location: 'Lagos, Nigeria'
+      }
+    ],
+    'CASE-2023-1238': [
+      {
+        id: 'TX8428501',
+        date: '2023-11-24T09:14:22Z',
+        amount: 1.99,
+        currency: 'USD',
+        cardType: 'Mastercard ending in 7621',
+        status: 'completed',
+        riskScore: 35,
+        merchant: 'Coffee Shop Inc',
+        location: 'New York, USA'
+      },
+      {
+        id: 'TX8428505',
+        date: '2023-11-24T09:22:18Z',
+        amount: 2.50,
+        currency: 'USD',
+        cardType: 'Mastercard ending in 7621',
+        status: 'completed',
+        riskScore: 38,
+        merchant: 'News Subscription',
+        location: 'New York, USA'
+      },
+      {
+        id: 'TX8428510',
+        date: '2023-11-24T10:05:33Z',
+        amount: 5.00,
+        currency: 'USD',
+        cardType: 'Mastercard ending in 7621',
+        status: 'completed',
+        riskScore: 42,
+        merchant: 'Online Games Store',
+        location: 'New York, USA'
+      },
+      {
+        id: 'TX8428520',
+        date: '2023-11-24T12:45:09Z',
+        amount: 2899.99,
+        currency: 'USD',
+        cardType: 'Mastercard ending in 7621',
+        status: 'blocked',
+        riskScore: 94,
+        merchant: 'Luxury Watches Online',
+        location: 'New York, USA'
+      }
+    ]
+  };
+  
+  // Sample AI insights
+  const sampleInsights: Record<string, AIInsight[]> = {
+    'CASE-2023-1234': [
+      {
+        type: 'risk',
+        title: 'High Risk Location Pattern',
+        description: 'Transactions originating from Nigeria, which is on our high-risk country list. The IP address has been associated with 5 different accounts in the past week.',
+        confidence: 0.92
+      },
+      {
+        type: 'pattern',
+        title: 'Card Testing Pattern Detected',
+        description: 'Multiple high-value transactions in quick succession is consistent with fraudsters testing card validity before larger purchases.',
+        confidence: 0.85
+      },
+      {
+        type: 'suggestion',
+        title: 'Recommended Action',
+        description: 'Block card immediately and contact customer via verified phone number (not the number recently added to account).',
+        confidence: 0.95
+      }
+    ],
+    'CASE-2023-1238': [
+      {
+        type: 'pattern',
+        title: 'Card Testing Pattern',
+        description: 'Pattern of small transactions followed by large purchase matches classic card testing behavior. Small transactions are used to verify the card works before attempting larger fraudulent purchases.',
+        confidence: 0.89
+      },
+      {
+        type: 'risk',
+        title: 'Unusual Purchase Pattern',
+        description: 'Customer\'s typical spending pattern is different. No previous history of luxury watch purchases or similar high-value items.',
+        confidence: 0.78
+      },
+      {
+        type: 'suggestion',
+        title: 'Recommended Action',
+        description: 'Contact customer through verified channels to confirm transactions. Consider implementing additional verification steps for high-value purchases from this account.',
+        confidence: 0.84
+      }
+    ]
+  };
   
   // Sample case data - in a real app, this would come from an API
   const casesData: Case[] = [
@@ -152,7 +302,14 @@ export default function Cases() {
 
   // Handler for opening case details
   const handleViewCase = (caseItem: Case) => {
-    setSelectedCase(caseItem);
+    // Enrich case with detailed transaction data and insights if available
+    const enrichedCase = {
+      ...caseItem,
+      transactions: sampleTransactions[caseItem.id] || [],
+      insights: sampleInsights[caseItem.id] || []
+    };
+    
+    setSelectedCase(enrichedCase);
     setDetailsOpen(true);
   };
 
