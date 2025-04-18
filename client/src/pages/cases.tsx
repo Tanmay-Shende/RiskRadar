@@ -95,6 +95,9 @@ export default function Cases() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
   
+  // Track expanded transaction rows
+  const [expandedTxRows, setExpandedTxRows] = useState<Record<string, boolean>>({});
+  
   // Sample transaction data
   const sampleTransactions: Record<string, RelatedTransaction[]> = {
     'CASE-2023-1234': [
@@ -493,6 +496,16 @@ export default function Cases() {
     
     setSelectedCase(enrichedCase);
     setDetailsOpen(true);
+    // Reset expanded rows when opening a new case
+    setExpandedTxRows({});
+  };
+  
+  // Toggle expanded row state
+  const toggleExpandedRow = (txId: string) => {
+    setExpandedTxRows(prev => ({
+      ...prev,
+      [txId]: !prev[txId]
+    }));
   };
 
   // Render status badge with appropriate color
@@ -880,46 +893,100 @@ export default function Cases() {
                           </TableHeader>
                           <TableBody>
                             {selectedCase.transactions.map((tx) => (
-                              <TableRow key={tx.id} className="cursor-pointer hover:bg-gray-50">
-                                <TableCell className="font-medium">{tx.id}</TableCell>
-                                <TableCell>{new Date(tx.date).toLocaleString()}</TableCell>
-                                <TableCell>
-                                  <div className="flex items-center">
-                                    <DollarSign className="h-3.5 w-3.5 mr-1 text-gray-500" />
-                                    <span className="font-medium">{tx.amount.toLocaleString('en-US', {
-                                      minimumFractionDigits: 2,
-                                      maximumFractionDigits: 2
-                                    })}</span>
-                                  </div>
-                                </TableCell>
-                                <TableCell>
-                                  {tx.status === 'completed' && (
-                                    <Badge className="bg-green-100 text-green-800 border-green-200 border">Completed</Badge>
-                                  )}
-                                  {tx.status === 'rejected' && (
-                                    <Badge className="bg-red-100 text-red-800 border-red-200 border">Rejected</Badge>
-                                  )}
-                                  {tx.status === 'blocked' && (
-                                    <Badge className="bg-red-100 text-red-800 border-red-200 border">Blocked</Badge>
-                                  )}
-                                </TableCell>
-                                <TableCell>
-                                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                    tx.riskScore > 80 ? 'bg-red-100 text-red-800' :
-                                    tx.riskScore > 50 ? 'bg-yellow-100 text-yellow-800' :
-                                    'bg-green-100 text-green-800'
-                                  }`}>
-                                    {tx.riskScore}
-                                  </span>
-                                </TableCell>
-                                <TableCell>
-                                  <div className="flex items-center">
-                                    <Globe className="h-3.5 w-3.5 mr-1 text-gray-500" />
-                                    <span>{tx.ipAddress || '—'}</span>
-                                  </div>
-                                </TableCell>
-                                <TableCell>{tx.location || '—'}</TableCell>
-                              </TableRow>
+                              <React.Fragment key={tx.id}>
+                                <TableRow 
+                                  className="cursor-pointer hover:bg-gray-50"
+                                  onClick={() => toggleExpandedRow(tx.id)}
+                                >
+                                  <TableCell className="font-medium">{tx.id}</TableCell>
+                                  <TableCell>{new Date(tx.date).toLocaleString()}</TableCell>
+                                  <TableCell>
+                                    <div className="flex items-center">
+                                      <DollarSign className="h-3.5 w-3.5 mr-1 text-gray-500" />
+                                      <span className="font-medium">{tx.amount.toLocaleString('en-US', {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                      })}</span>
+                                    </div>
+                                  </TableCell>
+                                  <TableCell>
+                                    {tx.status === 'completed' && (
+                                      <Badge className="bg-green-100 text-green-800 border-green-200 border">Completed</Badge>
+                                    )}
+                                    {tx.status === 'rejected' && (
+                                      <Badge className="bg-red-100 text-red-800 border-red-200 border">Rejected</Badge>
+                                    )}
+                                    {tx.status === 'blocked' && (
+                                      <Badge className="bg-red-100 text-red-800 border-red-200 border">Blocked</Badge>
+                                    )}
+                                  </TableCell>
+                                  <TableCell>
+                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                      tx.riskScore > 80 ? 'bg-red-100 text-red-800' :
+                                      tx.riskScore > 50 ? 'bg-yellow-100 text-yellow-800' :
+                                      'bg-green-100 text-green-800'
+                                    }`}>
+                                      {tx.riskScore}
+                                    </span>
+                                  </TableCell>
+                                  <TableCell>
+                                    <div className="flex items-center">
+                                      <Globe className="h-3.5 w-3.5 mr-1 text-gray-500" />
+                                      <span>{tx.ipAddress || '—'}</span>
+                                    </div>
+                                  </TableCell>
+                                  <TableCell className="relative">
+                                    <div className="flex items-center justify-between">
+                                      <span>{tx.location || '—'}</span>
+                                      <button className="ml-2 text-gray-500 hover:text-gray-700">
+                                        {expandedTxRows[tx.id] ? 
+                                          <ChevronUp className="h-4 w-4" /> : 
+                                          <ChevronDown className="h-4 w-4" />
+                                        }
+                                      </button>
+                                    </div>
+                                  </TableCell>
+                                </TableRow>
+                                
+                                {/* Expanded row for address details */}
+                                {expandedTxRows[tx.id] && (
+                                  <TableRow className="bg-gray-50">
+                                    <TableCell colSpan={7} className="p-4">
+                                      <div className="space-y-3">
+                                        {tx.billingAddress && (
+                                          <div className="flex items-start gap-2">
+                                            <CreditCard className="h-4 w-4 mt-0.5 text-gray-500" />
+                                            <div>
+                                              <div className="font-medium text-sm">Billing Address</div>
+                                              <div className="text-sm text-gray-600">{tx.billingAddress}</div>
+                                            </div>
+                                          </div>
+                                        )}
+                                        
+                                        {tx.shippingAddress && (
+                                          <div className="flex items-start gap-2">
+                                            <Truck className="h-4 w-4 mt-0.5 text-gray-500" />
+                                            <div>
+                                              <div className="font-medium text-sm">Shipping Address</div>
+                                              <div className="text-sm text-gray-600">{tx.shippingAddress}</div>
+                                            </div>
+                                          </div>
+                                        )}
+                                        
+                                        {tx.cardType && (
+                                          <div className="flex items-start gap-2">
+                                            <CreditCard className="h-4 w-4 mt-0.5 text-gray-500" />
+                                            <div>
+                                              <div className="font-medium text-sm">Payment Method</div>
+                                              <div className="text-sm text-gray-600">{tx.cardType}</div>
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </TableCell>
+                                  </TableRow>
+                                )}
+                              </React.Fragment>
                             ))}
                           </TableBody>
                         </Table>
