@@ -78,56 +78,55 @@ const formatBasisPoints = (value: number): string => {
   return `${value} bps`;
 };
 
-// Mock data for countries and regions
+// Mock data for global regions
 const countries: Country[] = [
   {
-    id: 'us',
-    name: 'United States',
+    id: 'na',
+    name: 'North America',
     regions: [
-      { id: 'us-west', name: 'West Coast', riskLevel: 25 },
-      { id: 'us-south', name: 'South', riskLevel: 40 },
-      { id: 'us-midwest', name: 'Midwest', riskLevel: 15 },
-      { id: 'us-northeast', name: 'Northeast', riskLevel: 30 },
+      { id: 'na-us', name: 'United States', riskLevel: 25 },
+      { id: 'na-ca', name: 'Canada', riskLevel: 18 },
+      { id: 'na-mx', name: 'Mexico', riskLevel: 32 },
     ]
   },
   {
-    id: 'ca',
-    name: 'Canada',
+    id: 'latam',
+    name: 'Latin America',
     regions: [
-      { id: 'ca-bc', name: 'British Columbia', riskLevel: 20 },
-      { id: 'ca-on', name: 'Ontario', riskLevel: 18 },
-      { id: 'ca-qc', name: 'Quebec', riskLevel: 22 },
-      { id: 'ca-ab', name: 'Alberta', riskLevel: 15 },
+      { id: 'latam-br', name: 'Brazil', riskLevel: 45 },
+      { id: 'latam-mx', name: 'Mexico', riskLevel: 38 },
+      { id: 'latam-co', name: 'Colombia', riskLevel: 42 },
+      { id: 'latam-ar', name: 'Argentina', riskLevel: 35 },
     ]
   },
   {
-    id: 'gb',
-    name: 'United Kingdom',
+    id: 'eu',
+    name: 'Europe',
     regions: [
-      { id: 'gb-eng', name: 'England', riskLevel: 28 },
-      { id: 'gb-sct', name: 'Scotland', riskLevel: 22 },
-      { id: 'gb-wls', name: 'Wales', riskLevel: 18 },
-      { id: 'gb-nir', name: 'Northern Ireland', riskLevel: 24 },
+      { id: 'eu-uk', name: 'United Kingdom', riskLevel: 22 },
+      { id: 'eu-fr', name: 'France', riskLevel: 24 },
+      { id: 'eu-de', name: 'Germany', riskLevel: 18 },
+      { id: 'eu-it', name: 'Italy', riskLevel: 28 },
     ]
   },
   {
-    id: 'au',
-    name: 'Australia',
+    id: 'apac',
+    name: 'Asia Pacific',
     regions: [
-      { id: 'au-nsw', name: 'New South Wales', riskLevel: 32 },
-      { id: 'au-vic', name: 'Victoria', riskLevel: 26 },
-      { id: 'au-qld', name: 'Queensland', riskLevel: 34 },
-      { id: 'au-wa', name: 'Western Australia', riskLevel: 28 },
+      { id: 'apac-jp', name: 'Japan', riskLevel: 15 },
+      { id: 'apac-cn', name: 'China', riskLevel: 38 },
+      { id: 'apac-au', name: 'Australia', riskLevel: 24 },
+      { id: 'apac-in', name: 'India', riskLevel: 42 },
     ]
   },
   {
-    id: 'br',
-    name: 'Brazil',
+    id: 'mea',
+    name: 'Middle East & Africa',
     regions: [
-      { id: 'br-sp', name: 'São Paulo', riskLevel: 45 },
-      { id: 'br-rj', name: 'Rio de Janeiro', riskLevel: 48 },
-      { id: 'br-ba', name: 'Bahia', riskLevel: 42 },
-      { id: 'br-mg', name: 'Minas Gerais', riskLevel: 38 },
+      { id: 'mea-ae', name: 'UAE', riskLevel: 32 },
+      { id: 'mea-za', name: 'South Africa', riskLevel: 40 },
+      { id: 'mea-eg', name: 'Egypt', riskLevel: 38 },
+      { id: 'mea-sa', name: 'Saudi Arabia', riskLevel: 30 },
     ]
   },
 ];
@@ -190,8 +189,8 @@ export default function AutoRiskProtect() {
       sliderValue: 50,
       isEnabled: false,
       geographicSettings: {
-        selectedCountries: ['us', 'gb'],
-        selectedRegions: ['us-south', 'us-west', 'gb-eng']
+        selectedCountries: ['na', 'eu', 'apac'],
+        selectedRegions: ['na-us', 'eu-uk', 'apac-au']
       }
     },
     newCustomers: {
@@ -453,8 +452,8 @@ export default function AutoRiskProtect() {
           {/* Special Geographic Settings Section */}
           {profile.category === 'geographic' && (
             <div className="mt-6 pt-4 border-t border-gray-100">
-              <div className="mb-4">
-                <h4 className="text-sm font-medium mb-2">Selected Regions</h4>
+              <div className="mb-6 bg-gray-50 p-3 rounded-md">
+                <h4 className="text-sm font-semibold mb-3">Selected High-Risk Regions</h4>
                 <div className="flex flex-wrap gap-2">
                   {profile.geographicSettings?.selectedRegions.map(regionId => {
                     // Find the region in our countries data
@@ -462,11 +461,15 @@ export default function AutoRiskProtect() {
                       .flatMap(country => country.regions)
                       .find(region => region.id === regionId);
                     
+                    const parentCountry = countries.find(c => 
+                      c.regions.some(r => r.id === regionId)
+                    );
+                    
                     return regionInfo ? (
                       <Badge 
                         key={regionId} 
                         variant="outline" 
-                        className="flex items-center gap-1.5 bg-gray-50 text-gray-700"
+                        className="flex items-center gap-1.5 bg-white text-gray-700 shadow-sm"
                       >
                         <div 
                           className="w-2 h-2 rounded-full"
@@ -497,9 +500,9 @@ export default function AutoRiskProtect() {
                 </div>
               </div>
               
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-4 mb-4">
                 <div>
-                  <Label className="text-sm">Countries</Label>
+                  <Label className="text-sm font-medium">Global Regions</Label>
                   <Select
                     value=""
                     onValueChange={(value) => {
@@ -516,7 +519,7 @@ export default function AutoRiskProtect() {
                     disabled={!profile.isEnabled}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select country" />
+                      <SelectValue placeholder="Select region" />
                     </SelectTrigger>
                     <SelectContent>
                       {countries.map(country => (
@@ -529,7 +532,7 @@ export default function AutoRiskProtect() {
                 </div>
                 
                 <div>
-                  <Label className="text-sm">Regions</Label>
+                  <Label className="text-sm font-medium">Countries</Label>
                   <Select
                     value=""
                     onValueChange={(value) => {
@@ -546,7 +549,7 @@ export default function AutoRiskProtect() {
                     disabled={!profile.isEnabled}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select region" />
+                      <SelectValue placeholder="Select country" />
                     </SelectTrigger>
                     <SelectContent>
                       {/* Only show regions for selected countries */}
@@ -562,7 +565,7 @@ export default function AutoRiskProtect() {
                                     backgroundColor: `rgba(${Math.min(255, region.riskLevel * 5)}, ${Math.max(0, 255 - region.riskLevel * 5)}, 0, 0.8)` 
                                   }}
                                 />
-                                {region.name} ({country.name})
+                                {region.name}
                               </div>
                             </SelectItem>
                           ))
@@ -573,9 +576,9 @@ export default function AutoRiskProtect() {
                 </div>
               </div>
               
-              <div className="mt-4">
+              <div className="mb-4">
                 <div className="flex justify-between mb-1">
-                  <span className="text-xs text-muted-foreground">Selected countries</span>
+                  <span className="text-sm font-medium">Selected Global Regions</span>
                   <span className="text-xs font-medium">{profile.geographicSettings?.selectedCountries.length || 0}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 mt-1.5">
