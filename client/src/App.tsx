@@ -17,6 +17,7 @@ import Settings from "@/pages/settings";
 import RiskGraph from "@/pages/risk-graph";
 import Workflow from "@/pages/workflow";
 import AutoRiskProtect from "@/pages/auto-risk";
+import FullAutoRiskProtect from "@/pages/full-auto-risk";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import DashboardLayout from "@/components/dashboard/layout";
@@ -78,6 +79,7 @@ function Router() {
         <Route path="/risk-graph" component={RiskGraph} />
         <Route path="/workflow" component={Workflow} />
         <Route path="/auto-risk" component={AutoRiskProtect} />
+        <Route path="/full-auto-risk" component={FullAutoRiskProtect} />
         <Route component={NotFound} />
       </Switch>
     </DashboardLayout>
