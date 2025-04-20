@@ -34,12 +34,15 @@ import {
 // Types
 type RiskCategory = 'ecommerce' | 'financial' | 'geographic' | 'newCustomers';
 type RiskLevel = 'aggressive' | 'balanced' | 'conservative';
+type RiskIntensity = 'light' | 'standard' | 'full';
 
 interface RiskProfile {
   category: RiskCategory;
   target: number;
   currentMetric: number;
   riskLevel: RiskLevel;
+  riskIntensity: RiskIntensity;
+  sliderValue: number; // Store the exact slider position
   isEnabled: boolean;
   customInstructions?: string;
 }
@@ -93,6 +96,8 @@ export default function AutoRiskProtect() {
       target: 8, // 8 basis points
       currentMetric: 15, // 15 basis points
       riskLevel: 'balanced',
+      riskIntensity: 'standard',
+      sliderValue: 50,
       isEnabled: true,
     },
     financial: {
@@ -100,6 +105,8 @@ export default function AutoRiskProtect() {
       target: 5, // 5 basis points
       currentMetric: 7, // 7 basis points
       riskLevel: 'conservative',
+      riskIntensity: 'standard',
+      sliderValue: 16,
       isEnabled: false,
     },
     geographic: {
@@ -107,6 +114,8 @@ export default function AutoRiskProtect() {
       target: 12, // 12 basis points
       currentMetric: 25, // 25 basis points
       riskLevel: 'balanced',
+      riskIntensity: 'standard',
+      sliderValue: 50,
       isEnabled: false,
     },
     newCustomers: {
@@ -114,6 +123,8 @@ export default function AutoRiskProtect() {
       target: 20, // 20 basis points
       currentMetric: 32, // 32 basis points
       riskLevel: 'aggressive',
+      riskIntensity: 'standard',
+      sliderValue: 84,
       isEnabled: false,
     },
   });
@@ -142,10 +153,16 @@ export default function AutoRiskProtect() {
         
         if (input.includes('aggressive')) {
           updatedProfiles.ecommerce.riskLevel = 'aggressive';
+          updatedProfiles.ecommerce.riskIntensity = 'standard';
+          updatedProfiles.ecommerce.sliderValue = 84;
         } else if (input.includes('conservative')) {
           updatedProfiles.ecommerce.riskLevel = 'conservative';
+          updatedProfiles.ecommerce.riskIntensity = 'standard';
+          updatedProfiles.ecommerce.sliderValue = 16;
         } else {
           updatedProfiles.ecommerce.riskLevel = 'balanced';
+          updatedProfiles.ecommerce.riskIntensity = 'standard';
+          updatedProfiles.ecommerce.sliderValue = 50;
         }
       }
       
@@ -284,23 +301,43 @@ export default function AutoRiskProtect() {
                         {profile.riskLevel === 'conservative' ? 'Conservative' :
                          profile.riskLevel === 'balanced' ? 'Balanced' :
                          'Aggressive'}
+                         <span className="text-xs text-muted-foreground ml-1.5">
+                          {/* Show fine-grained position indicator based on actual intensity */}
+                          ({profile.riskIntensity === 'light' ? 'Light' : 
+                            profile.riskIntensity === 'standard' ? 'Standard' : 
+                            'Full'})
+                         </span>
                       </span>
                     </div>
                     
                     <div className="flex items-center w-full">
                       <Slider 
-                        value={[
-                          profile.riskLevel === 'conservative' ? 0 : 
-                          profile.riskLevel === 'balanced' ? 50 : 100
-                        ]} 
+                        value={[profile.sliderValue]}
                         min={0} 
                         max={100} 
-                        step={50}
+                        step={1}
                         onValueChange={(values) => {
-                          const level = 
-                            values[0] <= 25 ? 'conservative' : 
-                            values[0] <= 75 ? 'balanced' : 'aggressive';
-                          updateRiskProfile(profile.category, { riskLevel: level as RiskLevel });
+                          // Determine risk level and intensity based on slider position
+                          const value = values[0];
+                          let level: RiskLevel;
+                          let intensity: RiskIntensity;
+                          
+                          if (value <= 33) {
+                            level = 'conservative';
+                            intensity = value <= 11 ? 'light' : value <= 22 ? 'standard' : 'full';
+                          } else if (value <= 67) {
+                            level = 'balanced';
+                            intensity = value <= 44 ? 'light' : value <= 56 ? 'standard' : 'full';
+                          } else {
+                            level = 'aggressive';
+                            intensity = value <= 78 ? 'light' : value <= 89 ? 'standard' : 'full';
+                          }
+                          
+                          updateRiskProfile(profile.category, { 
+                            sliderValue: value,
+                            riskLevel: level,
+                            riskIntensity: intensity
+                          });
                         }}
                         disabled={!profile.isEnabled}
                         className="w-full"
