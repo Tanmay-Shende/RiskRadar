@@ -287,7 +287,7 @@ export default function AutoRiskProtect() {
                       </span>
                     </div>
                     
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center w-full">
                       <Slider 
                         value={[
                           profile.riskLevel === 'conservative' ? 0 : 
@@ -303,44 +303,14 @@ export default function AutoRiskProtect() {
                           updateRiskProfile(profile.category, { riskLevel: level as RiskLevel });
                         }}
                         disabled={!profile.isEnabled}
-                        className="flex-grow"
+                        className="w-full"
                       />
-                      
-                      <div className="flex space-x-1">
-                        <Button
-                          variant={profile.riskLevel === 'conservative' ? 'default' : 'outline'} 
-                          size="sm"
-                          className={`h-7 px-2 ${profile.riskLevel === 'conservative' ? 'bg-green-600 hover:bg-green-700' : ''}`}
-                          onClick={() => updateRiskProfile(profile.category, { riskLevel: 'conservative' })}
-                          disabled={!profile.isEnabled}
-                        >
-                          C
-                        </Button>
-                        <Button
-                          variant={profile.riskLevel === 'balanced' ? 'default' : 'outline'} 
-                          size="sm"
-                          className={`h-7 px-2 ${profile.riskLevel === 'balanced' ? 'bg-blue-600 hover:bg-blue-700' : ''}`}
-                          onClick={() => updateRiskProfile(profile.category, { riskLevel: 'balanced' })}
-                          disabled={!profile.isEnabled}
-                        >
-                          B
-                        </Button>
-                        <Button
-                          variant={profile.riskLevel === 'aggressive' ? 'default' : 'outline'} 
-                          size="sm"
-                          className={`h-7 px-2 ${profile.riskLevel === 'aggressive' ? 'bg-amber-600 hover:bg-amber-700' : ''}`}
-                          onClick={() => updateRiskProfile(profile.category, { riskLevel: 'aggressive' })}
-                          disabled={!profile.isEnabled}
-                        >
-                          A
-                        </Button>
-                      </div>
                     </div>
                     
-                    <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground">
-                      <span>Conservative</span>
-                      <span>Balanced</span>
-                      <span>Aggressive</span>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
+                      <span className={profile.riskLevel === 'conservative' ? 'text-green-600 font-medium' : ''}>Conservative</span>
+                      <span className={profile.riskLevel === 'balanced' ? 'text-blue-600 font-medium' : ''}>Balanced</span>
+                      <span className={profile.riskLevel === 'aggressive' ? 'text-amber-600 font-medium' : ''}>Aggressive</span>
                     </div>
                   </div>
                 </div>
