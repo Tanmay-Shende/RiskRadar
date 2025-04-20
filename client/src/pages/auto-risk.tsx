@@ -267,27 +267,66 @@ export default function AutoRiskProtect() {
               </div>
             </div>
             
-            <div className="space-y-1 pl-8 border-l border-gray-100">
+            <div className="space-y-3 pl-8 border-l border-gray-100">
               <Label className="text-sm pl-2">Risk Appetite</Label>
-              <RadioGroup 
-                value={profile.riskLevel} 
-                onValueChange={(value: RiskLevel) => updateRiskProfile(profile.category, { riskLevel: value })}
-                disabled={!profile.isEnabled}
-                className="flex flex-col space-y-0 mt-3 pl-2"
-              >
-                <div className="flex items-center h-8">
-                  <RadioGroupItem value="conservative" id={`${profile.category}-conservative`} className="mr-2" />
-                  <Label htmlFor={`${profile.category}-conservative`} className="cursor-pointer">Conservative</Label>
+              
+              <div className="pl-2">
+                {/* Slider version */}
+                <div className="mb-4 mt-3">
+                  <div className="relative">
+                    <Slider 
+                      value={[
+                        profile.riskLevel === 'conservative' ? 0 : 
+                        profile.riskLevel === 'balanced' ? 50 : 100
+                      ]} 
+                      min={0} 
+                      max={100} 
+                      step={50}
+                      onValueChange={(values) => {
+                        const level = values[0] === 0 ? 'conservative' : 
+                                     values[0] === 50 ? 'balanced' : 'aggressive';
+                        updateRiskProfile(profile.category, { riskLevel: level as RiskLevel });
+                      }}
+                      disabled={!profile.isEnabled}
+                      className="mb-6"
+                    />
+                    
+                    <div className="absolute -bottom-1 left-0 right-0 flex justify-between text-xs text-muted-foreground">
+                      <div className="flex flex-col items-center">
+                        <div className={`w-2 h-2 rounded-full mb-1 ${profile.riskLevel === 'conservative' ? 'bg-green-500' : 'bg-gray-200'}`}></div>
+                        <span className={profile.riskLevel === 'conservative' ? 'text-green-600 font-medium' : ''}>Conservative</span>
+                      </div>
+                      <div className="flex flex-col items-center">
+                        <div className={`w-2 h-2 rounded-full mb-1 ${profile.riskLevel === 'balanced' ? 'bg-blue-500' : 'bg-gray-200'}`}></div>
+                        <span className={profile.riskLevel === 'balanced' ? 'text-blue-600 font-medium' : ''}>Balanced</span>
+                      </div>
+                      <div className="flex flex-col items-center">
+                        <div className={`w-2 h-2 rounded-full mb-1 ${profile.riskLevel === 'aggressive' ? 'bg-amber-500' : 'bg-gray-200'}`}></div>
+                        <span className={profile.riskLevel === 'aggressive' ? 'text-amber-600 font-medium' : ''}>Aggressive</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center h-8">
-                  <RadioGroupItem value="balanced" id={`${profile.category}-balanced`} className="mr-2" />
-                  <Label htmlFor={`${profile.category}-balanced`} className="cursor-pointer">Balanced</Label>
+                
+                <div className="mt-5 pt-2 border-t border-gray-100">
+                  <div className={`
+                    text-sm rounded-md p-2
+                    ${profile.riskLevel === 'conservative' ? 'bg-green-50 text-green-800' : 
+                      profile.riskLevel === 'balanced' ? 'bg-blue-50 text-blue-800' : 
+                      'bg-amber-50 text-amber-800'}
+                  `}>
+                    {profile.riskLevel === 'conservative' && (
+                      <p><span className="font-medium">Conservative:</span> Minimizes false positives, focuses on the most suspicious activities only</p>
+                    )}
+                    {profile.riskLevel === 'balanced' && (
+                      <p><span className="font-medium">Balanced:</span> Equal priority to catching fraud and minimizing customer friction</p>
+                    )}
+                    {profile.riskLevel === 'aggressive' && (
+                      <p><span className="font-medium">Aggressive:</span> Prioritizes fraud detection, may increase false positives</p>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center h-8">
-                  <RadioGroupItem value="aggressive" id={`${profile.category}-aggressive`} className="mr-2" />
-                  <Label htmlFor={`${profile.category}-aggressive`} className="cursor-pointer">Aggressive</Label>
-                </div>
-              </RadioGroup>
+              </div>
             </div>
           </div>
           
