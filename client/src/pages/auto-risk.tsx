@@ -234,15 +234,15 @@ export default function AutoRiskProtect() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            <div>
-              <div className="flex justify-between mb-1">
-                <span className="text-sm font-medium">Risk Reduction Effectiveness</span>
-                <span className="text-sm font-medium">{effectiveness.toFixed(0)}%</span>
-              </div>
-              <Progress value={effectiveness} className="h-2" />
+          <div className="mb-4">
+            <div className="flex justify-between mb-1">
+              <span className="text-sm font-medium">Risk Reduction Effectiveness</span>
+              <span className="text-sm font-medium">{effectiveness.toFixed(0)}%</span>
             </div>
-            
+            <Progress value={effectiveness} className="h-2" />
+          </div>
+          
+          <div className="grid grid-cols-2 gap-6 mb-4">
             <div className="space-y-1">
               <Label>Target Fraud Rate (basis points)</Label>
               <div className="flex items-center gap-2">
@@ -270,49 +270,50 @@ export default function AutoRiskProtect() {
                 value={profile.riskLevel} 
                 onValueChange={(value: RiskLevel) => updateRiskProfile(profile.category, { riskLevel: value })}
                 disabled={!profile.isEnabled}
+                className="flex flex-col space-y-1"
               >
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="conservative" id={`${profile.category}-conservative`} />
-                  <Label htmlFor={`${profile.category}-conservative`} className="cursor-pointer">Conservative</Label>
+                  <Label htmlFor={`${profile.category}-conservative`} className="cursor-pointer text-sm">Conservative</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="balanced" id={`${profile.category}-balanced`} />
-                  <Label htmlFor={`${profile.category}-balanced`} className="cursor-pointer">Balanced</Label>
+                  <Label htmlFor={`${profile.category}-balanced`} className="cursor-pointer text-sm">Balanced</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="aggressive" id={`${profile.category}-aggressive`} />
-                  <Label htmlFor={`${profile.category}-aggressive`} className="cursor-pointer">Aggressive</Label>
+                  <Label htmlFor={`${profile.category}-aggressive`} className="cursor-pointer text-sm">Aggressive</Label>
                 </div>
               </RadioGroup>
             </div>
-            
-            <Accordion type="single" collapsible>
-              <AccordionItem value="advanced">
-                <AccordionTrigger className="py-1 text-sm">Advanced Settings</AccordionTrigger>
-                <AccordionContent>
-                  <div className="space-y-3">
-                    <div>
-                      <Label>Custom Instructions</Label>
-                      <Textarea 
-                        placeholder="Add specific instructions for this risk category..."
-                        value={profile.customInstructions || ''}
-                        onChange={(e) => updateRiskProfile(profile.category, { customInstructions: e.target.value })}
-                        disabled={!profile.isEnabled}
-                      />
-                    </div>
-                    
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      disabled={!profile.isEnabled}
-                    >
-                      <Settings className="h-4 w-4 mr-1" /> Advanced Configuration
-                    </Button>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
           </div>
+          
+          <Accordion type="single" collapsible>
+            <AccordionItem value="advanced">
+              <AccordionTrigger className="py-1 text-sm">Advanced Settings</AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-3">
+                  <div>
+                    <Label>Custom Instructions</Label>
+                    <Textarea 
+                      placeholder="Add specific instructions for this risk category..."
+                      value={profile.customInstructions || ''}
+                      onChange={(e) => updateRiskProfile(profile.category, { customInstructions: e.target.value })}
+                      disabled={!profile.isEnabled}
+                    />
+                  </div>
+                  
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    disabled={!profile.isEnabled}
+                  >
+                    <Settings className="h-4 w-4 mr-1" /> Advanced Configuration
+                  </Button>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </CardContent>
       </Card>
     );
