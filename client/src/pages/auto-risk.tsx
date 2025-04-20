@@ -62,6 +62,29 @@ export default function AutoRiskProtect() {
   const [naturalLanguageInput, setNaturalLanguageInput] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingMessage, setProcessingMessage] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<RiskCategory>('ecommerce');
+
+  // Create references for each category card
+  const categoryRefs = {
+    ecommerce: React.useRef<HTMLDivElement>(null),
+    financial: React.useRef<HTMLDivElement>(null),
+    geographic: React.useRef<HTMLDivElement>(null),
+    newCustomers: React.useRef<HTMLDivElement>(null),
+  };
+
+  // Function to scroll to the selected category
+  const scrollToCategory = (category: RiskCategory) => {
+    setSelectedCategory(category);
+    
+    setTimeout(() => {
+      if (categoryRefs[category]?.current) {
+        categoryRefs[category].current?.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center' 
+        });
+      }
+    }, 100);
+  };
 
   // State for risk profiles
   const [riskProfiles, setRiskProfiles] = useState<Record<RiskCategory, RiskProfile>>({
@@ -182,14 +205,24 @@ export default function AutoRiskProtect() {
   // Render the risk profile card
   const renderRiskProfileCard = (profile: RiskProfile) => {
     const effectiveness = calculateEffectiveness(profile.currentMetric, profile.target);
+    const isSelected = selectedCategory === profile.category;
     
     return (
-      <Card key={profile.category} className={profile.isEnabled ? 'border-blue-500' : 'opacity-70'}>
+      <Card 
+        key={profile.category} 
+        ref={categoryRefs[profile.category]}
+        className={`transition-all ${isSelected ? 'ring-2 ring-blue-500 shadow-lg' : ''} ${profile.isEnabled ? 'border-blue-500' : 'opacity-70'}`}
+      >
         <CardHeader className="pb-3">
           <div className="flex justify-between items-center">
             <div className="flex items-center">
               {getCategoryIcon(profile.category)}
               <CardTitle className="text-lg">{getCategoryDisplayName(profile.category)}</CardTitle>
+              {isSelected && (
+                <Badge variant="outline" className="ml-2 bg-blue-50 text-blue-600 border-blue-200">
+                  Selected
+                </Badge>
+              )}
             </div>
             <Switch 
               checked={profile.isEnabled}
@@ -365,6 +398,38 @@ export default function AutoRiskProtect() {
       
       {/* Visual Configuration Section */}
       <div className="space-y-6">
+        <div className="mb-6">
+          <div className="flex flex-col md:flex-row md:items-center gap-4 mb-4">
+            <div className="w-full md:w-72">
+              <Label htmlFor="risk-category" className="text-base font-medium mb-1 block">Focus on Risk Category</Label>
+              <Select 
+                defaultValue="ecommerce" 
+                value={selectedCategory}
+                onValueChange={(value: RiskCategory) => scrollToCategory(value)}
+              >
+                <SelectTrigger id="risk-category" className="w-full">
+                  <SelectValue placeholder="Select a risk category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectLabel>Risk Categories</SelectLabel>
+                    <SelectItem value="ecommerce">E-commerce Fraud</SelectItem>
+                    <SelectItem value="financial">Financial Transactions</SelectItem>
+                    <SelectItem value="geographic">Geographic Risk</SelectItem>
+                    <SelectItem value="newCustomers">New Customer Onboarding</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex-grow md:text-right">
+              <p className="text-sm text-muted-foreground mt-1 mb-1 md:mt-6">
+                Configure multiple categories below or use the dropdown to focus on a specific area
+              </p>
+            </div>
+          </div>
+          <div className="h-0.5 w-full bg-gray-100 rounded-full"></div>
+        </div>
+        
         <div className="grid md:grid-cols-2 gap-6">
           {Object.values(riskProfiles).map(profile => renderRiskProfileCard(profile))}
         </div>
