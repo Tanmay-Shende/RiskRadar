@@ -1272,20 +1272,20 @@ export default function AutoRiskProtect() {
                   <AccordionContent>
                     <div className="pt-2">
                       <ul className="space-y-2">
-                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to reduce my ecommerce fraud to 5 basis points with a conservative approach")}>
-                          "I want to reduce my ecommerce fraud to 5 basis points with a conservative approach"
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to protect online payment channels with a target of 5 basis points and conservative approach")}>
+                          "I want to protect online payment channels with a target of 5 basis points and conservative approach"
                         </li>
-                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Automate new customer risk management with an aggressive stance targeting 15 bps")}>
-                          "Automate new customer risk management with an aggressive stance targeting 15 bps"
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Secure credit card transactions with an aggressive stance targeting 15 bps")}>
+                          "Secure credit card transactions with an aggressive stance targeting 15 bps"
                         </li>
-                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Enable all categories and apply a balanced approach across the board")}>
-                          "Enable all categories and apply a balanced approach across the board"
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Enable all protection categories and apply a balanced approach across the board")}>
+                          "Enable all protection categories and apply a balanced approach across the board"
                         </li>
-                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Target 10 basis points fraud rate for all transaction types")}>
-                          "Target 10 basis points fraud rate for all transaction types"
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Target 10 basis points fraud rate for all payment channels including POS and online")}>
+                          "Target 10 basis points fraud rate for all payment channels including POS and online"
                         </li>
-                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to focus on regions with high fraud rates and set a target of 7 bps")}>
-                          "I want to focus on regions with high fraud rates and set a target of 7 bps"
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to focus on high-risk card ranges and set a target of 7 bps")}>
+                          "I want to focus on high-risk card ranges and set a target of 7 bps"
                         </li>
                       </ul>
                     </div>
@@ -1355,10 +1355,31 @@ export default function AutoRiskProtect() {
                           </Badge>
                         </div>
                         
+                        {category === 'payment' && profile.paymentSettings && profile.paymentSettings.selectedChannels && profile.paymentSettings.selectedChannels.length > 0 && (
+                          <>
+                            <div className="text-muted-foreground">Channels:</div>
+                            <div className="text-right font-medium">{profile.paymentSettings.selectedChannels.length}</div>
+                          </>
+                        )}
+                        
+                        {category === 'financial' && profile.financialSettings && profile.financialSettings.selectedInstruments && profile.financialSettings.selectedInstruments.length > 0 && (
+                          <>
+                            <div className="text-muted-foreground">Instruments:</div>
+                            <div className="text-right font-medium">{profile.financialSettings.selectedInstruments.length}</div>
+                          </>
+                        )}
+                        
                         {category === 'geographic' && profile.geographicSettings && profile.geographicSettings.selectedRegions && profile.geographicSettings.selectedRegions.length > 0 && (
                           <>
                             <div className="text-muted-foreground">Regions:</div>
                             <div className="text-right font-medium">{profile.geographicSettings.selectedRegions.length}</div>
+                          </>
+                        )}
+                        
+                        {category === 'cardRange' && profile.cardRangeSettings && profile.cardRangeSettings.selectedRanges && profile.cardRangeSettings.selectedRanges.length > 0 && (
+                          <>
+                            <div className="text-muted-foreground">Card Ranges:</div>
+                            <div className="text-right font-medium">{profile.cardRangeSettings.selectedRanges.length}</div>
                           </>
                         )}
                       </div>
