@@ -344,13 +344,13 @@ export default function AutoRiskProtect() {
             <Lightbulb className="h-5 w-5 mr-2 text-amber-500" /> What's your fraud goal?
           </CardTitle>
           <CardDescription>
-            Tell us what you want to achieve and which parts of your risk flow you want to automate
+            Tell us what you want to achieve for your {getCategoryDisplayName(selectedCategory).toLowerCase()} or other risk areas
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             <Textarea 
-              placeholder="Example: I want to reduce my ecommerce fraud to 5 basis points with a conservative approach, and also automate my geographic risk management."
+              placeholder={`Example: I want to reduce my ${selectedCategory} risk to 5 basis points with a conservative approach.`}
               value={naturalLanguageInput}
               onChange={(e) => setNaturalLanguageInput(e.target.value)}
               className="min-h-[90px]"
@@ -367,23 +367,23 @@ export default function AutoRiskProtect() {
                     <Badge 
                       variant="outline" 
                       className="cursor-pointer bg-white hover:bg-gray-50"
-                      onClick={() => setNaturalLanguageInput("I want to reduce my ecommerce fraud to 5 basis points with a conservative approach")}
+                      onClick={() => setNaturalLanguageInput(`I want to reduce my ${selectedCategory} fraud to 5 basis points with a conservative approach`)}
                     >
-                      Reduce ecommerce fraud
+                      Reduce {selectedCategory === 'ecommerce' ? 'ecommerce' : selectedCategory} fraud
                     </Badge>
                     <Badge 
                       variant="outline" 
                       className="cursor-pointer bg-white hover:bg-gray-50"
-                      onClick={() => setNaturalLanguageInput("Automate new customer risk management with an aggressive stance targeting 15 bps")}
+                      onClick={() => setNaturalLanguageInput(`Set a target of 10 basis points for ${selectedCategory} with balanced approach`)}
                     >
-                      Automate new customer risk
+                      Set 10 bps target
                     </Badge>
                     <Badge 
                       variant="outline" 
                       className="cursor-pointer bg-white hover:bg-gray-50"
-                      onClick={() => setNaturalLanguageInput("Enable all categories and apply a balanced approach")}
+                      onClick={() => setNaturalLanguageInput("Enable all risk categories with optimized settings")}
                     >
-                      Enable all categories
+                      Auto-optimize all
                     </Badge>
                   </div>
                 )}
@@ -401,7 +401,7 @@ export default function AutoRiskProtect() {
         <div className="mb-6">
           <div className="flex flex-col md:flex-row md:items-center gap-4 mb-4">
             <div className="w-full md:w-72">
-              <Label htmlFor="risk-category" className="text-base font-medium mb-1 block">Focus on Risk Category</Label>
+              <Label htmlFor="risk-category" className="text-base font-medium mb-1 block">Active Risk Category</Label>
               <Select 
                 defaultValue="ecommerce" 
                 value={selectedCategory}
@@ -412,26 +412,71 @@ export default function AutoRiskProtect() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectLabel>Risk Categories</SelectLabel>
-                    <SelectItem value="ecommerce">E-commerce Fraud</SelectItem>
-                    <SelectItem value="financial">Financial Transactions</SelectItem>
-                    <SelectItem value="geographic">Geographic Risk</SelectItem>
-                    <SelectItem value="newCustomers">New Customer Onboarding</SelectItem>
+                    <SelectLabel>Enabled Categories</SelectLabel>
+                    {Object.values(riskProfiles)
+                      .filter(profile => profile.isEnabled)
+                      .map(profile => (
+                        <SelectItem key={profile.category} value={profile.category}>
+                          <div className="flex items-center">
+                            {getCategoryIcon(profile.category)}
+                            <span>{getCategoryDisplayName(profile.category)}</span>
+                          </div>
+                        </SelectItem>
+                      ))
+                    }
                   </SelectGroup>
                 </SelectContent>
               </Select>
             </div>
             <div className="flex-grow md:text-right">
               <p className="text-sm text-muted-foreground mt-1 mb-1 md:mt-6">
-                Configure multiple categories below or use the dropdown to focus on a specific area
+                Configure one category at a time for a cleaner interface
               </p>
             </div>
           </div>
           <div className="h-0.5 w-full bg-gray-100 rounded-full"></div>
         </div>
         
-        <div className="grid md:grid-cols-2 gap-6">
-          {Object.values(riskProfiles).map(profile => renderRiskProfileCard(profile))}
+        {/* Only show the selected risk category */}
+        <div>
+          {renderRiskProfileCard(riskProfiles[selectedCategory])}
+        </div>
+        
+        {/* Option to Add Another Category Button */}
+        <div className="mt-6 flex justify-center">
+          <div className="inline-flex flex-col items-center p-6 border border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50/30 transition-colors cursor-pointer">
+            <Select 
+              onValueChange={(value: RiskCategory) => {
+                // Enable the selected profile and scroll to it
+                updateRiskProfile(value as RiskCategory, { isEnabled: true });
+                scrollToCategory(value as RiskCategory);
+              }}
+              value=""
+            >
+              <SelectTrigger className="w-full border-0 bg-transparent shadow-none hover:bg-blue-100/50 focus:ring-0">
+                <div className="flex flex-col items-center space-y-2">
+                  <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-primary-600">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </div>
+                  <span className="text-sm font-medium">Add Risk Category</span>
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectLabel>Available Categories</SelectLabel>
+                  {Object.values(riskProfiles)
+                    .filter(profile => !profile.isEnabled || profile.category === selectedCategory)
+                    .map(profile => (
+                      <SelectItem key={profile.category} value={profile.category}>
+                        {getCategoryDisplayName(profile.category)}
+                      </SelectItem>
+                    ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         
         <div className="flex justify-end">
