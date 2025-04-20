@@ -234,34 +234,36 @@ export default function AutoRiskProtect() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-3 gap-4 mb-4">
-            <div className="space-y-1">
-              <Label className="text-sm">Risk Reduction Effectiveness</Label>
-              <div className="flex justify-between mb-1">
-                <span className="text-xs text-muted-foreground">Current → Target</span>
-                <span className="text-sm font-medium">{effectiveness.toFixed(0)}%</span>
+          <div className="grid grid-cols-2 gap-6 mb-4">
+            <div className="space-y-4">
+              <div className="space-y-1">
+                <Label className="text-sm">Risk Reduction Effectiveness</Label>
+                <div className="flex justify-between mb-1">
+                  <span className="text-xs text-muted-foreground">Current → Target</span>
+                  <span className="text-sm font-medium">{effectiveness.toFixed(0)}%</span>
+                </div>
+                <Progress value={effectiveness} className="h-2 mt-1" />
               </div>
-              <Progress value={effectiveness} className="h-2 mt-1" />
-            </div>
-            
-            <div className="space-y-1">
-              <Label className="text-sm">Target Fraud Rate (bps)</Label>
-              <div className="flex items-center gap-2 mt-2">
-                <Slider 
-                  value={[profile.target]} 
-                  min={1} 
-                  max={50} 
-                  step={1}
-                  onValueChange={(values) => updateRiskProfile(profile.category, { target: values[0] })}
-                  disabled={!profile.isEnabled}
-                />
-                <Input 
-                  type="number" 
-                  value={profile.target} 
-                  onChange={(e) => updateRiskProfile(profile.category, { target: parseInt(e.target.value) || 1 })}
-                  className="w-14"
-                  disabled={!profile.isEnabled}
-                />
+              
+              <div className="space-y-1 pt-2">
+                <Label className="text-sm">Target Fraud Rate (bps)</Label>
+                <div className="flex items-center gap-2 mt-1">
+                  <Slider 
+                    value={[profile.target]} 
+                    min={1} 
+                    max={50} 
+                    step={1}
+                    onValueChange={(values) => updateRiskProfile(profile.category, { target: values[0] })}
+                    disabled={!profile.isEnabled}
+                  />
+                  <Input 
+                    type="number" 
+                    value={profile.target} 
+                    onChange={(e) => updateRiskProfile(profile.category, { target: parseInt(e.target.value) || 1 })}
+                    className="w-14"
+                    disabled={!profile.isEnabled}
+                  />
+                </div>
               </div>
             </div>
             
@@ -271,19 +273,19 @@ export default function AutoRiskProtect() {
                 value={profile.riskLevel} 
                 onValueChange={(value: RiskLevel) => updateRiskProfile(profile.category, { riskLevel: value })}
                 disabled={!profile.isEnabled}
-                className="flex flex-col space-y-0 mt-1"
+                className="flex flex-col space-y-0 mt-3"
               >
-                <div className="flex items-center h-7">
-                  <RadioGroupItem value="conservative" id={`${profile.category}-conservative`} className="mr-1.5" />
-                  <Label htmlFor={`${profile.category}-conservative`} className="cursor-pointer text-xs">Conservative</Label>
+                <div className="flex items-center h-8">
+                  <RadioGroupItem value="conservative" id={`${profile.category}-conservative`} className="mr-2" />
+                  <Label htmlFor={`${profile.category}-conservative`} className="cursor-pointer">Conservative</Label>
                 </div>
-                <div className="flex items-center h-7">
-                  <RadioGroupItem value="balanced" id={`${profile.category}-balanced`} className="mr-1.5" />
-                  <Label htmlFor={`${profile.category}-balanced`} className="cursor-pointer text-xs">Balanced</Label>
+                <div className="flex items-center h-8">
+                  <RadioGroupItem value="balanced" id={`${profile.category}-balanced`} className="mr-2" />
+                  <Label htmlFor={`${profile.category}-balanced`} className="cursor-pointer">Balanced</Label>
                 </div>
-                <div className="flex items-center h-7">
-                  <RadioGroupItem value="aggressive" id={`${profile.category}-aggressive`} className="mr-1.5" />
-                  <Label htmlFor={`${profile.category}-aggressive`} className="cursor-pointer text-xs">Aggressive</Label>
+                <div className="flex items-center h-8">
+                  <RadioGroupItem value="aggressive" id={`${profile.category}-aggressive`} className="mr-2" />
+                  <Label htmlFor={`${profile.category}-aggressive`} className="cursor-pointer">Aggressive</Label>
                 </div>
               </RadioGroup>
             </div>
