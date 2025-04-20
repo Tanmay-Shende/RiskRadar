@@ -398,53 +398,43 @@ export default function AutoRiskProtect() {
       
       {/* Visual Configuration Section */}
       <div className="space-y-6">
-        <div className="mb-6">
-          <div className="flex flex-col md:flex-row md:items-center gap-4 mb-4">
-            <div className="w-full md:w-72">
-              <Label htmlFor="risk-category" className="text-base font-medium mb-1 block">Active Risk Category</Label>
-              <Select 
-                defaultValue="ecommerce" 
-                value={selectedCategory}
-                onValueChange={(value: RiskCategory) => scrollToCategory(value)}
-              >
-                <SelectTrigger id="risk-category" className="w-full">
-                  <SelectValue placeholder="Select a risk category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectLabel>Enabled Categories</SelectLabel>
-                    {Object.values(riskProfiles)
-                      .filter(profile => profile.isEnabled)
-                      .map(profile => (
-                        <SelectItem key={profile.category} value={profile.category}>
-                          <div className="flex items-center">
-                            {getCategoryIcon(profile.category)}
-                            <span>{getCategoryDisplayName(profile.category)}</span>
-                          </div>
-                        </SelectItem>
-                      ))
-                    }
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex-grow md:text-right">
-              <p className="text-sm text-muted-foreground mt-1 mb-1 md:mt-6">
-                Configure one category at a time for a cleaner interface
-              </p>
-            </div>
+        <div className="mb-6 flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <Select 
+              defaultValue="ecommerce" 
+              value={selectedCategory}
+              onValueChange={(value: RiskCategory) => scrollToCategory(value)}
+            >
+              <SelectTrigger id="risk-category" className="border-0 bg-transparent px-0 mr-4 shadow-none hover:underline focus:ring-0">
+                <div className="flex items-center text-lg font-semibold text-primary-700">
+                  {getCategoryIcon(selectedCategory)}
+                  <span>{getCategoryDisplayName(selectedCategory)}</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {Object.values(riskProfiles)
+                    .filter(profile => profile.isEnabled)
+                    .map(profile => (
+                      <SelectItem key={profile.category} value={profile.category}>
+                        <div className="flex items-center">
+                          {getCategoryIcon(profile.category)}
+                          <span>{getCategoryDisplayName(profile.category)}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           </div>
-          <div className="h-0.5 w-full bg-gray-100 rounded-full"></div>
         </div>
         
-        {/* Only show the selected risk category */}
-        <div>
-          {renderRiskProfileCard(riskProfiles[selectedCategory])}
-        </div>
-        
-        {/* Option to Add Another Category Button */}
-        <div className="mt-6 flex justify-center">
-          <div className="inline-flex flex-col items-center p-6 border border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50/30 transition-colors cursor-pointer">
+        {/* Option to Add Another Category Button - Moved up */}
+        <div className="mb-6">
+          <div className="w-full border border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-400 hover:bg-blue-50/30 transition-colors cursor-pointer">
             <Select 
               onValueChange={(value: RiskCategory) => {
                 // Enable the selected profile and scroll to it
@@ -454,13 +444,13 @@ export default function AutoRiskProtect() {
               value=""
             >
               <SelectTrigger className="w-full border-0 bg-transparent shadow-none hover:bg-blue-100/50 focus:ring-0">
-                <div className="flex flex-col items-center space-y-2">
-                  <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-primary-600">
+                <div className="flex items-center justify-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-primary-100 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-primary-600">
                       <path d="M12 5v14M5 12h14" />
                     </svg>
                   </div>
-                  <span className="text-sm font-medium">Add Risk Category</span>
+                  <span className="font-medium">Add Risk Category</span>
                 </div>
               </SelectTrigger>
               <SelectContent>
@@ -477,6 +467,11 @@ export default function AutoRiskProtect() {
               </SelectContent>
             </Select>
           </div>
+        </div>
+        
+        {/* Only show the selected risk category */}
+        <div>
+          {renderRiskProfileCard(riskProfiles[selectedCategory])}
         </div>
         
         <div className="flex justify-end">
