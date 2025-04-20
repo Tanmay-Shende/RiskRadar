@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
@@ -7,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Bot, CreditCard, ShoppingCart, Globe, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight } from 'lucide-react';
+import { Bot, CreditCard, ShoppingCart, Globe, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb } from 'lucide-react';
 import { 
   Select, 
   SelectContent, 
@@ -305,82 +304,112 @@ export default function AutoRiskProtect() {
         </div>
       </div>
 
-      <Tabs defaultValue="visual">
-        <TabsList className="mb-4">
-          <TabsTrigger value="visual">Visual Configuration</TabsTrigger>
-          <TabsTrigger value="language">Natural Language</TabsTrigger>
-        </TabsList>
-        
-        <TabsContent value="visual" className="space-y-6">
-          <div className="grid md:grid-cols-2 gap-6">
-            {Object.values(riskProfiles).map(profile => renderRiskProfileCard(profile))}
-          </div>
-          
-          <div className="flex justify-end">
-            <Button className="ml-2">
-              <Zap className="h-4 w-4 mr-2" /> Apply Settings
-            </Button>
-          </div>
-        </TabsContent>
-        
-        <TabsContent value="language" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Bot className="h-5 w-5 mr-2" /> Natural Language Configuration
-              </CardTitle>
-              <CardDescription>
-                Simply describe what you want to achieve, and we'll configure the right settings for you.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <Textarea 
-                  placeholder="Example: I want to reduce my ecommerce fraud to 5 basis points with a conservative approach, and also automate my geographic risk management."
-                  value={naturalLanguageInput}
-                  onChange={(e) => setNaturalLanguageInput(e.target.value)}
-                  className="min-h-[120px]"
-                />
-                
-                <div className="flex justify-between items-center">
-                  <div>
-                    {isProcessing && (
-                      <p className="text-sm text-blue-600 animate-pulse">
-                        {processingMessage}
-                      </p>
-                    )}
+      {/* Natural Language Input Section */}
+      <Card className="mb-8 border-primary-100 bg-primary-50/30">
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center">
+            <Lightbulb className="h-5 w-5 mr-2 text-amber-500" /> What's your fraud goal?
+          </CardTitle>
+          <CardDescription>
+            Tell us what you want to achieve and which parts of your risk flow you want to automate
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <Textarea 
+              placeholder="Example: I want to reduce my ecommerce fraud to 5 basis points with a conservative approach, and also automate my geographic risk management."
+              value={naturalLanguageInput}
+              onChange={(e) => setNaturalLanguageInput(e.target.value)}
+              className="min-h-[90px]"
+            />
+            
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-grow">
+                {isProcessing ? (
+                  <p className="text-sm text-blue-600 animate-pulse">
+                    {processingMessage}
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    <Badge 
+                      variant="outline" 
+                      className="cursor-pointer bg-white hover:bg-gray-50"
+                      onClick={() => setNaturalLanguageInput("I want to reduce my ecommerce fraud to 5 basis points with a conservative approach")}
+                    >
+                      Reduce ecommerce fraud
+                    </Badge>
+                    <Badge 
+                      variant="outline" 
+                      className="cursor-pointer bg-white hover:bg-gray-50"
+                      onClick={() => setNaturalLanguageInput("Automate new customer risk management with an aggressive stance targeting 15 bps")}
+                    >
+                      Automate new customer risk
+                    </Badge>
+                    <Badge 
+                      variant="outline" 
+                      className="cursor-pointer bg-white hover:bg-gray-50"
+                      onClick={() => setNaturalLanguageInput("Enable all categories and apply a balanced approach")}
+                    >
+                      Enable all categories
+                    </Badge>
                   </div>
-                  <Button onClick={handleNaturalLanguageSubmit} disabled={isProcessing}>
-                    Process <ChevronRight className="h-4 w-4 ml-1" />
-                  </Button>
-                </div>
+                )}
               </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader>
-              <CardTitle>Example Commands</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-2">
-                <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to reduce my ecommerce fraud to 5 basis points with a conservative approach")}>
-                  "I want to reduce my ecommerce fraud to 5 basis points with a conservative approach"
-                </li>
-                <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Automate new customer risk management with an aggressive stance targeting 15 bps")}>
-                  "Automate new customer risk management with an aggressive stance targeting 15 bps"
-                </li>
-                <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Enable all categories and apply a balanced approach across the board")}>
-                  "Enable all categories and apply a balanced approach across the board"
-                </li>
-                <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Target 10 basis points fraud rate for all transaction types")}>
-                  "Target 10 basis points fraud rate for all transaction types"
-                </li>
-              </ul>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+              <Button onClick={handleNaturalLanguageSubmit} disabled={isProcessing} className="shrink-0">
+                <Bot className="h-4 w-4 mr-2" /> Configure
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      
+      {/* Visual Configuration Section */}
+      <div className="space-y-6">
+        <div className="grid md:grid-cols-2 gap-6">
+          {Object.values(riskProfiles).map(profile => renderRiskProfileCard(profile))}
+        </div>
+        
+        <div className="flex justify-end">
+          <Button className="ml-2">
+            <Zap className="h-4 w-4 mr-2" /> Apply Settings
+          </Button>
+        </div>
+      </div>
+      
+      {/* Example Commands Section - Collapsible */}
+      <div className="mt-8">
+        <Accordion type="single" collapsible>
+          <AccordionItem value="examples">
+            <AccordionTrigger className="text-sm font-medium">
+              <div className="flex items-center">
+                <Bot className="h-4 w-4 mr-2" /> 
+                View More Example Commands
+              </div>
+            </AccordionTrigger>
+            <AccordionContent>
+              <div className="pt-2 px-2">
+                <ul className="space-y-2">
+                  <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to reduce my ecommerce fraud to 5 basis points with a conservative approach")}>
+                    "I want to reduce my ecommerce fraud to 5 basis points with a conservative approach"
+                  </li>
+                  <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Automate new customer risk management with an aggressive stance targeting 15 bps")}>
+                    "Automate new customer risk management with an aggressive stance targeting 15 bps"
+                  </li>
+                  <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Enable all categories and apply a balanced approach across the board")}>
+                    "Enable all categories and apply a balanced approach across the board"
+                  </li>
+                  <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Target 10 basis points fraud rate for all transaction types")}>
+                    "Target 10 basis points fraud rate for all transaction types"
+                  </li>
+                  <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to focus on regions with high fraud rates and set a target of 7 bps")}>
+                    "I want to focus on regions with high fraud rates and set a target of 7 bps"
+                  </li>
+                </ul>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </div>
     </div>
   );
 }
