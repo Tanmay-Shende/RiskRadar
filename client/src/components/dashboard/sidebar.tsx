@@ -23,27 +23,37 @@ interface SidebarProps {
   onLogout?: () => void;
 }
 
+interface NavItem {
+  icon: React.ReactNode;
+  label: string;
+  href: string;
+  badge?: number | string;
+}
+
 export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps) {
   const [location] = useLocation();
 
   // 1. Main category
-  const mainItems = [
+  const mainItems: NavItem[] = [
     { icon: <LayoutDashboard className="mr-3 h-5 w-5" />, label: 'Dashboard', href: '/' },
     { icon: <BarChartHorizontal className="mr-3 h-5 w-5" />, label: 'Transactions', href: '/transactions' },
   ];
   
   // 2. Manage category
-  const manageItems = [
+  const manageItems: NavItem[] = [
     { icon: <Bell className="mr-3 h-5 w-5" />, label: 'Alerts', href: '/alerts', badge: 24 },
     { icon: <FolderMinus className="mr-3 h-5 w-5" />, label: 'Cases', href: '/cases' },
   ];
   
+  // Analytics and Settings use same NavItem interface
+  
   // 3. Risk Configuration category
-  const riskConfigItems = [
+  const riskConfigItems: NavItem[] = [
     { icon: <WorkflowIcon className="mr-3 h-5 w-5" />, label: 'Risk Workflow', href: '/workflow' },
     { icon: <GitBranch className="mr-3 h-5 w-5" />, label: 'Rules Engine', href: '/rules' },
     { icon: <Network className="mr-3 h-5 w-5" />, label: 'Risk Graph', href: '/risk-graph' },
     { icon: <ShieldCheck className="mr-3 h-5 w-5" />, label: 'Auto Risk Protect', href: '/auto-risk' },
+    { icon: <ShieldCheck className="mr-3 h-5 w-5" />, label: 'Full Auto Risk', href: '/full-auto-risk', badge: 'NEW' },
   ];
   
   // 4. Analytics category
@@ -152,7 +162,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
             Risk Configuration
           </div>
           <ul className="space-y-1 mb-6">
-            {riskConfigItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number }) => (
+            {riskConfigItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number | string }) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
                   <div className={navLinkClasses(item.href)}>
