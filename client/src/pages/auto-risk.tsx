@@ -583,6 +583,407 @@ export default function AutoRiskProtect() {
             </div>
           </div>
           
+          {/* Payment Channels Settings Section */}
+          {profile.category === 'payment' && (
+            <div className="mt-6 pt-4 border-t border-gray-100">
+              <div className="mb-6 bg-gray-50 p-3 rounded-md">
+                <h4 className="text-sm font-semibold mb-3">Selected Payment Channels</h4>
+                <div className="flex flex-wrap gap-2">
+                  {profile.paymentSettings?.selectedChannels.map(channelId => {
+                    const channel = paymentChannels[channelId];
+                    
+                    return (
+                      <div key={channelId} className="flex items-center bg-white rounded-full px-3 py-1 border border-gray-200 shadow-sm">
+                        <span className="flex items-center">
+                          <span className="mr-2">{channel.icon}</span>
+                          <span className="text-xs font-medium text-gray-700">{channel.name}</span>
+                        </span>
+                        <button 
+                          className="ml-2 text-gray-400 hover:text-gray-700"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (profile.paymentSettings) {
+                              updateRiskProfile(profile.category, {
+                                paymentSettings: {
+                                  ...profile.paymentSettings,
+                                  selectedChannels: profile.paymentSettings.selectedChannels.filter(id => id !== channelId)
+                                }
+                              });
+                            }
+                          }}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                  
+                  {(!profile.paymentSettings?.selectedChannels || profile.paymentSettings.selectedChannels.length === 0) && (
+                    <p className="text-sm text-gray-500 italic">No payment channels selected yet</p>
+                  )}
+                </div>
+              </div>
+              
+              <div className="space-y-4">
+                <h4 className="text-sm font-medium">Add Payment Channels to Auto-Protect</h4>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+                  {Object.entries(paymentChannels).map(([id, channel]) => {
+                    const isSelected = profile.paymentSettings?.selectedChannels.includes(id as PaymentChannel);
+                    
+                    return (
+                      <div 
+                        key={id}
+                        className={`
+                          border rounded-md p-3 cursor-pointer transition-all
+                          ${isSelected ? 'bg-blue-50 border-blue-200' : 'bg-white hover:bg-gray-50'} 
+                        `}
+                        onClick={() => {
+                          if (!profile.isEnabled) return;
+                          
+                          if (profile.paymentSettings) {
+                            // Toggle selection
+                            if (isSelected) {
+                              updateRiskProfile(profile.category, {
+                                paymentSettings: {
+                                  ...profile.paymentSettings,
+                                  selectedChannels: profile.paymentSettings.selectedChannels.filter(c => c !== id as PaymentChannel)
+                                }
+                              });
+                            } else {
+                              updateRiskProfile(profile.category, {
+                                paymentSettings: {
+                                  ...profile.paymentSettings,
+                                  selectedChannels: [...profile.paymentSettings.selectedChannels, id as PaymentChannel]
+                                }
+                              });
+                            }
+                          } else {
+                            // Initialize the settings with this channel
+                            updateRiskProfile(profile.category, {
+                              paymentSettings: {
+                                selectedChannels: [id as PaymentChannel]
+                              }
+                            });
+                          }
+                        }}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center">
+                            <div className={`p-2 rounded-md ${isSelected ? 'bg-blue-100' : 'bg-gray-100'}`}>
+                              {channel.icon}
+                            </div>
+                            <div className="ml-3">
+                              <p className="font-medium text-sm">{channel.name}</p>
+                              <p className="text-xs text-gray-500">{channel.description}</p>
+                            </div>
+                          </div>
+                          <Checkbox 
+                            checked={isSelected}
+                            disabled={!profile.isEnabled}
+                            onCheckedChange={() => {}}
+                            className="ml-2"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Financial Instruments Settings Section */}
+          {profile.category === 'financial' && (
+            <div className="mt-6 pt-4 border-t border-gray-100">
+              <div className="mb-6 bg-gray-50 p-3 rounded-md">
+                <h4 className="text-sm font-semibold mb-3">Selected Financial Instruments</h4>
+                <div className="flex flex-wrap gap-2">
+                  {profile.financialSettings?.selectedInstruments.map(instrumentId => {
+                    const instrument = financialInstruments[instrumentId];
+                    
+                    return (
+                      <div key={instrumentId} className="flex items-center bg-white rounded-full px-3 py-1 border border-gray-200 shadow-sm">
+                        <span className="flex items-center">
+                          <span className="mr-2">{instrument.icon}</span>
+                          <span className="text-xs font-medium text-gray-700">{instrument.name}</span>
+                        </span>
+                        <button 
+                          className="ml-2 text-gray-400 hover:text-gray-700"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (profile.financialSettings) {
+                              updateRiskProfile(profile.category, {
+                                financialSettings: {
+                                  ...profile.financialSettings,
+                                  selectedInstruments: profile.financialSettings.selectedInstruments.filter(id => id !== instrumentId)
+                                }
+                              });
+                            }
+                          }}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                  
+                  {(!profile.financialSettings?.selectedInstruments || profile.financialSettings.selectedInstruments.length === 0) && (
+                    <p className="text-sm text-gray-500 italic">No financial instruments selected yet</p>
+                  )}
+                </div>
+              </div>
+              
+              <div className="space-y-4">
+                <h4 className="text-sm font-medium">Add Financial Instruments to Auto-Protect</h4>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+                  {Object.entries(financialInstruments).map(([id, instrument]) => {
+                    const isSelected = profile.financialSettings?.selectedInstruments.includes(id as FinancialInstrument);
+                    
+                    return (
+                      <div 
+                        key={id}
+                        className={`
+                          border rounded-md p-3 cursor-pointer transition-all
+                          ${isSelected ? 'bg-blue-50 border-blue-200' : 'bg-white hover:bg-gray-50'} 
+                        `}
+                        onClick={() => {
+                          if (!profile.isEnabled) return;
+                          
+                          if (profile.financialSettings) {
+                            // Toggle selection
+                            if (isSelected) {
+                              updateRiskProfile(profile.category, {
+                                financialSettings: {
+                                  ...profile.financialSettings,
+                                  selectedInstruments: profile.financialSettings.selectedInstruments.filter(c => c !== id as FinancialInstrument)
+                                }
+                              });
+                            } else {
+                              updateRiskProfile(profile.category, {
+                                financialSettings: {
+                                  ...profile.financialSettings,
+                                  selectedInstruments: [...profile.financialSettings.selectedInstruments, id as FinancialInstrument]
+                                }
+                              });
+                            }
+                          } else {
+                            // Initialize the settings with this instrument
+                            updateRiskProfile(profile.category, {
+                              financialSettings: {
+                                selectedInstruments: [id as FinancialInstrument]
+                              }
+                            });
+                          }
+                        }}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center">
+                            <div className={`p-2 rounded-md ${isSelected ? 'bg-blue-100' : 'bg-gray-100'}`}>
+                              {instrument.icon}
+                            </div>
+                            <div className="ml-3">
+                              <p className="font-medium text-sm">{instrument.name}</p>
+                              <p className="text-xs text-gray-500">{instrument.description}</p>
+                            </div>
+                          </div>
+                          <Checkbox 
+                            checked={isSelected}
+                            disabled={!profile.isEnabled}
+                            onCheckedChange={() => {}}
+                            className="ml-2"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+          
+          {/* Card Range Settings Section */}
+          {profile.category === 'cardRange' && (
+            <div className="mt-6 pt-4 border-t border-gray-100">
+              <div className="mb-6 bg-gray-50 p-3 rounded-md">
+                <h4 className="text-sm font-semibold mb-3">Selected Card Ranges</h4>
+                <div className="flex flex-wrap gap-2">
+                  {profile.cardRangeSettings?.selectedRanges.map(rangeId => {
+                    const range = cardRanges.find(r => r.id === rangeId);
+                    if (!range) return null;
+                    
+                    return (
+                      <div key={rangeId} className="flex items-center bg-white rounded-full px-3 py-1 border border-gray-200 shadow-sm">
+                        <span className="flex items-center">
+                          <span 
+                            className={`inline-block w-2 h-2 rounded-full mr-2 ${
+                              range.riskLevel > 35 ? 'bg-red-500' : 
+                              range.riskLevel > 25 ? 'bg-orange-500' : 'bg-yellow-500'
+                            }`}
+                          />
+                          <span className="text-xs font-medium text-gray-700">{range.name}</span>
+                          <span className="ml-1 text-xs text-gray-500">({range.issuer})</span>
+                        </span>
+                        <button 
+                          className="ml-2 text-gray-400 hover:text-gray-700"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (profile.cardRangeSettings) {
+                              updateRiskProfile(profile.category, {
+                                cardRangeSettings: {
+                                  ...profile.cardRangeSettings,
+                                  selectedRanges: profile.cardRangeSettings.selectedRanges.filter(id => id !== rangeId)
+                                }
+                              });
+                            }
+                          }}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                  
+                  {(!profile.cardRangeSettings?.selectedRanges || profile.cardRangeSettings.selectedRanges.length === 0) && (
+                    <p className="text-sm text-gray-500 italic">No card ranges selected yet</p>
+                  )}
+                </div>
+              </div>
+              
+              <Accordion type="single" collapsible>
+                <AccordionItem value="card-range-selector">
+                  <AccordionTrigger className="py-2 text-sm font-medium">
+                    Add Card Ranges to Auto-Protect
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="space-y-4 pt-2">
+                      <Label className="mb-2 text-sm">Select Card Ranges</Label>
+                      <div className="grid grid-cols-1 gap-2 mt-2">
+                        {cardRanges.map(range => {
+                          const isSelected = profile.cardRangeSettings?.selectedRanges.includes(range.id);
+                          
+                          return (
+                            <div 
+                              key={range.id}
+                              className={`
+                                border rounded-md p-3 cursor-pointer flex items-center justify-between
+                                ${isSelected ? 'bg-blue-50 border-blue-200' : 'bg-white hover:bg-gray-50'} 
+                              `}
+                              onClick={() => {
+                                if (!profile.isEnabled) return;
+                                
+                                if (profile.cardRangeSettings) {
+                                  // Toggle selection
+                                  if (isSelected) {
+                                    updateRiskProfile(profile.category, {
+                                      cardRangeSettings: {
+                                        ...profile.cardRangeSettings,
+                                        selectedRanges: profile.cardRangeSettings.selectedRanges.filter(id => id !== range.id)
+                                      }
+                                    });
+                                  } else {
+                                    updateRiskProfile(profile.category, {
+                                      cardRangeSettings: {
+                                        ...profile.cardRangeSettings,
+                                        selectedRanges: [...profile.cardRangeSettings.selectedRanges, range.id]
+                                      }
+                                    });
+                                  }
+                                } else {
+                                  // Initialize with this range
+                                  updateRiskProfile(profile.category, {
+                                    cardRangeSettings: {
+                                      selectedRanges: [range.id]
+                                    }
+                                  });
+                                }
+                              }}
+                            >
+                              <div className="flex items-center">
+                                <span 
+                                  className={`inline-block w-3 h-3 rounded-full mr-3 ${
+                                    range.riskLevel > 35 ? 'bg-red-500' : 
+                                    range.riskLevel > 25 ? 'bg-orange-500' : 'bg-yellow-500'
+                                  }`}
+                                />
+                                <div>
+                                  <p className="font-medium text-sm">{range.name}</p>
+                                  <div className="flex text-xs text-gray-500 mt-1">
+                                    <span className="mr-3">Issuer: {range.issuer}</span>
+                                    <span className="mr-3">BIN: {range.bin}xx</span>
+                                    <span>Risk Score: {range.riskLevel}</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <Checkbox 
+                                checked={isSelected}
+                                disabled={!profile.isEnabled}
+                                onCheckedChange={() => {}}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </div>
+          )}
+          
+          {/* Full Business Auto Mode Section */}
+          {profile.category === 'fullBusiness' && (
+            <div className="mt-6 pt-4 border-t border-gray-100">
+              <div className="p-4 border border-amber-200 bg-amber-50 rounded-md">
+                <h4 className="text-sm text-amber-800 font-medium flex items-center">
+                  <AlertTriangle className="h-4 w-4 mr-2" />
+                  Full Business Auto-Protect
+                </h4>
+                <p className="text-xs text-amber-700 mt-2">
+                  This mode will enable auto-protection for your entire business across all channels, 
+                  financial instruments, and regions. Use with caution, as this will apply your risk 
+                  appetite settings to all transactions.
+                </p>
+              </div>
+              
+              <div className="mt-4 space-y-4">
+                <div className="p-3 bg-gray-50 rounded-md">
+                  <p className="text-sm font-medium">When enabled, this will apply auto-protection to:</p>
+                  <ul className="mt-2 space-y-2">
+                    <li className="flex items-center text-sm">
+                      <span className="mr-2 text-blue-500">✓</span>
+                      All payment channels (Online, POS, ATM, etc.)
+                    </li>
+                    <li className="flex items-center text-sm">
+                      <span className="mr-2 text-blue-500">✓</span>
+                      All financial instruments (Credit, debit, wallet, etc.)
+                    </li>
+                    <li className="flex items-center text-sm">
+                      <span className="mr-2 text-blue-500">✓</span>
+                      All geographic regions
+                    </li>
+                    <li className="flex items-center text-sm">
+                      <span className="mr-2 text-blue-500">✓</span>
+                      All card ranges
+                    </li>
+                  </ul>
+                </div>
+                
+                <div className="flex items-center justify-between p-3 border rounded-md">
+                  <div>
+                    <p className="font-medium">Confirm Business Auto-Protect</p>
+                    <p className="text-sm text-gray-500">Enable AI-powered fraud prevention for all transactions</p>
+                  </div>
+                  <Switch 
+                    checked={profile.isEnabled}
+                    onCheckedChange={(checked) => updateRiskProfile(profile.category, { isEnabled: checked })}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+          
           {/* Special Geographic Settings Section */}
           {profile.category === 'geographic' && (
             <div className="mt-6 pt-4 border-t border-gray-100">
@@ -834,7 +1235,7 @@ export default function AutoRiskProtect() {
                       className="cursor-pointer bg-white hover:bg-gray-50"
                       onClick={() => setNaturalLanguageInput(`I want to reduce my ${selectedCategory} fraud to 5 basis points with a conservative approach`)}
                     >
-                      Reduce {selectedCategory === 'ecommerce' ? 'ecommerce' : selectedCategory} fraud
+                      Reduce {getCategoryDisplayName(selectedCategory).toLowerCase()} fraud
                     </Badge>
                     <Badge 
                       variant="outline" 
@@ -954,7 +1355,7 @@ export default function AutoRiskProtect() {
                           </Badge>
                         </div>
                         
-                        {category === 'geographic' && profile.geographicSettings?.selectedRegions.length > 0 && (
+                        {category === 'geographic' && profile.geographicSettings && profile.geographicSettings.selectedRegions && profile.geographicSettings.selectedRegions.length > 0 && (
                           <>
                             <div className="text-muted-foreground">Regions:</div>
                             <div className="text-right font-medium">{profile.geographicSettings.selectedRegions.length}</div>
