@@ -30,6 +30,16 @@ interface NavItem {
   badge?: number | string;
 }
 
+// Badge component that changes color based on badge type
+const NavBadge = ({ badge }: { badge: string | number }) => {
+  const isString = typeof badge === 'string';
+  return (
+    <span className={`ml-auto text-white text-xs px-1.5 py-0.5 rounded-full ${isString ? 'bg-blue-500' : 'bg-red-500'}`}>
+      {badge}
+    </span>
+  );
+};
+
 export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps) {
   const [location] = useLocation();
 
@@ -57,13 +67,13 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
   ];
   
   // 4. Analytics category
-  const analyticsItems = [
+  const analyticsItems: NavItem[] = [
     { icon: <LineChart className="mr-3 h-5 w-5" />, label: 'Analytics', href: '/analytics' },
     { icon: <FileBarChart className="mr-3 h-5 w-5" />, label: 'Reports', href: '/reports' },
   ];
   
   // Settings (separate category)
-  const settingsItems = [
+  const settingsItems: NavItem[] = [
     { icon: <Settings className="mr-3 h-5 w-5" />, label: 'Settings', href: '/settings' },
   ];
 
@@ -118,7 +128,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
             Main
           </div>
           <ul className="space-y-1 mb-6">
-            {mainItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number }) => (
+            {mainItems.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
                   <div className={navLinkClasses(item.href)}>
@@ -140,7 +150,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
             Manage
           </div>
           <ul className="space-y-1 mb-6">
-            {manageItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number }) => (
+            {manageItems.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
                   <div className={navLinkClasses(item.href)}>
@@ -162,7 +172,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
             Risk Configuration
           </div>
           <ul className="space-y-1 mb-6">
-            {riskConfigItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number | string }) => (
+            {riskConfigItems.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
                   <div className={navLinkClasses(item.href)}>
@@ -184,7 +194,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
             Analytics
           </div>
           <ul className="space-y-1 mb-6">
-            {analyticsItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number }) => (
+            {analyticsItems.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
                   <div className={navLinkClasses(item.href)}>
@@ -206,7 +216,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
             Settings
           </div>
           <ul className="space-y-1">
-            {settingsItems.map((item: { icon: React.ReactNode; label: string; href: string; badge?: number }) => (
+            {settingsItems.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
                   <div className={navLinkClasses(item.href)}>
