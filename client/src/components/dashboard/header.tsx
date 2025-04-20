@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Bell, HelpCircle, Clock, LogOut, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { Search, Bell, HelpCircle, Clock, LogOut, AlertTriangle, ShieldCheck, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { 
   DropdownMenu, 
@@ -13,6 +13,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { AppMode } from '../../App';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useChatAssistant } from '@/components/chatbot/chat-context';
 
 interface HeaderProps {
   toggleSidebar: () => void;
@@ -21,6 +23,8 @@ interface HeaderProps {
 }
 
 export default function Header({ toggleSidebar, onLogout, appMode = 'test' }: HeaderProps) {
+  const { isChatEnabled, toggleChatEnabled } = useChatAssistant();
+
   return (
     <header className="bg-white border-b border-gray-200 shadow-sm z-20">
       <div className="flex justify-between items-center py-3 px-4 md:px-6">
@@ -88,6 +92,25 @@ export default function Header({ toggleSidebar, onLogout, appMode = 'test' }: He
               <HelpCircle className="h-5 w-5" />
             </button>
           </div>
+          
+          {/* RiskGuard Assistant Toggle */}
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button 
+                  className={`relative p-1 rounded-full hover:bg-gray-100 hover:text-gray-600 ${
+                    isChatEnabled ? 'text-blue-600 bg-blue-50' : 'text-gray-500'
+                  }`}
+                  onClick={toggleChatEnabled}
+                >
+                  <Bot className="h-5 w-5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{isChatEnabled ? 'Disable' : 'Enable'} RiskGuard Assistant</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
 
           <div className="border-l border-gray-200 h-8 mx-1 hidden md:block"></div>
 
@@ -151,6 +174,25 @@ export default function Header({ toggleSidebar, onLogout, appMode = 'test' }: He
                     <div className={`flex items-center ${appMode === 'live' ? 'text-red-600 font-medium' : 'text-gray-500'}`}>
                       <AlertTriangle className="h-4 w-4 mr-1" /> Live
                     </div>
+                  </div>
+                </DropdownMenuItem>
+                
+                <DropdownMenuSeparator />
+                
+                {/* Chatbot Assistant Toggle */}
+                <DropdownMenuItem className="cursor-default flex-col items-start">
+                  <div className="text-sm font-medium mb-1">RiskGuard Assistant</div>
+                  <div className="flex items-center w-full justify-between">
+                    <div className="flex items-center text-gray-700">
+                      <Bot className="h-4 w-4 mr-1" /> 
+                      {isChatEnabled ? 'Enabled' : 'Disabled'}
+                    </div>
+                    
+                    <Switch 
+                      checked={isChatEnabled}
+                      onCheckedChange={toggleChatEnabled}
+                      className="mx-2"
+                    />
                   </div>
                 </DropdownMenuItem>
                 
