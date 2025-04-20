@@ -61,7 +61,6 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
     { icon: <GitBranch className="mr-3 h-5 w-5" />, label: 'Rules Engine', href: '/rules' },
     { icon: <Network className="mr-3 h-5 w-5" />, label: 'Risk Graph', href: '/risk-graph' },
     { icon: <ShieldCheck className="mr-3 h-5 w-5" />, label: 'Auto Risk Protect', href: '/auto-risk' },
-    { icon: <ShieldCheck className="mr-3 h-5 w-5" />, label: 'Full Auto Risk', href: '/full-auto-risk', badge: 'NEW' },
   ];
   
   // 4. Analytics category
