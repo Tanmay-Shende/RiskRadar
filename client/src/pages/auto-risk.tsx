@@ -273,37 +273,48 @@ export default function AutoRiskProtect() {
               <div className="pl-2">
                 {/* Slider version */}
                 <div className="mb-4 mt-3">
-                  <div className="relative">
-                    <Slider 
-                      value={[
-                        profile.riskLevel === 'conservative' ? 0 : 
-                        profile.riskLevel === 'balanced' ? 50 : 100
-                      ]} 
-                      min={0} 
-                      max={100} 
-                      step={50}
-                      onValueChange={(values) => {
-                        const level = values[0] === 0 ? 'conservative' : 
-                                     values[0] === 50 ? 'balanced' : 'aggressive';
-                        updateRiskProfile(profile.category, { riskLevel: level as RiskLevel });
-                      }}
-                      disabled={!profile.isEnabled}
-                      className="mb-6"
-                    />
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-xs text-muted-foreground mb-1 px-0.5">
+                      <span className={profile.riskLevel === 'conservative' ? 'text-green-600 font-medium' : ''}>Conservative</span>
+                      <span className={profile.riskLevel === 'balanced' ? 'text-blue-600 font-medium' : ''}>Balanced</span>
+                      <span className={profile.riskLevel === 'aggressive' ? 'text-amber-600 font-medium' : ''}>Aggressive</span>
+                    </div>
                     
-                    <div className="absolute -bottom-1 left-0 right-0 flex justify-between text-xs text-muted-foreground">
-                      <div className="flex flex-col items-center">
-                        <div className={`w-2 h-2 rounded-full mb-1 ${profile.riskLevel === 'conservative' ? 'bg-green-500' : 'bg-gray-200'}`}></div>
-                        <span className={profile.riskLevel === 'conservative' ? 'text-green-600 font-medium' : ''}>Conservative</span>
-                      </div>
-                      <div className="flex flex-col items-center">
-                        <div className={`w-2 h-2 rounded-full mb-1 ${profile.riskLevel === 'balanced' ? 'bg-blue-500' : 'bg-gray-200'}`}></div>
-                        <span className={profile.riskLevel === 'balanced' ? 'text-blue-600 font-medium' : ''}>Balanced</span>
-                      </div>
-                      <div className="flex flex-col items-center">
-                        <div className={`w-2 h-2 rounded-full mb-1 ${profile.riskLevel === 'aggressive' ? 'bg-amber-500' : 'bg-gray-200'}`}></div>
-                        <span className={profile.riskLevel === 'aggressive' ? 'text-amber-600 font-medium' : ''}>Aggressive</span>
-                      </div>
+                    <div className="flex gap-2 items-center">
+                      <Select
+                        value={profile.riskLevel}
+                        onValueChange={(value: RiskLevel) => updateRiskProfile(profile.category, { riskLevel: value })}
+                        disabled={!profile.isEnabled}
+                      >
+                        <SelectTrigger className={`
+                          w-full border-0 h-8 px-2 shadow-none
+                          ${profile.riskLevel === 'conservative' ? 'bg-green-100 hover:bg-green-200' :
+                            profile.riskLevel === 'balanced' ? 'bg-blue-100 hover:bg-blue-200' :
+                            'bg-amber-100 hover:bg-amber-200'}
+                        `}>
+                          <SelectValue placeholder="Select risk level" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="conservative">Conservative</SelectItem>
+                          <SelectItem value="balanced">Balanced</SelectItem>
+                          <SelectItem value="aggressive">Aggressive</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div className="flex items-center gap-1">
+                      <div className={`
+                        flex-grow h-1.5 rounded-full
+                        ${profile.riskLevel === 'conservative' ? 'bg-green-200' :
+                          profile.riskLevel === 'balanced' ? 'bg-blue-200' :
+                          'bg-amber-200'}
+                      `}></div>
+                      <div className={`
+                        w-3 h-3 rounded-full
+                        ${profile.riskLevel === 'conservative' ? 'bg-green-500' :
+                          profile.riskLevel === 'balanced' ? 'bg-blue-500' :
+                          'bg-amber-500'}
+                      `}></div>
                     </div>
                   </div>
                 </div>
