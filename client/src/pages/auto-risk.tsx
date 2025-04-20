@@ -234,7 +234,7 @@ export default function AutoRiskProtect() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-6 mb-4">
+          <div className="grid grid-cols-[60%_40%] gap-0 mb-4">
             <div className="space-y-4">
               <div className="space-y-1">
                 <Label className="text-sm">Risk Reduction Effectiveness</Label>
@@ -267,13 +267,13 @@ export default function AutoRiskProtect() {
               </div>
             </div>
             
-            <div className="space-y-1">
-              <Label className="text-sm">Risk Appetite</Label>
+            <div className="space-y-1 pl-8 border-l border-gray-100">
+              <Label className="text-sm pl-2">Risk Appetite</Label>
               <RadioGroup 
                 value={profile.riskLevel} 
                 onValueChange={(value: RiskLevel) => updateRiskProfile(profile.category, { riskLevel: value })}
                 disabled={!profile.isEnabled}
-                className="flex flex-col space-y-0 mt-3"
+                className="flex flex-col space-y-0 mt-3 pl-2"
               >
                 <div className="flex items-center h-8">
                   <RadioGroupItem value="conservative" id={`${profile.category}-conservative`} className="mr-2" />
