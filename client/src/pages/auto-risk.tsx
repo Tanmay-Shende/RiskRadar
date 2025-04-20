@@ -764,74 +764,103 @@ export default function AutoRiskProtect() {
       
       {/* Visual Configuration Section */}
       <div className="space-y-6">
-        <div className="mb-6 flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <Select 
-              defaultValue="ecommerce" 
-              value={selectedCategory}
-              onValueChange={(value: RiskCategory) => scrollToCategory(value)}
-            >
-              <SelectTrigger id="risk-category" className="border-0 bg-transparent px-0 mr-4 shadow-none hover:underline focus:ring-0">
-                <div className="flex items-center text-lg font-semibold text-primary-700">
-                  {getCategoryIcon(selectedCategory)}
-                  <span>{getCategoryDisplayName(selectedCategory)}</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1">
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
-                </div>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {Object.values(riskProfiles)
-                    .filter(profile => profile.isEnabled)
-                    .map(profile => (
-                      <SelectItem key={profile.category} value={profile.category}>
-                        <div className="flex items-center">
-                          {getCategoryIcon(profile.category)}
-                          <span>{getCategoryDisplayName(profile.category)}</span>
+        {/* Category cards for quick selection and configuration */}
+        <div className="mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            {Object.entries(riskProfiles).map(([key, profile]) => {
+              const category = key as RiskCategory;
+              const isActive = selectedCategory === category;
+              
+              return (
+                <div 
+                  key={category}
+                  className={`
+                    border rounded-md p-4 cursor-pointer transition-all
+                    ${profile.isEnabled ? 'bg-white' : 'bg-gray-50/50 border-dashed'}
+                    ${isActive ? 'ring-2 ring-blue-500 shadow-sm' : 'hover:border-blue-200'}
+                  `}
+                  onClick={() => {
+                    if (!profile.isEnabled) {
+                      updateRiskProfile(category, { isEnabled: true });
+                    }
+                    scrollToCategory(category);
+                  }}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-1.5">
+                      {getCategoryIcon(category)}
+                      <span className="font-medium">{getCategoryDisplayName(category).split(' ')[0]}</span>
+                    </div>
+                    <Switch 
+                      checked={profile.isEnabled}
+                      onCheckedChange={(checked) => {
+                        updateRiskProfile(category, { isEnabled: checked });
+                      }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="h-4 scale-75"
+                    />
+                  </div>
+                  
+                  {profile.isEnabled ? (
+                    <>
+                      <div className="grid grid-cols-2 gap-x-1 gap-y-1 mt-3 text-sm">
+                        <div className="text-muted-foreground">Target:</div>
+                        <div className="text-right font-medium">{formatBasisPoints(profile.target)}</div>
+                        
+                        <div className="text-muted-foreground">Approach:</div>
+                        <div className="text-right">
+                          <Badge 
+                            className={`
+                              ${profile.riskLevel === 'conservative' ? 'bg-green-50 text-green-700 border-green-200' : 
+                                profile.riskLevel === 'balanced' ? 'bg-blue-50 text-blue-700 border-blue-200' : 
+                                'bg-amber-50 text-amber-700 border-amber-200'}
+                            `}
+                          >
+                            {profile.riskLevel.charAt(0).toUpperCase() + profile.riskLevel.slice(1)}
+                          </Badge>
                         </div>
-                      </SelectItem>
-                    ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+                        
+                        {category === 'geographic' && profile.geographicSettings?.selectedRegions.length > 0 && (
+                          <>
+                            <div className="text-muted-foreground">Regions:</div>
+                            <div className="text-right font-medium">{profile.geographicSettings.selectedRegions.length}</div>
+                          </>
+                        )}
+                      </div>
+                      
+                      <div className="mt-3 pt-2 border-t border-dashed flex items-center justify-center">
+                        <span className="text-xs text-blue-600 flex items-center">
+                          Configure <ChevronRight className="h-3 w-3 ml-0.5" />
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="mt-3 py-2 text-center">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="text-xs w-full"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          updateRiskProfile(category, { isEnabled: true });
+                          scrollToCategory(category);
+                        }}
+                      >
+                        <PlusCircle className="h-3 w-3 mr-1" /> Enable
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
         
-        {/* Option to Add Another Category Button - Moved up */}
-        <div className="mb-6">
-          <div className="w-full border border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-400 hover:bg-blue-50/30 transition-colors cursor-pointer">
-            <Select 
-              onValueChange={(value: RiskCategory) => {
-                // Enable the selected profile and scroll to it
-                updateRiskProfile(value as RiskCategory, { isEnabled: true });
-                scrollToCategory(value as RiskCategory);
-              }}
-              value=""
-            >
-              <SelectTrigger className="w-full border-0 bg-transparent shadow-none hover:bg-blue-100/50 focus:ring-0">
-                <div className="flex items-center justify-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-primary-100 flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-primary-600">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                  </div>
-                  <span className="font-medium">Add Risk Category</span>
-                </div>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Available Categories</SelectLabel>
-                  {Object.values(riskProfiles)
-                    .filter(profile => !profile.isEnabled || profile.category === selectedCategory)
-                    .map(profile => (
-                      <SelectItem key={profile.category} value={profile.category}>
-                        {getCategoryDisplayName(profile.category)}
-                      </SelectItem>
-                    ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+        {/* Active configuration heading */}
+        <div className="mb-6 flex items-center border-b pb-2">
+          <div className="flex items-center">
+            {getCategoryIcon(selectedCategory)}
+            <h2 className="text-lg font-semibold ml-1">{getCategoryDisplayName(selectedCategory)} Configuration</h2>
           </div>
         </div>
         
