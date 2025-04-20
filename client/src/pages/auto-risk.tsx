@@ -392,6 +392,41 @@ export default function AutoRiskProtect() {
                 <Bot className="h-4 w-4 mr-2" /> Configure
               </Button>
             </div>
+            
+            {/* Example Commands Section - Moved inside the card */}
+            <div className="mt-4 pt-4 border-t border-gray-100">
+              <Accordion type="single" collapsible>
+                <AccordionItem value="examples" className="border-0">
+                  <AccordionTrigger className="text-sm font-medium py-2 px-0">
+                    <div className="flex items-center">
+                      <Bot className="h-4 w-4 mr-2" /> 
+                      View more example commands
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="pt-2">
+                      <ul className="space-y-2">
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to reduce my ecommerce fraud to 5 basis points with a conservative approach")}>
+                          "I want to reduce my ecommerce fraud to 5 basis points with a conservative approach"
+                        </li>
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Automate new customer risk management with an aggressive stance targeting 15 bps")}>
+                          "Automate new customer risk management with an aggressive stance targeting 15 bps"
+                        </li>
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Enable all categories and apply a balanced approach across the board")}>
+                          "Enable all categories and apply a balanced approach across the board"
+                        </li>
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Target 10 basis points fraud rate for all transaction types")}>
+                          "Target 10 basis points fraud rate for all transaction types"
+                        </li>
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to focus on regions with high fraud rates and set a target of 7 bps")}>
+                          "I want to focus on regions with high fraud rates and set a target of 7 bps"
+                        </li>
+                      </ul>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -479,41 +514,6 @@ export default function AutoRiskProtect() {
             <Zap className="h-4 w-4 mr-2" /> Apply Settings
           </Button>
         </div>
-      </div>
-      
-      {/* Example Commands Section - Collapsible */}
-      <div className="mt-8">
-        <Accordion type="single" collapsible>
-          <AccordionItem value="examples">
-            <AccordionTrigger className="text-sm font-medium">
-              <div className="flex items-center">
-                <Bot className="h-4 w-4 mr-2" /> 
-                View More Example Commands
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
-              <div className="pt-2 px-2">
-                <ul className="space-y-2">
-                  <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to reduce my ecommerce fraud to 5 basis points with a conservative approach")}>
-                    "I want to reduce my ecommerce fraud to 5 basis points with a conservative approach"
-                  </li>
-                  <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Automate new customer risk management with an aggressive stance targeting 15 bps")}>
-                    "Automate new customer risk management with an aggressive stance targeting 15 bps"
-                  </li>
-                  <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Enable all categories and apply a balanced approach across the board")}>
-                    "Enable all categories and apply a balanced approach across the board"
-                  </li>
-                  <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Target 10 basis points fraud rate for all transaction types")}>
-                    "Target 10 basis points fraud rate for all transaction types"
-                  </li>
-                  <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to focus on regions with high fraud rates and set a target of 7 bps")}>
-                    "I want to focus on regions with high fraud rates and set a target of 7 bps"
-                  </li>
-                </ul>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
       </div>
     </div>
   );
