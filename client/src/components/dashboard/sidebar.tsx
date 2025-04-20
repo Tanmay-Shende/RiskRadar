@@ -55,8 +55,6 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
     { icon: <FolderMinus className="mr-3 h-5 w-5" />, label: 'Cases', href: '/cases' },
   ];
   
-  // Analytics and Settings use same NavItem interface
-  
   // 3. Risk Configuration category
   const riskConfigItems: NavItem[] = [
     { icon: <WorkflowIcon className="mr-3 h-5 w-5" />, label: 'Risk Workflow', href: '/workflow' },
@@ -134,11 +132,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
                   <div className={navLinkClasses(item.href)}>
                     {item.icon}
                     {item.label}
-                    {item.badge && (
-                      <span className="ml-auto bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
-                        {item.badge}
-                      </span>
-                    )}
+                    {item.badge && <NavBadge badge={item.badge} />}
                   </div>
                 </Link>
               </li>
@@ -156,11 +150,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
                   <div className={navLinkClasses(item.href)}>
                     {item.icon}
                     {item.label}
-                    {item.badge && (
-                      <span className="ml-auto bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
-                        {item.badge}
-                      </span>
-                    )}
+                    {item.badge && <NavBadge badge={item.badge} />}
                   </div>
                 </Link>
               </li>
@@ -178,11 +168,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
                   <div className={navLinkClasses(item.href)}>
                     {item.icon}
                     {item.label}
-                    {item.badge && (
-                      <span className="ml-auto bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
-                        {item.badge}
-                      </span>
-                    )}
+                    {item.badge && <NavBadge badge={item.badge} />}
                   </div>
                 </Link>
               </li>
@@ -200,11 +186,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
                   <div className={navLinkClasses(item.href)}>
                     {item.icon}
                     {item.label}
-                    {item.badge && (
-                      <span className="ml-auto bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
-                        {item.badge}
-                      </span>
-                    )}
+                    {item.badge && <NavBadge badge={item.badge} />}
                   </div>
                 </Link>
               </li>
@@ -222,11 +204,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
                   <div className={navLinkClasses(item.href)}>
                     {item.icon}
                     {item.label}
-                    {item.badge && (
-                      <span className="ml-auto bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
-                        {item.badge}
-                      </span>
-                    )}
+                    {item.badge && <NavBadge badge={item.badge} />}
                   </div>
                 </Link>
               </li>
