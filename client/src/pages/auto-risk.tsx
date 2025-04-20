@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Bot, CreditCard, ShoppingCart, Globe, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle } from 'lucide-react';
+import { Bot, CreditCard, ShoppingCart, CreditCard as CardIcon, Banknote, Globe, Building, Map, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle, CreditCard as CreditCardIcon, Smartphone, Store } from 'lucide-react';
 import { 
   Select, 
   SelectContent, 
@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
+import { Checkbox } from '@/components/ui/checkbox';
 
 // Accordion for toggle sections
 import {
@@ -32,9 +33,11 @@ import {
 } from "@/components/ui/accordion";
 
 // Types
-type RiskCategory = 'ecommerce' | 'financial' | 'geographic' | 'newCustomers';
+type RiskCategory = 'payment' | 'financial' | 'geographic' | 'cardRange' | 'fullBusiness';
 type RiskLevel = 'aggressive' | 'balanced' | 'conservative';
 type RiskIntensity = 'light' | 'standard' | 'full';
+type PaymentChannel = 'ecommerce' | 'pos' | 'atm' | 'moto' | 'recurring';
+type FinancialInstrument = 'credit' | 'debit' | 'bankAccount' | 'wallet' | 'crypto';
 
 interface Region {
   id: string;
@@ -48,9 +51,29 @@ interface Country {
   regions: Region[];
 }
 
+interface CardRangeItem {
+  id: string;
+  name: string;
+  bin: string;
+  issuer: string;
+  riskLevel: number;
+}
+
+interface PaymentSettings {
+  selectedChannels: PaymentChannel[];
+}
+
+interface FinancialSettings {
+  selectedInstruments: FinancialInstrument[];
+}
+
 interface GeographicSettings {
   selectedCountries: string[];
   selectedRegions: string[];
+}
+
+interface CardRangeSettings {
+  selectedRanges: string[];
 }
 
 interface RiskProfile {
@@ -62,7 +85,10 @@ interface RiskProfile {
   sliderValue: number; // Store the exact slider position
   isEnabled: boolean;
   customInstructions?: string;
+  paymentSettings?: PaymentSettings;
+  financialSettings?: FinancialSettings;
   geographicSettings?: GeographicSettings;
+  cardRangeSettings?: CardRangeSettings;
 }
 
 // Helper functions
@@ -131,19 +157,91 @@ const countries: Country[] = [
   },
 ];
 
+// Mock payment channels with descriptions
+const paymentChannels: Record<PaymentChannel, {name: string, description: string, icon: React.ReactNode}> = {
+  ecommerce: {
+    name: 'E-commerce',
+    description: 'Online transactions via web or mobile app',
+    icon: <ShoppingCart className="h-5 w-5" />
+  },
+  pos: {
+    name: 'Point of Sale',
+    description: 'In-store physical transactions',
+    icon: <Store className="h-5 w-5" />
+  },
+  atm: {
+    name: 'ATM',
+    description: 'Cash withdrawals and deposits',
+    icon: <Banknote className="h-5 w-5" />
+  },
+  moto: {
+    name: 'Mail/Telephone Orders',
+    description: 'Manual entry transactions',
+    icon: <Smartphone className="h-5 w-5" />
+  },
+  recurring: {
+    name: 'Recurring Payments',
+    description: 'Subscription and scheduled transactions',
+    icon: <Clock className="h-5 w-5" />
+  }
+};
+
+// Mock financial instruments
+const financialInstruments: Record<FinancialInstrument, {name: string, description: string, icon: React.ReactNode}> = {
+  credit: {
+    name: 'Credit Cards',
+    description: 'All credit card transactions',
+    icon: <CreditCardIcon className="h-5 w-5" />
+  },
+  debit: {
+    name: 'Debit Cards',
+    description: 'All debit card transactions',
+    icon: <CardIcon className="h-5 w-5" />
+  },
+  bankAccount: {
+    name: 'Bank Accounts',
+    description: 'ACH and direct bank transfers',
+    icon: <Building className="h-5 w-5" />
+  },
+  wallet: {
+    name: 'Digital Wallets',
+    description: 'PayPal, Apple Pay, Google Pay, etc.',
+    icon: <Smartphone className="h-5 w-5" />
+  },
+  crypto: {
+    name: 'Cryptocurrency',
+    description: 'Bitcoin, Ethereum, and other crypto payments',
+    icon: <Zap className="h-5 w-5" />
+  }
+};
+
+// Mock card ranges
+const cardRanges: CardRangeItem[] = [
+  { id: 'visa-premium', name: 'Visa Premium', bin: '4123', issuer: 'Visa', riskLevel: 15 },
+  { id: 'visa-business', name: 'Visa Business', bin: '4488', issuer: 'Visa', riskLevel: 25 },
+  { id: 'visa-prepaid', name: 'Visa Prepaid', bin: '4853', issuer: 'Visa', riskLevel: 45 },
+  { id: 'mc-standard', name: 'Mastercard Standard', bin: '5212', issuer: 'Mastercard', riskLevel: 20 },
+  { id: 'mc-world', name: 'Mastercard World', bin: '5412', issuer: 'Mastercard', riskLevel: 18 },
+  { id: 'mc-business', name: 'Mastercard Business', bin: '5535', issuer: 'Mastercard', riskLevel: 28 },
+  { id: 'amex-green', name: 'Amex Green', bin: '3711', issuer: 'American Express', riskLevel: 22 },
+  { id: 'amex-platinum', name: 'Amex Platinum', bin: '3782', issuer: 'American Express', riskLevel: 12 },
+  { id: 'discover-it', name: 'Discover It', bin: '6512', issuer: 'Discover', riskLevel: 30 },
+];
+
 export default function AutoRiskProtect() {
   // State for natural language input
   const [naturalLanguageInput, setNaturalLanguageInput] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingMessage, setProcessingMessage] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<RiskCategory>('ecommerce');
+  const [selectedCategory, setSelectedCategory] = useState<RiskCategory>('payment');
 
   // Create references for each category card
   const categoryRefs = {
-    ecommerce: React.useRef<HTMLDivElement>(null),
+    payment: React.useRef<HTMLDivElement>(null),
     financial: React.useRef<HTMLDivElement>(null),
     geographic: React.useRef<HTMLDivElement>(null),
-    newCustomers: React.useRef<HTMLDivElement>(null),
+    cardRange: React.useRef<HTMLDivElement>(null),
+    fullBusiness: React.useRef<HTMLDivElement>(null),
   };
 
   // Function to scroll to the selected category
@@ -162,14 +260,17 @@ export default function AutoRiskProtect() {
 
   // State for risk profiles
   const [riskProfiles, setRiskProfiles] = useState<Record<RiskCategory, RiskProfile>>({
-    ecommerce: {
-      category: 'ecommerce',
+    payment: {
+      category: 'payment',
       target: 8, // 8 basis points
       currentMetric: 15, // 15 basis points
       riskLevel: 'balanced',
       riskIntensity: 'standard',
       sliderValue: 50,
       isEnabled: true,
+      paymentSettings: {
+        selectedChannels: ['ecommerce']
+      }
     },
     financial: {
       category: 'financial',
@@ -179,6 +280,9 @@ export default function AutoRiskProtect() {
       riskIntensity: 'standard',
       sliderValue: 16,
       isEnabled: false,
+      financialSettings: {
+        selectedInstruments: ['credit', 'debit']
+      }
     },
     geographic: {
       category: 'geographic',
@@ -193,8 +297,20 @@ export default function AutoRiskProtect() {
         selectedRegions: ['na-us', 'eu-uk', 'apac-au']
       }
     },
-    newCustomers: {
-      category: 'newCustomers',
+    cardRange: {
+      category: 'cardRange',
+      target: 10, // 10 basis points
+      currentMetric: 18, // 18 basis points
+      riskLevel: 'balanced',
+      riskIntensity: 'standard',
+      sliderValue: 50,
+      isEnabled: false,
+      cardRangeSettings: {
+        selectedRanges: ['visa-prepaid', 'mc-business']
+      }
+    },
+    fullBusiness: {
+      category: 'fullBusiness',
       target: 20, // 20 basis points
       currentMetric: 32, // 32 basis points
       riskLevel: 'aggressive',
@@ -218,39 +334,55 @@ export default function AutoRiskProtect() {
       // Simple parsing logic based on keywords (this would be more sophisticated in a real app)
       const input = naturalLanguageInput.toLowerCase();
       
-      if (input.includes('ecommerce') || input.includes('e-commerce')) {
+      if (input.includes('ecommerce') || input.includes('e-commerce') || input.includes('online')) {
         const bpsMatch = input.match(/(\d+)\s*(?:basis points|bps)/i);
         if (bpsMatch && bpsMatch[1]) {
           const targetBps = parseInt(bpsMatch[1], 10);
-          updatedProfiles.ecommerce.target = targetBps;
-          updatedProfiles.ecommerce.isEnabled = true;
+          updatedProfiles.payment.target = targetBps;
+          updatedProfiles.payment.isEnabled = true;
+          
+          // Update payment settings
+          if (!updatedProfiles.payment.paymentSettings) {
+            updatedProfiles.payment.paymentSettings = { selectedChannels: [] };
+          }
+          if (!updatedProfiles.payment.paymentSettings.selectedChannels.includes('ecommerce')) {
+            updatedProfiles.payment.paymentSettings.selectedChannels.push('ecommerce');
+          }
         }
         
         if (input.includes('aggressive')) {
-          updatedProfiles.ecommerce.riskLevel = 'aggressive';
-          updatedProfiles.ecommerce.riskIntensity = 'standard';
-          updatedProfiles.ecommerce.sliderValue = 84;
+          updatedProfiles.payment.riskLevel = 'aggressive';
+          updatedProfiles.payment.riskIntensity = 'standard';
+          updatedProfiles.payment.sliderValue = 84;
         } else if (input.includes('conservative')) {
-          updatedProfiles.ecommerce.riskLevel = 'conservative';
-          updatedProfiles.ecommerce.riskIntensity = 'standard';
-          updatedProfiles.ecommerce.sliderValue = 16;
+          updatedProfiles.payment.riskLevel = 'conservative';
+          updatedProfiles.payment.riskIntensity = 'standard';
+          updatedProfiles.payment.sliderValue = 16;
         } else {
-          updatedProfiles.ecommerce.riskLevel = 'balanced';
-          updatedProfiles.ecommerce.riskIntensity = 'standard';
-          updatedProfiles.ecommerce.sliderValue = 50;
+          updatedProfiles.payment.riskLevel = 'balanced';
+          updatedProfiles.payment.riskIntensity = 'standard';
+          updatedProfiles.payment.sliderValue = 50;
         }
       }
       
-      if (input.includes('financial') || input.includes('finance')) {
+      if (input.includes('financial') || input.includes('finance') || 
+          input.includes('credit') || input.includes('debit')) {
         updatedProfiles.financial.isEnabled = true;
       }
       
-      if (input.includes('geographic') || input.includes('location') || input.includes('regional')) {
+      if (input.includes('geographic') || input.includes('location') || 
+          input.includes('regional') || input.includes('countries')) {
         updatedProfiles.geographic.isEnabled = true;
       }
       
-      if (input.includes('new customer') || input.includes('new business')) {
-        updatedProfiles.newCustomers.isEnabled = true;
+      if (input.includes('card range') || input.includes('card bin') || 
+          input.includes('issuer') || input.includes('card type')) {
+        updatedProfiles.cardRange.isEnabled = true;
+      }
+      
+      if (input.includes('full business') || input.includes('entire business') || 
+          input.includes('all channels') || input.includes('auto mode')) {
+        updatedProfiles.fullBusiness.isEnabled = true;
       }
       
       // Update the state
@@ -275,10 +407,11 @@ export default function AutoRiskProtect() {
   // Function to get category display name
   const getCategoryDisplayName = (category: RiskCategory): string => {
     switch (category) {
-      case 'ecommerce': return 'E-commerce Fraud';
-      case 'financial': return 'Financial Transactions';
+      case 'payment': return 'Payment Channels';
+      case 'financial': return 'Financial Instruments';
       case 'geographic': return 'Geographic Risk';
-      case 'newCustomers': return 'New Customer Onboarding';
+      case 'cardRange': return 'Card Range Protection';
+      case 'fullBusiness': return 'Full Auto Mode (Business)';
       default: return '';
     }
   };
@@ -286,10 +419,11 @@ export default function AutoRiskProtect() {
   // Function to get category icon
   const getCategoryIcon = (category: RiskCategory) => {
     switch (category) {
-      case 'ecommerce': return <ShoppingCart className="h-5 w-5 mr-2" />;
+      case 'payment': return <ShoppingCart className="h-5 w-5 mr-2" />;
       case 'financial': return <CreditCard className="h-5 w-5 mr-2" />;
       case 'geographic': return <Globe className="h-5 w-5 mr-2" />;
-      case 'newCustomers': return <Clock className="h-5 w-5 mr-2" />;
+      case 'cardRange': return <CardIcon className="h-5 w-5 mr-2" />;
+      case 'fullBusiness': return <Shield className="h-5 w-5 mr-2" />;
       default: return null;
     }
   };
