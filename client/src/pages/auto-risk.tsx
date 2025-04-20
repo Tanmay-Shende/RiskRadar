@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Bot, CreditCard, ShoppingCart, Globe, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb } from 'lucide-react';
+import { Bot, CreditCard, ShoppingCart, Globe, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle } from 'lucide-react';
 import { 
   Select, 
   SelectContent, 
@@ -36,6 +36,23 @@ type RiskCategory = 'ecommerce' | 'financial' | 'geographic' | 'newCustomers';
 type RiskLevel = 'aggressive' | 'balanced' | 'conservative';
 type RiskIntensity = 'light' | 'standard' | 'full';
 
+interface Region {
+  id: string;
+  name: string;
+  riskLevel: number; // 0-100 risk score
+}
+
+interface Country {
+  id: string;
+  name: string;
+  regions: Region[];
+}
+
+interface GeographicSettings {
+  selectedCountries: string[];
+  selectedRegions: string[];
+}
+
 interface RiskProfile {
   category: RiskCategory;
   target: number;
@@ -45,6 +62,7 @@ interface RiskProfile {
   sliderValue: number; // Store the exact slider position
   isEnabled: boolean;
   customInstructions?: string;
+  geographicSettings?: GeographicSettings;
 }
 
 // Helper functions
@@ -59,6 +77,60 @@ const calculateEffectiveness = (current: number, target: number): number => {
 const formatBasisPoints = (value: number): string => {
   return `${value} bps`;
 };
+
+// Mock data for countries and regions
+const countries: Country[] = [
+  {
+    id: 'us',
+    name: 'United States',
+    regions: [
+      { id: 'us-west', name: 'West Coast', riskLevel: 25 },
+      { id: 'us-south', name: 'South', riskLevel: 40 },
+      { id: 'us-midwest', name: 'Midwest', riskLevel: 15 },
+      { id: 'us-northeast', name: 'Northeast', riskLevel: 30 },
+    ]
+  },
+  {
+    id: 'ca',
+    name: 'Canada',
+    regions: [
+      { id: 'ca-bc', name: 'British Columbia', riskLevel: 20 },
+      { id: 'ca-on', name: 'Ontario', riskLevel: 18 },
+      { id: 'ca-qc', name: 'Quebec', riskLevel: 22 },
+      { id: 'ca-ab', name: 'Alberta', riskLevel: 15 },
+    ]
+  },
+  {
+    id: 'gb',
+    name: 'United Kingdom',
+    regions: [
+      { id: 'gb-eng', name: 'England', riskLevel: 28 },
+      { id: 'gb-sct', name: 'Scotland', riskLevel: 22 },
+      { id: 'gb-wls', name: 'Wales', riskLevel: 18 },
+      { id: 'gb-nir', name: 'Northern Ireland', riskLevel: 24 },
+    ]
+  },
+  {
+    id: 'au',
+    name: 'Australia',
+    regions: [
+      { id: 'au-nsw', name: 'New South Wales', riskLevel: 32 },
+      { id: 'au-vic', name: 'Victoria', riskLevel: 26 },
+      { id: 'au-qld', name: 'Queensland', riskLevel: 34 },
+      { id: 'au-wa', name: 'Western Australia', riskLevel: 28 },
+    ]
+  },
+  {
+    id: 'br',
+    name: 'Brazil',
+    regions: [
+      { id: 'br-sp', name: 'São Paulo', riskLevel: 45 },
+      { id: 'br-rj', name: 'Rio de Janeiro', riskLevel: 48 },
+      { id: 'br-ba', name: 'Bahia', riskLevel: 42 },
+      { id: 'br-mg', name: 'Minas Gerais', riskLevel: 38 },
+    ]
+  },
+];
 
 export default function AutoRiskProtect() {
   // State for natural language input
@@ -117,6 +189,10 @@ export default function AutoRiskProtect() {
       riskIntensity: 'standard',
       sliderValue: 50,
       isEnabled: false,
+      geographicSettings: {
+        selectedCountries: ['us', 'gb'],
+        selectedRegions: ['us-south', 'us-west', 'gb-eng']
+      }
     },
     newCustomers: {
       category: 'newCustomers',
@@ -374,7 +450,172 @@ export default function AutoRiskProtect() {
             </div>
           </div>
           
-          <Accordion type="single" collapsible>
+          {/* Special Geographic Settings Section */}
+          {profile.category === 'geographic' && (
+            <div className="mt-6 pt-4 border-t border-gray-100">
+              <div className="mb-4">
+                <h4 className="text-sm font-medium mb-2">Selected Regions</h4>
+                <div className="flex flex-wrap gap-2">
+                  {profile.geographicSettings?.selectedRegions.map(regionId => {
+                    // Find the region in our countries data
+                    const regionInfo = countries
+                      .flatMap(country => country.regions)
+                      .find(region => region.id === regionId);
+                    
+                    return regionInfo ? (
+                      <Badge 
+                        key={regionId} 
+                        variant="outline" 
+                        className="flex items-center gap-1.5 bg-gray-50 text-gray-700"
+                      >
+                        <div 
+                          className="w-2 h-2 rounded-full"
+                          style={{ 
+                            backgroundColor: `rgba(${Math.min(255, regionInfo.riskLevel * 5)}, ${Math.max(0, 255 - regionInfo.riskLevel * 5)}, 0, 0.8)` 
+                          }}
+                        />
+                        {regionInfo.name}
+                        <X 
+                          className="h-3 w-3 ml-1 cursor-pointer" 
+                          onClick={() => {
+                            const updatedRegions = profile.geographicSettings?.selectedRegions.filter(id => id !== regionId) || [];
+                            updateRiskProfile(profile.category, {
+                              geographicSettings: {
+                                ...profile.geographicSettings!,
+                                selectedRegions: updatedRegions
+                              }
+                            });
+                          }}
+                        />
+                      </Badge>
+                    ) : null;
+                  })}
+                  
+                  {(!profile.geographicSettings?.selectedRegions.length) && (
+                    <span className="text-xs text-muted-foreground">No regions selected</span>
+                  )}
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm">Countries</Label>
+                  <Select
+                    value=""
+                    onValueChange={(value) => {
+                      // Add country to selected countries if not already there
+                      if (value && !profile.geographicSettings?.selectedCountries.includes(value)) {
+                        updateRiskProfile(profile.category, {
+                          geographicSettings: {
+                            ...profile.geographicSettings!,
+                            selectedCountries: [...(profile.geographicSettings?.selectedCountries || []), value]
+                          }
+                        });
+                      }
+                    }}
+                    disabled={!profile.isEnabled}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select country" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {countries.map(country => (
+                        <SelectItem key={country.id} value={country.id}>
+                          {country.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div>
+                  <Label className="text-sm">Regions</Label>
+                  <Select
+                    value=""
+                    onValueChange={(value) => {
+                      // Add region to selected regions if not already there
+                      if (value && !profile.geographicSettings?.selectedRegions.includes(value)) {
+                        updateRiskProfile(profile.category, {
+                          geographicSettings: {
+                            ...profile.geographicSettings!,
+                            selectedRegions: [...(profile.geographicSettings?.selectedRegions || []), value]
+                          }
+                        });
+                      }
+                    }}
+                    disabled={!profile.isEnabled}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select region" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {/* Only show regions for selected countries */}
+                      {countries
+                        .filter(country => profile.geographicSettings?.selectedCountries.includes(country.id))
+                        .flatMap(country => 
+                          country.regions.map(region => (
+                            <SelectItem key={region.id} value={region.id}>
+                              <div className="flex items-center gap-2">
+                                <div 
+                                  className="w-2 h-2 rounded-full"
+                                  style={{ 
+                                    backgroundColor: `rgba(${Math.min(255, region.riskLevel * 5)}, ${Math.max(0, 255 - region.riskLevel * 5)}, 0, 0.8)` 
+                                  }}
+                                />
+                                {region.name} ({country.name})
+                              </div>
+                            </SelectItem>
+                          ))
+                        )
+                      }
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              <div className="mt-4">
+                <div className="flex justify-between mb-1">
+                  <span className="text-xs text-muted-foreground">Selected countries</span>
+                  <span className="text-xs font-medium">{profile.geographicSettings?.selectedCountries.length || 0}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  {profile.geographicSettings?.selectedCountries.map(countryId => {
+                    const country = countries.find(c => c.id === countryId);
+                    return country ? (
+                      <Badge 
+                        key={countryId} 
+                        variant="outline"
+                        className="bg-white border-gray-200 text-gray-700 flex items-center"
+                      >
+                        {country.name}
+                        <X 
+                          className="h-3 w-3 ml-1 cursor-pointer" 
+                          onClick={() => {
+                            // Remove country and its regions
+                            const countryRegionIds = country.regions.map(r => r.id);
+                            const updatedRegions = profile.geographicSettings?.selectedRegions.filter(
+                              id => !countryRegionIds.includes(id)
+                            ) || [];
+                            
+                            updateRiskProfile(profile.category, {
+                              geographicSettings: {
+                                selectedCountries: profile.geographicSettings?.selectedCountries.filter(
+                                  id => id !== countryId
+                                ) || [],
+                                selectedRegions: updatedRegions
+                              }
+                            });
+                          }}
+                        />
+                      </Badge>
+                    ) : null;
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+          
+          <Accordion type="single" collapsible className="mt-4">
             <AccordionItem value="advanced">
               <AccordionTrigger className="py-1 text-sm">Advanced Settings</AccordionTrigger>
               <AccordionContent>
