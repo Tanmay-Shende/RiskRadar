@@ -722,23 +722,25 @@ export default function WorkflowPage() {
                           Describe your workflow needs and our AI will auto-configure it for you.
                         </p>
                         
-                        <Textarea
-                          placeholder="e.g., 'Create a fraud monitoring workflow for high-risk ecommerce transactions that checks IP location, compares to customer history, and flags suspicious activity for review.'"
-                          className="min-h-[100px] resize-none border-blue-200 dark:border-blue-800"
-                          defaultValue={transcript || ""}
-                          disabled={isListening}
-                        />
-                        
-                        <div className="flex items-center justify-between">
+                        <div className="relative">
+                          <Textarea
+                            placeholder="e.g., 'Create a fraud monitoring workflow for high-risk ecommerce transactions that checks IP location, compares to customer history, and flags suspicious activity for review.'"
+                            className="min-h-[100px] resize-none border-blue-200 dark:border-blue-800 pr-10"
+                            defaultValue={transcript || ""}
+                            disabled={isListening}
+                          />
                           <Button 
-                            variant="outline" 
-                            size="sm"
-                            className="text-blue-600"
+                            variant="ghost" 
+                            size="icon"
+                            className="absolute right-2 bottom-2 h-8 w-8 text-blue-600 hover:bg-blue-50"
                             onClick={isListening ? stopListening : startListening}
+                            title={isListening ? "Stop voice input" : "Use voice input"}
                           >
-                            {isListening ? <MicOff className="h-4 w-4 mr-2" /> : <Mic className="h-4 w-4 mr-2" />}
-                            {isListening ? "Stop Voice Input" : "Use Voice Input"}
+                            {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                           </Button>
+                        </div>
+                        
+                        <div className="flex items-center justify-end">
                           
                           <Button 
                             variant="default" 
