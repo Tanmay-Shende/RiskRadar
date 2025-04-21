@@ -846,14 +846,9 @@ export default function WorkflowPage() {
                           <div className="flex flex-col items-center justify-center space-y-1">
                             <FileUp className="h-6 w-6 text-blue-500 mb-1" />
                             <p className="text-sm font-medium">Drag and drop your data file or</p>
-                            <div className="flex items-center gap-2">
-                              <Button variant="outline" size="sm">
-                                Browse Files
-                              </Button>
-                              <span className="text-xs text-muted-foreground">
-                                CSV, JSON, Excel (max 10MB)
-                              </span>
-                            </div>
+                            <Button variant="outline" size="sm">
+                              Browse Files
+                            </Button>
                           </div>
                         </div>
                         
