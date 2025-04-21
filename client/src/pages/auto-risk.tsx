@@ -1394,17 +1394,11 @@ export default function AutoRiskProtect() {
         {/* Right Side - Configuration Details */}
         <div className="md:col-span-2">
           {/* Active configuration heading */}
-          <div className="mb-6 flex items-center justify-between border-b pb-2">
+          <div className="mb-6 flex items-center border-b pb-2">
             <div className="flex items-center">
               {getCategoryIcon(selectedCategory)}
               <h2 className="text-lg font-semibold ml-1">{getCategoryDisplayName(selectedCategory)} Configuration</h2>
             </div>
-            <Switch 
-              checked={riskProfiles[selectedCategory].isEnabled}
-              onCheckedChange={(checked) => {
-                updateRiskProfile(selectedCategory, { isEnabled: checked });
-              }}
-            />
           </div>
           
           {/* Only show the selected risk category */}
