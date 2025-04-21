@@ -312,7 +312,7 @@ export default function WorkflowPage() {
   const [connectionTarget, setConnectionTarget] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showHelp, setShowHelp] = useState(false);
-  const [showDescriptions, setShowDescriptions] = useState(true);
+  const [showDescriptions, setShowDescriptions] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const { transcript, isListening, startListening, stopListening } = useSpeechRecognition();
