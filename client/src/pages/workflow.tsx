@@ -852,11 +852,11 @@ export default function WorkflowPage() {
                           </div>
                         </div>
                         
-                        <div className="flex justify-end mt-3">
+                        <div className="flex justify-center mt-4">
                           <Button 
                             variant="default" 
                             size="sm"
-                            className="bg-blue-600 hover:bg-blue-700"
+                            className="bg-blue-600 hover:bg-blue-700 px-6"
                             onClick={() => {
                               toast({
                                 title: "Data Import",
@@ -866,7 +866,7 @@ export default function WorkflowPage() {
                             }}
                           >
                             <Sparkles className="h-4 w-4 mr-2" />
-                            Analyze & Build
+                            Generate Workflow
                           </Button>
                         </div>
                       </TabsContent>
