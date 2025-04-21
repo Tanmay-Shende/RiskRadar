@@ -229,6 +229,28 @@ const nodeTemplates: WorkflowNode[] = [
     outputs: ['collected_data'],
     x: 0,
     y: 0
+  },
+  {
+    id: 'request-data',
+    type: 'data',
+    label: 'Request',
+    category: 'data',
+    description: 'Incoming request data containing transaction information',
+    inputs: [],
+    outputs: ['request_payload', 'headers', 'authentication'],
+    x: 0,
+    y: 0
+  },
+  {
+    id: 'response-data',
+    type: 'data',
+    label: 'Response',
+    category: 'data',
+    description: 'Outgoing response with risk assessment results',
+    inputs: ['status', 'risk_decision', 'reason_codes'],
+    outputs: [],
+    x: 0,
+    y: 0
   }
 ];
 
