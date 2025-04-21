@@ -60,20 +60,37 @@ export const alerts = pgTable("alerts", {
   relatedTransactionId: integer("related_transaction_id"),
 });
 
+// Workflows table
+export const workflows = pgTable("workflows", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  status: text("status").default("draft").notNull(), // "draft", "active", "testing"
+  version: integer("version").default(1).notNull(),
+  nodes: jsonb("nodes").default("[]").notNull(),
+  connections: jsonb("connections").default("[]").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  userId: integer("user_id"), // Optional link to the user who created it
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({ id: true });
 export const insertTransactionSchema = createInsertSchema(transactions).omit({ id: true });
 export const insertRiskRuleSchema = createInsertSchema(riskRules).omit({ id: true });
 export const insertAlertSchema = createInsertSchema(alerts).omit({ id: true });
+export const insertWorkflowSchema = createInsertSchema(workflows).omit({ id: true });
 
 // Insert types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type InsertRiskRule = z.infer<typeof insertRiskRuleSchema>;
 export type InsertAlert = z.infer<typeof insertAlertSchema>;
+export type InsertWorkflow = z.infer<typeof insertWorkflowSchema>;
 
 // Select types
 export type User = typeof users.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;
 export type RiskRule = typeof riskRules.$inferSelect;
 export type Alert = typeof alerts.$inferSelect;
+export type Workflow = typeof workflows.$inferSelect;

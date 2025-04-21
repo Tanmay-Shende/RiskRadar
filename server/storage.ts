@@ -2,7 +2,8 @@ import {
   users, type User, type InsertUser,
   transactions, type Transaction, type InsertTransaction,
   riskRules, type RiskRule, type InsertRiskRule,
-  alerts, type Alert, type InsertAlert
+  alerts, type Alert, type InsertAlert,
+  workflows, type Workflow, type InsertWorkflow
 } from "@shared/schema";
 
 export interface IStorage {
@@ -32,6 +33,13 @@ export interface IStorage {
   getAlerts(limit?: number): Promise<Alert[]>;
   createAlert(alert: InsertAlert): Promise<Alert>;
   updateAlertStatus(id: number, status: string): Promise<Alert | undefined>;
+  
+  // Workflow operations
+  getWorkflow(id: number): Promise<Workflow | undefined>;
+  getWorkflows(): Promise<Workflow[]>;
+  createWorkflow(workflow: InsertWorkflow): Promise<Workflow>;
+  updateWorkflow(id: number, workflow: Partial<InsertWorkflow>): Promise<Workflow | undefined>;
+  deleteWorkflow(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -39,17 +47,20 @@ export class MemStorage implements IStorage {
   private transactions: Map<number, Transaction>;
   private riskRules: Map<number, RiskRule>;
   private alerts: Map<number, Alert>;
+  private workflows: Map<number, Workflow>;
   
   private currentUserId: number = 1;
   private currentTransactionId: number = 1;
   private currentRiskRuleId: number = 1;
   private currentAlertId: number = 1;
+  private currentWorkflowId: number = 1;
 
   constructor() {
     this.users = new Map();
     this.transactions = new Map();
     this.riskRules = new Map();
     this.alerts = new Map();
+    this.workflows = new Map();
     
     // Initialize with sample data
     this.initializeData();
