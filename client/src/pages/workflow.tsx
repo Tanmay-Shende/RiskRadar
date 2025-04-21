@@ -6,6 +6,7 @@ import {
   Trash, 
   Download, 
   Upload, 
+  FileUp,
   Search, 
   Zap, 
   Mic, 
@@ -16,6 +17,7 @@ import {
   HelpCircle,
   AlertCircle,
   ArrowRight,
+  Sparkles,
   Workflow as WorkflowIcon,
   Braces
 } from 'lucide-react';
@@ -703,127 +705,190 @@ export default function WorkflowPage() {
               {/* Left Panel - Components */}
               <div className="w-64 border-r overflow-y-auto p-4 bg-muted/10">
                 <div className="mb-4">
-                  <div className="bg-gradient-to-r from-blue-50 to-violet-50 dark:from-blue-950/50 dark:to-violet-950/50 p-3 rounded-lg border border-blue-100 dark:border-blue-900 mb-3">
-                    <h3 className="font-medium text-sm text-blue-800 dark:text-blue-300 flex items-center mb-2">
-                      <Zap className="h-4 w-4 mr-1.5 text-blue-500" />
+                  <div className="bg-gradient-to-r from-blue-50 to-violet-50 dark:from-blue-950/50 dark:to-violet-950/50 p-4 rounded-lg border border-blue-100 dark:border-blue-900 mb-3">
+                    <h3 className="font-medium text-base text-blue-800 dark:text-blue-300 flex items-center mb-2">
+                      <Zap className="h-5 w-5 mr-1.5 text-blue-500" />
                       AI Workflow Builder
                     </h3>
-                    <p className="text-xs text-blue-700 dark:text-blue-400 mb-3">
-                      Import your data or describe your needs, and our AI will auto-configure the perfect workflow for you.
-                    </p>
-                    <div className="relative">
-                      <Input
-                        placeholder="e.g., 'Create fraud monitoring workflow for ecommerce transactions'"
-                        className="pr-24 border-blue-200 dark:border-blue-800"
-                        value={transcript || ""}
-                        readOnly={isListening}
-                      />
-                      <div className="absolute inset-y-0 right-0 flex items-center">
-                        <Button 
-                          variant="ghost" 
-                          size="icon"
-                          className="h-8 w-8 mr-1 text-blue-600"
-                          onClick={isListening ? stopListening : startListening}
-                          title={isListening ? "Stop voice input" : "Use voice input"}
-                        >
-                          {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="sm"
-                          className="h-8 mr-1 text-blue-600"
-                          onClick={() => {
-                            if (transcript) {
-                              toast({
-                                title: "AI Workflow Builder",
-                                description: "Generating workflow based on your requirements...",
-                                duration: 3000
-                              });
-                              
-                              // We're using the existing speech processing logic here
-                              setTimeout(() => {
-                                // Create some nodes based on the transcript (using existing logic)
-                                const processTranscript = () => {
-                                  if (transcript.toLowerCase().includes('authentication') || transcript.toLowerCase().includes('auth')) {
-                                    const template = nodeTemplates.find(t => t.id === 'authentication-model');
-                                    if (template) {
-                                      const newNode: WorkflowNode = {
-                                        ...template,
-                                        id: `${template.id}-${Date.now()}`,
-                                        x: 200,
-                                        y: 150
-                                      };
-                                      setNodes(prevNodes => [...prevNodes, newNode]);
-                                    }
-                                  }
-                                  
-                                  if (transcript.toLowerCase().includes('account') || transcript.toLowerCase().includes('user')) {
-                                    const template = nodeTemplates.find(t => t.id === 'account-model');
-                                    if (template) {
-                                      const newNode: WorkflowNode = {
-                                        ...template,
-                                        id: `${template.id}-${Date.now()}`,
-                                        x: 200,
-                                        y: 300
-                                      };
-                                      setNodes(prevNodes => [...prevNodes, newNode]);
-                                    }
-                                  }
-                                  
-                                  if (transcript.toLowerCase().includes('decide') || transcript.toLowerCase().includes('decision')) {
-                                    const template = nodeTemplates.find(t => t.id === 'decision-node');
-                                    if (template) {
-                                      const newNode: WorkflowNode = {
-                                        ...template,
-                                        id: `${template.id}-${Date.now()}`,
-                                        x: 500,
-                                        y: 225
-                                      };
-                                      setNodes(prevNodes => [...prevNodes, newNode]);
-                                    }
-                                  }
-                                  
-                                  if (transcript.toLowerCase().includes('block') || transcript.toLowerCase().includes('fraud') || transcript.toLowerCase().includes('decline')) {
-                                    const template = nodeTemplates.find(t => t.id === 'transaction-block');
-                                    if (template) {
-                                      const newNode: WorkflowNode = {
-                                        ...template,
-                                        id: `${template.id}-${Date.now()}`,
-                                        x: 800,
-                                        y: 225
-                                      };
-                                      setNodes(prevNodes => [...prevNodes, newNode]);
-                                    }
-                                  }
-                                  
-                                  if (transcript.toLowerCase().includes('enrich') || transcript.toLowerCase().includes('data')) {
-                                    const template = nodeTemplates.find(t => t.id === 'data-enrichment');
-                                    if (template) {
-                                      const newNode: WorkflowNode = {
-                                        ...template,
-                                        id: `${template.id}-${Date.now()}`,
-                                        x: 50,
-                                        y: 225
-                                      };
-                                      setNodes(prevNodes => [...prevNodes, newNode]);
-                                    }
-                                  }
-                                };
-                                
-                                processTranscript();
-                                
+                    
+                    <Tabs defaultValue="describe" className="w-full">
+                      <TabsList className="grid grid-cols-2 mb-3">
+                        <TabsTrigger value="describe">Describe</TabsTrigger>
+                        <TabsTrigger value="import">Import Data</TabsTrigger>
+                      </TabsList>
+                      
+                      <TabsContent value="describe" className="space-y-3">
+                        <p className="text-xs text-blue-700 dark:text-blue-400">
+                          Describe your workflow needs and our AI will auto-configure it for you.
+                        </p>
+                        
+                        <Textarea
+                          placeholder="e.g., 'Create a fraud monitoring workflow for high-risk ecommerce transactions that checks IP location, compares to customer history, and flags suspicious activity for review.'"
+                          className="min-h-[100px] resize-none border-blue-200 dark:border-blue-800"
+                          defaultValue={transcript || ""}
+                          disabled={isListening}
+                        />
+                        
+                        <div className="flex items-center justify-between">
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            className="text-blue-600"
+                            onClick={isListening ? stopListening : startListening}
+                          >
+                            {isListening ? <MicOff className="h-4 w-4 mr-2" /> : <Mic className="h-4 w-4 mr-2" />}
+                            {isListening ? "Stop Voice Input" : "Use Voice Input"}
+                          </Button>
+                          
+                          <Button 
+                            variant="default" 
+                            size="sm"
+                            className="bg-blue-600 hover:bg-blue-700"
+                            onClick={() => {
+                              if (transcript) {
                                 toast({
-                                  title: 'Workflow Created',
-                                  description: 'AI-generated workflow has been created based on your requirements',
+                                  title: "AI Workflow Builder",
+                                  description: "Generating workflow based on your requirements...",
+                                  duration: 3000
                                 });
-                              }, 1500);
-                            }
-                          }}
-                        >
-                          Create
-                        </Button>
-                      </div>
-                    </div>
+                                
+                                // We're using the existing speech processing logic here
+                                setTimeout(() => {
+                                  // Create some nodes based on the transcript (using existing logic)
+                                  const processTranscript = () => {
+                                    if (transcript.toLowerCase().includes('authentication') || transcript.toLowerCase().includes('auth')) {
+                                      const template = nodeTemplates.find(t => t.id === 'authentication-model');
+                                      if (template) {
+                                        const newNode: WorkflowNode = {
+                                          ...template,
+                                          id: `${template.id}-${Date.now()}`,
+                                          x: 200,
+                                          y: 150
+                                        };
+                                        setNodes(prevNodes => [...prevNodes, newNode]);
+                                      }
+                                    }
+                                    
+                                    if (transcript.toLowerCase().includes('account') || transcript.toLowerCase().includes('user')) {
+                                      const template = nodeTemplates.find(t => t.id === 'account-model');
+                                      if (template) {
+                                        const newNode: WorkflowNode = {
+                                          ...template,
+                                          id: `${template.id}-${Date.now()}`,
+                                          x: 200,
+                                          y: 300
+                                        };
+                                        setNodes(prevNodes => [...prevNodes, newNode]);
+                                      }
+                                    }
+                                    
+                                    if (transcript.toLowerCase().includes('decide') || transcript.toLowerCase().includes('decision')) {
+                                      const template = nodeTemplates.find(t => t.id === 'decision-node');
+                                      if (template) {
+                                        const newNode: WorkflowNode = {
+                                          ...template,
+                                          id: `${template.id}-${Date.now()}`,
+                                          x: 500,
+                                          y: 225
+                                        };
+                                        setNodes(prevNodes => [...prevNodes, newNode]);
+                                      }
+                                    }
+                                    
+                                    if (transcript.toLowerCase().includes('block') || transcript.toLowerCase().includes('fraud') || transcript.toLowerCase().includes('decline')) {
+                                      const template = nodeTemplates.find(t => t.id === 'transaction-block');
+                                      if (template) {
+                                        const newNode: WorkflowNode = {
+                                          ...template,
+                                          id: `${template.id}-${Date.now()}`,
+                                          x: 800,
+                                          y: 225
+                                        };
+                                        setNodes(prevNodes => [...prevNodes, newNode]);
+                                      }
+                                    }
+                                    
+                                    if (transcript.toLowerCase().includes('enrich') || transcript.toLowerCase().includes('data')) {
+                                      const template = nodeTemplates.find(t => t.id === 'data-enrichment');
+                                      if (template) {
+                                        const newNode: WorkflowNode = {
+                                          ...template,
+                                          id: `${template.id}-${Date.now()}`,
+                                          x: 50,
+                                          y: 225
+                                        };
+                                        setNodes(prevNodes => [...prevNodes, newNode]);
+                                      }
+                                    }
+                                  };
+                                  
+                                  processTranscript();
+                                  
+                                  toast({
+                                    title: 'Workflow Created',
+                                    description: 'AI-generated workflow has been created based on your requirements',
+                                  });
+                                }, 1500);
+                              }
+                            }}
+                          >
+                            <Sparkles className="h-4 w-4 mr-2" />
+                            Generate Workflow
+                          </Button>
+                        </div>
+                      </TabsContent>
+                      
+                      <TabsContent value="import" className="space-y-3">
+                        <p className="text-xs text-blue-700 dark:text-blue-400">
+                          Import your transaction data and our AI will analyze patterns to create an optimized workflow.
+                        </p>
+                        
+                        <div className="border-2 border-dashed border-blue-200 dark:border-blue-800 rounded-lg p-6 text-center">
+                          <div className="flex flex-col items-center justify-center space-y-2">
+                            <FileUp className="h-8 w-8 text-blue-500 mb-2" />
+                            <p className="text-sm font-medium">Drag and drop your data file or</p>
+                            <Button variant="outline" size="sm" className="mt-2">
+                              Browse Files
+                            </Button>
+                            <p className="text-xs text-muted-foreground mt-2">
+                              Supports CSV, JSON, or Excel files (max 10MB)
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-2">
+                            <Select defaultValue="transactions">
+                              <SelectTrigger className="w-[180px]">
+                                <SelectValue placeholder="Data Type" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="transactions">Transaction Data</SelectItem>
+                                <SelectItem value="users">User Profiles</SelectItem>
+                                <SelectItem value="fraud">Fraud Cases</SelectItem>
+                                <SelectItem value="rules">Existing Rules</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          
+                          <Button 
+                            variant="default" 
+                            size="sm"
+                            className="bg-blue-600 hover:bg-blue-700"
+                            onClick={() => {
+                              toast({
+                                title: "Data Import",
+                                description: "Please select a file to import first",
+                                variant: "destructive"
+                              });
+                            }}
+                          >
+                            <Sparkles className="h-4 w-4 mr-2" />
+                            Analyze & Build
+                          </Button>
+                        </div>
+                      </TabsContent>
+                    </Tabs>
                   </div>
                 </div>
                 
