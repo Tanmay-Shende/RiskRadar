@@ -234,6 +234,56 @@ export default function AutoRiskProtect() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingMessage, setProcessingMessage] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<RiskCategory>('payment');
+  
+  // State for risk request and response
+  const [requestPayload, setRequestPayload] = useState<string>(`{
+  "transaction_id": "txn_9847362",
+  "timestamp": "2025-04-21T14:32:45Z",
+  "card_number": "**** **** **** 1234",
+  "cardholder_name": "John Doe",
+  "merchant": {
+    "name": "ElectroMart",
+    "location": {
+      "city": "Los Angeles",
+      "state": "CA",
+      "country": "USA"
+    },
+    "merchant_id": "merch_56789"
+  },
+  "transaction_amount": 1250.75,
+  "currency": "USD",
+  "transaction_type": "purchase",
+  "channel": "online",
+  "ip_address": "192.168.1.101",
+  "device_id": "device_abc123"
+}`);
+  const [riskResponse, setRiskResponse] = useState<any>({
+    "transaction_id": "txn_9847362",
+    "timestamp": "2025-04-21T14:32:45Z",
+    "risk_score": 92,
+    "risk_level": "High",
+    "decision": "BLOCK",
+    "reason_codes": [
+      "UNUSUAL_LOCATION",
+      "HIGH_VALUE_PURCHASE",
+      "DEVICE_MISMATCH"
+    ],
+    "rules_triggered": [
+      {
+        "rule_id": "rule_12345",
+        "name": "Location Mismatch",
+        "description": "Customer's location doesn't match billing address"
+      },
+      {
+        "rule_id": "rule_23456",
+        "name": "High Value Transaction",
+        "description": "Transaction amount exceeds risk threshold"
+      }
+    ],
+    "suggested_action": "Request additional verification",
+    "notes": "User usually transacts from NY, not CA. High-value item flagged."
+  });
+  const [isEvaluating, setIsEvaluating] = useState(false);
 
   // Create references for each category card
   const categoryRefs = {
@@ -319,6 +369,83 @@ export default function AutoRiskProtect() {
       isEnabled: false,
     },
   });
+
+  // Function to handle risk evaluation
+  const handleRiskEvaluation = () => {
+    try {
+      // Parse the JSON to validate it
+      const request = JSON.parse(requestPayload);
+      
+      setIsEvaluating(true);
+      
+      // In a real app, this would be an API call to evaluate risk
+      setTimeout(() => {
+        // Generate response based on transaction details
+        const isSuspicious = 
+          request.transaction_amount > 1000 || 
+          request.channel === 'online' || 
+          (request.merchant?.location?.country !== 'USA');
+        
+        const riskScore = isSuspicious ? 
+          Math.floor(Math.random() * 30) + 70 : // 70-99 for suspicious
+          Math.floor(Math.random() * 40) + 10;  // 10-49 for normal
+        
+        // Generate reason codes based on transaction details
+        const reasonCodes = [];
+        if (request.transaction_amount > 1000) reasonCodes.push("HIGH_VALUE_PURCHASE");
+        if (request.channel === 'online') reasonCodes.push("ONLINE_CHANNEL_RISK");
+        if (request.merchant?.location?.country !== 'USA') reasonCodes.push("UNUSUAL_LOCATION");
+        
+        // Generate response
+        const response = {
+          transaction_id: request.transaction_id,
+          timestamp: new Date().toISOString(),
+          risk_score: riskScore,
+          risk_level: riskScore > 80 ? "High" : riskScore > 50 ? "Medium" : "Low",
+          decision: riskScore > 80 ? "BLOCK" : riskScore > 50 ? "REVIEW" : "APPROVE",
+          reason_codes: reasonCodes,
+          rules_triggered: reasonCodes.map((code, index) => ({
+            rule_id: `rule_${10000 + index}`,
+            name: code.split('_').map(word => word.charAt(0) + word.slice(1).toLowerCase()).join(' '),
+            description: `Transaction flagged due to ${code.split('_').join(' ').toLowerCase()}`
+          })),
+          suggested_action: riskScore > 80 ? "Request additional verification" : "Monitor transaction",
+          notes: `Automatic risk assessment completed. Risk score: ${riskScore}`
+        };
+        
+        setRiskResponse(response);
+        setIsEvaluating(false);
+      }, 1500);
+    } catch (error) {
+      alert("Invalid JSON format. Please check your request payload.");
+      setIsEvaluating(false);
+    }
+  };
+  
+  // Function to load sample request
+  const loadSampleRequest = () => {
+    setRequestPayload(JSON.stringify({
+      "transaction_id": "txn_9847362",
+      "timestamp": "2025-04-21T14:32:45Z",
+      "card_number": "**** **** **** 1234",
+      "cardholder_name": "John Doe",
+      "merchant": {
+        "name": "ElectroMart",
+        "location": {
+          "city": "Los Angeles",
+          "state": "CA",
+          "country": "USA"
+        },
+        "merchant_id": "merch_56789"
+      },
+      "transaction_amount": 1250.75,
+      "currency": "USD",
+      "transaction_type": "purchase",
+      "channel": "online",
+      "ip_address": "192.168.1.101",
+      "device_id": "device_abc123"
+    }, null, 2));
+  };
 
   // Function to handle natural language processing
   const handleNaturalLanguageSubmit = () => {
@@ -1296,6 +1423,109 @@ export default function AutoRiskProtect() {
           </div>
         </CardContent>
       </Card>
+      
+      {/* Request and Response Panels */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        {/* Request Panel */}
+        <Card>
+          <CardHeader>
+            <div className="flex justify-between mb-2">
+              <CardTitle>Risk Request</CardTitle>
+            </div>
+            <CardDescription>Submit a transaction to evaluate for risk</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="relative">
+                <Textarea
+                  id="request-json"
+                  placeholder="Paste your JSON request payload here"
+                  className="font-mono text-sm min-h-[300px] resize-y"
+                  value={requestPayload}
+                  onChange={(e) => setRequestPayload(e.target.value)}
+                />
+              </div>
+              
+              <div className="flex justify-between">
+                <Button variant="outline" className="w-[120px]" onClick={loadSampleRequest}>
+                  <CreditCardIcon className="h-4 w-4 mr-2" /> Sample
+                </Button>
+                <Button className="w-[120px]" onClick={handleRiskEvaluation} disabled={isEvaluating}>
+                  {isEvaluating ? (
+                    <>
+                      <div className="h-4 w-4 mr-2 animate-spin rounded-full border-2 border-gray-300 border-t-white"></div>
+                      Evaluating
+                    </>
+                  ) : (
+                    <>
+                      <Zap className="h-4 w-4 mr-2" /> Evaluate
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        
+        {/* Response Panel */}
+        <Card>
+          <CardHeader>
+            <div className="flex justify-between mb-2">
+              <CardTitle>Risk Response</CardTitle>
+            </div>
+            <CardDescription>Risk evaluation and decision</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="border border-gray-200 rounded-md p-4 bg-gray-50 h-[300px] overflow-auto">
+                <pre className="text-sm font-mono whitespace-pre-wrap text-gray-800">{JSON.stringify(riskResponse, null, 2)}</pre>
+              </div>
+              
+              {riskResponse.risk_score > 50 && (
+                <div className={`flex items-center p-3 rounded-md border ${
+                  riskResponse.risk_score > 80 
+                    ? 'bg-red-50 border-red-200' 
+                    : 'bg-amber-50 border-amber-200'
+                }`}>
+                  <div className="mr-3">
+                    <div className={`h-10 w-10 rounded-full flex items-center justify-center ${
+                      riskResponse.risk_score > 80 
+                        ? 'bg-red-100 text-red-600' 
+                        : 'bg-amber-100 text-amber-600'
+                    }`}>
+                      <AlertTriangle className="h-6 w-6" />
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-gray-900">
+                      {riskResponse.risk_score > 80 ? 'High' : 'Medium'} Risk Transaction
+                    </h4>
+                    <p className="text-sm text-gray-600">
+                      {riskResponse.risk_score > 80 
+                        ? 'Transaction blocked due to multiple risk signals' 
+                        : 'Transaction flagged for review'}
+                    </p>
+                  </div>
+                </div>
+              )}
+              
+              {riskResponse.risk_score <= 50 && (
+                <div className="flex items-center bg-green-50 p-3 rounded-md border border-green-200">
+                  <div className="mr-3">
+                    <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                      <Shield className="h-6 w-6" />
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-gray-900">Low Risk Transaction</h4>
+                    <p className="text-sm text-gray-600">Transaction approved</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
       
       {/* Visual Configuration Section - Side by Side Layout */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
