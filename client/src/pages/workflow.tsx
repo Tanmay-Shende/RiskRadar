@@ -703,20 +703,6 @@ export default function WorkflowPage() {
               {/* Left Panel - Components */}
               <div className="w-64 border-r overflow-y-auto p-4 bg-muted/10">
                 <div className="mb-4">
-                  <Label htmlFor="search-nodes">Search Components</Label>
-                  <div className="relative">
-                    <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                      id="search-nodes" 
-                      placeholder="Find components..." 
-                      className="pl-8"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                    />
-                  </div>
-                </div>
-                
-                <div className="mb-4">
                   <h3 className="font-medium mb-2">Voice Commands</h3>
                   <div className="flex flex-col space-y-2">
                     <Button 
@@ -749,6 +735,17 @@ export default function WorkflowPage() {
                         onCheckedChange={setShowDescriptions}
                       />
                     </div>
+                  </div>
+                  
+                  <div className="relative mb-3">
+                    <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                      id="search-nodes" 
+                      placeholder="Find components..." 
+                      className="pl-8"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
                   </div>
                   <div className="space-y-4">
                     {/* Group components by category */}
