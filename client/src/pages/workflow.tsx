@@ -841,9 +841,6 @@ export default function WorkflowPage() {
                       </TabsContent>
                       
                       <TabsContent value="import" className="space-y-3">
-                        <p className="text-xs text-blue-700 dark:text-blue-400">
-                          Import your transaction data and our AI will analyze patterns to create an optimized workflow.
-                        </p>
                         
                         <div className="border-2 border-dashed border-blue-200 dark:border-blue-800 rounded-lg p-6 text-center">
                           <div className="flex flex-col items-center justify-center space-y-2">
