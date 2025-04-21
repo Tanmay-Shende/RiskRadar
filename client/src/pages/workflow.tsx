@@ -17,9 +17,7 @@ import {
   AlertCircle,
   ArrowRight,
   Workflow as WorkflowIcon,
-  Braces,
-  ChevronLeft,
-  ChevronRight
+  Braces
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -315,7 +313,6 @@ export default function WorkflowPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showHelp, setShowHelp] = useState(false);
   const [showDescriptions, setShowDescriptions] = useState(false);
-  const [isRightPanelCollapsed, setIsRightPanelCollapsed] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const { transcript, isListening, startListening, stopListening } = useSpeechRecognition();
@@ -702,7 +699,7 @@ export default function WorkflowPage() {
         
         <TabsContent value="editor" className="flex-1 flex overflow-hidden">
           {currentWorkflow ? (
-            <div className="flex flex-1 overflow-hidden">
+            <>
               {/* Left Panel - Components */}
               <div className="w-64 border-r overflow-y-auto p-4 bg-muted/10">
                 <div className="mb-4">
@@ -1268,176 +1265,142 @@ export default function WorkflowPage() {
               </div>
               
               {/* Right Panel - Properties */}
-              {isRightPanelCollapsed ? (
-                /* Collapsed State */
-                <div className="border-l h-full flex flex-col items-center py-4 bg-muted/10 w-10 transition-all duration-300">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setIsRightPanelCollapsed(false)}
-                    className="mb-4"
-                    title="Expand panel"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </Button>
-                  <div className="flex-1 flex flex-col items-center justify-center">
-                    <div className="rotate-90 whitespace-nowrap text-muted-foreground text-sm font-medium">
-                      Properties
+              <div className="w-80 border-l overflow-y-auto p-4">
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="font-medium text-lg mb-2">Workflow Details</h3>
+                    <div className="space-y-3">
+                      <div>
+                        <Label htmlFor="workflow-name">Name</Label>
+                        <Input 
+                          id="workflow-name" 
+                          value={currentWorkflow.name}
+                          onChange={(e) => setCurrentWorkflow({...currentWorkflow, name: e.target.value})}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="workflow-desc">Description</Label>
+                        <Textarea 
+                          id="workflow-desc" 
+                          className="resize-none h-20"
+                          value={currentWorkflow.description}
+                          onChange={(e) => setCurrentWorkflow({...currentWorkflow, description: e.target.value})}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="workflow-status">Status</Label>
+                        <Select 
+                          value={currentWorkflow.status}
+                          onValueChange={(value: 'draft' | 'active' | 'testing') => 
+                            setCurrentWorkflow({...currentWorkflow, status: value})
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="draft">Draft</SelectItem>
+                            <SelectItem value="testing">Testing</SelectItem>
+                            <SelectItem value="active">Active</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ) : (
-                /* Expanded State */
-                <div className="border-l overflow-y-auto w-80 transition-all duration-300">
-                  <div className="p-4 relative">
-                    <div className="absolute right-3 top-4 z-10">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setIsRightPanelCollapsed(true)}
-                        className="h-8 w-8"
-                        title="Collapse panel"
-                      >
-                        <ChevronRight className="h-5 w-5" />
-                      </Button>
-                    </div>
-                    <div className="space-y-4 mt-6">
-                      <div>
-                        <h3 className="font-medium text-lg mb-2">Workflow Details</h3>
-                        <div className="space-y-3">
-                          <div>
-                            <Label htmlFor="workflow-name">Name</Label>
-                            <Input 
-                              id="workflow-name" 
-                              value={currentWorkflow.name}
-                              onChange={(e) => setCurrentWorkflow({...currentWorkflow, name: e.target.value})}
-                            />
-                          </div>
-                          <div>
-                            <Label htmlFor="workflow-desc">Description</Label>
-                            <Textarea 
-                              id="workflow-desc" 
-                              className="resize-none h-20"
-                              value={currentWorkflow.description}
-                              onChange={(e) => setCurrentWorkflow({...currentWorkflow, description: e.target.value})}
-                            />
-                          </div>
-                          <div>
-                            <Label htmlFor="workflow-status">Status</Label>
-                            <Select 
-                              value={currentWorkflow.status}
-                              onValueChange={(value: 'draft' | 'active' | 'testing') => 
-                                setCurrentWorkflow({...currentWorkflow, status: value})
-                              }
-                            >
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select status" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="draft">Draft</SelectItem>
-                                <SelectItem value="testing">Testing</SelectItem>
-                                <SelectItem value="active">Active</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <Separator />
-                      
-                      {selectedNode && (
+                  
+                  <Separator />
+                  
+                  {selectedNode && (
+                    <div>
+                      <h3 className="font-medium text-lg mb-2">Node Properties</h3>
+                      <div className="space-y-3">
                         <div>
-                          <h3 className="font-medium text-lg mb-2">Node Properties</h3>
-                          <div className="space-y-3">
-                            <div>
-                              <Label htmlFor="node-name">Name</Label>
-                              <Input 
-                                id="node-name" 
-                                value={selectedNode.label}
-                                onChange={(e) => {
-                                  const updatedNode = { ...selectedNode, label: e.target.value };
-                                  setSelectedNode(updatedNode);
-                                  setNodes(nodes.map(n => n.id === selectedNode.id ? updatedNode : n));
-                                }}
-                              />
-                            </div>
-                            <div>
-                              <Label htmlFor="node-desc">Description</Label>
-                              <Textarea 
-                                id="node-desc" 
-                                className="resize-none h-20"
-                                value={selectedNode.description || ''}
-                                onChange={(e) => {
-                                  const updatedNode = { ...selectedNode, description: e.target.value };
-                                  setSelectedNode(updatedNode);
-                                  setNodes(nodes.map(n => n.id === selectedNode.id ? updatedNode : n));
-                                }}
-                              />
-                            </div>
-                            
-                            {/* Specific configuration for different node types */}
-                            {selectedNode.category === 'model' && (
-                              <div>
-                                <Label>Model Configuration</Label>
-                                <div className="bg-muted/30 p-3 rounded-md mt-1">
-                                  <div className="text-sm">Configure model parameters and thresholds</div>
-                                  <Button size="sm" variant="outline" className="mt-2">
-                                    <Settings className="h-4 w-4 mr-1" />
-                                    Configure Model
-                                  </Button>
-                                </div>
-                              </div>
-                            )}
-                            
-                            {selectedNode.category === 'condition' && (
-                              <div>
-                                <Label>Decision Logic</Label>
-                                <div className="bg-muted/30 p-3 rounded-md mt-1">
-                                  <div className="text-sm">Define the condition for this decision node</div>
-                                  <Select defaultValue="gt">
-                                    <SelectTrigger className="mt-2">
-                                      <SelectValue placeholder="Select condition" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="gt">Greater Than</SelectItem>
-                                      <SelectItem value="lt">Less Than</SelectItem>
-                                      <SelectItem value="eq">Equal To</SelectItem>
-                                      <SelectItem value="in">Contains</SelectItem>
-                                      <SelectItem value="custom">Custom Expression</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                  <div className="flex items-center gap-2 mt-2">
-                                    <Input placeholder="Value or field" className="flex-1" defaultValue="risk_score" />
-                                    <Input placeholder="Threshold" className="w-20" defaultValue="80" />
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-                          </div>
+                          <Label htmlFor="node-name">Name</Label>
+                          <Input 
+                            id="node-name" 
+                            value={selectedNode.label}
+                            onChange={(e) => {
+                              const updatedNode = { ...selectedNode, label: e.target.value };
+                              setSelectedNode(updatedNode);
+                              setNodes(nodes.map(n => n.id === selectedNode.id ? updatedNode : n));
+                            }}
+                          />
                         </div>
-                      )}
-                      
-                      <Separator />
-                      
-                      <div className="flex flex-col space-y-2">
-                        <Button onClick={handleSaveWorkflow}>
-                          <Save className="h-4 w-4 mr-2" />
-                          Save Workflow
-                        </Button>
-                        <Button variant="secondary">
-                          <Play className="h-4 w-4 mr-2" />
-                          Test Workflow
-                        </Button>
-                        <Button variant="outline">
-                          <Download className="h-4 w-4 mr-2" />
-                          Export
-                        </Button>
+                        <div>
+                          <Label htmlFor="node-desc">Description</Label>
+                          <Textarea 
+                            id="node-desc" 
+                            className="resize-none h-20"
+                            value={selectedNode.description || ''}
+                            onChange={(e) => {
+                              const updatedNode = { ...selectedNode, description: e.target.value };
+                              setSelectedNode(updatedNode);
+                              setNodes(nodes.map(n => n.id === selectedNode.id ? updatedNode : n));
+                            }}
+                          />
+                        </div>
+                        
+                        {/* Specific configuration for different node types */}
+                        {selectedNode.category === 'model' && (
+                          <div>
+                            <Label>Model Configuration</Label>
+                            <div className="bg-muted/30 p-3 rounded-md mt-1">
+                              <div className="text-sm">Configure model parameters and thresholds</div>
+                              <Button size="sm" variant="outline" className="mt-2">
+                                <Settings className="h-4 w-4 mr-1" />
+                                Configure Model
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+                        
+                        {selectedNode.category === 'condition' && (
+                          <div>
+                            <Label>Decision Logic</Label>
+                            <div className="bg-muted/30 p-3 rounded-md mt-1">
+                              <div className="text-sm">Define the condition for this decision node</div>
+                              <Select defaultValue="gt">
+                                <SelectTrigger className="mt-2">
+                                  <SelectValue placeholder="Select condition" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="gt">Greater Than</SelectItem>
+                                  <SelectItem value="lt">Less Than</SelectItem>
+                                  <SelectItem value="eq">Equal To</SelectItem>
+                                  <SelectItem value="in">Contains</SelectItem>
+                                  <SelectItem value="custom">Custom Expression</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <div className="flex items-center gap-2 mt-2">
+                                <Input placeholder="Value or field" className="flex-1" defaultValue="risk_score" />
+                                <Input placeholder="Threshold" className="w-20" defaultValue="80" />
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
+                  )}
+                  
+                  <Separator />
+                  
+                  <div className="flex flex-col space-y-2">
+                    <Button onClick={handleSaveWorkflow}>
+                      <Save className="h-4 w-4 mr-2" />
+                      Save Workflow
+                    </Button>
+                    <Button variant="secondary">
+                      <Play className="h-4 w-4 mr-2" />
+                      Test Workflow
+                    </Button>
+                    <Button variant="outline">
+                      <Download className="h-4 w-4 mr-2" />
+                      Export
+                    </Button>
                   </div>
                 </div>
               </div>
-            </div>
+            </>
           ) : (
             <div className="flex-1 flex items-center justify-center">
               <Card className="w-96">
