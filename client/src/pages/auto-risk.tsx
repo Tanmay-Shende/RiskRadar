@@ -1297,48 +1297,48 @@ export default function AutoRiskProtect() {
         </CardContent>
       </Card>
       
-      {/* Visual Configuration Section */}
-      <div className="space-y-6">
-        {/* Category cards for quick selection and configuration */}
-        <div className="mb-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            {Object.entries(riskProfiles).map(([key, profile]) => {
-              const category = key as RiskCategory;
-              const isActive = selectedCategory === category;
-              
-              return (
-                <div 
-                  key={category}
-                  className={`
-                    border rounded-md p-4 cursor-pointer transition-all
-                    ${profile.isEnabled ? 'bg-white' : 'bg-gray-50/50 border-dashed'}
-                    ${isActive ? 'ring-2 ring-blue-500 shadow-sm' : 'hover:border-blue-200'}
-                  `}
-                  onClick={() => {
-                    if (!profile.isEnabled) {
-                      updateRiskProfile(category, { isEnabled: true });
-                    }
-                    scrollToCategory(category);
-                  }}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-1.5">
-                      {getCategoryIcon(category)}
-                      <span className="font-medium">{getCategoryDisplayName(category).split(' ')[0]}</span>
+      {/* Visual Configuration Section - Side by Side Layout */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Left Side - Category Selection */}
+        <div className="md:col-span-1">
+          <div className="space-y-4">
+            <div className="flex items-center border-b pb-2 mb-4">
+              <h3 className="text-lg font-semibold">Protection Categories</h3>
+            </div>
+            
+            <div className="space-y-3">
+              {Object.entries(riskProfiles).map(([key, profile]) => {
+                const category = key as RiskCategory;
+                const isActive = selectedCategory === category;
+                
+                return (
+                  <div 
+                    key={category}
+                    className={`
+                      border rounded-md p-3 cursor-pointer transition-all
+                      ${profile.isEnabled ? 'bg-white' : 'bg-gray-50/50 border-dashed'}
+                      ${isActive ? 'ring-2 ring-blue-500 shadow-sm' : 'hover:border-blue-200'}
+                    `}
+                    onClick={() => {
+                      scrollToCategory(category);
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        {getCategoryIcon(category)}
+                        <span className="font-medium">{getCategoryDisplayName(category)}</span>
+                      </div>
+                      <Switch 
+                        checked={profile.isEnabled}
+                        onCheckedChange={(checked) => {
+                          updateRiskProfile(category, { isEnabled: checked });
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                      />
                     </div>
-                    <Switch 
-                      checked={profile.isEnabled}
-                      onCheckedChange={(checked) => {
-                        updateRiskProfile(category, { isEnabled: checked });
-                      }}
-                      onClick={(e) => e.stopPropagation()}
-                      className="h-4 scale-75"
-                    />
-                  </div>
-                  
-                  {profile.isEnabled ? (
-                    <>
-                      <div className="grid grid-cols-2 gap-x-1 gap-y-1 mt-3 text-sm">
+                    
+                    {profile.isEnabled && (
+                      <div className="grid grid-cols-2 gap-x-1 gap-y-1 mt-3 text-sm border-t pt-2">
                         <div className="text-muted-foreground">Target:</div>
                         <div className="text-right font-medium">{formatBasisPoints(profile.target)}</div>
                         
@@ -1383,52 +1383,40 @@ export default function AutoRiskProtect() {
                           </>
                         )}
                       </div>
-                      
-                      <div className="mt-3 pt-2 border-t border-dashed flex items-center justify-center">
-                        <span className="text-xs text-blue-600 flex items-center">
-                          Configure <ChevronRight className="h-3 w-3 ml-0.5" />
-                        </span>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="mt-3 py-2 text-center">
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="text-xs w-full"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          updateRiskProfile(category, { isEnabled: true });
-                          scrollToCategory(category);
-                        }}
-                      >
-                        <PlusCircle className="h-3 w-3 mr-1" /> Enable
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
         
-        {/* Active configuration heading */}
-        <div className="mb-6 flex items-center border-b pb-2">
-          <div className="flex items-center">
-            {getCategoryIcon(selectedCategory)}
-            <h2 className="text-lg font-semibold ml-1">{getCategoryDisplayName(selectedCategory)} Configuration</h2>
+        {/* Right Side - Configuration Details */}
+        <div className="md:col-span-2">
+          {/* Active configuration heading */}
+          <div className="mb-6 flex items-center justify-between border-b pb-2">
+            <div className="flex items-center">
+              {getCategoryIcon(selectedCategory)}
+              <h2 className="text-lg font-semibold ml-1">{getCategoryDisplayName(selectedCategory)} Configuration</h2>
+            </div>
+            <Switch 
+              checked={riskProfiles[selectedCategory].isEnabled}
+              onCheckedChange={(checked) => {
+                updateRiskProfile(selectedCategory, { isEnabled: checked });
+              }}
+            />
           </div>
-        </div>
-        
-        {/* Only show the selected risk category */}
-        <div>
-          {renderRiskProfileCard(riskProfiles[selectedCategory])}
-        </div>
-        
-        <div className="flex justify-end">
-          <Button className="ml-2">
-            <Zap className="h-4 w-4 mr-2" /> Apply Settings
-          </Button>
+          
+          {/* Only show the selected risk category */}
+          <div>
+            {renderRiskProfileCard(riskProfiles[selectedCategory])}
+          </div>
+          
+          <div className="flex justify-end mt-6">
+            <Button className="ml-2">
+              <Zap className="h-4 w-4 mr-2" /> Apply Settings
+            </Button>
+          </div>
         </div>
       </div>
     </div>
