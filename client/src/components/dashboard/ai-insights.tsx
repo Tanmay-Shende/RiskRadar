@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   TrendingUp, 
@@ -11,9 +11,17 @@ import {
   Zap,
   CheckCircle,
   BarChart2,
-  Sparkles
+  Sparkles,
+  ChevronDown,
+  ChevronRight
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 interface AIInsightsProps {
   loading?: boolean;
@@ -21,6 +29,7 @@ interface AIInsightsProps {
 }
 
 export default function AIInsights({ loading = false, timePeriod }: AIInsightsProps) {
+  const [isOpen, setIsOpen] = useState(false);
   const insights = [
     {
       icon: <TrendingUp className="h-4 w-4 text-red-500" />,
@@ -86,47 +95,62 @@ export default function AIInsights({ loading = false, timePeriod }: AIInsightsPr
   
   return (
     <Card className="col-span-full mb-6">
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-lg font-medium flex items-center">
-          <Sparkles className="mr-2 h-5 w-5 text-blue-500" />
-          AI Insights
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {Array(5).fill(0).map((_, i) => (
-              <div key={i} className="rounded-lg border p-4">
-                <div className="flex gap-3">
-                  <Skeleton className="h-8 w-8 rounded-full" />
-                  <div className="space-y-2 flex-1">
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-3 w-4/5" />
+      <Collapsible
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        className="w-full"
+      >
+        <CardHeader className="flex flex-row items-center justify-between pb-2">
+          <CollapsibleTrigger asChild>
+            <div className="flex items-center w-full justify-between cursor-pointer">
+              <CardTitle className="text-lg font-medium flex items-center">
+                <Sparkles className="mr-2 h-5 w-5 text-blue-500" />
+                AI Insights
+              </CardTitle>
+              <Button variant="ghost" size="sm" className="p-0 h-8 w-8">
+                {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </Button>
+            </div>
+          </CollapsibleTrigger>
+        </CardHeader>
+        <CollapsibleContent>
+          <CardContent>
+            {loading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                {Array(5).fill(0).map((_, i) => (
+                  <div key={i} className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <Skeleton className="h-8 w-8 rounded-full" />
+                      <div className="space-y-2 flex-1">
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-3 w-4/5" />
+                      </div>
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {insights.map((insight, i) => (
-              <div key={i} className="rounded-lg border p-4">
-                <div className="flex gap-3">
-                  <div className={`flex h-8 w-8 items-center justify-center rounded-full ${insight.iconBg}`}>
-                    {insight.icon}
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                {insights.map((insight, i) => (
+                  <div key={i} className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <div className={`flex h-8 w-8 items-center justify-center rounded-full ${insight.iconBg}`}>
+                        {insight.icon}
+                      </div>
+                      <div>
+                        <h3 className="font-medium text-sm">{insight.title}</h3>
+                        <p className="text-xs text-muted-foreground">
+                          {insight.description}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-medium text-sm">{insight.title}</h3>
-                    <p className="text-xs text-muted-foreground">
-                      {insight.description}
-                    </p>
-                  </div>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
+            )}
+          </CardContent>
+        </CollapsibleContent>
+      </Collapsible>
     </Card>
   );
 }
