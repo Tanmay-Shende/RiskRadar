@@ -1393,24 +1393,45 @@ export default function AutoRiskProtect() {
         
         {/* Right Side - Configuration Details */}
         <div className="md:col-span-2">
-          {/* Active configuration heading */}
-          <div className="mb-6 flex items-center border-b pb-2">
-            <div className="flex items-center">
-              {getCategoryIcon(selectedCategory)}
-              <h2 className="text-lg font-semibold ml-1">{getCategoryDisplayName(selectedCategory)} Configuration</h2>
+          {riskProfiles[selectedCategory].isEnabled ? (
+            <>
+              {/* Active configuration heading */}
+              <div className="mb-6 flex items-center border-b pb-2">
+                <div className="flex items-center">
+                  {getCategoryIcon(selectedCategory)}
+                  <h2 className="text-lg font-semibold ml-1">{getCategoryDisplayName(selectedCategory)} Configuration</h2>
+                </div>
+              </div>
+              
+              {/* Only show the selected risk category */}
+              <div>
+                {renderRiskProfileCard(riskProfiles[selectedCategory])}
+              </div>
+              
+              <div className="flex justify-end mt-6">
+                <Button className="ml-2">
+                  <Zap className="h-4 w-4 mr-2" /> Apply Settings
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="h-full flex flex-col items-center justify-center p-12 text-center">
+              <div className="bg-gray-50 p-8 rounded-lg border border-dashed border-gray-200 max-w-md">
+                <HelpCircle className="h-12 w-12 mx-auto text-gray-300 mb-4" />
+                <h3 className="text-lg font-medium text-gray-700 mb-2">No Protection Category Enabled</h3>
+                <p className="text-gray-500 mb-6">
+                  Please enable a protection category from the left panel to configure your risk settings.
+                </p>
+                <Button 
+                  variant="outline" 
+                  onClick={() => updateRiskProfile(selectedCategory, { isEnabled: true })}
+                >
+                  <PlusCircle className="h-4 w-4 mr-2" /> 
+                  Enable {getCategoryDisplayName(selectedCategory)}
+                </Button>
+              </div>
             </div>
-          </div>
-          
-          {/* Only show the selected risk category */}
-          <div>
-            {renderRiskProfileCard(riskProfiles[selectedCategory])}
-          </div>
-          
-          <div className="flex justify-end mt-6">
-            <Button className="ml-2">
-              <Zap className="h-4 w-4 mr-2" /> Apply Settings
-            </Button>
-          </div>
+          )}
         </div>
       </div>
     </div>
