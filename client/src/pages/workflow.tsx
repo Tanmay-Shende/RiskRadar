@@ -625,8 +625,14 @@ export default function WorkflowPage() {
   };
   
   // Handle saving the workflow
-  const handleSaveWorkflow = () => {
-    if (currentWorkflow) {
+  const [isSaving, setIsSaving] = useState(false);
+  
+  const handleSaveWorkflow = async () => {
+    if (!currentWorkflow) return;
+    
+    setIsSaving(true);
+    
+    try {
       const updatedWorkflow = {
         ...currentWorkflow,
         nodes,
@@ -634,18 +640,62 @@ export default function WorkflowPage() {
         updatedAt: new Date().toISOString()
       };
       
-      // Update the workflow list
-      const updatedList = workflowList.map(wf => 
-        wf.id === updatedWorkflow.id ? updatedWorkflow : wf
-      );
+      // Determine if this is a new workflow (without a numeric ID) or an existing one
+      const isNewWorkflow = isNaN(Number(currentWorkflow.id));
+      const apiMethod = isNewWorkflow ? 'POST' : 'PATCH';
+      const apiUrl = isNewWorkflow 
+        ? '/api/workflows' 
+        : `/api/workflows/${currentWorkflow.id}`;
       
-      setWorkflowList(updatedList);
-      setCurrentWorkflow(updatedWorkflow);
+      // Prepare the payload (omitting the 'id' for new workflows)
+      const payload = isNewWorkflow 
+        ? {
+            name: updatedWorkflow.name,
+            description: updatedWorkflow.description,
+            status: updatedWorkflow.status,
+            nodes: updatedWorkflow.nodes,
+            connections: updatedWorkflow.connections,
+            version: updatedWorkflow.version
+          }
+        : updatedWorkflow;
+      
+      const response = await apiRequest(apiMethod, apiUrl, payload);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to save workflow: ${response.statusText}`);
+      }
+      
+      const savedWorkflow = await response.json();
+      
+      // Update state with the saved workflow
+      setCurrentWorkflow(savedWorkflow);
+      
+      // Update the workflow list
+      if (isNewWorkflow) {
+        setWorkflowList([...workflowList, savedWorkflow]);
+      } else {
+        setWorkflowList(workflowList.map(wf => 
+          wf.id === savedWorkflow.id ? savedWorkflow : wf
+        ));
+      }
       
       toast({
         title: 'Workflow Saved',
         description: 'Your workflow has been saved successfully',
       });
+      
+      // Refresh the list of workflows
+      loadWorkflows();
+      
+    } catch (error) {
+      console.error('Error saving workflow:', error);
+      toast({
+        title: 'Save Failed',
+        description: 'There was an error saving your workflow. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSaving(false);
     }
   };
   
@@ -1517,9 +1567,21 @@ export default function WorkflowPage() {
                   <Separator />
                   
                   <div className="flex flex-col space-y-2">
-                    <Button onClick={handleSaveWorkflow}>
-                      <Save className="h-4 w-4 mr-2" />
-                      Save Workflow
+                    <Button 
+                      onClick={handleSaveWorkflow} 
+                      disabled={isSaving}
+                    >
+                      {isSaving ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="h-4 w-4 mr-2" />
+                          Save Workflow
+                        </>
+                      )}
                     </Button>
                     <Button variant="secondary">
                       <Play className="h-4 w-4 mr-2" />
@@ -1565,69 +1627,76 @@ export default function WorkflowPage() {
         </TabsContent>
         
         <TabsContent value="list" className="flex-1 p-6 overflow-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Card className="bg-primary/5 border-dashed cursor-pointer hover:border-primary/50 transition-colors" onClick={handleCreateWorkflow}>
-              <CardContent className="flex flex-col items-center justify-center h-[220px]">
-                <div className="rounded-full bg-primary/10 p-3">
-                  <Plus className="h-6 w-6 text-primary" />
-                </div>
-                <h3 className="font-medium mt-4">Create New Workflow</h3>
-                <p className="text-sm text-muted-foreground mt-2 text-center">
-                  Start from scratch with a new workflow
-                </p>
-              </CardContent>
-            </Card>
-            
-            {workflowList.map(workflow => (
-              <Card 
-                key={workflow.id} 
-                className="cursor-pointer hover:border-primary/50 transition-colors"
-                onClick={() => handleLoadWorkflow(workflow)}
-              >
-                <CardHeader className="pb-2">
-                  <div className="flex justify-between items-start">
-                    <CardTitle>{workflow.name}</CardTitle>
-                    <BadgeExtended variant={workflow.status === 'active' ? 'success' : 'outline'}>
-                      {workflow.status.charAt(0).toUpperCase() + workflow.status.slice(1)}
-                    </BadgeExtended>
+          {isLoadingWorkflows ? (
+            <div className="flex flex-col items-center justify-center h-full p-10">
+              <Loader2 className="h-10 w-10 text-primary animate-spin mb-4" />
+              <p className="text-muted-foreground">Loading workflows...</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Card className="bg-primary/5 border-dashed cursor-pointer hover:border-primary/50 transition-colors" onClick={handleCreateWorkflow}>
+                <CardContent className="flex flex-col items-center justify-center h-[220px]">
+                  <div className="rounded-full bg-primary/10 p-3">
+                    <Plus className="h-6 w-6 text-primary" />
                   </div>
-                  <CardDescription className="line-clamp-2">
-                    {workflow.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="mt-2 space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Created</span>
-                      <span>{new Date(workflow.createdAt).toLocaleDateString()}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Last updated</span>
-                      <span>{new Date(workflow.updatedAt).toLocaleDateString()}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Version</span>
-                      <span>v{workflow.version}</span>
-                    </div>
-                  </div>
+                  <h3 className="font-medium mt-4">Create New Workflow</h3>
+                  <p className="text-sm text-muted-foreground mt-2 text-center">
+                    Start from scratch with a new workflow
+                  </p>
                 </CardContent>
-                <CardFooter className="flex justify-between pt-2">
-                  <Button variant="outline" size="sm" onClick={(e) => {
-                    e.stopPropagation();
-                    // Clone workflow logic would go here
-                  }}>
-                    Duplicate
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={(e) => {
-                    e.stopPropagation();
-                    // Delete workflow logic would go here
-                  }}>
-                    <Trash className="h-4 w-4" />
-                  </Button>
-                </CardFooter>
               </Card>
-            ))}
-          </div>
+              
+              {workflowList.map(workflow => (
+                <Card 
+                  key={workflow.id} 
+                  className="cursor-pointer hover:border-primary/50 transition-colors"
+                  onClick={() => handleLoadWorkflow(workflow)}
+                >
+                  <CardHeader className="pb-2">
+                    <div className="flex justify-between items-start">
+                      <CardTitle>{workflow.name}</CardTitle>
+                      <BadgeExtended variant={workflow.status === 'active' ? 'success' : 'outline'}>
+                        {workflow.status.charAt(0).toUpperCase() + workflow.status.slice(1)}
+                      </BadgeExtended>
+                    </div>
+                    <CardDescription className="line-clamp-2">
+                      {workflow.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="mt-2 space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Created</span>
+                        <span>{new Date(workflow.createdAt).toLocaleDateString()}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Last updated</span>
+                        <span>{new Date(workflow.updatedAt).toLocaleDateString()}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Version</span>
+                        <span>v{workflow.version}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                  <CardFooter className="flex justify-between pt-2">
+                    <Button variant="outline" size="sm" onClick={(e) => {
+                      e.stopPropagation();
+                      // Clone workflow logic would go here
+                    }}>
+                      Duplicate
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={(e) => {
+                      e.stopPropagation();
+                      // Delete workflow logic would go here
+                    }}>
+                      <Trash className="h-4 w-4" />
+                    </Button>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          )}
         </TabsContent>
         
         <TabsContent value="templates" className="flex-1 p-6 overflow-auto">
