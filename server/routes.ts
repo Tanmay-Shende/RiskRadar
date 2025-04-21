@@ -347,5 +347,121 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Workflow endpoints
+  app.get("/api/workflows", async (req, res) => {
+    try {
+      const workflows = await storage.getWorkflows();
+      res.json(workflows);
+    } catch (error) {
+      console.error("Error fetching workflows:", error);
+      res.status(500).json({ error: "Failed to fetch workflows" });
+    }
+  });
+
+  app.get("/api/workflows/:id", async (req, res) => {
+    try {
+      const workflowId = parseInt(req.params.id);
+      
+      if (isNaN(workflowId)) {
+        return res.status(400).json({ error: "Invalid workflow ID format" });
+      }
+      
+      const workflow = await storage.getWorkflow(workflowId);
+      
+      if (!workflow) {
+        return res.status(404).json({ error: "Workflow not found" });
+      }
+      
+      res.json(workflow);
+    } catch (error) {
+      console.error("Error fetching workflow:", error);
+      res.status(500).json({ error: "Failed to fetch workflow" });
+    }
+  });
+
+  app.post("/api/workflows", async (req, res) => {
+    try {
+      const workflowSchema = z.object({
+        name: z.string().min(1),
+        description: z.string().optional(),
+        status: z.enum(["draft", "active", "testing"]).default("draft"),
+        nodes: z.array(z.any()).default([]),
+        connections: z.array(z.any()).default([]),
+        userId: z.number().optional()
+      });
+      
+      const validation = workflowSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ error: "Invalid workflow data", details: validation.error.format() });
+      }
+      
+      const workflowData = validation.data;
+      const newWorkflow = await storage.createWorkflow(workflowData);
+      
+      res.status(201).json(newWorkflow);
+    } catch (error) {
+      console.error("Error creating workflow:", error);
+      res.status(500).json({ error: "Failed to create workflow" });
+    }
+  });
+
+  app.patch("/api/workflows/:id", async (req, res) => {
+    try {
+      const workflowId = parseInt(req.params.id);
+      
+      if (isNaN(workflowId)) {
+        return res.status(400).json({ error: "Invalid workflow ID format" });
+      }
+      
+      const workflow = await storage.getWorkflow(workflowId);
+      if (!workflow) {
+        return res.status(404).json({ error: "Workflow not found" });
+      }
+      
+      const workflowSchema = z.object({
+        name: z.string().min(1).optional(),
+        description: z.string().optional(),
+        status: z.enum(["draft", "active", "testing"]).optional(),
+        nodes: z.array(z.any()).optional(),
+        connections: z.array(z.any()).optional(),
+        userId: z.number().optional()
+      });
+      
+      const validation = workflowSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ error: "Invalid workflow data", details: validation.error.format() });
+      }
+      
+      const workflowData = validation.data;
+      const updatedWorkflow = await storage.updateWorkflow(workflowId, workflowData);
+      
+      res.json(updatedWorkflow);
+    } catch (error) {
+      console.error("Error updating workflow:", error);
+      res.status(500).json({ error: "Failed to update workflow" });
+    }
+  });
+
+  app.delete("/api/workflows/:id", async (req, res) => {
+    try {
+      const workflowId = parseInt(req.params.id);
+      
+      if (isNaN(workflowId)) {
+        return res.status(400).json({ error: "Invalid workflow ID format" });
+      }
+      
+      const success = await storage.deleteWorkflow(workflowId);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Workflow not found" });
+      }
+      
+      res.status(204).end();
+    } catch (error) {
+      console.error("Error deleting workflow:", error);
+      res.status(500).json({ error: "Failed to delete workflow" });
+    }
+  });
+
   return httpServer;
 }

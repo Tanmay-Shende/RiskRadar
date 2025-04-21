@@ -439,6 +439,46 @@ export class MemStorage implements IStorage {
     this.alerts.set(id, updatedAlert);
     return updatedAlert;
   }
+
+  // Workflow operations
+  async getWorkflow(id: number): Promise<Workflow | undefined> {
+    return this.workflows.get(id);
+  }
+
+  async getWorkflows(): Promise<Workflow[]> {
+    return Array.from(this.workflows.values());
+  }
+
+  async createWorkflow(workflow: InsertWorkflow): Promise<Workflow> {
+    const id = this.currentWorkflowId++;
+    const now = new Date();
+    const newWorkflow: Workflow = { 
+      ...workflow, 
+      id, 
+      createdAt: workflow.createdAt || now,
+      updatedAt: workflow.updatedAt || now
+    };
+    this.workflows.set(id, newWorkflow);
+    return newWorkflow;
+  }
+
+  async updateWorkflow(id: number, workflow: Partial<InsertWorkflow>): Promise<Workflow | undefined> {
+    const existingWorkflow = this.workflows.get(id);
+    if (!existingWorkflow) return undefined;
+    
+    const updatedWorkflow: Workflow = { 
+      ...existingWorkflow, 
+      ...workflow,
+      updatedAt: new Date() 
+    };
+    this.workflows.set(id, updatedWorkflow);
+    return updatedWorkflow;
+  }
+
+  async deleteWorkflow(id: number): Promise<boolean> {
+    if (!this.workflows.has(id)) return false;
+    return this.workflows.delete(id);
+  }
 }
 
 export const storage = new MemStorage();

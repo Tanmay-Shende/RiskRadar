@@ -19,7 +19,8 @@ import {
   ArrowRight,
   Sparkles,
   Workflow as WorkflowIcon,
-  Braces
+  Braces,
+  Loader2
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,7 @@ import { BadgeExtended } from '@/components/ui/badge-extended';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
 import {
   Select,
   SelectContent,
@@ -373,14 +375,75 @@ export default function WorkflowPage() {
     });
   };
   
-  // Handle loading a workflow
+  // Load workflows from the backend
+  const [isLoadingWorkflows, setIsLoadingWorkflows] = useState<boolean>(false);
+  
+  // Fetch workflows from the API
+  const loadWorkflows = useCallback(async () => {
+    setIsLoadingWorkflows(true);
+    try {
+      const response = await apiRequest('GET', '/api/workflows');
+      const data = await response.json();
+      if (Array.isArray(data) && data.length > 0) {
+        setWorkflowList(data);
+      }
+    } catch (error) {
+      console.error('Failed to load workflows:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to load workflows from the server',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoadingWorkflows(false);
+    }
+  }, [toast]);
+  
+  // Load workflows on initial component mount
+  useEffect(() => {
+    loadWorkflows();
+  }, [loadWorkflows]);
+  
+  // Handle loading a workflow by ID
+  const handleLoadWorkflowById = async (id: string | number) => {
+    try {
+      const response = await apiRequest('GET', `/api/workflows/${id}`);
+      if (!response.ok) {
+        throw new Error(`Failed to load workflow: ${response.statusText}`);
+      }
+      
+      const workflow = await response.json();
+      setCurrentWorkflow(workflow);
+      setNodes(workflow.nodes || []);
+      setConnections(workflow.connections || []);
+      setActiveTab('editor');
+      
+      toast({
+        title: 'Workflow Loaded',
+        description: `Successfully loaded "${workflow.name}"`,
+      });
+    } catch (error) {
+      console.error('Error loading workflow:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to load the workflow',
+        variant: 'destructive',
+      });
+    }
+  };
+  
+  // Handle loading a workflow (from the sample list)
   const handleLoadWorkflow = (workflow: Workflow) => {
-    setCurrentWorkflow(workflow);
-    // In a real app, we would load the nodes and connections from the backend
-    // For this demo, we'll just set empty arrays
-    setNodes([]);
-    setConnections([]);
-    setActiveTab('editor');
+    // If workflow has an id in numeric format, use the API to load it
+    if (!isNaN(Number(workflow.id))) {
+      handleLoadWorkflowById(workflow.id);
+    } else {
+      // For sample workflows, just load directly
+      setCurrentWorkflow(workflow);
+      setNodes(workflow.nodes || []);
+      setConnections(workflow.connections || []);
+      setActiveTab('editor');
+    }
   };
   
   // Handle drag start for a node template
