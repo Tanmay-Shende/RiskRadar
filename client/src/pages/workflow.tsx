@@ -852,21 +852,7 @@ export default function WorkflowPage() {
                           </div>
                         </div>
                         
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-2">
-                            <Select defaultValue="transactions">
-                              <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Data Type" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="transactions">Transaction Data</SelectItem>
-                                <SelectItem value="users">User Profiles</SelectItem>
-                                <SelectItem value="fraud">Fraud Cases</SelectItem>
-                                <SelectItem value="rules">Existing Rules</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          
+                        <div className="flex justify-end mt-3">
                           <Button 
                             variant="default" 
                             size="sm"
