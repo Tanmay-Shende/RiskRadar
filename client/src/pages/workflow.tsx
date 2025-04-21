@@ -842,16 +842,18 @@ export default function WorkflowPage() {
                       
                       <TabsContent value="import" className="space-y-3">
                         
-                        <div className="border-2 border-dashed border-blue-200 dark:border-blue-800 rounded-lg p-6 text-center">
-                          <div className="flex flex-col items-center justify-center space-y-2">
-                            <FileUp className="h-8 w-8 text-blue-500 mb-2" />
+                        <div className="border-2 border-dashed border-blue-200 dark:border-blue-800 rounded-lg p-4 text-center">
+                          <div className="flex flex-col items-center justify-center space-y-1">
+                            <FileUp className="h-6 w-6 text-blue-500 mb-1" />
                             <p className="text-sm font-medium">Drag and drop your data file or</p>
-                            <Button variant="outline" size="sm" className="mt-2">
-                              Browse Files
-                            </Button>
-                            <p className="text-xs text-muted-foreground mt-2">
-                              Supports CSV, JSON, or Excel files (max 10MB)
-                            </p>
+                            <div className="flex items-center gap-2">
+                              <Button variant="outline" size="sm">
+                                Browse Files
+                              </Button>
+                              <span className="text-xs text-muted-foreground">
+                                CSV, JSON, Excel (max 10MB)
+                              </span>
+                            </div>
                           </div>
                         </div>
                         
