@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Bot, CreditCard, ShoppingCart, CreditCard as CardIcon, Banknote, Globe, Building, Map, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle, CreditCard as CreditCardIcon, Smartphone, Store, HelpCircle } from 'lucide-react';
+import RequestPanel from '@/components/risk/RequestPanel';
+import ResponsePanel from '@/components/risk/ResponsePanel';
 import { 
   Select, 
   SelectContent, 
@@ -1426,105 +1428,54 @@ export default function AutoRiskProtect() {
       
       {/* Request and Response Panels */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        {/* Request Panel */}
-        <Card>
-          <CardHeader>
-            <div className="flex justify-between mb-2">
-              <CardTitle>Risk Request</CardTitle>
-            </div>
-            <CardDescription>Submit a transaction to evaluate for risk</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="relative">
-                <Textarea
-                  id="request-json"
-                  placeholder="Paste your JSON request payload here"
-                  className="font-mono text-sm min-h-[300px] resize-y"
-                  value={requestPayload}
-                  onChange={(e) => setRequestPayload(e.target.value)}
-                />
-              </div>
+        {/* Import RequestPanel and ResponsePanel components */}
+        <RequestPanel 
+          onEvaluate={(requestData) => {
+            setIsEvaluating(true);
+            
+            // In a real app, this would be an API call to evaluate risk
+            setTimeout(() => {
+              // Generate response based on transaction details
+              const isSuspicious = 
+                requestData.transaction_amount > 1000 || 
+                requestData.channel === 'online' || 
+                (requestData.merchant?.location?.country !== 'USA');
               
-              <div className="flex justify-between">
-                <Button variant="outline" className="w-[120px]" onClick={loadSampleRequest}>
-                  <CreditCardIcon className="h-4 w-4 mr-2" /> Sample
-                </Button>
-                <Button className="w-[120px]" onClick={handleRiskEvaluation} disabled={isEvaluating}>
-                  {isEvaluating ? (
-                    <>
-                      <div className="h-4 w-4 mr-2 animate-spin rounded-full border-2 border-gray-300 border-t-white"></div>
-                      Evaluating
-                    </>
-                  ) : (
-                    <>
-                      <Zap className="h-4 w-4 mr-2" /> Evaluate
-                    </>
-                  )}
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+              const riskScore = isSuspicious ? 
+                Math.floor(Math.random() * 30) + 70 : // 70-99 for suspicious
+                Math.floor(Math.random() * 40) + 10;  // 10-49 for normal
+              
+              // Generate reason codes based on transaction details
+              const reasonCodes = [];
+              if (requestData.transaction_amount > 1000) reasonCodes.push("HIGH_VALUE_PURCHASE");
+              if (requestData.channel === 'online') reasonCodes.push("ONLINE_CHANNEL_RISK");
+              if (requestData.merchant?.location?.country !== 'USA') reasonCodes.push("UNUSUAL_LOCATION");
+              
+              // Generate response
+              const response = {
+                transaction_id: requestData.transaction_id,
+                timestamp: new Date().toISOString(),
+                risk_score: riskScore,
+                risk_level: riskScore > 80 ? "High" : riskScore > 50 ? "Medium" : "Low",
+                decision: riskScore > 80 ? "BLOCK" : riskScore > 50 ? "REVIEW" : "APPROVE",
+                reason_codes: reasonCodes,
+                rules_triggered: reasonCodes.map((code, index) => ({
+                  rule_id: `rule_${10000 + index}`,
+                  name: code.split('_').map(word => word.charAt(0) + word.slice(1).toLowerCase()).join(' '),
+                  description: `Transaction flagged due to ${code.split('_').join(' ').toLowerCase()}`
+                })),
+                suggested_action: riskScore > 80 ? "Request additional verification" : "Monitor transaction",
+                notes: `Automatic risk assessment completed. Risk score: ${riskScore}`
+              };
+              
+              setRiskResponse(response);
+              setIsEvaluating(false);
+            }, 1500);
+          }}
+          isEvaluating={isEvaluating}
+        />
         
-        {/* Response Panel */}
-        <Card>
-          <CardHeader>
-            <div className="flex justify-between mb-2">
-              <CardTitle>Risk Response</CardTitle>
-            </div>
-            <CardDescription>Risk evaluation and decision</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="border border-gray-200 rounded-md p-4 bg-gray-50 h-[300px] overflow-auto">
-                <pre className="text-sm font-mono whitespace-pre-wrap text-gray-800">{JSON.stringify(riskResponse, null, 2)}</pre>
-              </div>
-              
-              {riskResponse.risk_score > 50 && (
-                <div className={`flex items-center p-3 rounded-md border ${
-                  riskResponse.risk_score > 80 
-                    ? 'bg-red-50 border-red-200' 
-                    : 'bg-amber-50 border-amber-200'
-                }`}>
-                  <div className="mr-3">
-                    <div className={`h-10 w-10 rounded-full flex items-center justify-center ${
-                      riskResponse.risk_score > 80 
-                        ? 'bg-red-100 text-red-600' 
-                        : 'bg-amber-100 text-amber-600'
-                    }`}>
-                      <AlertTriangle className="h-6 w-6" />
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-gray-900">
-                      {riskResponse.risk_score > 80 ? 'High' : 'Medium'} Risk Transaction
-                    </h4>
-                    <p className="text-sm text-gray-600">
-                      {riskResponse.risk_score > 80 
-                        ? 'Transaction blocked due to multiple risk signals' 
-                        : 'Transaction flagged for review'}
-                    </p>
-                  </div>
-                </div>
-              )}
-              
-              {riskResponse.risk_score <= 50 && (
-                <div className="flex items-center bg-green-50 p-3 rounded-md border border-green-200">
-                  <div className="mr-3">
-                    <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                      <Shield className="h-6 w-6" />
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-gray-900">Low Risk Transaction</h4>
-                    <p className="text-sm text-gray-600">Transaction approved</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <ResponsePanel responseData={riskResponse} />
       </div>
       
       {/* Visual Configuration Section - Side by Side Layout */}
