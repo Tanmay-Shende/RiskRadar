@@ -267,9 +267,9 @@ export default function AutoRiskProtect() {
       riskLevel: 'balanced',
       riskIntensity: 'standard',
       sliderValue: 50,
-      isEnabled: true,
+      isEnabled: false,
       paymentSettings: {
-        selectedChannels: ['ecommerce']
+        selectedChannels: []
       }
     },
     financial: {
@@ -281,7 +281,7 @@ export default function AutoRiskProtect() {
       sliderValue: 16,
       isEnabled: false,
       financialSettings: {
-        selectedInstruments: ['credit', 'debit']
+        selectedInstruments: []
       }
     },
     geographic: {
@@ -293,8 +293,8 @@ export default function AutoRiskProtect() {
       sliderValue: 50,
       isEnabled: false,
       geographicSettings: {
-        selectedCountries: ['na', 'eu', 'apac'],
-        selectedRegions: ['na-us', 'eu-uk', 'apac-au']
+        selectedCountries: [],
+        selectedRegions: []
       }
     },
     cardRange: {
@@ -306,7 +306,7 @@ export default function AutoRiskProtect() {
       sliderValue: 50,
       isEnabled: false,
       cardRangeSettings: {
-        selectedRanges: ['visa-prepaid', 'mc-business']
+        selectedRanges: []
       }
     },
     fullBusiness: {
