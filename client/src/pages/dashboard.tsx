@@ -4,6 +4,7 @@ import SummaryCards from '@/components/dashboard/summary-cards';
 import { ActivityTrendsChart, RiskDistributionChart } from '@/components/dashboard/charts';
 import FlaggedTransactions from '@/components/dashboard/flagged-transactions';
 import AlertsList from '@/components/dashboard/alerts-list';
+import AIInsights from '@/components/dashboard/ai-insights';
 import CustomizeDialog from '@/components/dashboard/customize-dialog';
 import { 
   CustomizationRequest, 
@@ -291,6 +292,9 @@ export default function Dashboard() {
           <AlertDescription>{customization.description}</AlertDescription>
         </Alert>
       )}
+
+      {/* AI Insights - placed first as requested */}
+      <AIInsights loading={isLoading} timePeriod={timePeriod} />
 
       {/* Risk summary cards */}
       <SummaryCards data={summaryData} loading={isLoading} timePeriod={timePeriod} />
