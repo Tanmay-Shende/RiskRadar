@@ -15,7 +15,7 @@ import Cases from "@/pages/cases";
 import Reports from "@/pages/reports";
 import Settings from "@/pages/settings";
 import RiskGraph from "@/pages/risk-graph";
-import Workflow from "@/pages/workflow";
+import Workflow from "@/pages/workflow_new";
 import AutoRiskProtect from "@/pages/auto-risk";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
