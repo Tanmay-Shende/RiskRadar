@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
@@ -33,7 +33,15 @@ import {
   MapPin,
   CreditCard,
   HardDrive,
-  RefreshCw
+  RefreshCw,
+  Sparkles,
+  AlertCircle,
+  Shield,
+  Clock,
+  ArrowUpCircle,
+  Zap,
+  CheckCircle,
+  BarChart2
 } from 'lucide-react';
 
 export default function Analytics() {
@@ -246,13 +254,174 @@ export default function Analytics() {
       </div>
 
       {/* Main content tabs */}
-      <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
+      <Tabs defaultValue="ai-insights" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
+          <TabsTrigger value="ai-insights">AI Insights</TabsTrigger>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="risk-factors">Risk Factors</TabsTrigger>
           <TabsTrigger value="detection">Detection</TabsTrigger>
           <TabsTrigger value="performance">Rules Performance</TabsTrigger>
         </TabsList>
+        
+        {/* AI Insights Tab */}
+        <TabsContent value="ai-insights" className="space-y-6">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <div>
+                <CardTitle className="text-lg font-medium">AI Insights</CardTitle>
+                <CardDescription>
+                  Top insights from your risk data, explained in simple terms
+                </CardDescription>
+              </div>
+              <Sparkles className="h-5 w-5 text-blue-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4">
+                  <div className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-100">
+                        <TrendingUp className="h-4 w-4 text-red-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">Fraud attempts are up 23% in the last month</h3>
+                        <p className="text-sm text-muted-foreground">
+                          October and November show a concerning increase in fraud attempts compared to previous months.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100">
+                        <MapPin className="h-4 w-4 text-blue-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">35% of fraud comes from location-based risks</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Location continues to be your highest risk factor, with unusual login locations triggering most alerts.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-100">
+                        <Shield className="h-4 w-4 text-green-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">Your detection rate is excellent at 92%</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Your system correctly identified most fraud attempts, which is above industry average of 85%.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow-100">
+                        <AlertCircle className="h-4 w-4 text-yellow-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">7% false positive rate needs attention</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Your system is incorrectly flagging some legitimate transactions. Consider reviewing your rules.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-100">
+                        <Clock className="h-4 w-4 text-purple-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">Most fraud attempts occur between 1-3 AM</h3>
+                        <p className="text-sm text-muted-foreground">
+                          There's a clear spike in fraudulent activity during early morning hours when monitoring may be reduced.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-100">
+                        <CreditCard className="h-4 w-4 text-red-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">Account takeover is your top fraud type at 35%</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Focus on strengthening account security and implementing better authentication measures.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100">
+                        <ArrowUpCircle className="h-4 w-4 text-blue-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">Prevented $71,000 in fraud losses in November</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Your risk system has successfully protected significant revenue by blocking fraudulent transactions.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-100">
+                        <Zap className="h-4 w-4 text-orange-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">Use IP Address rules are underperforming</h3>
+                        <p className="text-sm text-muted-foreground">
+                          These rules have the lowest efficiency at 58%, contributing to many false positives.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-100">
+                        <CheckCircle className="h-4 w-4 text-green-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">Transaction Amount rules performing exceptionally well</h3>
+                        <p className="text-sm text-muted-foreground">
+                          These rules have 95% efficiency and have caught numerous high-value fraud attempts.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border p-4">
+                    <div className="flex gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100">
+                        <BarChart2 className="h-4 w-4 text-indigo-500" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium">Risk score trending higher in Q4</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Average risk score has increased from 65 to 82 in the last quarter, indicating more high-risk activity.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
         {/* Overview Tab */}
         <TabsContent value="overview" className="space-y-6">
