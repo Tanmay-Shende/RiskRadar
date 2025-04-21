@@ -703,23 +703,127 @@ export default function WorkflowPage() {
               {/* Left Panel - Components */}
               <div className="w-64 border-r overflow-y-auto p-4 bg-muted/10">
                 <div className="mb-4">
-                  <h3 className="font-medium mb-2">Voice Commands</h3>
-                  <div className="flex flex-col space-y-2">
-                    <Button 
-                      variant={isListening ? "destructive" : "outline"} 
-                      size="sm"
-                      onClick={isListening ? stopListening : startListening}
-                      className="w-full justify-start"
-                    >
-                      {isListening ? <MicOff className="h-4 w-4 mr-2" /> : <Mic className="h-4 w-4 mr-2" />}
-                      {isListening ? "Stop Listening" : "Start Voice Command"}
-                    </Button>
-                    {transcript && (
-                      <div className="text-xs p-2 border rounded bg-muted/30 max-h-24 overflow-y-auto">
-                        <p className="font-medium text-muted-foreground">Transcript:</p>
-                        <p>{transcript}</p>
+                  <div className="bg-gradient-to-r from-blue-50 to-violet-50 dark:from-blue-950/50 dark:to-violet-950/50 p-3 rounded-lg border border-blue-100 dark:border-blue-900 mb-3">
+                    <h3 className="font-medium text-sm text-blue-800 dark:text-blue-300 flex items-center mb-2">
+                      <Zap className="h-4 w-4 mr-1.5 text-blue-500" />
+                      AI Workflow Builder
+                    </h3>
+                    <p className="text-xs text-blue-700 dark:text-blue-400 mb-3">
+                      Import your data or describe your needs, and our AI will auto-configure the perfect workflow for you.
+                    </p>
+                    <div className="relative">
+                      <Input
+                        placeholder="e.g., 'Create fraud monitoring workflow for ecommerce transactions'"
+                        className="pr-24 border-blue-200 dark:border-blue-800"
+                        value={transcript || ""}
+                        readOnly={isListening}
+                      />
+                      <div className="absolute inset-y-0 right-0 flex items-center">
+                        <Button 
+                          variant="ghost" 
+                          size="icon"
+                          className="h-8 w-8 mr-1 text-blue-600"
+                          onClick={isListening ? stopListening : startListening}
+                          title={isListening ? "Stop voice input" : "Use voice input"}
+                        >
+                          {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          className="h-8 mr-1 text-blue-600"
+                          onClick={() => {
+                            if (transcript) {
+                              toast({
+                                title: "AI Workflow Builder",
+                                description: "Generating workflow based on your requirements...",
+                                duration: 3000
+                              });
+                              
+                              // We're using the existing speech processing logic here
+                              setTimeout(() => {
+                                // Create some nodes based on the transcript (using existing logic)
+                                const processTranscript = () => {
+                                  if (transcript.toLowerCase().includes('authentication') || transcript.toLowerCase().includes('auth')) {
+                                    const template = nodeTemplates.find(t => t.id === 'authentication-model');
+                                    if (template) {
+                                      const newNode: WorkflowNode = {
+                                        ...template,
+                                        id: `${template.id}-${Date.now()}`,
+                                        x: 200,
+                                        y: 150
+                                      };
+                                      setNodes(prevNodes => [...prevNodes, newNode]);
+                                    }
+                                  }
+                                  
+                                  if (transcript.toLowerCase().includes('account') || transcript.toLowerCase().includes('user')) {
+                                    const template = nodeTemplates.find(t => t.id === 'account-model');
+                                    if (template) {
+                                      const newNode: WorkflowNode = {
+                                        ...template,
+                                        id: `${template.id}-${Date.now()}`,
+                                        x: 200,
+                                        y: 300
+                                      };
+                                      setNodes(prevNodes => [...prevNodes, newNode]);
+                                    }
+                                  }
+                                  
+                                  if (transcript.toLowerCase().includes('decide') || transcript.toLowerCase().includes('decision')) {
+                                    const template = nodeTemplates.find(t => t.id === 'decision-node');
+                                    if (template) {
+                                      const newNode: WorkflowNode = {
+                                        ...template,
+                                        id: `${template.id}-${Date.now()}`,
+                                        x: 500,
+                                        y: 225
+                                      };
+                                      setNodes(prevNodes => [...prevNodes, newNode]);
+                                    }
+                                  }
+                                  
+                                  if (transcript.toLowerCase().includes('block') || transcript.toLowerCase().includes('fraud') || transcript.toLowerCase().includes('decline')) {
+                                    const template = nodeTemplates.find(t => t.id === 'transaction-block');
+                                    if (template) {
+                                      const newNode: WorkflowNode = {
+                                        ...template,
+                                        id: `${template.id}-${Date.now()}`,
+                                        x: 800,
+                                        y: 225
+                                      };
+                                      setNodes(prevNodes => [...prevNodes, newNode]);
+                                    }
+                                  }
+                                  
+                                  if (transcript.toLowerCase().includes('enrich') || transcript.toLowerCase().includes('data')) {
+                                    const template = nodeTemplates.find(t => t.id === 'data-enrichment');
+                                    if (template) {
+                                      const newNode: WorkflowNode = {
+                                        ...template,
+                                        id: `${template.id}-${Date.now()}`,
+                                        x: 50,
+                                        y: 225
+                                      };
+                                      setNodes(prevNodes => [...prevNodes, newNode]);
+                                    }
+                                  }
+                                };
+                                
+                                processTranscript();
+                                
+                                toast({
+                                  title: 'Workflow Created',
+                                  description: 'AI-generated workflow has been created based on your requirements',
+                                });
+                              }, 1500);
+                            }
+                          }}
+                        >
+                          Create
+                        </Button>
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
                 
