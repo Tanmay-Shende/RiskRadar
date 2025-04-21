@@ -233,7 +233,7 @@ export default function AutoRiskProtect() {
   const [naturalLanguageInput, setNaturalLanguageInput] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingMessage, setProcessingMessage] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<RiskCategory>('payment');
+  const [selectedCategory, setSelectedCategory] = useState<RiskCategory>('fullBusiness');
 
   // Create references for each category card
   const categoryRefs = {
@@ -260,6 +260,15 @@ export default function AutoRiskProtect() {
 
   // State for risk profiles
   const [riskProfiles, setRiskProfiles] = useState<Record<RiskCategory, RiskProfile>>({
+    fullBusiness: {
+      category: 'fullBusiness',
+      target: 20, // 20 basis points
+      currentMetric: 32, // 32 basis points
+      riskLevel: 'aggressive',
+      riskIntensity: 'standard',
+      sliderValue: 84,
+      isEnabled: false,
+    },
     payment: {
       category: 'payment',
       target: 8, // 8 basis points
@@ -308,15 +317,6 @@ export default function AutoRiskProtect() {
       cardRangeSettings: {
         selectedRanges: []
       }
-    },
-    fullBusiness: {
-      category: 'fullBusiness',
-      target: 20, // 20 basis points
-      currentMetric: 32, // 32 basis points
-      riskLevel: 'aggressive',
-      riskIntensity: 'standard',
-      sliderValue: 84,
-      isEnabled: false,
     },
   });
 
