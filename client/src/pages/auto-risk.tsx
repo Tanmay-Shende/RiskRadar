@@ -1419,16 +1419,9 @@ export default function AutoRiskProtect() {
               <div className="bg-gray-50 p-8 rounded-lg border border-dashed border-gray-200 max-w-md">
                 <HelpCircle className="h-12 w-12 mx-auto text-gray-300 mb-4" />
                 <h3 className="text-lg font-medium text-gray-700 mb-2">No Protection Category Enabled</h3>
-                <p className="text-gray-500 mb-6">
+                <p className="text-gray-500">
                   Please enable a protection category from the left panel to configure your risk settings.
                 </p>
-                <Button 
-                  variant="outline" 
-                  onClick={() => updateRiskProfile(selectedCategory, { isEnabled: true })}
-                >
-                  <PlusCircle className="h-4 w-4 mr-2" /> 
-                  Enable {getCategoryDisplayName(selectedCategory)}
-                </Button>
               </div>
             </div>
           )}
