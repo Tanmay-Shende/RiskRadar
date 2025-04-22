@@ -39,7 +39,7 @@ export default function DashboardLayout({ children, appMode = 'test' }: Dashboar
       
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        <Header toggleSidebar={toggleSidebar} onLogout={handleLogout} appMode={appMode} />
+        <Header toggleSidebar={toggleSidebar} onLogout={handleLogout} />
         
         {/* Environment Banner for Live Mode */}
         {appMode === 'live' && (

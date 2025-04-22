@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Bell, HelpCircle, Clock, LogOut, AlertTriangle, ShieldCheck, Bot } from 'lucide-react';
+import { Search, Bell, HelpCircle, Clock, LogOut, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { 
   DropdownMenu, 
@@ -10,19 +10,16 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { AppMode } from '../../App';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useChatAssistant } from '@/components/chatbot/chat-context';
 
 interface HeaderProps {
   toggleSidebar: () => void;
   onLogout?: () => void;
-  appMode?: AppMode;
 }
 
-export default function Header({ toggleSidebar, onLogout, appMode = 'test' }: HeaderProps) {
+export default function Header({ toggleSidebar, onLogout }: HeaderProps) {
   const { isChatEnabled, toggleChatEnabled } = useChatAssistant();
 
   return (
@@ -51,34 +48,6 @@ export default function Header({ toggleSidebar, onLogout, appMode = 'test' }: He
         </div>
 
         <div className="flex items-center space-x-1 sm:space-x-2 md:space-x-4">
-          {/* Environment Mode Toggle */}
-          <div className="hidden md:flex items-center mr-2 space-x-2">
-            <div className="flex items-center">
-              <Badge 
-                variant={appMode === 'test' ? "default" : "outline"}
-                className={appMode === 'test' ? "bg-blue-500" : ""}
-              >
-                <ShieldCheck className="h-3 w-3 mr-1" /> Test
-              </Badge>
-              
-              <Switch 
-                checked={appMode === 'live'}
-                onCheckedChange={(checked: boolean) => {
-                  const newMode = checked ? 'live' : 'test';
-                  localStorage.setItem('appMode', newMode);
-                  window.location.reload(); // Refresh to apply new mode
-                }}
-                className="mx-1"
-              />
-              
-              <Badge 
-                variant={appMode === 'live' ? "default" : "outline"}
-                className={appMode === 'live' ? "bg-red-500" : ""}
-              >
-                <AlertTriangle className="h-3 w-3 mr-1" /> Live
-              </Badge>
-            </div>
-          </div>
 
           <div className="relative">
             <button className="relative p-1 text-gray-500 rounded-full hover:bg-gray-100 hover:text-gray-600">
@@ -151,32 +120,6 @@ export default function Header({ toggleSidebar, onLogout, appMode = 'test' }: He
                     <span className="text-xs text-muted-foreground">sarah.johnson@example.com</span>
                   </div>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                
-                {/* Mode Toggle */}
-                <DropdownMenuItem className="cursor-default flex-col items-start">
-                  <div className="text-sm font-medium mb-1">Environment Mode</div>
-                  <div className="flex items-center w-full justify-between">
-                    <div className={`flex items-center ${appMode === 'live' ? 'text-gray-500' : 'text-blue-600 font-medium'}`}>
-                      <ShieldCheck className="h-4 w-4 mr-1" /> Test
-                    </div>
-                    
-                    <Switch 
-                      checked={appMode === 'live'}
-                      onCheckedChange={(checked: boolean) => {
-                        const newMode = checked ? 'live' : 'test';
-                        localStorage.setItem('appMode', newMode);
-                        window.location.reload();
-                      }}
-                      className="mx-2"
-                    />
-                    
-                    <div className={`flex items-center ${appMode === 'live' ? 'text-red-600 font-medium' : 'text-gray-500'}`}>
-                      <AlertTriangle className="h-4 w-4 mr-1" /> Live
-                    </div>
-                  </div>
-                </DropdownMenuItem>
-                
                 <DropdownMenuSeparator />
                 
                 {/* Chatbot Assistant Toggle */}
