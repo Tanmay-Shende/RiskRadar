@@ -848,33 +848,35 @@ export default function WorkflowPage() {
               {/* Left Panel - Components */}
               <div className="w-64 border-r overflow-y-auto p-4 bg-muted/10">
                 <div className="mb-4">
-                  <div className="bg-gradient-to-r from-blue-50 to-violet-50 dark:from-blue-950/50 dark:to-violet-950/50 p-4 rounded-lg border border-blue-100 dark:border-blue-900 mb-3">
+                  <div className="bg-gradient-to-r from-blue-50 to-violet-50 dark:from-blue-950/50 dark:to-violet-950/50 py-2 px-3 rounded-lg border border-blue-100 dark:border-blue-900 mb-3">
                     <Collapsible
                       open={isAIWorkflowExpanded}
                       onOpenChange={setIsAIWorkflowExpanded}
                       className="w-full"
                     >
                       <CollapsibleTrigger asChild>
-                        <div className="flex items-center justify-between cursor-pointer mb-2">
-                          <h3 className="font-medium text-base text-blue-800 dark:text-blue-300 flex items-center">
-                            <Zap className="h-5 w-5 mr-1.5 text-blue-500" />
-                            AI Workflow Builder
-                          </h3>
+                        <div className="flex items-center justify-between cursor-pointer">
+                          <div className="flex items-center">
+                            <Zap className="h-4 w-4 mr-1.5 text-blue-500" />
+                            <h3 className="text-sm font-medium text-blue-800 dark:text-blue-300">
+                              AI Workflow Builder
+                            </h3>
+                          </div>
                           <Button 
                             variant="ghost" 
                             size="sm" 
-                            className="p-0 h-7 w-7 text-blue-600 hover:text-blue-800 hover:bg-blue-50/60"
+                            className="p-0 h-6 w-6 text-blue-600 hover:text-blue-800 hover:bg-blue-50/60"
                           >
                             {isAIWorkflowExpanded ? 
-                              <ChevronDown className="h-4 w-4" /> : 
-                              <ChevronRight className="h-4 w-4" />
+                              <ChevronDown className="h-3 w-3" /> : 
+                              <ChevronRight className="h-3 w-3" />
                             }
                           </Button>
                         </div>
                       </CollapsibleTrigger>
                       
                       <CollapsibleContent>
-                        <Tabs defaultValue="describe" className="w-full">
+                        <Tabs defaultValue="describe" className="w-full mt-2">
                           <TabsList className="grid grid-cols-2 mb-3">
                             <TabsTrigger value="describe">Describe</TabsTrigger>
                             <TabsTrigger value="import">Import Data</TabsTrigger>
