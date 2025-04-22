@@ -20,7 +20,9 @@ import {
   Sparkles,
   Workflow as WorkflowIcon,
   Braces,
-  Loader2
+  Loader2,
+  ChevronDown,
+  ChevronRight
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -31,6 +33,11 @@ import { Badge } from '@/components/ui/badge';
 import { BadgeExtended } from '@/components/ui/badge-extended';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
+import { 
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import {
@@ -339,6 +346,7 @@ export default function WorkflowPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showHelp, setShowHelp] = useState(false);
   const [showDescriptions, setShowDescriptions] = useState(false);
+  const [isAIWorkflowExpanded, setIsAIWorkflowExpanded] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const { transcript, isListening, startListening, stopListening } = useSpeechRecognition();
@@ -841,47 +849,67 @@ export default function WorkflowPage() {
               <div className="w-64 border-r overflow-y-auto p-4 bg-muted/10">
                 <div className="mb-4">
                   <div className="bg-gradient-to-r from-blue-50 to-violet-50 dark:from-blue-950/50 dark:to-violet-950/50 p-4 rounded-lg border border-blue-100 dark:border-blue-900 mb-3">
-                    <h3 className="font-medium text-base text-blue-800 dark:text-blue-300 flex items-center mb-2">
-                      <Zap className="h-5 w-5 mr-1.5 text-blue-500" />
-                      AI Workflow Builder
-                    </h3>
-                    
-                    <Tabs defaultValue="describe" className="w-full">
-                      <TabsList className="grid grid-cols-2 mb-3">
-                        <TabsTrigger value="describe">Describe</TabsTrigger>
-                        <TabsTrigger value="import">Import Data</TabsTrigger>
-                      </TabsList>
-                      
-                      <TabsContent value="describe" className="space-y-3">
-                        <p className="text-xs text-blue-700 dark:text-blue-400">
-                          Describe your workflow needs and our AI will auto-configure it for you.
-                        </p>
-                        
-                        <div className="relative">
-                          <Textarea
-                            placeholder="e.g., 'Create a fraud monitoring workflow for high-risk ecommerce transactions that checks IP location, compares to customer history, and flags suspicious activity for review.'"
-                            className="min-h-[100px] resize-none border-blue-200 dark:border-blue-800 pr-10"
-                            defaultValue={transcript || ""}
-                            disabled={isListening}
-                          />
+                    <Collapsible
+                      open={isAIWorkflowExpanded}
+                      onOpenChange={setIsAIWorkflowExpanded}
+                      className="w-full"
+                    >
+                      <CollapsibleTrigger asChild>
+                        <div className="flex items-center justify-between cursor-pointer mb-2">
+                          <h3 className="font-medium text-base text-blue-800 dark:text-blue-300 flex items-center">
+                            <Zap className="h-5 w-5 mr-1.5 text-blue-500" />
+                            AI Workflow Builder
+                          </h3>
                           <Button 
                             variant="ghost" 
-                            size="icon"
-                            className="absolute right-2 bottom-2 h-8 w-8 text-blue-600 hover:bg-blue-50"
-                            onClick={isListening ? stopListening : startListening}
-                            title={isListening ? "Stop voice input" : "Use voice input"}
+                            size="sm" 
+                            className="p-0 h-7 w-7 text-blue-600 hover:text-blue-800 hover:bg-blue-50/60"
                           >
-                            {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                            {isAIWorkflowExpanded ? 
+                              <ChevronDown className="h-4 w-4" /> : 
+                              <ChevronRight className="h-4 w-4" />
+                            }
                           </Button>
                         </div>
-                        
-                        <div className="flex items-center justify-end">
+                      </CollapsibleTrigger>
+                      
+                      <CollapsibleContent>
+                        <Tabs defaultValue="describe" className="w-full">
+                          <TabsList className="grid grid-cols-2 mb-3">
+                            <TabsTrigger value="describe">Describe</TabsTrigger>
+                            <TabsTrigger value="import">Import Data</TabsTrigger>
+                          </TabsList>
                           
-                          <Button 
-                            variant="default" 
-                            size="sm"
-                            className="bg-blue-600 hover:bg-blue-700"
-                            onClick={() => {
+                          <TabsContent value="describe" className="space-y-3">
+                            <p className="text-xs text-blue-700 dark:text-blue-400">
+                              Describe your workflow needs and our AI will auto-configure it for you.
+                            </p>
+                            
+                            <div className="relative">
+                              <Textarea
+                                placeholder="e.g., 'Create a fraud monitoring workflow for high-risk ecommerce transactions that checks IP location, compares to customer history, and flags suspicious activity for review.'"
+                                className="min-h-[100px] resize-none border-blue-200 dark:border-blue-800 pr-10"
+                                defaultValue={transcript || ""}
+                                disabled={isListening}
+                              />
+                              <Button 
+                                variant="ghost" 
+                                size="icon"
+                                className="absolute right-2 bottom-2 h-8 w-8 text-blue-600 hover:bg-blue-50"
+                                onClick={isListening ? stopListening : startListening}
+                                title={isListening ? "Stop voice input" : "Use voice input"}
+                              >
+                                {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                              </Button>
+                            </div>
+                            
+                            <div className="flex items-center justify-end">
+                              
+                              <Button 
+                                variant="default" 
+                                size="sm"
+                                className="bg-blue-600 hover:bg-blue-700"
+                                onClick={() => {
                               if (transcript) {
                                 toast({
                                   title: "AI Workflow Builder",
@@ -1006,6 +1034,8 @@ export default function WorkflowPage() {
                         </div>
                       </TabsContent>
                     </Tabs>
+                    </CollapsibleContent>
+                    </Collapsible>
                   </div>
                 </div>
                 
