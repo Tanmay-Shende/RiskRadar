@@ -19,37 +19,401 @@ const CustomForceGraph: React.FC<any> = ({
   useEffect(() => {
     if (!containerRef.current || !graphData) return;
     
-    // Basic visualization with HTML and CSS
+    // Enhanced visualization with HTML and CSS
     const container = containerRef.current;
     container.innerHTML = '';
     container.style.position = 'relative';
     
-    // Create nodes and links
+    // Create a legend
+    const legend = document.createElement('div');
+    legend.className = 'graph-legend';
+    legend.style.position = 'absolute';
+    legend.style.top = '10px';
+    legend.style.right = '10px';
+    legend.style.background = 'rgba(255, 255, 255, 0.9)';
+    legend.style.padding = '10px';
+    legend.style.borderRadius = '5px';
+    legend.style.border = '1px solid #ddd';
+    legend.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+    legend.style.zIndex = '100';
+    legend.style.fontSize = '12px';
+    legend.style.maxWidth = '200px';
+    
+    legend.innerHTML = `
+      <h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: bold;">Node Types</h4>
+      <div style="display: flex; align-items: center; margin-bottom: 5px;">
+        <div style="width: 12px; height: 12px; border-radius: 50%; background-color: #2196F3; margin-right: 6px;"></div>
+        <span>Customer</span>
+      </div>
+      <div style="display: flex; align-items: center; margin-bottom: 5px;">
+        <div style="width: 12px; height: 12px; border-radius: 50%; background-color: #4CAF50; margin-right: 6px;"></div>
+        <span>Account</span>
+      </div>
+      <div style="display: flex; align-items: center; margin-bottom: 5px;">
+        <div style="width: 12px; height: 12px; border-radius: 50%; background-color: #FF5722; margin-right: 6px;"></div>
+        <span>Transaction</span>
+      </div>
+      <div style="display: flex; align-items: center; margin-bottom: 5px;">
+        <div style="width: 12px; height: 12px; border-radius: 50%; background-color: #9C27B0; margin-right: 6px;"></div>
+        <span>Device/IP</span>
+      </div>
+      <div style="display: flex; align-items: center; margin-bottom: 5px;">
+        <div style="width: 12px; height: 12px; border-radius: 50%; background-color: #FF9800; margin-right: 6px;"></div>
+        <span>Contact (Email/Phone)</span>
+      </div>
+      <h4 style="margin: 10px 0 8px 0; font-size: 14px; font-weight: bold;">Risk Level</h4>
+      <div style="display: flex; align-items: center; margin-bottom: 5px;">
+        <div style="display: inline-block; width: 14px; height: 14px; line-height: 14px; text-align: center; margin-right: 6px;">🔴</div>
+        <span>High Risk (70-100)</span>
+      </div>
+      <div style="display: flex; align-items: center; margin-bottom: 5px;">
+        <div style="display: inline-block; width: 14px; height: 14px; line-height: 14px; text-align: center; margin-right: 6px;">🟠</div>
+        <span>Medium Risk (40-69)</span>
+      </div>
+      <div style="display: flex; align-items: center;">
+        <div style="display: inline-block; width: 14px; height: 14px; line-height: 14px; text-align: center; margin-right: 6px;">🟢</div>
+        <span>Low Risk (0-39)</span>
+      </div>
+    `;
+    container.appendChild(legend);
+    
+    // Create connection lines container
+    const linesLayer = document.createElement('div');
+    linesLayer.className = 'graph-lines-layer';
+    linesLayer.style.position = 'absolute';
+    linesLayer.style.top = '0';
+    linesLayer.style.left = '0';
+    linesLayer.style.width = '100%';
+    linesLayer.style.height = '100%';
+    linesLayer.style.zIndex = '5';
+    container.appendChild(linesLayer);
+    
+    // Create SVG for links
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', '100%');
+    svg.style.position = 'absolute';
+    svg.style.top = '0';
+    svg.style.left = '0';
+    svg.style.zIndex = '5';
+    linesLayer.appendChild(svg);
+    
+    // Get node positions in a grid layout (for better visualization)
+    const nodePositions: { [key: string]: { x: number, y: number } } = {};
+    const nodeElements: { [key: string]: HTMLElement } = {};
+    
+    const centerX = container.clientWidth / 2;
+    const centerY = container.clientHeight / 2;
+    const radius = Math.min(centerX, centerY) * 0.8;
+    
+    // Assign positions based on node type for a more organized layout
+    graphData.nodes.forEach((node: any, i: number) => {
+      const angle = (i / graphData.nodes.length) * 2 * Math.PI;
+      
+      // Position based on type
+      let nodeRadius = radius;
+      if (node.type === 'customer') {
+        nodeRadius = 0; // Center
+      } else if (node.type === 'account') {
+        nodeRadius = radius * 0.4;
+      } else if (node.type === 'transaction') {
+        nodeRadius = radius * 0.7;
+      } else if (node.type === 'device' || node.type === 'ip') {
+        nodeRadius = radius * 0.9;
+      } else {
+        nodeRadius = radius;
+      }
+      
+      // Add some randomness to avoid overlaps
+      const randomAngle = angle + (Math.random() * 0.4 - 0.2);
+      
+      nodePositions[node.id] = {
+        x: centerX + nodeRadius * Math.cos(randomAngle),
+        y: centerY + nodeRadius * Math.sin(randomAngle)
+      };
+    });
+    
+    // Create connections (links) first so they're behind nodes
+    graphData.links.forEach((link: any) => {
+      const sourcePos = nodePositions[link.source];
+      const targetPos = nodePositions[link.target];
+      
+      if (sourcePos && targetPos) {
+        // Create SVG line
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        
+        // Calculate curve control point
+        const midX = (sourcePos.x + targetPos.x) / 2;
+        const midY = (sourcePos.y + targetPos.y) / 2;
+        const dx = targetPos.x - sourcePos.x;
+        const dy = targetPos.y - sourcePos.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        // Add curvature to avoid straight lines
+        const curvature = 0.2;
+        const curveX = midX + curvature * dist * (dy / dist);
+        const curveY = midY - curvature * dist * (dx / dist);
+        
+        // Create quadratic curve path
+        path.setAttribute('d', `M${sourcePos.x},${sourcePos.y} Q${curveX},${curveY} ${targetPos.x},${targetPos.y}`);
+        
+        // Style based on risk
+        const linkRisk = link.risk || 0;
+        let strokeColor;
+        let strokeWidth;
+        
+        if (linkRisk >= 70) {
+          strokeColor = '#e53935'; // High risk - red
+          strokeWidth = 3;
+        } else if (linkRisk >= 40) {
+          strokeColor = '#fb8c00'; // Medium risk - orange
+          strokeWidth = 2;
+        } else {
+          strokeColor = '#78909c'; // Low risk - grey blue
+          strokeWidth = 1.5;
+        }
+        
+        path.setAttribute('stroke', strokeColor);
+        path.setAttribute('stroke-width', strokeWidth.toString());
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke-opacity', '0.8');
+        
+        // Add arrow marker
+        if (linkDirectionalArrowLength > 0) {
+          path.setAttribute('marker-end', 'url(#arrow)');
+        }
+        
+        // Create relationship label
+        const textElem = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        textElem.setAttribute('x', curveX.toString());
+        textElem.setAttribute('y', curveY.toString());
+        textElem.setAttribute('text-anchor', 'middle');
+        textElem.setAttribute('font-size', '10px');
+        textElem.setAttribute('fill', '#333');
+        textElem.setAttribute('dy', '-5');
+        textElem.textContent = link.type || 'related';
+        
+        // Add bg rect for better readability
+        const textBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        textBg.setAttribute('x', (curveX - 30).toString());
+        textBg.setAttribute('y', (curveY - 15).toString());
+        textBg.setAttribute('width', '60');
+        textBg.setAttribute('height', '16');
+        textBg.setAttribute('fill', 'white');
+        textBg.setAttribute('fill-opacity', '0.8');
+        textBg.setAttribute('rx', '3');
+        
+        svg.appendChild(path);
+        svg.appendChild(textBg);
+        svg.appendChild(textElem);
+      }
+    });
+    
+    // Create arrow marker for directed links
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+    marker.setAttribute('id', 'arrow');
+    marker.setAttribute('viewBox', '0 0 10 10');
+    marker.setAttribute('refX', '5');
+    marker.setAttribute('refY', '5');
+    marker.setAttribute('markerWidth', '6');
+    marker.setAttribute('markerHeight', '6');
+    marker.setAttribute('orient', 'auto');
+    
+    const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    arrow.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
+    arrow.setAttribute('fill', '#666');
+    
+    marker.appendChild(arrow);
+    defs.appendChild(marker);
+    svg.appendChild(defs);
+    
+    // Create nodes with enhanced visualization
     graphData.nodes.forEach((node: any) => {
       const nodeElem = document.createElement('div');
       nodeElem.className = 'graph-node';
       nodeElem.style.position = 'absolute';
-      nodeElem.style.width = `${nodeRelSize * (node.size || 1)}px`;
-      nodeElem.style.height = `${nodeRelSize * (node.size || 1)}px`;
+      
+      // Scale node size based on type and risk
+      let sizeMultiplier = 1;
+      if (node.type === 'customer') sizeMultiplier = 1.8;
+      else if (node.type === 'account') sizeMultiplier = 1.5;
+      else if (node.type === 'transaction') sizeMultiplier = 1.2;
+      
+      const nodeSize = nodeRelSize * (node.size || 1) * sizeMultiplier;
+      nodeElem.style.width = `${nodeSize}px`;
+      nodeElem.style.height = `${nodeSize}px`;
+      
+      // Position at calculated coordinates
+      const pos = nodePositions[node.id];
+      nodeElem.style.left = `${pos.x}px`;
+      nodeElem.style.top = `${pos.y}px`;
+      
+      // Style based on type and risk
       nodeElem.style.borderRadius = '50%';
-      nodeElem.style.backgroundColor = node.color || nodeColor(node) || '#1565C0';
-      nodeElem.style.left = `${Math.random() * 80 + 10}%`;
-      nodeElem.style.top = `${Math.random() * 80 + 10}%`;
+      
+      // Color based on node type for better visual distinction
+      let bgColor;
+      if (node.type === 'customer') bgColor = '#2196F3'; // Blue
+      else if (node.type === 'account') bgColor = '#4CAF50'; // Green
+      else if (node.type === 'transaction') bgColor = '#FF5722'; // Deep Orange
+      else if (node.type === 'device' || node.type === 'ip') bgColor = '#9C27B0'; // Purple
+      else if (node.type === 'email' || node.type === 'phone') bgColor = '#FF9800'; // Orange
+      else bgColor = '#607D8B'; // Blue Grey
+      
+      nodeElem.style.backgroundColor = node.color || bgColor;
+      
+      // Add risk indicator
+      if (node.risk >= 70) {
+        nodeElem.style.boxShadow = '0 0 0 3px #e53935, 0 0 8px rgba(0,0,0,0.3)';
+      } else if (node.risk >= 40) {
+        nodeElem.style.boxShadow = '0 0 0 2px #fb8c00, 0 0 6px rgba(0,0,0,0.3)';
+      } else {
+        nodeElem.style.boxShadow = '0 0 5px rgba(0,0,0,0.3)';
+      }
+      
       nodeElem.style.transform = 'translate(-50%, -50%)';
       nodeElem.style.cursor = 'pointer';
       nodeElem.style.zIndex = '10';
-      nodeElem.title = nodeLabel(node);
+      nodeElem.title = nodeLabel(node) || node.label;
       
+      // Create label below node
+      const labelElem = document.createElement('div');
+      labelElem.style.position = 'absolute';
+      labelElem.style.left = '50%';
+      labelElem.style.top = '100%';
+      labelElem.style.transform = 'translateX(-50%)';
+      labelElem.style.marginTop = '5px';
+      labelElem.style.fontSize = '11px';
+      labelElem.style.fontWeight = 'bold';
+      labelElem.style.textAlign = 'center';
+      labelElem.style.maxWidth = '80px';
+      labelElem.style.overflow = 'hidden';
+      labelElem.style.textOverflow = 'ellipsis';
+      labelElem.style.whiteSpace = 'nowrap';
+      labelElem.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
+      labelElem.style.padding = '2px 4px';
+      labelElem.style.borderRadius = '3px';
+      labelElem.style.boxShadow = '0 1px 2px rgba(0,0,0,0.1)';
+      labelElem.innerText = node.label;
+      nodeElem.appendChild(labelElem);
+      
+      // Add type/risk indicator inside node
+      const indicatorElem = document.createElement('div');
+      indicatorElem.style.position = 'absolute';
+      indicatorElem.style.left = '50%';
+      indicatorElem.style.top = '50%';
+      indicatorElem.style.transform = 'translate(-50%, -50%)';
+      indicatorElem.style.fontSize = '10px';
+      indicatorElem.style.fontWeight = 'bold';
+      indicatorElem.style.color = 'white';
+      
+      // Shows risk score for larger nodes
+      if (nodeSize >= 18) {
+        indicatorElem.innerText = node.risk.toString();
+      }
+      nodeElem.appendChild(indicatorElem);
+      
+      // Create tooltip with detailed info
+      const tooltip = document.createElement('div');
+      tooltip.className = 'node-tooltip';
+      tooltip.style.position = 'absolute';
+      tooltip.style.display = 'none';
+      tooltip.style.top = '0';
+      tooltip.style.left = '0';
+      tooltip.style.backgroundColor = 'white';
+      tooltip.style.color = '#333';
+      tooltip.style.padding = '8px 12px';
+      tooltip.style.borderRadius = '4px';
+      tooltip.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+      tooltip.style.zIndex = '100';
+      tooltip.style.minWidth = '180px';
+      tooltip.style.maxWidth = '250px';
+      tooltip.style.fontSize = '12px';
+      tooltip.style.pointerEvents = 'none';
+      
+      // Tooltip HTML content
+      let tooltipContent = `
+        <div style="font-weight: bold; margin-bottom: 5px; font-size: 13px;">${node.label}</div>
+        <div style="margin-bottom: 5px;"><span style="color: #666;">Type:</span> ${node.type}</div>
+        <div style="margin-bottom: 5px;"><span style="color: #666;">Risk Score:</span> <span style="color: ${node.risk >= 70 ? '#e53935' : (node.risk >= 40 ? '#fb8c00' : '#4caf50')}">${node.risk}/100</span></div>
+      `;
+      
+      // Add entity-specific details
+      if (node.data) {
+        if (node.type === 'transaction') {
+          tooltipContent += `
+            <div style="margin-bottom: 5px;"><span style="color: #666;">Amount:</span> ${node.data.amount || 'N/A'}</div>
+            <div style="margin-bottom: 5px;"><span style="color: #666;">Date:</span> ${node.data.date || 'N/A'}</div>
+            <div style="margin-bottom: 5px;"><span style="color: #666;">Status:</span> ${node.data.status || 'N/A'}</div>
+          `;
+        } else if (node.type === 'account') {
+          tooltipContent += `
+            <div style="margin-bottom: 5px;"><span style="color: #666;">Type:</span> ${node.data.type || 'N/A'}</div>
+            <div style="margin-bottom: 5px;"><span style="color: #666;">Balance:</span> ${node.data.balance || 'N/A'}</div>
+            <div style="margin-bottom: 5px;"><span style="color: #666;">Opened:</span> ${node.data.openedAt || 'N/A'}</div>
+          `;
+        } else if (node.type === 'device') {
+          tooltipContent += `
+            <div style="margin-bottom: 5px;"><span style="color: #666;">OS:</span> ${node.data.os || 'N/A'}</div>
+            <div style="margin-bottom: 5px;"><span style="color: #666;">First Seen:</span> ${node.data.firstSeen || 'N/A'}</div>
+            <div style="margin-bottom: 5px;"><span style="color: #666;">Last Seen:</span> ${node.data.lastSeen || 'N/A'}</div>
+          `;
+        } else if (node.type === 'ip') {
+          tooltipContent += `
+            <div style="margin-bottom: 5px;"><span style="color: #666;">Location:</span> ${node.data.location || 'N/A'}</div>
+            <div style="margin-bottom: 5px;"><span style="color: #666;">First Seen:</span> ${node.data.firstSeen || 'N/A'}</div>
+          `;
+        }
+        
+        // Add flags if present
+        if (node.data.flags && node.data.flags.length > 0) {
+          tooltipContent += `<div style="margin-top: 8px; color: #e53935; font-weight: bold; font-size: 11px;">Flags: ${node.data.flags.join(', ')}</div>`;
+        }
+      }
+      
+      tooltip.innerHTML = tooltipContent;
+      document.body.appendChild(tooltip);
+      
+      // Show tooltip on hover
+      nodeElem.addEventListener('mouseenter', (e) => {
+        const rect = nodeElem.getBoundingClientRect();
+        tooltip.style.display = 'block';
+        tooltip.style.left = `${rect.right + 10}px`;
+        tooltip.style.top = `${rect.top}px`;
+      });
+      
+      nodeElem.addEventListener('mouseleave', () => {
+        tooltip.style.display = 'none';
+      });
+      
+      // Handle click
       nodeElem.addEventListener('click', () => onNodeClick(node));
+      
       container.appendChild(nodeElem);
+      nodeElements[node.id] = nodeElem;
     });
     
-    // In a real implementation, we would need force simulation
-    // This is just a basic visualization without the physics
+    // Add instructions text
+    const instructions = document.createElement('div');
+    instructions.style.position = 'absolute';
+    instructions.style.bottom = '15px';
+    instructions.style.left = '15px';
+    instructions.style.fontSize = '13px';
+    instructions.style.color = '#555';
+    instructions.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
+    instructions.style.padding = '8px 12px';
+    instructions.style.borderRadius = '4px';
+    instructions.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+    instructions.innerHTML = 'Hover over nodes for details. Click to view entity information.';
+    container.appendChild(instructions);
     
     return () => {
       // Clean up
       container.innerHTML = '';
+      // Remove tooltips
+      const tooltips = document.querySelectorAll('.node-tooltip');
+      tooltips.forEach(tip => tip.remove());
     };
   }, [graphData, nodeLabel, nodeColor, nodeRelSize, onNodeClick]);
   
