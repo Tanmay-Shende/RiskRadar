@@ -1,0 +1,171 @@
+/* Nova Theme Styles using @visa/nova-styles */
+
+/* Import Nova styles at the component level where needed */
+.nova-theme {
+  /* Nova Color Palette - replacing our default colors with Nova colors */
+  --nova-blue-primary: #1a1f71;
+  --nova-blue-secondary: #0055a0;
+  --nova-blue-light: #0070cc;
+  --nova-yellow: #F7B600;
+  --nova-orange: #F7901E;
+  --nova-red: #BC1E2D;
+  --nova-green: #2C9949;
+  --nova-black: #222222;
+  --nova-gray-dark: #767676;
+  --nova-gray-medium: #D9D9D9;
+  --nova-gray-light: #F2F2F2;
+  --nova-white: #FFFFFF;
+
+  /* Apply Nova colors to our theme */
+  --primary: var(--nova-blue-primary);
+  --primary-foreground: var(--nova-white);
+  
+  --secondary: var(--nova-blue-secondary);
+  --secondary-foreground: var(--nova-white);
+  
+  --accent: var(--nova-yellow);
+  --accent-foreground: var(--nova-black);
+  
+  --destructive: var(--nova-red);
+  --destructive-foreground: var(--nova-white);
+  
+  --success: var(--nova-green);
+  --success-foreground: var(--nova-white);
+  
+  --warning: var(--nova-orange);
+  --warning-foreground: var(--nova-white);
+  
+  --background: var(--nova-white);
+  --foreground: var(--nova-black);
+  
+  --muted: var(--nova-gray-light);
+  --muted-foreground: var(--nova-gray-dark);
+  
+  --card: var(--nova-white);
+  --card-foreground: var(--nova-black);
+  
+  --border: var(--nova-gray-medium);
+  --input: var(--nova-gray-medium);
+  
+  /* Nova Typography */
+  --font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --headline-font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  
+  /* Nova Radius & Elements */
+  --radius: 4px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Nova Card styling */
+.nova-theme .card {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--nova-gray-medium);
+}
+
+/* Nova Button styling */
+.nova-theme .button {
+  font-weight: 600;
+  border-radius: var(--radius);
+  transition: all 0.2s ease;
+}
+
+.nova-theme .button-primary {
+  background-color: var(--nova-blue-primary);
+  color: var(--nova-white);
+}
+
+.nova-theme .button-primary:hover {
+  background-color: var(--nova-blue-secondary);
+}
+
+/* Nova Input styling */
+.nova-theme input, 
+.nova-theme select, 
+.nova-theme textarea {
+  border-radius: var(--radius);
+  border: 1px solid var(--nova-gray-medium);
+}
+
+/* Nova Dashboard elements */
+.nova-theme .dashboard-stat-card {
+  background: linear-gradient(to right, var(--nova-blue-primary), var(--nova-blue-light));
+  color: var(--nova-white);
+}
+
+/* Nova Alert styling */
+.nova-theme .alert-high {
+  background-color: var(--nova-red);
+  color: var(--nova-white);
+}
+
+.nova-theme .alert-medium {
+  background-color: var(--nova-orange);
+  color: var(--nova-white);
+}
+
+.nova-theme .alert-low {
+  background-color: var(--nova-yellow);
+  color: var(--nova-black);
+}
+
+/* Nova Header and Navigation */
+.nova-theme header {
+  background-color: var(--nova-white);
+  border-bottom: 1px solid var(--nova-gray-medium);
+}
+
+.nova-theme .sidebar {
+  background-color: var(--nova-blue-primary);
+  color: var(--nova-white);
+}
+
+.nova-theme .sidebar-item {
+  color: var(--nova-white);
+}
+
+.nova-theme .sidebar-item:hover,
+.nova-theme .sidebar-item.active {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Nova Tables */
+.nova-theme table th {
+  background-color: var(--nova-gray-light);
+  color: var(--nova-black);
+  font-weight: 600;
+}
+
+.nova-theme table tr:nth-child(even) {
+  background-color: var(--nova-gray-light);
+}
+
+/* Nova Badges */
+.nova-theme .badge {
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.nova-theme .badge-primary {
+  background-color: var(--nova-blue-light);
+  color: var(--nova-white);
+}
+
+.nova-theme .badge-success {
+  background-color: var(--nova-green);
+  color: var(--nova-white);
+}
+
+.nova-theme .badge-warning {
+  background-color: var(--nova-yellow);
+  color: var(--nova-black);
+}
+
+.nova-theme .badge-error {
+  background-color: var(--nova-red);
+  color: var(--nova-white);
+}
