@@ -1,9 +1,9 @@
+/* Import Nova Theme */
+@import "./components/theme/nova-theme.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Import Nova Theme */
-@import "./components/theme/nova-theme.css";
 
 /* Custom styles for workflow nodes and connections */
 .workflow-node {

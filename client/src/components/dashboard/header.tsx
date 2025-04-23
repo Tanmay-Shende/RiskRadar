@@ -13,6 +13,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useChatAssistant } from '@/components/chatbot/chat-context';
+import { ThemeToggle } from '@/components/theme/theme-toggle';
+import { useTheme } from '@/components/theme/theme-context';
 
 interface HeaderProps {
   toggleSidebar: () => void;
@@ -21,6 +23,7 @@ interface HeaderProps {
 
 export default function Header({ toggleSidebar, onLogout }: HeaderProps) {
   const { isChatEnabled, toggleChatEnabled } = useChatAssistant();
+  const { theme, setTheme } = useTheme();
 
   return (
     <header className="bg-white border-b border-gray-200 shadow-sm z-20">
@@ -80,6 +83,20 @@ export default function Header({ toggleSidebar, onLogout }: HeaderProps) {
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
+          
+          {/* Theme Toggle */}
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div>
+                  <ThemeToggle />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Switch between Default and Nova styles</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
 
           <div className="border-l border-gray-200 h-8 mx-1 hidden md:block"></div>
 
@@ -136,6 +153,36 @@ export default function Header({ toggleSidebar, onLogout }: HeaderProps) {
                       onCheckedChange={toggleChatEnabled}
                       className="mx-2"
                     />
+                  </div>
+                </DropdownMenuItem>
+                
+                <DropdownMenuSeparator />
+                
+                {/* Theme Selection */}
+                <DropdownMenuItem className="cursor-default flex-col items-start">
+                  <div className="text-sm font-medium mb-1">UI Theme</div>
+                  <div className="flex items-center w-full justify-between">
+                    <div className="flex items-center text-gray-700">
+                      <span className="text-sm">Select visual style</span>
+                    </div>
+                  </div>
+                  <div className="mt-2 w-full flex justify-between gap-2">
+                    <button 
+                      className={`flex-1 p-2 border rounded hover:bg-gray-50 transition-colors ${theme === 'default' ? 'ring-2 ring-blue-600' : ''}`}
+                      onClick={() => setTheme('default')}
+                    >
+                      <div className="w-full h-3 bg-blue-600 mb-1 rounded"></div>
+                      <span className="text-xs">Default</span>
+                      {theme === 'default' && <span className="text-xs text-blue-600 block mt-1">✓ Active</span>}
+                    </button>
+                    <button 
+                      className={`flex-1 p-2 border rounded hover:bg-gray-50 transition-colors ${theme === 'nova' ? 'ring-2 ring-[#1a1f71]' : ''}`}
+                      onClick={() => setTheme('nova')}
+                    >
+                      <div className="w-full h-3 bg-[#1a1f71] mb-1 rounded"></div>
+                      <span className="text-xs">Nova</span>
+                      {theme === 'nova' && <span className="text-xs text-[#1a1f71] block mt-1">✓ Active</span>}
+                    </button>
                   </div>
                 </DropdownMenuItem>
                 
