@@ -198,7 +198,7 @@ const nodeTemplates: WorkflowNode[] = [
   {
     id: 'threatmatrix-api',
     type: 'service',
-    label: '3rd Party ThreatMatrix API',
+    label: '3rd Party ThreatMetrix API',
     category: 'service',
     description: 'Connects to external threat intelligence database for validating transaction patterns',
     inputs: ['transaction_data', 'ip_address', 'device_id'],
