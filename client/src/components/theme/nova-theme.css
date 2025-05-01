@@ -297,17 +297,36 @@
   background-color: var(--nova-gray-light);
 }
 
-/* Nova Switch */
-.nova-theme [data-state="unchecked"] {
-  background-color: var(--nova-gray-medium) !important;
+/* Nova Switch - based on official Visa Design System */
+.nova-theme [role="switch"] {
+  border-radius: 10px !important;
+  width: 36px !important;
+  height: 20px !important;
+  border: none !important;
+  background-color: var(--nova-gray-dark) !important;
+  transition: background-color 0.2s ease !important;
 }
 
-.nova-theme [data-state="checked"] {
+.nova-theme [role="switch"][data-state="checked"] {
   background-color: var(--nova-blue-primary) !important;
 }
 
+.nova-theme [role="switch"][data-state="unchecked"] {
+  background-color: var(--nova-gray-dark) !important;
+}
+
 .nova-theme [role="switch"] > * {
+  width: 16px !important;
+  height: 16px !important;
   background-color: var(--nova-white) !important;
+  border-radius: 50% !important;
+  transform: translateX(2px) !important;
+  transition: transform 0.2s ease !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+}
+
+.nova-theme [role="switch"][data-state="checked"] > * {
+  transform: translateX(18px) !important;
 }
 
 /* Nova Badges */
