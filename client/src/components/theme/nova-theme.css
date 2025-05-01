@@ -142,6 +142,19 @@
   background-color: var(--nova-gray-light);
 }
 
+/* Nova Switch */
+.nova-theme [data-state="unchecked"] {
+  background-color: var(--nova-gray-medium) !important;
+}
+
+.nova-theme [data-state="checked"] {
+  background-color: var(--nova-blue-primary) !important;
+}
+
+.nova-theme [role="switch"] > * {
+  background-color: var(--nova-white) !important;
+}
+
 /* Nova Badges */
 .nova-theme .badge {
   border-radius: 12px;
