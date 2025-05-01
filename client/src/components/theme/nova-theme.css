@@ -1,36 +1,30 @@
 /* Nova Theme Styles using @visa/nova-styles */
 
-/* Based on Visa Design System: https://design.visa.com/ */
+/* Import Nova styles at the component level where needed */
 .nova-theme {
-  /* Nova Color Palette - official Visa colors from the design system */
-  --nova-blue-primary: #1a1f71; /* Visa Blue - primary brand color */
-  --nova-blue-secondary: #0055a0; /* Secondary blue */
-  --nova-blue-light: #0070cc; /* Light blue for links & highlights */
-  --nova-yellow: #F7B600; /* Visa Yellow */
-  --nova-orange: #F7901E; /* Warning/caution */
-  --nova-red: #BC1E2D; /* Error/destructive */
-  --nova-green: #2C9949; /* Success */
-  --nova-black: #2C2E35; /* Visa Official Dark - slightly softer than pure black */
-  --nova-gray-dark: #696D74; /* Body text, labels */
-  --nova-gray-medium: #C8CDD2; /* Border colors */
-  --nova-gray-light: #F0F2F5; /* Background variations */
-  --nova-white: #FFFFFF; /* White */
-  
-  /* Feedback colors */
-  --nova-info: #0070cc;
-  --nova-success: #2C9949;
-  --nova-warning: #F7B600;
-  --nova-error: #BC1E2D;
+  /* Nova Color Palette - replacing our default colors with Nova colors */
+  --nova-blue-primary: #1a1f71;
+  --nova-blue-secondary: #0055a0;
+  --nova-blue-light: #0070cc;
+  --nova-yellow: #F7B600;
+  --nova-orange: #F7901E;
+  --nova-red: #BC1E2D;
+  --nova-green: #2C9949;
+  --nova-black: #222222;
+  --nova-gray-dark: #767676;
+  --nova-gray-medium: #D9D9D9;
+  --nova-gray-light: #F2F2F2;
+  --nova-white: #FFFFFF;
 
-  /* Apply Nova colors to shadcn theme variables */
+  /* Apply Nova colors to our theme */
   --primary: var(--nova-blue-primary);
   --primary-foreground: var(--nova-white);
   
   --secondary: var(--nova-blue-secondary);
   --secondary-foreground: var(--nova-white);
   
-  --accent: var(--nova-blue-light);
-  --accent-foreground: var(--nova-white);
+  --accent: var(--nova-yellow);
+  --accent-foreground: var(--nova-black);
   
   --destructive: var(--nova-red);
   --destructive-foreground: var(--nova-white);
@@ -38,8 +32,8 @@
   --success: var(--nova-green);
   --success-foreground: var(--nova-white);
   
-  --warning: var(--nova-yellow);
-  --warning-foreground: var(--nova-black);
+  --warning: var(--nova-orange);
+  --warning-foreground: var(--nova-white);
   
   --background: var(--nova-white);
   --foreground: var(--nova-black);
@@ -53,201 +47,52 @@
   --border: var(--nova-gray-medium);
   --input: var(--nova-gray-medium);
   
-  /* Nova Typography - Visa uses Open Sans primarily */
+  /* Nova Typography */
   --font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --headline-font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   
-  /* Nova Radius & Elements - Visa uses subtle rounded corners */
+  /* Nova Radius & Elements */
   --radius: 4px;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Nova Card styling based on Visa Design System */
-.nova-theme .card,
-.nova-theme [role="dialog"],
-.nova-theme [data-radix-popper-content-wrapper] > div {
+/* Nova Card styling */
+.nova-theme .card {
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
   border: 1px solid var(--nova-gray-medium);
-  overflow: hidden;
 }
 
-.nova-theme .card-header {
-  padding: 16px 20px;
-  background-color: var(--nova-white);
-  border-bottom: 1px solid var(--nova-gray-light);
-}
-
-.nova-theme .card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--nova-black);
-}
-
-.nova-theme .card-description {
-  color: var(--nova-gray-dark);
-  font-size: 14px;
-  margin-top: 4px;
-}
-
-.nova-theme .card-content {
-  padding: 20px;
-}
-
-.nova-theme .card-footer {
-  padding: 16px 20px;
-  background-color: var(--nova-gray-light);
-  border-top: 1px solid var(--nova-gray-medium);
-}
-
-/* Nova Button styling - based on Visa Design System */
-.nova-theme button {
-  font-weight: 600;
-  border-radius: var(--radius);
-  transition: all 0.2s ease;
-  letter-spacing: 0.01em;
-  height: 40px;
-  padding: 0 16px;
-}
-
+/* Nova Button styling */
 .nova-theme .button {
   font-weight: 600;
   border-radius: var(--radius);
   transition: all 0.2s ease;
-  letter-spacing: 0.01em;
 }
 
-/* Primary Button - Visa Blue */
-.nova-theme [data-variant="default"] {
-  background-color: var(--nova-blue-primary) !important;
-  color: var(--nova-white) !important;
-  border: none;
+.nova-theme .button-primary {
+  background-color: var(--nova-blue-primary);
+  color: var(--nova-white);
 }
 
-.nova-theme [data-variant="default"]:hover {
-  background-color: var(--nova-blue-secondary) !important;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+.nova-theme .button-primary:hover {
+  background-color: var(--nova-blue-secondary);
 }
 
-/* Secondary Button */
-.nova-theme [data-variant="secondary"] {
-  background-color: var(--nova-blue-light) !important;
-  color: var(--nova-white) !important;
-}
-
-.nova-theme [data-variant="secondary"]:hover {
-  opacity: 0.9;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-/* Outline Button */
-.nova-theme [data-variant="outline"] {
-  border-color: var(--nova-blue-primary) !important;
-  color: var(--nova-blue-primary) !important;
-}
-
-.nova-theme [data-variant="outline"]:hover {
-  background-color: rgba(26, 31, 113, 0.05) !important;
-}
-
-/* Ghost Button */
-.nova-theme [data-variant="ghost"] {
-  color: var(--nova-blue-primary) !important;
-}
-
-.nova-theme [data-variant="ghost"]:hover {
-  background-color: rgba(26, 31, 113, 0.05) !important;
-}
-
-/* Destructive Button */
-.nova-theme [data-variant="destructive"] {
-  background-color: var(--nova-red) !important;
-  color: var(--nova-white) !important;
-}
-
-/* Nova Input styling based on Visa Design System */
+/* Nova Input styling */
 .nova-theme input, 
 .nova-theme select, 
 .nova-theme textarea {
   border-radius: var(--radius);
   border: 1px solid var(--nova-gray-medium);
-  padding: 8px 12px;
-  font-size: 14px;
-  transition: border-color 0.2s ease;
-  box-shadow: none;
-  height: 40px;
 }
 
-.nova-theme textarea {
-  min-height: 80px;
-  height: auto;
-}
-
-.nova-theme input:hover,
-.nova-theme select:hover,
-.nova-theme textarea:hover {
-  border-color: var(--nova-gray-dark);
-}
-
-.nova-theme input:focus,
-.nova-theme select:focus,
-.nova-theme textarea:focus {
-  border-color: var(--nova-blue-primary);
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(26, 31, 113, 0.1);
-}
-
-/* Visa-styled Form Elements */
-.nova-theme .form-label {
-  font-weight: 600;
-  font-size: 14px;
-  margin-bottom: 8px;
-  color: var(--nova-black);
-}
-
-.nova-theme .form-description {
-  font-size: 12px;
-  color: var(--nova-gray-dark);
-  margin-top: 4px;
-}
-
-.nova-theme .form-message {
-  font-size: 12px;
-  color: var(--nova-red);
-  margin-top: 4px;
-}
-
-/* Nova Dashboard elements - based on Visa Design System */
+/* Nova Dashboard elements */
 .nova-theme .dashboard-stat-card {
-  background: var(--nova-blue-primary);
+  background: linear-gradient(to right, var(--nova-blue-primary), var(--nova-blue-light));
   color: var(--nova-white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-md);
-  padding: 20px;
-  height: 100%;
-}
-
-.nova-theme .dashboard-stat-card.primary {
-  background: var(--nova-blue-primary);
-}
-
-.nova-theme .dashboard-stat-card.secondary {
-  background: var(--nova-blue-secondary);
-}
-
-.nova-theme .dashboard-stat-card.success {
-  background: var(--nova-green);
-}
-
-.nova-theme .dashboard-stat-card.warning {
-  background: var(--nova-yellow);
-  color: var(--nova-black);
-}
-
-.nova-theme .dashboard-stat-card.danger {
-  background: var(--nova-red);
 }
 
 /* Nova Alert styling */
@@ -297,36 +142,17 @@
   background-color: var(--nova-gray-light);
 }
 
-/* Nova Switch - based on official Visa Design System */
-.nova-theme [role="switch"] {
-  border-radius: 10px !important;
-  width: 36px !important;
-  height: 20px !important;
-  border: none !important;
-  background-color: var(--nova-gray-dark) !important;
-  transition: background-color 0.2s ease !important;
+/* Nova Switch */
+.nova-theme [data-state="unchecked"] {
+  background-color: var(--nova-gray-medium) !important;
 }
 
-.nova-theme [role="switch"][data-state="checked"] {
+.nova-theme [data-state="checked"] {
   background-color: var(--nova-blue-primary) !important;
 }
 
-.nova-theme [role="switch"][data-state="unchecked"] {
-  background-color: var(--nova-gray-dark) !important;
-}
-
 .nova-theme [role="switch"] > * {
-  width: 16px !important;
-  height: 16px !important;
   background-color: var(--nova-white) !important;
-  border-radius: 50% !important;
-  transform: translateX(2px) !important;
-  transition: transform 0.2s ease !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
-}
-
-.nova-theme [role="switch"][data-state="checked"] > * {
-  transform: translateX(18px) !important;
 }
 
 /* Nova Badges */
@@ -355,149 +181,4 @@
 .nova-theme .badge-error {
   background-color: var(--nova-red);
   color: var(--nova-white);
-}
-
-/* Nova Typography - based on Visa Design System */
-.nova-theme {
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-  
-  --font-size-xs: 0.75rem;   /* 12px */
-  --font-size-sm: 0.875rem;  /* 14px */
-  --font-size-base: 1rem;    /* 16px */
-  --font-size-lg: 1.125rem;  /* 18px */
-  --font-size-xl: 1.25rem;   /* 20px */
-  --font-size-2xl: 1.5rem;   /* 24px */
-  --font-size-3xl: 1.875rem; /* 30px */
-  --font-size-4xl: 2.25rem;  /* 36px */
-  
-  --line-height-tight: 1.2;
-  --line-height-normal: 1.5;
-  --line-height-relaxed: 1.75;
-}
-
-.nova-theme h1 {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-tight);
-  color: var(--nova-black);
-  margin-bottom: 1rem;
-}
-
-.nova-theme h2 {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
-  color: var(--nova-black);
-  margin-bottom: 0.75rem;
-}
-
-.nova-theme h3 {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
-  color: var(--nova-black);
-  margin-bottom: 0.5rem;
-}
-
-.nova-theme h4 {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-normal);
-  color: var(--nova-black);
-  margin-bottom: 0.5rem;
-}
-
-.nova-theme p {
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-normal);
-  color: var(--nova-black);
-  margin-bottom: 1rem;
-}
-
-.nova-theme .text-small {
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-normal);
-}
-
-.nova-theme .text-xs {
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-normal);
-}
-
-/* Nova Dialog and Popover styles - based on Visa Design System */
-.nova-theme [role="dialog"] {
-  background-color: var(--nova-white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
-  border: 1px solid var(--nova-gray-medium);
-  max-width: 90vw;
-}
-
-.nova-theme [data-state="open"][role="dialog"] {
-  animation: nova-dialog-in 0.2s ease-out;
-}
-
-.nova-theme [data-state="closed"][role="dialog"] {
-  animation: nova-dialog-out 0.2s ease-in;
-}
-
-@keyframes nova-dialog-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes nova-dialog-out {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-}
-
-/* Nova Tab styles */
-.nova-theme [role="tablist"] {
-  border-bottom: 1px solid var(--nova-gray-medium);
-}
-
-.nova-theme [role="tab"] {
-  font-weight: var(--font-weight-medium);
-  padding: 8px 16px;
-  color: var(--nova-gray-dark);
-  border-bottom: 2px solid transparent;
-}
-
-.nova-theme [role="tab"][data-state="active"] {
-  color: var(--nova-blue-primary);
-  border-bottom: 2px solid var(--nova-blue-primary);
-}
-
-.nova-theme [role="tab"]:hover:not([data-state="active"]) {
-  color: var(--nova-black);
-  border-bottom: 2px solid var(--nova-gray-medium);
-}
-
-/* Nova Progress Bar styles */
-.nova-theme [role="progressbar"] {
-  height: 8px;
-  border-radius: 4px;
-  background-color: var(--nova-gray-light);
-  overflow: hidden;
-}
-
-.nova-theme [role="progressbar"] > div {
-  background-color: var(--nova-blue-primary);
-  height: 100%;
-  transition: width 0.3s ease;
 }
