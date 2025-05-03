@@ -381,8 +381,8 @@ export default function AutoRiskProtect() {
     if (!showAIAnalysis) return null;
     
     return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" style={{ marginLeft: 'calc(var(--sidebar-width, 0px))' }}>
+        <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto mx-4">
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-semibold flex items-center">
@@ -1704,8 +1704,8 @@ export default function AutoRiskProtect() {
               
               {/* Success Panel after deployment */}
               {showSuccessPanel && (
-                <div className="absolute left-0 right-0 top-0 bottom-0 bg-white z-10 flex flex-col">
-                  <div className="p-6 space-y-6 flex-grow overflow-auto">
+                <div className="fixed inset-0 bg-white z-50 flex flex-col ml-0" style={{ marginLeft: 'calc(var(--sidebar-width, 0px))' }}>
+                  <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 flex-grow overflow-auto max-w-[1600px] mx-auto w-full">
                     {/* Header */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center">
