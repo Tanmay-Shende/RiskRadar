@@ -1574,7 +1574,7 @@ export default function AutoRiskProtect() {
                       <AccordionTrigger className="text-sm font-medium py-0 px-0 h-8">
                         <div className="flex items-center">
                           <Bot className="h-4 w-4 mr-2" /> 
-                          View more example commands
+                          Fraud Goal Examples
                         </div>
                       </AccordionTrigger>
                       <AccordionContent>
