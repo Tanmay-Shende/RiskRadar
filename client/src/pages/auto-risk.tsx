@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Bot, CreditCard, ShoppingCart, CreditCard as CardIcon, Banknote, Globe, Building, Map, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle, CreditCard as CreditCardIcon, Smartphone, Store, HelpCircle } from 'lucide-react';
+import { Bot, CreditCard, ShoppingCart, CreditCard as CardIcon, Banknote, Globe, Building, Map, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle, CreditCard as CreditCardIcon, Smartphone, Store, HelpCircle, ShieldCheck, Eye as EyeIcon, ShieldAlert, Database, LineChart, FileText } from 'lucide-react';
 import { 
   Select, 
   SelectContent, 
@@ -324,6 +324,8 @@ export default function AutoRiskProtect() {
   const [showAIAnalysis, setShowAIAnalysis] = useState(false);
   const [analysisStep, setAnalysisStep] = useState(0);
   const [analysisResult, setAnalysisResult] = useState<any>(null);
+  const [deploymentStatus, setDeploymentStatus] = useState<'none' | 'shadow' | 'production'>('none');
+  const [showSuccessPanel, setShowSuccessPanel] = useState(false);
   
   // Function to handle apply settings button
   const handleApplySettings = () => {
@@ -556,10 +558,35 @@ export default function AutoRiskProtect() {
                   </Button>
                   
                   <div className="space-x-2">
-                    <Button variant="outline">
+                    <Button 
+                      variant="outline"
+                      onClick={() => {
+                        setDeploymentStatus('shadow');
+                        setShowAIAnalysis(false);
+                        setShowSuccessPanel(true);
+                      }}
+                    >
                       Shadow Mode
                     </Button>
-                    <Button>
+                    <Button
+                      onClick={() => {
+                        setDeploymentStatus('production');
+                        setShowAIAnalysis(false);
+                        setShowSuccessPanel(true);
+                        
+                        // Enable Auto Mode for the current category
+                        updateRiskProfile(selectedCategory, { isEnabled: true });
+                        
+                        // If selected category is fullBusiness, enable all protections
+                        if (selectedCategory === 'fullBusiness') {
+                          const updatedProfiles = { ...riskProfiles };
+                          Object.keys(updatedProfiles).forEach(key => {
+                            updatedProfiles[key as RiskCategory].isEnabled = true;
+                          });
+                          setRiskProfiles(updatedProfiles);
+                        }
+                      }}
+                    >
                       Apply to Production
                     </Button>
                   </div>
@@ -1674,6 +1701,212 @@ export default function AutoRiskProtect() {
               
               {/* Render the AI Analysis Modal */}
               {renderAIAnalysisModal()}
+              
+              {/* Success Panel after deployment */}
+              {showSuccessPanel && (
+                <div className="absolute left-0 right-0 top-0 bottom-0 bg-white z-10 flex flex-col">
+                  <div className="p-6 space-y-6 flex-grow overflow-auto">
+                    {/* Header */}
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center">
+                        {getCategoryIcon(selectedCategory)}
+                        <h2 className="text-xl font-semibold">
+                          {deploymentStatus === 'production' ? 'Auto Risk Protection Enabled' : 'Shadow Mode Enabled'}
+                        </h2>
+                      </div>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => setShowSuccessPanel(false)}
+                        className="rounded-full h-8 w-8 p-0"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    
+                    {/* Status Banner */}
+                    <div className={`
+                      p-4 rounded-lg border flex items-start
+                      ${deploymentStatus === 'production' 
+                        ? 'bg-green-50 border-green-200' 
+                        : 'bg-amber-50 border-amber-200'}
+                    `}>
+                      <div className={`
+                        rounded-full p-2 mr-3
+                        ${deploymentStatus === 'production' ? 'bg-green-100' : 'bg-amber-100'}
+                      `}>
+                        {deploymentStatus === 'production' 
+                          ? <ShieldCheck className="h-6 w-6 text-green-600" /> 
+                          : <EyeIcon className="h-6 w-6 text-amber-600" />}
+                      </div>
+                      <div>
+                        <h3 className={`font-medium mb-1 ${deploymentStatus === 'production' ? 'text-green-800' : 'text-amber-800'}`}>
+                          {deploymentStatus === 'production'
+                            ? `${getCategoryDisplayName(selectedCategory)} Protection Active`
+                            : `${getCategoryDisplayName(selectedCategory)} Monitoring Active`}
+                        </h3>
+                        <p className={`text-sm ${deploymentStatus === 'production' ? 'text-green-700' : 'text-amber-700'}`}>
+                          {deploymentStatus === 'production'
+                            ? `Risk protection is now actively enforcing your rules with a target fraud rate of ${formatBasisPoints(riskProfiles[selectedCategory].target)} and a ${riskProfiles[selectedCategory].riskLevel} risk appetite.`
+                            : `Shadow mode is now monitoring transactions against your settings without blocking. Data is being collected for analysis.`}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {/* Performance Metrics */}
+                      <div>
+                        <h3 className="text-lg font-medium mb-4">Expected Performance</h3>
+                        <div className="space-y-4">
+                          <div>
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="text-sm font-medium">Fraud Detection Rate</span>
+                              <span className="text-sm font-semibold text-green-600">94%</span>
+                            </div>
+                            <div className="h-2 bg-gray-100 rounded-full">
+                              <div className="h-2 bg-green-500 rounded-full" style={{ width: '94%' }}></div>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="text-sm font-medium">False Positive Rate</span>
+                              <span className="text-sm font-semibold text-blue-600">2.4%</span>
+                            </div>
+                            <div className="h-2 bg-gray-100 rounded-full">
+                              <div className="h-2 bg-blue-500 rounded-full" style={{ width: '24%' }}></div>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="text-sm font-medium">Customer Friction</span>
+                              <span className="text-sm font-semibold text-purple-600">Low</span>
+                            </div>
+                            <div className="h-2 bg-gray-100 rounded-full">
+                              <div className="h-2 bg-purple-500 rounded-full" style={{ width: '15%' }}></div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="mt-6 grid grid-cols-2 gap-4">
+                          <Card>
+                            <CardContent className="p-4">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <p className="text-xs text-gray-500">Average Decision Time</p>
+                                  <p className="text-xl font-semibold text-gray-800">82ms</p>
+                                </div>
+                                <Clock className="h-6 w-6 text-blue-500" />
+                              </div>
+                            </CardContent>
+                          </Card>
+                          
+                          <Card>
+                            <CardContent className="p-4">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <p className="text-xs text-gray-500">Rules Activated</p>
+                                  <p className="text-xl font-semibold text-gray-800">
+                                    {selectedCategory === 'fullBusiness' ? '47' : '18'}
+                                  </p>
+                                </div>
+                                <ShieldAlert className="h-6 w-6 text-green-500" />
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </div>
+                      </div>
+                      
+                      {/* Right Side - Transparency & Explanation */}
+                      <div>
+                        <h3 className="text-lg font-medium mb-4">How It Works</h3>
+                        <div className="space-y-4">
+                          <div className="bg-gray-50 p-4 rounded-lg">
+                            <h4 className="text-sm font-medium mb-2 flex items-center">
+                              <Database className="h-4 w-4 mr-2 text-blue-500" />
+                              Risk Signals Analysis
+                            </h4>
+                            <p className="text-sm text-gray-600">
+                              Our AI analyzes {selectedCategory === 'fullBusiness' ? '420+' : '180+'} risk signals across device, behavior, network, and transaction patterns to identify potential fraud while minimizing false positives.
+                            </p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-4 rounded-lg">
+                            <h4 className="text-sm font-medium mb-2 flex items-center">
+                              <LineChart className="h-4 w-4 mr-2 text-blue-500" />
+                              Continuous Learning
+                            </h4>
+                            <p className="text-sm text-gray-600">
+                              The system automatically learns from new transactions, adapting to emerging fraud patterns while maintaining your specified risk tolerance of {formatBasisPoints(riskProfiles[selectedCategory].target)}.
+                            </p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-4 rounded-lg">
+                            <h4 className="text-sm font-medium mb-2 flex items-center">
+                              <Shield className="h-4 w-4 mr-2 text-blue-500" />
+                              Decision Transparency
+                            </h4>
+                            <p className="text-sm text-gray-600">
+                              Every decision is logged with full details on which signals contributed to the risk score, allowing for complete audit trails and investigative analysis.
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="mt-6">
+                          <a href="#" className="text-sm font-medium text-blue-600 hover:text-blue-800 flex items-center">
+                            <FileText className="h-4 w-4 mr-2" />
+                            View Full Documentation
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Action Panel */}
+                    <div className="mt-8 pt-4 border-t flex justify-between items-center">
+                      <div>
+                        <p className="text-sm text-gray-500">
+                          {deploymentStatus === 'production'
+                            ? 'Auto Risk Protection is now actively enforcing your configured rules.'
+                            : 'Shadow mode is monitoring without enforcement. Review results before applying to production.'}
+                        </p>
+                      </div>
+                      <div className="space-x-2">
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setShowSuccessPanel(false)}
+                        >
+                          Continue Configuring
+                        </Button>
+                        {deploymentStatus === 'shadow' && (
+                          <Button 
+                            size="sm"
+                            onClick={() => {
+                              setDeploymentStatus('production');
+                              
+                              // Enable Auto Mode for the current category
+                              updateRiskProfile(selectedCategory, { isEnabled: true });
+                              
+                              // If selected category is fullBusiness, enable all protections
+                              if (selectedCategory === 'fullBusiness') {
+                                const updatedProfiles = { ...riskProfiles };
+                                Object.keys(updatedProfiles).forEach(key => {
+                                  updatedProfiles[key as RiskCategory].isEnabled = true;
+                                });
+                                setRiskProfiles(updatedProfiles);
+                              }
+                            }}
+                          >
+                            Apply to Production
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            
             </>
           ) : (
             <div className="h-full flex flex-col items-center justify-center p-12 text-center">
