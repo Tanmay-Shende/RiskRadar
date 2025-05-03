@@ -387,7 +387,7 @@ export default function AutoRiskProtect() {
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-semibold flex items-center">
                 <Bot className="h-5 w-5 mr-2 text-blue-500" />
-                AI Risk Agent Analysis
+                Strategy AI Agent
               </h2>
               <Button variant="ghost" size="sm" onClick={() => setShowAIAnalysis(false)}>
                 <X className="h-4 w-4" />
