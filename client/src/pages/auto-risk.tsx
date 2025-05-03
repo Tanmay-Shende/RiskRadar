@@ -1601,32 +1601,7 @@ export default function AutoRiskProtect() {
                     </AccordionItem>
                   </Accordion>
 
-                  {/* Quick Badges */}
-                  {!isProcessing && (
-                    <div className="flex flex-wrap gap-2">
-                      <Badge 
-                        variant="outline" 
-                        className="cursor-pointer bg-white hover:bg-gray-50"
-                        onClick={() => setNaturalLanguageInput(`I want to reduce my ${selectedCategory} fraud to 5 basis points with a conservative approach`)}
-                      >
-                        Reduce {getCategoryDisplayName(selectedCategory).toLowerCase()} fraud
-                      </Badge>
-                      <Badge 
-                        variant="outline" 
-                        className="cursor-pointer bg-white hover:bg-gray-50"
-                        onClick={() => setNaturalLanguageInput(`Set a target of 10 basis points for ${selectedCategory} with balanced approach`)}
-                      >
-                        Set 10 bps target
-                      </Badge>
-                      <Badge 
-                        variant="outline" 
-                        className="cursor-pointer bg-white hover:bg-gray-50"
-                        onClick={() => setNaturalLanguageInput("Enable all risk categories with optimized settings")}
-                      >
-                        Auto-optimize all
-                      </Badge>
-                    </div>
-                  )}
+
 
                   {/* Processing Message */}
                   {isProcessing && (
