@@ -1968,50 +1968,7 @@ export default function AutoRiskProtect() {
                             </div>
                           </div>
                           
-                          <div className="bg-purple-50 p-4 rounded-lg border border-purple-100">
-                            <h4 className="text-sm font-medium mb-2 flex items-center">
-                              <LineChart className="h-4 w-4 mr-2 text-purple-600" />
-                              Performance Benchmarks
-                            </h4>
-                            <div className="grid grid-cols-2 gap-3 mt-3">
-                              <div className="bg-white rounded p-2 text-xs border border-purple-100">
-                                <div className="flex justify-between mb-1">
-                                  <span className="text-purple-700 font-medium">False Positive Rate</span>
-                                  <span>2.4%</span>
-                                </div>
-                                <div className="w-full bg-purple-100 rounded-full h-1.5">
-                                  <div className="bg-purple-600 h-1.5 rounded-full" style={{ width: '24%' }} />
-                                </div>
-                              </div>
-                              <div className="bg-white rounded p-2 text-xs border border-purple-100">
-                                <div className="flex justify-between mb-1">
-                                  <span className="text-purple-700 font-medium">Fraud Detection</span>
-                                  <span>94.7%</span>
-                                </div>
-                                <div className="w-full bg-purple-100 rounded-full h-1.5">
-                                  <div className="bg-purple-600 h-1.5 rounded-full" style={{ width: '94.7%' }} />
-                                </div>
-                              </div>
-                              <div className="bg-white rounded p-2 text-xs border border-purple-100">
-                                <div className="flex justify-between mb-1">
-                                  <span className="text-purple-700 font-medium">Latency (avg)</span>
-                                  <span>187ms</span>
-                                </div>
-                                <div className="w-full bg-purple-100 rounded-full h-1.5">
-                                  <div className="bg-green-500 h-1.5 rounded-full" style={{ width: '18.7%' }} />
-                                </div>
-                              </div>
-                              <div className="bg-white rounded p-2 text-xs border border-purple-100">
-                                <div className="flex justify-between mb-1">
-                                  <span className="text-purple-700 font-medium">Risk Coverage</span>
-                                  <span>98.2%</span>
-                                </div>
-                                <div className="w-full bg-purple-100 rounded-full h-1.5">
-                                  <div className="bg-purple-600 h-1.5 rounded-full" style={{ width: '98.2%' }} />
-                                </div>
-                              </div>
-                            </div>
-                          </div>
+
                         </div>
                         
                         <div className="mt-6">
