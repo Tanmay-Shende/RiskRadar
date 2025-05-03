@@ -1705,32 +1705,39 @@ export default function AutoRiskProtect() {
         
         {/* Right Side - Configuration Details */}
         <div className="md:col-span-2">
-          {riskProfiles[selectedCategory].isEnabled ? (
-            <>
-              {/* Active configuration heading */}
-              <div className="mb-6 flex items-center border-b pb-2">
-                <div className="flex items-center">
-                  {getCategoryIcon(selectedCategory)}
-                  <h2 className="text-lg font-semibold ml-1">{getCategoryDisplayName(selectedCategory)} Configuration</h2>
-                </div>
+            {/* Active configuration heading */}
+            <div className="mb-6 flex items-center border-b pb-2">
+              <div className="flex items-center">
+                {getCategoryIcon(selectedCategory)}
+                <h2 className="text-lg font-semibold ml-1">{getCategoryDisplayName(selectedCategory)} Configuration</h2>
+                {!riskProfiles[selectedCategory].isEnabled && (
+                  <Badge variant="outline" className="ml-2 bg-gray-100 text-gray-500 border-gray-200">
+                    Disabled
+                  </Badge>
+                )}
               </div>
+            </div>
+            
+            {/* Always show the selected risk category */}
+            <div>
+              {renderRiskProfileCard(riskProfiles[selectedCategory])}
+            </div>
+            
+            <div className="flex justify-end mt-6">
+              <Button 
+                className="ml-2" 
+                onClick={handleApplySettings}
+                disabled={!riskProfiles[selectedCategory].isEnabled}
+              >
+                <Zap className="h-4 w-4 mr-2" /> Apply Settings
+              </Button>
+            </div>
+            
+            {/* Render the AI Analysis Modal */}
+            {renderAIAnalysisModal()}
               
-              {/* Only show the selected risk category */}
-              <div>
-                {renderRiskProfileCard(riskProfiles[selectedCategory])}
-              </div>
-              
-              <div className="flex justify-end mt-6">
-                <Button className="ml-2" onClick={handleApplySettings}>
-                  <Zap className="h-4 w-4 mr-2" /> Apply Settings
-                </Button>
-              </div>
-              
-              {/* Render the AI Analysis Modal */}
-              {renderAIAnalysisModal()}
-              
-              {/* Success Panel after deployment */}
-              {showSuccessPanel && (
+            {/* Success Panel after deployment */}
+            {showSuccessPanel && (
                 <div className="fixed top-0 right-0 bottom-0 left-0 lg:left-[var(--sidebar-width)] bg-white z-30 flex flex-col overflow-y-auto">
                   <div className="p-4 sm:p-6 flex-grow w-full">
                     {/* Header Bar with Status and Controls */}
@@ -2161,19 +2168,7 @@ export default function AutoRiskProtect() {
                   </div>
                 </div>
               )}
-            
-            </>
-          ) : (
-            <div className="h-full flex flex-col items-center justify-center p-12 text-center">
-              <div className="bg-gray-50 p-8 rounded-lg border border-dashed border-gray-200 max-w-md">
-                <HelpCircle className="h-12 w-12 mx-auto text-gray-300 mb-4" />
-                <h3 className="text-lg font-medium text-gray-700 mb-2">No Protection Category Enabled</h3>
-                <p className="text-gray-500">
-                  Please enable a protection category from the left panel to configure your risk settings.
-                </p>
-              </div>
-            </div>
-          )}
+
         </div>
       </div>
     </div>
