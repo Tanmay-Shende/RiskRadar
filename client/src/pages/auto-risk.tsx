@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Bot, CreditCard, ShoppingCart, CreditCard as CardIcon, Banknote, Globe, Building, Map, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle, CreditCard as CreditCardIcon, Smartphone, Store, HelpCircle, ShieldCheck, Eye as EyeIcon, ShieldAlert, Database, LineChart, FileText } from 'lucide-react';
+import { Bot, CreditCard, ShoppingCart, CreditCard as CardIcon, Banknote, Globe, Building, Map, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle, CreditCard as CreditCardIcon, Smartphone, Store, HelpCircle, ShieldCheck, Eye as EyeIcon, ShieldAlert, Database, LineChart, FileText, Brain, CheckCircle, FileSpreadsheet, Activity } from 'lucide-react';
 import { 
   Select, 
   SelectContent, 
@@ -524,20 +524,83 @@ export default function AutoRiskProtect() {
                 </div>
                 
                 <div className="space-y-3">
-                  <h3 className="font-medium">Implementation Plan</h3>
-                  <ul className="space-y-2">
-                    {analysisResult.implementationSteps.map((step: string, index: number) => (
-                      <li key={index} className="flex items-start">
-                        <div className="h-5 w-5 rounded-full bg-blue-100 flex items-center justify-center mr-2 mt-0.5 flex-shrink-0">
-                          <span className="text-xs text-blue-700 font-medium">{index + 1}</span>
-                        </div>
-                        <span className="text-sm">{step}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <h3 className="font-medium">Strategy Analysis Results</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="bg-blue-50 p-4 rounded-md border border-blue-100">
+                      <h4 className="text-sm font-semibold text-blue-700 mb-2 flex items-center">
+                        <Brain className="h-4 w-4 mr-2" />
+                        Risk Models
+                      </h4>
+                      <p className="text-sm text-blue-800 mb-3">
+                        {analysisResult.riskComponents.models} AI-driven models analyzing transaction patterns and user behavior.
+                      </p>
+                      <ul className="text-xs space-y-1.5 text-blue-700">
+                        <li className="flex items-start">
+                          <CheckCircle className="h-3 w-3 mr-1.5 mt-0.5 flex-shrink-0" />
+                          <span>Network anomaly detection model</span>
+                        </li>
+                        <li className="flex items-start">
+                          <CheckCircle className="h-3 w-3 mr-1.5 mt-0.5 flex-shrink-0" />
+                          <span>Device fingerprinting analysis</span>
+                        </li>
+                        <li className="flex items-start">
+                          <CheckCircle className="h-3 w-3 mr-1.5 mt-0.5 flex-shrink-0" />
+                          <span>Behavioral biometrics pattern recognition</span>
+                        </li>
+                      </ul>
+                    </div>
+                    
+                    <div className="bg-amber-50 p-4 rounded-md border border-amber-100">
+                      <h4 className="text-sm font-semibold text-amber-700 mb-2 flex items-center">
+                        <FileSpreadsheet className="h-4 w-4 mr-2" />
+                        Active Rules
+                      </h4>
+                      <p className="text-sm text-amber-800 mb-3">
+                        {analysisResult.riskComponents.rules} dynamic rules customized for your risk profile.
+                      </p>
+                      <ul className="text-xs space-y-1.5 text-amber-700">
+                        <li className="flex items-start">
+                          <CheckCircle className="h-3 w-3 mr-1.5 mt-0.5 flex-shrink-0" />
+                          <span>Velocity threshold monitoring</span>
+                        </li>
+                        <li className="flex items-start">
+                          <CheckCircle className="h-3 w-3 mr-1.5 mt-0.5 flex-shrink-0" />
+                          <span>Amount-based risk escalation</span>
+                        </li>
+                        <li className="flex items-start">
+                          <CheckCircle className="h-3 w-3 mr-1.5 mt-0.5 flex-shrink-0" />
+                          <span>Cross-channel correlation rules</span>
+                        </li>
+                      </ul>
+                    </div>
+                    
+                    <div className="bg-purple-50 p-4 rounded-md border border-purple-100">
+                      <h4 className="text-sm font-semibold text-purple-700 mb-2 flex items-center">
+                        <Activity className="h-4 w-4 mr-2" />
+                        Risk Signals
+                      </h4>
+                      <p className="text-sm text-purple-800 mb-3">
+                        {analysisResult.riskComponents.signals} unique data points analyzed per transaction.
+                      </p>
+                      <ul className="text-xs space-y-1.5 text-purple-700">
+                        <li className="flex items-start">
+                          <CheckCircle className="h-3 w-3 mr-1.5 mt-0.5 flex-shrink-0" />
+                          <span>Device/network intelligence</span>
+                        </li>
+                        <li className="flex items-start">
+                          <CheckCircle className="h-3 w-3 mr-1.5 mt-0.5 flex-shrink-0" />
+                          <span>Behavioral & pattern markers</span>
+                        </li>
+                        <li className="flex items-start">
+                          <CheckCircle className="h-3 w-3 mr-1.5 mt-0.5 flex-shrink-0" />
+                          <span>Transaction history consistency</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
                 </div>
                 
-                <div className="grid grid-cols-3 gap-3 pt-2">
+                <div className="grid grid-cols-3 gap-3 pt-6">
                   <div className="border rounded-md p-3 text-center">
                     <div className="text-2xl font-semibold text-blue-700">{analysisResult.riskComponents.models}</div>
                     <div className="text-xs text-gray-500">Risk Models</div>
