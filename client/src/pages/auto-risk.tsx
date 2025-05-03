@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Bot, CreditCard, ShoppingCart, CreditCard as CardIcon, Banknote, Globe, Building, Map, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle, CreditCard as CreditCardIcon, Smartphone, Store, HelpCircle, ShieldCheck, Eye as EyeIcon, ShieldAlert, Database, LineChart, FileText, Brain, CheckCircle, FileSpreadsheet, Activity } from 'lucide-react';
+import { Bot, CreditCard, ShoppingCart, CreditCard as CardIcon, Banknote, Globe, Building, Map, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle, CreditCard as CreditCardIcon, Smartphone, Store, HelpCircle, ShieldCheck, Eye as EyeIcon, ShieldAlert, Database, LineChart, FileText, Brain, CheckCircle, FileSpreadsheet, Activity, Brain as BrainCog } from 'lucide-react';
 import { 
   Select, 
   SelectContent, 
@@ -1981,7 +1981,52 @@ export default function AutoRiskProtect() {
                     </div>
                     
                     {/* Action Panel */}
-                    <div className="mt-8 pt-4 border-t flex justify-between items-center">
+                    {/* Continuous Analysis Section */}
+                    <div className="mt-6 pt-6 border-t">
+                      <div className="bg-blue-50 border border-blue-100 rounded-lg p-4">
+                        <div className="flex items-start">
+                          <div className="bg-blue-100 rounded-full p-2 mr-3 mt-0.5">
+                            <BrainCog className="h-5 w-5 text-blue-600" />
+                          </div>
+                          <div>
+                            <h4 className="text-blue-800 font-medium flex items-center">
+                              Strategy AI Agent Continuous Monitoring
+                              <div className="ml-2 flex items-center">
+                                <span className="relative flex h-2 w-2">
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                                </span>
+                                <span className="ml-2 text-xs text-blue-600 animate-pulse font-normal">Live</span>
+                              </div>
+                            </h4>
+                            <p className="text-sm text-blue-700 mt-1">
+                              The Strategy AI Agent is continuously analyzing transactions, patterns, and emerging threats in real-time.
+                            </p>
+                            <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+                              <div className="bg-white rounded p-2 border border-blue-100">
+                                <p className="text-xs text-blue-700 font-medium">Dynamic Rule Adaptation</p>
+                                <p className="text-xs text-gray-600 mt-1">Rules are automatically adjusted based on new fraud patterns</p>
+                              </div>
+                              <div className="bg-white rounded p-2 border border-blue-100">
+                                <p className="text-xs text-blue-700 font-medium">Threshold Optimization</p>
+                                <p className="text-xs text-gray-600 mt-1">Risk thresholds are fine-tuned to balance security and friction</p>
+                              </div>
+                              <div className="bg-white rounded p-2 border border-blue-100">
+                                <p className="text-xs text-blue-700 font-medium">Anomaly Detection</p>
+                                <p className="text-xs text-gray-600 mt-1">New fraud tactics are identified and countered proactively</p>
+                              </div>
+                            </div>
+                            <p className="text-xs text-blue-600 mt-3 flex items-center">
+                              <Clock className="h-3 w-3 mr-1" />
+                              Last update: Just now
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action Panel */}
+                    <div className="mt-6 pt-4 border-t flex justify-between items-center">
                       <div>
                         <p className="text-sm text-gray-500">
                           {deploymentStatus === 'production'
