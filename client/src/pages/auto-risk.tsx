@@ -1222,6 +1222,41 @@ export default function AutoRiskProtect() {
               className="min-h-[90px]"
             />
             
+            {/* Example Commands Section - Moved just below the text box */}
+            <div>
+              <Accordion type="single" collapsible>
+                <AccordionItem value="examples" className="border-0">
+                  <AccordionTrigger className="text-sm font-medium py-2 px-0">
+                    <div className="flex items-center">
+                      <Bot className="h-4 w-4 mr-2" /> 
+                      View more example commands
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="pt-2">
+                      <ul className="space-y-2">
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to protect online payment channels with a target of 5 basis points and conservative approach")}>
+                          "I want to protect online payment channels with a target of 5 basis points and conservative approach"
+                        </li>
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Secure credit card transactions with an aggressive stance targeting 15 bps")}>
+                          "Secure credit card transactions with an aggressive stance targeting 15 bps"
+                        </li>
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Enable all protection categories and apply a balanced approach across the board")}>
+                          "Enable all protection categories and apply a balanced approach across the board"
+                        </li>
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Target 10 basis points fraud rate for all payment channels including POS and online")}>
+                          "Target 10 basis points fraud rate for all payment channels including POS and online"
+                        </li>
+                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to focus on high-risk card ranges and set a target of 7 bps")}>
+                          "I want to focus on high-risk card ranges and set a target of 7 bps"
+                        </li>
+                      </ul>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </div>
+            
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="flex-grow">
                 {isProcessing ? (
@@ -1257,41 +1292,6 @@ export default function AutoRiskProtect() {
               <Button onClick={handleNaturalLanguageSubmit} disabled={isProcessing} className="shrink-0">
                 <Bot className="h-4 w-4 mr-2" /> Configure
               </Button>
-            </div>
-            
-            {/* Example Commands Section - Moved inside the card */}
-            <div className="mt-4 pt-4 border-t border-gray-100">
-              <Accordion type="single" collapsible>
-                <AccordionItem value="examples" className="border-0">
-                  <AccordionTrigger className="text-sm font-medium py-2 px-0">
-                    <div className="flex items-center">
-                      <Bot className="h-4 w-4 mr-2" /> 
-                      View more example commands
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="pt-2">
-                      <ul className="space-y-2">
-                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to protect online payment channels with a target of 5 basis points and conservative approach")}>
-                          "I want to protect online payment channels with a target of 5 basis points and conservative approach"
-                        </li>
-                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Secure credit card transactions with an aggressive stance targeting 15 bps")}>
-                          "Secure credit card transactions with an aggressive stance targeting 15 bps"
-                        </li>
-                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Enable all protection categories and apply a balanced approach across the board")}>
-                          "Enable all protection categories and apply a balanced approach across the board"
-                        </li>
-                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("Target 10 basis points fraud rate for all payment channels including POS and online")}>
-                          "Target 10 basis points fraud rate for all payment channels including POS and online"
-                        </li>
-                        <li className="text-sm cursor-pointer hover:text-blue-600" onClick={() => setNaturalLanguageInput("I want to focus on high-risk card ranges and set a target of 7 bps")}>
-                          "I want to focus on high-risk card ranges and set a target of 7 bps"
-                        </li>
-                      </ul>
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
             </div>
           </div>
         </CardContent>
