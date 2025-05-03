@@ -753,7 +753,7 @@ export default function AutoRiskProtect() {
       case 'financial': return 'Financial Instruments';
       case 'geographic': return 'Geographic Risk';
       case 'cardRange': return 'Card Range Protection';
-      case 'fullBusiness': return 'Full Auto Mode (Business)';
+      case 'fullBusiness': return 'Full Auto Protection';
       default: return '';
     }
   };
