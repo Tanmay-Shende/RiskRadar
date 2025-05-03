@@ -1768,15 +1768,38 @@ export default function AutoRiskProtect() {
               {/* Success Panel after deployment */}
               {showSuccessPanel && (
                 <div className="fixed top-0 right-0 bottom-0 left-0 lg:left-[var(--sidebar-width)] bg-white z-30 flex flex-col overflow-y-auto">
-                  <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 flex-grow w-full">
-                    {/* Header */}
-                    <div className="flex items-center justify-between">
+                  <div className="p-4 sm:p-6 flex-grow w-full">
+                    {/* Header Bar with Status and Controls */}
+                    <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center">
-                        {getCategoryIcon(selectedCategory)}
-                        <h2 className="text-xl font-semibold">
-                          {deploymentStatus === 'production' ? 'Auto Risk Protection Enabled' : 'Shadow Mode Enabled'}
-                        </h2>
+                        <div className={`h-10 w-10 rounded-full flex items-center justify-center mr-3 ${
+                          deploymentStatus === 'production' ? 'bg-green-100' : 'bg-amber-100'
+                        }`}>
+                          {deploymentStatus === 'production' 
+                            ? <ShieldCheck className="h-5 w-5 text-green-600" /> 
+                            : <EyeIcon className="h-5 w-5 text-amber-600" />}
+                        </div>
+                        <div>
+                          <h2 className="text-xl font-semibold flex items-center">
+                            {deploymentStatus === 'production' ? 'Active Protection' : 'Shadow Mode'}
+                            <Badge className={`ml-2 ${
+                              deploymentStatus === 'production' ? 'bg-green-100 text-green-700 hover:bg-green-100' : 'bg-amber-100 text-amber-700 hover:bg-amber-100'
+                            }`}>
+                              {getCategoryDisplayName(selectedCategory)}
+                            </Badge>
+                          </h2>
+                          <p className="text-sm text-gray-500">
+                            Target: {formatBasisPoints(riskProfiles[selectedCategory].target)} | 
+                            <span className={`ml-1 font-medium ${
+                              riskProfiles[selectedCategory].riskLevel === 'conservative' ? 'text-green-600' :
+                              riskProfiles[selectedCategory].riskLevel === 'balanced' ? 'text-blue-600' : 'text-amber-600'
+                            }`}>
+                              {riskProfiles[selectedCategory].riskLevel.charAt(0).toUpperCase() + riskProfiles[selectedCategory].riskLevel.slice(1)} Risk
+                            </span>
+                          </p>
+                        </div>
                       </div>
+                      
                       <Button 
                         variant="ghost" 
                         size="sm" 
@@ -1787,251 +1810,251 @@ export default function AutoRiskProtect() {
                       </Button>
                     </div>
                     
-                    {/* Status Banner */}
-                    <div className={`
-                      p-4 rounded-lg border flex items-start
-                      ${deploymentStatus === 'production' 
-                        ? 'bg-green-50 border-green-200' 
-                        : 'bg-amber-50 border-amber-200'}
-                    `}>
-                      <div className={`
-                        rounded-full p-2 mr-3
-                        ${deploymentStatus === 'production' ? 'bg-green-100' : 'bg-amber-100'}
-                      `}>
-                        {deploymentStatus === 'production' 
-                          ? <ShieldCheck className="h-6 w-6 text-green-600" /> 
-                          : <EyeIcon className="h-6 w-6 text-amber-600" />}
-                      </div>
-                      <div>
-                        <h3 className={`font-medium mb-1 ${deploymentStatus === 'production' ? 'text-green-800' : 'text-amber-800'}`}>
-                          {deploymentStatus === 'production'
-                            ? `${getCategoryDisplayName(selectedCategory)} Protection Active`
-                            : `${getCategoryDisplayName(selectedCategory)} Monitoring Active`}
-                        </h3>
-                        <p className={`text-sm ${deploymentStatus === 'production' ? 'text-green-700' : 'text-amber-700'}`}>
-                          {deploymentStatus === 'production'
-                            ? `Risk protection is now actively enforcing your rules with a target fraud rate of ${formatBasisPoints(riskProfiles[selectedCategory].target)} and a ${riskProfiles[selectedCategory].riskLevel} risk appetite.`
-                            : `Shadow mode is now monitoring transactions against your settings without blocking. Data is being collected for analysis.`}
-                        </p>
-                      </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      {/* Performance Metrics */}
-                      <div>
-                        <h3 className="text-lg font-medium mb-4">Expected Performance</h3>
-                        <div className="space-y-4">
-                          <div>
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="text-sm font-medium">Fraud Detection Rate</span>
-                              <span className="text-sm font-semibold text-green-600">94%</span>
-                            </div>
-                            <div className="h-2 bg-gray-100 rounded-full">
-                              <div className="h-2 bg-green-500 rounded-full" style={{ width: '94%' }}></div>
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="text-sm font-medium">False Positive Rate</span>
-                              <span className="text-sm font-semibold text-blue-600">2.4%</span>
-                            </div>
-                            <div className="h-2 bg-gray-100 rounded-full">
-                              <div className="h-2 bg-blue-500 rounded-full" style={{ width: '24%' }}></div>
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="text-sm font-medium">Customer Friction</span>
-                              <span className="text-sm font-semibold text-purple-600">Low</span>
-                            </div>
-                            <div className="h-2 bg-gray-100 rounded-full">
-                              <div className="h-2 bg-purple-500 rounded-full" style={{ width: '15%' }}></div>
-                            </div>
-                          </div>
+                    {/* Strategy AI Agent Status - Live Monitoring */}
+                    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100 p-4 mb-6 relative overflow-hidden">
+                      <div className="flex items-start relative z-10">
+                        <div className="bg-white bg-opacity-70 rounded-full p-2 mr-3">
+                          <BrainCog className="h-5 w-5 text-blue-600" />
                         </div>
-                        
-                        <div className="mt-6 grid grid-cols-2 gap-4">
-                          <Card>
-                            <CardContent className="p-4">
-                              <div className="flex items-center justify-between">
-                                <div>
-                                  <p className="text-xs text-gray-500">Average Decision Time</p>
-                                  <p className="text-xl font-semibold text-gray-800">82ms</p>
-                                </div>
-                                <Clock className="h-6 w-6 text-blue-500" />
-                              </div>
-                            </CardContent>
-                          </Card>
+                        <div>
+                          <h3 className="text-blue-800 font-medium flex items-center">
+                            Strategy AI Agent 
+                            <div className="ml-2 flex items-center">
+                              <span className="relative flex h-2 w-2">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                              </span>
+                              <span className="ml-1 text-xs text-blue-600 animate-pulse font-normal">Live</span>
+                            </div>
+                            <Badge variant="outline" className="ml-2 text-[10px] border-blue-200 text-blue-600">18 rules active</Badge>
+                          </h3>
                           
-                          <Card>
-                            <CardContent className="p-4">
-                              <div className="flex items-center justify-between">
-                                <div>
-                                  <p className="text-xs text-gray-500">Rules Activated</p>
-                                  <p className="text-xl font-semibold text-gray-800">
-                                    18
-                                  </p>
-                                </div>
-                                <ShieldAlert className="h-6 w-6 text-green-500" />
+                          <div className="mt-2 grid grid-cols-3 gap-3">
+                            <div className="flex items-center bg-white bg-opacity-80 px-2 py-1.5 rounded text-xs">
+                              <div className="h-4 w-4 rounded-full bg-blue-100 mr-1.5 flex items-center justify-center flex-shrink-0">
+                                <Activity className="h-2.5 w-2.5 text-blue-600" />
                               </div>
-                            </CardContent>
-                          </Card>
+                              <span>Real-time analysis</span>
+                            </div>
+                            <div className="flex items-center bg-white bg-opacity-80 px-2 py-1.5 rounded text-xs">
+                              <div className="h-4 w-4 rounded-full bg-amber-100 mr-1.5 flex items-center justify-center flex-shrink-0">
+                                <Settings className="h-2.5 w-2.5 text-amber-600" />
+                              </div>
+                              <span>Auto-updating rules</span>
+                            </div>
+                            <div className="flex items-center bg-white bg-opacity-80 px-2 py-1.5 rounded text-xs">
+                              <div className="h-4 w-4 rounded-full bg-purple-100 mr-1.5 flex items-center justify-center flex-shrink-0">
+                                <Shield className="h-2.5 w-2.5 text-purple-600" />
+                              </div>
+                              <span>Active monitoring</span>
+                            </div>
+                          </div>
+                          
+                          <div className="mt-3 flex items-center justify-between">
+                            <div className="flex items-center text-xs text-blue-600">
+                              <Clock className="h-3 w-3 mr-1" />
+                              <span>Last update: Just now</span>
+                            </div>
+                            <Button variant="ghost" size="sm" className="h-7 text-xs text-blue-600 hover:text-blue-800 p-0">
+                              <HelpCircle className="h-3 w-3 mr-1" />
+                              How it works
+                            </Button>
+                          </div>
                         </div>
                       </div>
                       
-                      {/* Right Side - Transparency & Explanation */}
-                      <div>
-                        <h3 className="text-lg font-medium mb-4">Analysis Components</h3>
-                        <div className="space-y-4">
-                          <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
-                            <h4 className="text-sm font-medium mb-2 flex items-center">
-                              <Brain className="h-4 w-4 mr-2 text-blue-600" />
-                              Risk Models Evaluated
-                            </h4>
-                            <div className="grid grid-cols-2 gap-2 mt-3">
-                              <div className="bg-white rounded p-2 text-xs border border-blue-100">
-                                <span className="font-medium text-blue-700">Neural Network Classifier</span>
-                                <p className="text-gray-600 mt-1">User behavior pattern analysis</p>
-                              </div>
-                              <div className="bg-white rounded p-2 text-xs border border-blue-100">
-                                <span className="font-medium text-blue-700">Gradient Boosting Detector</span>
-                                <p className="text-gray-600 mt-1">Transaction anomaly scoring</p>
-                              </div>
-                              <div className="bg-white rounded p-2 text-xs border border-blue-100">
-                                <span className="font-medium text-blue-700">Ensemble Rules Engine</span>
-                                <p className="text-gray-600 mt-1">Multi-factor correlation</p>
-                              </div>
-                              <div className="bg-white rounded p-2 text-xs border border-blue-100">
-                                <span className="font-medium text-blue-700">Sequential Pattern Mining</span>
-                                <p className="text-gray-600 mt-1">Temporal fraud detection</p>
-                              </div>
+                      {/* Animated background elements */}
+                      <div className="absolute top-0 right-0 bottom-0 left-0 opacity-10">
+                        <div className="absolute h-40 w-40 rounded-full bg-blue-400 -top-20 -right-20 animate-pulse" style={{animationDuration: '4s'}}></div>
+                        <div className="absolute h-24 w-24 rounded-full bg-indigo-400 bottom-0 left-1/4 animate-pulse" style={{animationDuration: '3s'}}></div>
+                      </div>
+                    </div>
+                    
+                    {/* Performance Metrics and Analytics */}
+                    <div className="grid grid-cols-4 gap-4 mb-6">
+                      <Card className="col-span-4 md:col-span-1 bg-green-50">
+                        <CardContent className="p-4">
+                          <div className="flex flex-col items-center text-center">
+                            <div className="text-3xl font-bold text-green-600 flex items-baseline">
+                              94<span className="text-lg">%</span>
+                            </div>
+                            <p className="text-xs text-green-700 font-medium mt-1">Fraud Detection</p>
+                            <div className="mt-2 w-full bg-white rounded-full h-1.5">
+                              <div className="bg-green-500 h-1.5 rounded-full" style={{width: '94%'}}></div>
                             </div>
                           </div>
-                          
-                          <div className="bg-amber-50 p-4 rounded-lg border border-amber-100">
-                            <h4 className="text-sm font-medium mb-2 flex items-center">
-                              <Activity className="h-4 w-4 mr-2 text-amber-600" />
-                              Risk Signals Considered ({selectedCategory === 'fullBusiness' ? '420+' : '180+'})
-                            </h4>
-                            <div className="mt-2">
-                              <div className="text-xs space-y-2">
-                                <details className="group">
-                                  <summary className="flex justify-between items-center cursor-pointer p-2 bg-white rounded border border-amber-100">
-                                    <span className="font-medium text-amber-700">Device & Network Signals</span>
-                                    <span className="text-amber-500 text-[10px] bg-amber-50 rounded px-1.5 py-0.5">58 signals</span>
-                                  </summary>
-                                  <div className="p-2 pt-3 text-gray-600 bg-white -mt-1 border-x border-b rounded-b border-amber-100">
-                                    <ul className="space-y-1.5 pl-2">
-                                      <li>• Device fingerprinting hash consistency</li>
-                                      <li>• IP reputation and geolocation analysis</li>
-                                      <li>• VPN/proxy/TOR detection metrics</li>
-                                      <li>• Browser/OS fingerprinting signals</li>
-                                      <li>• Connection type and network characteristics</li>
-                                    </ul>
-                                  </div>
-                                </details>
-                                
-                                <details className="group">
-                                  <summary className="flex justify-between items-center cursor-pointer p-2 bg-white rounded border border-amber-100">
-                                    <span className="font-medium text-amber-700">Behavioral Signals</span>
-                                    <span className="text-amber-500 text-[10px] bg-amber-50 rounded px-1.5 py-0.5">75 signals</span>
-                                  </summary>
-                                  <div className="p-2 pt-3 text-gray-600 bg-white -mt-1 border-x border-b rounded-b border-amber-100">
-                                    <ul className="space-y-1.5 pl-2">
-                                      <li>• Navigation patterns and speed anomalies</li>
-                                      <li>• Input method consistency (typing, paste)</li>
-                                      <li>• Session activity timing patterns</li>
-                                      <li>• Form field interaction sequences</li>
-                                      <li>• Transaction input hesitation markers</li>
-                                    </ul>
-                                  </div>
-                                </details>
-                                
-                                <details className="group">
-                                  <summary className="flex justify-between items-center cursor-pointer p-2 bg-white rounded border border-amber-100">
-                                    <span className="font-medium text-amber-700">Transaction Signals</span>
-                                    <span className="text-amber-500 text-[10px] bg-amber-50 rounded px-1.5 py-0.5">86 signals</span>
-                                  </summary>
-                                  <div className="p-2 pt-3 text-gray-600 bg-white -mt-1 border-x border-b rounded-b border-amber-100">
-                                    <ul className="space-y-1.5 pl-2">
-                                      <li>• Velocity pattern checks (amount, frequency)</li>
-                                      <li>• Card BIN geographical consistency</li>
-                                      <li>• Merchant category code analysis</li>
-                                      <li>• Historical spending pattern deviation</li>
-                                      <li>• Cross-channel transaction comparison</li>
-                                    </ul>
-                                  </div>
-                                </details>
-                              </div>
+                        </CardContent>
+                      </Card>
+                      
+                      <Card className="col-span-4 md:col-span-1 bg-blue-50">
+                        <CardContent className="p-4">
+                          <div className="flex flex-col items-center text-center">
+                            <div className="text-3xl font-bold text-blue-600 flex items-baseline">
+                              2.4<span className="text-lg">%</span>
+                            </div>
+                            <p className="text-xs text-blue-700 font-medium mt-1">False Positives</p>
+                            <div className="mt-2 w-full bg-white rounded-full h-1.5">
+                              <div className="bg-blue-500 h-1.5 rounded-full" style={{width: '24%'}}></div>
                             </div>
                           </div>
-                          
-
+                        </CardContent>
+                      </Card>
+                      
+                      <Card className="col-span-4 md:col-span-1 bg-purple-50">
+                        <CardContent className="p-4">
+                          <div className="flex flex-col items-center text-center">
+                            <div className="text-3xl font-bold text-purple-600">
+                              82<span className="text-base ml-0.5">ms</span>
+                            </div>
+                            <p className="text-xs text-purple-700 font-medium mt-1">Decision Time</p>
+                            <div className="mt-2 w-full bg-white rounded-full h-1.5">
+                              <div className="bg-purple-500 h-1.5 rounded-full" style={{width: '20%'}}></div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                      
+                      <Card className="col-span-4 md:col-span-1 bg-amber-50">
+                        <CardContent className="p-4">
+                          <div className="flex flex-col items-center text-center">
+                            <div className="text-3xl font-bold text-amber-600">
+                              Low
+                            </div>
+                            <p className="text-xs text-amber-700 font-medium mt-1">Customer Friction</p>
+                            <div className="mt-2 w-full bg-white rounded-full h-1.5">
+                              <div className="bg-amber-500 h-1.5 rounded-full" style={{width: '15%'}}></div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                    
+                    {/* Risk Models and AI Components - Tab View */}
+                    <div className="mb-6 border rounded-lg overflow-hidden">
+                      <div className="flex border-b">
+                        <div className="flex-1 p-3 bg-blue-50 text-blue-700 font-medium text-center border-r cursor-pointer">
+                          Risk Models
                         </div>
-                        
-                        <div className="mt-6">
-                          <a href="#" className="text-sm font-medium text-blue-600 hover:text-blue-800 flex items-center">
-                            <FileText className="h-4 w-4 mr-2" />
-                            View Complete Analysis Report
-                          </a>
+                        <div className="flex-1 p-3 text-gray-500 font-medium text-center border-r cursor-pointer">
+                          Signal Analysis
+                        </div>
+                        <div className="flex-1 p-3 text-gray-500 font-medium text-center cursor-pointer">
+                          AI Training
+                        </div>
+                      </div>
+                      
+                      {/* Risk Models Content */}
+                      <div className="p-4">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          <div className="rounded-lg border p-3 flex flex-col items-center text-center">
+                            <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mb-2">
+                              <Brain className="h-4 w-4 text-blue-600" />
+                            </div>
+                            <p className="text-xs font-medium">Neural Network</p>
+                            <p className="text-xs text-gray-500 mt-1">Behavior analysis</p>
+                          </div>
+                          
+                          <div className="rounded-lg border p-3 flex flex-col items-center text-center">
+                            <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mb-2">
+                              <Activity className="h-4 w-4 text-blue-600" />
+                            </div>
+                            <p className="text-xs font-medium">Gradient Boosting</p>
+                            <p className="text-xs text-gray-500 mt-1">Anomaly detection</p>
+                          </div>
+                          
+                          <div className="rounded-lg border p-3 flex flex-col items-center text-center">
+                            <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mb-2">
+                              <FileSpreadsheet className="h-4 w-4 text-blue-600" />
+                            </div>
+                            <p className="text-xs font-medium">Ensemble Rules</p>
+                            <p className="text-xs text-gray-500 mt-1">Multi-factor scoring</p>
+                          </div>
+                          
+                          <div className="rounded-lg border p-3 flex flex-col items-center text-center">
+                            <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mb-2">
+                              <LineChart className="h-4 w-4 text-blue-600" />
+                            </div>
+                            <p className="text-xs font-medium">Sequential Pattern</p>
+                            <p className="text-xs text-gray-500 mt-1">Temporal analysis</p>
+                          </div>
                         </div>
                       </div>
                     </div>
                     
-                    {/* Action Panel */}
-                    {/* Continuous Analysis Section */}
-                    <div className="mt-6 pt-6 border-t">
-                      <div className="bg-blue-50 border border-blue-100 rounded-lg p-4">
-                        <div className="flex items-start">
-                          <div className="bg-blue-100 rounded-full p-2 mr-3 mt-0.5">
-                            <BrainCog className="h-5 w-5 text-blue-600" />
-                          </div>
-                          <div>
-                            <h4 className="text-blue-800 font-medium flex items-center">
-                              Strategy AI Agent Continuous Monitoring
-                              <div className="ml-2 flex items-center">
-                                <span className="relative flex h-2 w-2">
-                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-                                </span>
-                                <span className="ml-2 text-xs text-blue-600 animate-pulse font-normal">Live</span>
-                              </div>
-                            </h4>
-                            <p className="text-sm text-blue-700 mt-1">
-                              The Strategy AI Agent is continuously analyzing transactions, patterns, and emerging threats in real-time.
-                            </p>
-                            <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
-                              <div className="bg-white rounded p-2 border border-blue-100">
-                                <p className="text-xs text-blue-700 font-medium">Dynamic Rule Adaptation</p>
-                                <p className="text-xs text-gray-600 mt-1">Rules are automatically adjusted based on new fraud patterns</p>
-                              </div>
-                              <div className="bg-white rounded p-2 border border-blue-100">
-                                <p className="text-xs text-blue-700 font-medium">Threshold Optimization</p>
-                                <p className="text-xs text-gray-600 mt-1">Risk thresholds are fine-tuned to balance security and friction</p>
-                              </div>
-                              <div className="bg-white rounded p-2 border border-blue-100">
-                                <p className="text-xs text-blue-700 font-medium">Anomaly Detection</p>
-                                <p className="text-xs text-gray-600 mt-1">New fraud tactics are identified and countered proactively</p>
-                              </div>
+                    {/* Active Strategy Stats */}
+                    <div className="grid grid-cols-3 gap-4 mb-6">
+                      <div className="border rounded-lg p-4 col-span-3 md:col-span-1">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="text-sm font-medium">Rules Activity</h4>
+                          <span className="text-xs text-gray-500">Last 24h</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                            <div className="flex items-center">
+                              <span className="h-2 w-2 rounded-full bg-green-500 mr-1.5"></span>
+                              <span className="text-xs">Rules triggered</span>
                             </div>
-                            <p className="text-xs text-blue-600 mt-3 flex items-center">
-                              <Clock className="h-3 w-3 mr-1" />
-                              Last update: Just now
-                            </p>
+                            <div className="flex items-center">
+                              <span className="h-2 w-2 rounded-full bg-blue-500 mr-1.5"></span>
+                              <span className="text-xs">Rules updated</span>
+                            </div>
+                            <div className="flex items-center">
+                              <span className="h-2 w-2 rounded-full bg-amber-500 mr-1.5"></span>
+                              <span className="text-xs">New rules added</span>
+                            </div>
+                          </div>
+                          <div className="h-16 w-16 flex items-center justify-center">
+                            <div className="relative h-full w-full">
+                              <div className="absolute inset.5 flex items-center justify-center">
+                                <span className="text-lg font-semibold">18</span>
+                              </div>
+                              {/* Placeholder for circular chart */}
+                              <div className="h-full w-full rounded-full border-4 border-gray-100"></div>
+                              <div className="absolute top-0 right-0 left-0 bottom-0 border-4 border-green-500 rounded-full" style={{clipPath: 'polygon(50% 50%, 0 0, 50% 0, 100% 0, 100% 50%)'}}></div>
+                              <div className="absolute top-0 right-0 left-0 bottom-0 border-4 border-blue-500 rounded-full" style={{clipPath: 'polygon(50% 50%, 100% 50%, 100% 100%, 50% 100%)'}}></div>
+                              <div className="absolute top-0 right-0 left-0 bottom-0 border-4 border-amber-500 rounded-full" style={{clipPath: 'polygon(50% 50%, 50% 100%, 0 100%, 0 50%)'}}></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="border rounded-lg p-4 col-span-3 md:col-span-2">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="text-sm font-medium">Continuous Learning</h4>
+                          <span className="text-xs text-blue-600">
+                            <Button variant="ghost" size="sm" className="h-6 p-0">
+                              <FileText className="h-3 w-3 mr-1" />
+                              Full report
+                            </Button>
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-4">
+                          <div className="border rounded-md p-2 text-center bg-gray-50">
+                            <div className="text-sm font-semibold mb-1 text-amber-600">
+                              {selectedCategory === 'fullBusiness' ? '420+' : '180+'}
+                            </div>
+                            <div className="text-xs text-gray-600">Risk signals analyzed</div>
+                          </div>
+                          <div className="border rounded-md p-2 text-center bg-gray-50">
+                            <div className="text-sm font-semibold mb-1 text-blue-600">28/day</div>
+                            <div className="text-xs text-gray-600">Threshold optimizations</div>
+                          </div>
+                          <div className="border rounded-md p-2 text-center bg-gray-50">
+                            <div className="text-sm font-semibold mb-1 text-green-600">95.8%</div>
+                            <div className="text-xs text-gray-600">Model accuracy</div>
                           </div>
                         </div>
                       </div>
                     </div>
 
                     {/* Action Panel */}
-                    <div className="mt-6 pt-4 border-t flex justify-between items-center">
+                    <div className="pt-4 border-t flex justify-between items-center">
                       <div>
-                        <p className="text-sm text-gray-500">
-                          {deploymentStatus === 'production'
-                            ? 'Auto Risk Protection is now actively enforcing your configured rules.'
-                            : 'Shadow mode is monitoring without enforcement. Review results before applying to production.'}
+                        <p className="text-sm text-gray-500 flex items-center">
+                          <AlertTriangle className="h-4 w-4 mr-1.5 text-amber-500" />
+                          {deploymentStatus === 'shadow' ? 
+                            'Shadow mode is monitoring without enforcement.' : 
+                            'Protection is live with automatic rule updates enabled.'}
                         </p>
                       </div>
                       <div className="space-x-2">
