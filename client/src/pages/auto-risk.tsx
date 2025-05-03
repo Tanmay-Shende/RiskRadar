@@ -381,8 +381,8 @@ export default function AutoRiskProtect() {
     if (!showAIAnalysis) return null;
     
     return (
-      <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-40">
-        <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[80vh] overflow-y-auto mx-4">
+      <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-40 overflow-y-auto">
+        <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl my-8 mx-4">
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-semibold flex items-center">
@@ -1464,7 +1464,7 @@ export default function AutoRiskProtect() {
   };
 
   return (
-    <div className="container mx-auto py-6">
+    <div className="container mx-auto py-6 relative">
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold">Auto Risk Protect</h1>
@@ -1704,8 +1704,8 @@ export default function AutoRiskProtect() {
               
               {/* Success Panel after deployment */}
               {showSuccessPanel && (
-                <div className="absolute inset-0 bg-white z-30 flex flex-col">
-                  <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 flex-grow overflow-auto max-w-[1600px] mx-auto w-full">
+                <div className="absolute inset-0 bg-white z-30 flex flex-col overflow-y-auto">
+                  <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 flex-grow w-full">
                     {/* Header */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center">
