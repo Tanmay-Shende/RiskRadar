@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Bot, CreditCard, ShoppingCart, CreditCard as CardIcon, Banknote, Globe, Building, Map, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle, CreditCard as CreditCardIcon, Smartphone, Store, HelpCircle, ShieldCheck, Eye as EyeIcon, ShieldAlert, Database, LineChart, FileText, Brain, CheckCircle, FileSpreadsheet, Activity, Brain as BrainCog } from 'lucide-react';
+import { Bot, CreditCard, ShoppingCart, CreditCard as CardIcon, Banknote, Globe, Building, Map, Clock, Zap, Settings, Shield, AlertTriangle, ChevronRight, Lightbulb, X, PlusCircle, CreditCard as CreditCardIcon, Smartphone, Store, HelpCircle, ShieldCheck, Eye as EyeIcon, ShieldAlert, Database, LineChart, FileText, Brain, CheckCircle, FileSpreadsheet, Activity, Brain as BrainCog, User, RefreshCw } from 'lucide-react';
 import { 
   Select, 
   SelectContent, 
@@ -1929,53 +1929,158 @@ export default function AutoRiskProtect() {
                       </Card>
                     </div>
                     
-                    {/* Risk Models and AI Components - Tab View */}
-                    <div className="mb-6 border rounded-lg overflow-hidden">
-                      <div className="flex border-b">
-                        <div className="flex-1 p-3 bg-blue-50 text-blue-700 font-medium text-center border-r cursor-pointer">
-                          Risk Models
-                        </div>
-                        <div className="flex-1 p-3 text-gray-500 font-medium text-center border-r cursor-pointer">
-                          Signal Analysis
-                        </div>
-                        <div className="flex-1 p-3 text-gray-500 font-medium text-center cursor-pointer">
-                          AI Training
-                        </div>
-                      </div>
-                      
-                      {/* Risk Models Content */}
-                      <div className="p-4">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                          <div className="rounded-lg border p-3 flex flex-col items-center text-center">
-                            <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mb-2">
-                              <Brain className="h-4 w-4 text-blue-600" />
+                    {/* AI Components - Unified Analysis View */}
+                    <div className="mb-6">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {/* Risk Models Column */}
+                        <div className="bg-gradient-to-b from-blue-50 to-white border rounded-lg shadow-sm p-4">
+                          <h3 className="text-blue-700 font-medium text-sm flex items-center mb-3">
+                            <Brain className="h-4 w-4 mr-2 text-blue-600" />
+                            Risk Models
+                          </h3>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="rounded-lg bg-white p-2 flex flex-col items-center text-center border shadow-sm">
+                              <div className="h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center mb-1.5 mt-1">
+                                <Brain className="h-3 w-3 text-blue-600" />
+                              </div>
+                              <p className="text-xs font-medium">Neural Network</p>
+                              <p className="text-[10px] text-gray-500 mt-0.5">Behavior analysis</p>
                             </div>
-                            <p className="text-xs font-medium">Neural Network</p>
-                            <p className="text-xs text-gray-500 mt-1">Behavior analysis</p>
+                            
+                            <div className="rounded-lg bg-white p-2 flex flex-col items-center text-center border shadow-sm">
+                              <div className="h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center mb-1.5 mt-1">
+                                <Activity className="h-3 w-3 text-blue-600" />
+                              </div>
+                              <p className="text-xs font-medium">Gradient Boosting</p>
+                              <p className="text-[10px] text-gray-500 mt-0.5">Anomaly detection</p>
+                            </div>
+                            
+                            <div className="rounded-lg bg-white p-2 flex flex-col items-center text-center border shadow-sm">
+                              <div className="h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center mb-1.5 mt-1">
+                                <FileSpreadsheet className="h-3 w-3 text-blue-600" />
+                              </div>
+                              <p className="text-xs font-medium">Ensemble Rules</p>
+                              <p className="text-[10px] text-gray-500 mt-0.5">Multi-factor scoring</p>
+                            </div>
+                            
+                            <div className="rounded-lg bg-white p-2 flex flex-col items-center text-center border shadow-sm">
+                              <div className="h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center mb-1.5 mt-1">
+                                <LineChart className="h-3 w-3 text-blue-600" />
+                              </div>
+                              <p className="text-xs font-medium">Sequential Pattern</p>
+                              <p className="text-[10px] text-gray-500 mt-0.5">Temporal analysis</p>
+                            </div>
                           </div>
-                          
-                          <div className="rounded-lg border p-3 flex flex-col items-center text-center">
-                            <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mb-2">
-                              <Activity className="h-4 w-4 text-blue-600" />
+                        </div>
+                        
+                        {/* Signal Analysis Column */}
+                        <div className="bg-gradient-to-b from-amber-50 to-white border rounded-lg shadow-sm p-4">
+                          <h3 className="text-amber-700 font-medium text-sm flex items-center mb-3">
+                            <Activity className="h-4 w-4 mr-2 text-amber-600" />
+                            Signal Analysis
+                          </h3>
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between bg-white rounded-lg p-2 border">
+                              <div className="flex items-center">
+                                <div className="h-6 w-6 rounded-full bg-amber-100 flex-shrink-0 flex items-center justify-center mr-2">
+                                  <Smartphone className="h-3 w-3 text-amber-600" />
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium">Device Signals</p>
+                                  <div className="h-1.5 w-16 bg-gray-100 rounded-full mt-1">
+                                    <div className="h-1.5 bg-amber-500 rounded-full" style={{width: '75%'}}></div>
+                                  </div>
+                                </div>
+                              </div>
+                              <Badge className="text-[10px] bg-amber-100 text-amber-700 hover:bg-amber-100">58 active</Badge>
                             </div>
-                            <p className="text-xs font-medium">Gradient Boosting</p>
-                            <p className="text-xs text-gray-500 mt-1">Anomaly detection</p>
+                            
+                            <div className="flex items-center justify-between bg-white rounded-lg p-2 border">
+                              <div className="flex items-center">
+                                <div className="h-6 w-6 rounded-full bg-amber-100 flex-shrink-0 flex items-center justify-center mr-2">
+                                  <User className="h-3 w-3 text-amber-600" />
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium">Behavioral Signals</p>
+                                  <div className="h-1.5 w-16 bg-gray-100 rounded-full mt-1">
+                                    <div className="h-1.5 bg-amber-500 rounded-full" style={{width: '90%'}}></div>
+                                  </div>
+                                </div>
+                              </div>
+                              <Badge className="text-[10px] bg-amber-100 text-amber-700 hover:bg-amber-100">75 active</Badge>
+                            </div>
+                            
+                            <div className="flex items-center justify-between bg-white rounded-lg p-2 border">
+                              <div className="flex items-center">
+                                <div className="h-6 w-6 rounded-full bg-amber-100 flex-shrink-0 flex items-center justify-center mr-2">
+                                  <CreditCard className="h-3 w-3 text-amber-600" />
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium">Transaction Signals</p>
+                                  <div className="h-1.5 w-16 bg-gray-100 rounded-full mt-1">
+                                    <div className="h-1.5 bg-amber-500 rounded-full" style={{width: '95%'}}></div>
+                                  </div>
+                                </div>
+                              </div>
+                              <Badge className="text-[10px] bg-amber-100 text-amber-700 hover:bg-amber-100">86 active</Badge>
+                            </div>
                           </div>
-                          
-                          <div className="rounded-lg border p-3 flex flex-col items-center text-center">
-                            <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mb-2">
-                              <FileSpreadsheet className="h-4 w-4 text-blue-600" />
+                        </div>
+                        
+                        {/* AI Training Column */}
+                        <div className="bg-gradient-to-b from-purple-50 to-white border rounded-lg shadow-sm p-4">
+                          <h3 className="text-purple-700 font-medium text-sm flex items-center mb-3">
+                            <BrainCog className="h-4 w-4 mr-2 text-purple-600" />
+                            AI Training Status
+                          </h3>
+                          <div className="space-y-2">
+                            <div className="bg-white rounded-lg p-3 border">
+                              <div className="flex items-center justify-between">
+                                <p className="text-xs font-medium">Model training:</p>
+                                <Badge className="bg-green-100 text-green-700 hover:bg-green-100 text-[10px]">Up to date</Badge>
+                              </div>
+                              <div className="flex items-center mt-2">
+                                <div className="flex-grow">
+                                  <div className="h-1.5 bg-gray-100 rounded-full">
+                                    <div className="h-1.5 bg-purple-500 rounded-full" style={{width: '100%'}}></div>
+                                  </div>
+                                  <div className="flex justify-between mt-1">
+                                    <span className="text-[10px] text-gray-500">Last trained: 2h ago</span>
+                                    <span className="text-[10px] text-purple-600">95.8% accuracy</span>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
-                            <p className="text-xs font-medium">Ensemble Rules</p>
-                            <p className="text-xs text-gray-500 mt-1">Multi-factor scoring</p>
-                          </div>
-                          
-                          <div className="rounded-lg border p-3 flex flex-col items-center text-center">
-                            <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mb-2">
-                              <LineChart className="h-4 w-4 text-blue-600" />
+                            
+                            <div className="bg-white rounded-lg p-2 border flex flex-col space-y-1">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center">
+                                  <div className="h-5 w-5 rounded-full bg-purple-100 flex items-center justify-center mr-1.5">
+                                    <RefreshCw className="h-2.5 w-2.5 text-purple-600" />
+                                  </div>
+                                  <span className="text-xs">Auto-optimization</span>
+                                </div>
+                                <Badge variant="outline" className="h-4 text-[10px] border-green-300 text-green-600">Active</Badge>
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center">
+                                  <div className="h-5 w-5 rounded-full bg-purple-100 flex items-center justify-center mr-1.5">
+                                    <Zap className="h-2.5 w-2.5 text-purple-600" />
+                                  </div>
+                                  <span className="text-xs">Real-time learning</span>
+                                </div>
+                                <Badge variant="outline" className="h-4 text-[10px] border-green-300 text-green-600">Active</Badge>
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center">
+                                  <div className="h-5 w-5 rounded-full bg-purple-100 flex items-center justify-center mr-1.5">
+                                    <Shield className="h-2.5 w-2.5 text-purple-600" />
+                                  </div>
+                                  <span className="text-xs">Adaptive thresholds</span>
+                                </div>
+                                <Badge variant="outline" className="h-4 text-[10px] border-green-300 text-green-600">Active</Badge>
+                              </div>
                             </div>
-                            <p className="text-xs font-medium">Sequential Pattern</p>
-                            <p className="text-xs text-gray-500 mt-1">Temporal analysis</p>
                           </div>
                         </div>
                       </div>
