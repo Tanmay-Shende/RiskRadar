@@ -1871,7 +1871,7 @@ export default function AutoRiskProtect() {
                                 <div>
                                   <p className="text-xs text-gray-500">Rules Activated</p>
                                   <p className="text-xl font-semibold text-gray-800">
-                                    {selectedCategory === 'fullBusiness' ? '47' : '18'}
+                                    18
                                   </p>
                                 </div>
                                 <ShieldAlert className="h-6 w-6 text-green-500" />
