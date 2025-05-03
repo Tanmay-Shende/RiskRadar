@@ -94,10 +94,17 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
     }`;
   };
 
+  // Update CSS variable for sidebar width to make it accessible to other components
+  React.useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.setProperty('--sidebar-width', open ? '280px' : '80px');
+    }
+  }, [open]);
+
   const sidebarClasses = `
     fixed inset-y-0 left-0 lg:relative bg-white border-r border-gray-200 
     ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} 
-    ${open ? 'w-64' : 'w-64 lg:w-20'} 
+    ${open ? 'w-[280px]' : 'w-64 lg:w-20'} 
     transition-all duration-300 z-30 shadow-sm
   `;
 
