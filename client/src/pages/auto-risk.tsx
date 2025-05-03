@@ -1277,19 +1277,8 @@ export default function AutoRiskProtect() {
           {/* Full Business Auto Mode Section */}
           {profile.category === 'fullBusiness' && (
             <div className="mt-6 pt-4 border-t border-gray-100">
-              <div className="p-4 border border-amber-200 bg-amber-50 rounded-md">
-                <h4 className="text-sm text-amber-800 font-medium flex items-center">
-                  <AlertTriangle className="h-4 w-4 mr-2" />
-                  Full Business Auto-Protect
-                </h4>
-                <p className="text-xs text-amber-700 mt-2">
-                  This mode will enable auto-protection for your entire business across all channels, 
-                  financial instruments, and regions. Use with caution, as this will apply your risk 
-                  appetite settings to all transactions.
-                </p>
-              </div>
               
-              <div className="mt-4 space-y-4">
+              <div className="space-y-4">
                 <div className="p-3 bg-gray-50 rounded-md">
                   <p className="text-sm font-medium">When enabled, this will apply auto-protection to:</p>
                   <ul className="mt-2 space-y-2">
@@ -1314,7 +1303,7 @@ export default function AutoRiskProtect() {
                 
                 <div className="flex items-center justify-between p-3 border rounded-md">
                   <div>
-                    <p className="font-medium">Confirm Business Auto-Protect</p>
+                    <p className="font-medium">Confirm Full Auto Protection</p>
                     <p className="text-sm text-gray-500">Enable AI-powered fraud prevention for all transactions</p>
                   </div>
                   <Switch 
