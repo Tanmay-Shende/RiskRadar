@@ -320,6 +320,258 @@ export default function AutoRiskProtect() {
     },
   });
 
+  // States for AI analysis modal
+  const [showAIAnalysis, setShowAIAnalysis] = useState(false);
+  const [analysisStep, setAnalysisStep] = useState(0);
+  const [analysisResult, setAnalysisResult] = useState<any>(null);
+  
+  // Function to handle apply settings button
+  const handleApplySettings = () => {
+    setShowAIAnalysis(true);
+    setAnalysisStep(0);
+    
+    // Simulate AI analysis steps with increasing timers
+    const timer1 = setTimeout(() => setAnalysisStep(1), 1500);
+    const timer2 = setTimeout(() => setAnalysisStep(2), 3000);
+    const timer3 = setTimeout(() => setAnalysisStep(3), 4500);
+    const timer4 = setTimeout(() => {
+      setAnalysisStep(4);
+      
+      // Generate analysis results
+      const selectedProfile = riskProfiles[selectedCategory];
+      
+      // Create mock analysis results
+      setAnalysisResult({
+        title: `Risk Protection Plan for ${getCategoryDisplayName(selectedCategory)}`,
+        description: `Optimized risk settings based on ${selectedProfile.riskLevel} approach with a target of ${formatBasisPoints(selectedProfile.target)}.`,
+        effectivenessScore: 87,
+        testPeriod: "Last 30 days",
+        transactionsAnalyzed: 128432,
+        fraudPrevented: 342,
+        potentialSavings: "$245,800",
+        falsePositiveReduction: "18%",
+        customerFrictionReduction: "12%",
+        implementationSteps: [
+          "Deploy rules to the payment gateway within 24 hours",
+          "Monitor performance metrics for the first 7 days",
+          "Fine-tune parameters based on initial results",
+          "Full implementation across all channels within 14 days"
+        ],
+        riskComponents: {
+          models: selectedProfile.riskLevel === 'aggressive' ? 4 : (selectedProfile.riskLevel === 'balanced' ? 3 : 2),
+          rules: selectedProfile.target < 15 ? 28 : (selectedProfile.target < 25 ? 18 : 12),
+          signals: selectedProfile.riskIntensity === 'full' ? 42 : (selectedProfile.riskIntensity === 'standard' ? 36 : 24)
+        }
+      });
+    }, 6000);
+    
+    // Cleanup timers on component unmount
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      clearTimeout(timer3);
+      clearTimeout(timer4);
+    };
+  };
+  
+  // Function to render the AI Analysis modal
+  const renderAIAnalysisModal = () => {
+    if (!showAIAnalysis) return null;
+    
+    return (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+          <div className="p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold flex items-center">
+                <Bot className="h-5 w-5 mr-2 text-blue-500" />
+                AI Risk Agent Analysis
+              </h2>
+              <Button variant="ghost" size="sm" onClick={() => setShowAIAnalysis(false)}>
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            
+            {analysisStep < 4 ? (
+              <div className="space-y-4">
+                <div className="flex items-center space-x-4 mb-6">
+                  <div className="w-full bg-gray-100 h-2 rounded-full">
+                    <div 
+                      className="bg-blue-500 h-2 rounded-full transition-all duration-500 ease-in-out" 
+                      style={{ width: `${(analysisStep + 1) * 25}%` }}
+                    />
+                  </div>
+                  <span className="text-sm text-gray-500 whitespace-nowrap">{analysisStep + 1}/4</span>
+                </div>
+                
+                <div className="space-y-2 min-h-[200px]">
+                  <div className={`flex items-center ${analysisStep >= 0 ? 'text-blue-600' : 'text-gray-400'}`}>
+                    <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                      <Bot className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Analyzing risk parameters and goals</p>
+                      {analysisStep === 0 && (
+                        <p className="text-sm text-gray-500 animate-pulse mt-1">Processing your settings...</p>
+                      )}
+                    </div>
+                  </div>
+                  
+                  <div className={`flex items-center ${analysisStep >= 1 ? 'text-blue-600' : 'text-gray-400'}`}>
+                    <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                      <CreditCard className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Evaluating against historical transaction data</p>
+                      {analysisStep === 1 && (
+                        <p className="text-sm text-gray-500 animate-pulse mt-1">Running simulations on recent transactions...</p>
+                      )}
+                    </div>
+                  </div>
+                  
+                  <div className={`flex items-center ${analysisStep >= 2 ? 'text-blue-600' : 'text-gray-400'}`}>
+                    <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                      <Settings className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Optimizing rule parameters</p>
+                      {analysisStep === 2 && (
+                        <p className="text-sm text-gray-500 animate-pulse mt-1">Fine-tuning thresholds for optimal performance...</p>
+                      )}
+                    </div>
+                  </div>
+                  
+                  <div className={`flex items-center ${analysisStep >= 3 ? 'text-blue-600' : 'text-gray-400'}`}>
+                    <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                      <Lightbulb className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Generating implementation plan</p>
+                      {analysisStep === 3 && (
+                        <p className="text-sm text-gray-500 animate-pulse mt-1">Creating your personalized strategy...</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              // Results view
+              <div className="space-y-6">
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start">
+                  <div className="mr-3 mt-0.5">
+                    <div className="h-8 w-8 bg-green-100 rounded-full flex items-center justify-center">
+                      <Zap className="h-4 w-4 text-green-600" />
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-green-800">{analysisResult.title}</h3>
+                    <p className="text-sm text-green-700 mt-1">{analysisResult.description}</p>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-blue-50 rounded-lg p-4 border border-blue-100">
+                    <h3 className="text-blue-800 font-medium mb-3">Test Results</h3>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-blue-700">Time Period:</span>
+                        <span className="font-medium">{analysisResult.testPeriod}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-blue-700">Transactions Analyzed:</span>
+                        <span className="font-medium">{analysisResult.transactionsAnalyzed.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-blue-700">Fraud Prevented:</span>
+                        <span className="font-medium">{analysisResult.fraudPrevented} cases</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-blue-700">Potential Savings:</span>
+                        <span className="font-medium">{analysisResult.potentialSavings}</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-purple-50 rounded-lg p-4 border border-purple-100">
+                    <h3 className="text-purple-800 font-medium mb-3">Performance Impact</h3>
+                    <div className="space-y-3">
+                      <div>
+                        <div className="flex justify-between text-sm mb-1">
+                          <span className="text-purple-700">Effectiveness Score:</span>
+                          <span className="font-medium">{analysisResult.effectivenessScore}%</span>
+                        </div>
+                        <div className="w-full bg-purple-200 rounded-full h-2">
+                          <div 
+                            className="bg-purple-500 h-2 rounded-full"
+                            style={{ width: `${analysisResult.effectivenessScore}%` }}
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="flex justify-between text-sm">
+                        <span className="text-purple-700">False Positive Reduction:</span>
+                        <span className="font-medium">{analysisResult.falsePositiveReduction}</span>
+                      </div>
+                      
+                      <div className="flex justify-between text-sm">
+                        <span className="text-purple-700">Customer Friction Reduction:</span>
+                        <span className="font-medium">{analysisResult.customerFrictionReduction}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="space-y-3">
+                  <h3 className="font-medium">Implementation Plan</h3>
+                  <ul className="space-y-2">
+                    {analysisResult.implementationSteps.map((step: string, index: number) => (
+                      <li key={index} className="flex items-start">
+                        <div className="h-5 w-5 rounded-full bg-blue-100 flex items-center justify-center mr-2 mt-0.5 flex-shrink-0">
+                          <span className="text-xs text-blue-700 font-medium">{index + 1}</span>
+                        </div>
+                        <span className="text-sm">{step}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                
+                <div className="grid grid-cols-3 gap-3 pt-2">
+                  <div className="border rounded-md p-3 text-center">
+                    <div className="text-2xl font-semibold text-blue-700">{analysisResult.riskComponents.models}</div>
+                    <div className="text-xs text-gray-500">Risk Models</div>
+                  </div>
+                  <div className="border rounded-md p-3 text-center">
+                    <div className="text-2xl font-semibold text-blue-700">{analysisResult.riskComponents.rules}</div>
+                    <div className="text-xs text-gray-500">Active Rules</div>
+                  </div>
+                  <div className="border rounded-md p-3 text-center">
+                    <div className="text-2xl font-semibold text-blue-700">{analysisResult.riskComponents.signals}</div>
+                    <div className="text-xs text-gray-500">Risk Signals</div>
+                  </div>
+                </div>
+                
+                <div className="flex justify-between mt-4 pt-4 border-t">
+                  <Button variant="outline" onClick={() => setShowAIAnalysis(false)}>
+                    Cancel
+                  </Button>
+                  
+                  <div className="space-x-2">
+                    <Button variant="outline">
+                      Shadow Mode
+                    </Button>
+                    <Button>
+                      Apply to Production
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   // Function to handle natural language processing
   const handleNaturalLanguageSubmit = () => {
     if (!naturalLanguageInput.trim()) return;
@@ -1415,10 +1667,13 @@ export default function AutoRiskProtect() {
               </div>
               
               <div className="flex justify-end mt-6">
-                <Button className="ml-2">
+                <Button className="ml-2" onClick={handleApplySettings}>
                   <Zap className="h-4 w-4 mr-2" /> Apply Settings
                 </Button>
               </div>
+              
+              {/* Render the AI Analysis Modal */}
+              {renderAIAnalysisModal()}
             </>
           ) : (
             <div className="h-full flex flex-col items-center justify-center p-12 text-center">
