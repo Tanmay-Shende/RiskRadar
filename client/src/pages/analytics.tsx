@@ -6,6 +6,33 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
+// Types for rule visualization
+interface RuleDetail {
+  id: string;
+  name: string;
+  category: 'location' | 'transaction' | 'user_behavior' | 'device' | 'velocity' | 'authentication';
+  description: string;
+  effectiveness: number;
+  triggerCount: number;
+  falsePositives: number;
+  falsePositiveRate: number;
+  businessImpact: number; // 0-100 score
+  revenueImpact: number; // Dollar amount saved
+  alertsGenerated: number;
+  correlation: string;
+  position: {
+    x: number;
+    y: number;
+  };
+  size: number;
+  optimizationSuggestions: {
+    title: string;
+    description: string;
+    impact: 'high' | 'medium' | 'low';
+    color: string;
+  }[];
+}
 import { 
   BarChart, 
   Bar, 
@@ -49,6 +76,10 @@ import {
 
 export default function Analytics() {
   const [timeRange, setTimeRange] = useState('30d');
+  const [selectedRuleCategory, setSelectedRuleCategory] = useState('all');
+  const [colorBy, setColorBy] = useState('effectiveness');
+  const [sizeBy, setSizeBy] = useState('size');
+  const [selectedRule, setSelectedRule] = useState<RuleDetail | null>(null);
   
   // Sample data - in a real app, this would come from an API
   const fraudTrendsData = [
@@ -126,6 +157,160 @@ export default function Analytics() {
     { name: "Aug", preventionRate: 93.4, falsePositive: 2.7 },
     { name: "Sep", preventionRate: 93.9, falsePositive: 2.6 },
     { name: "Oct", preventionRate: 94.2, falsePositive: 2.4 },
+  ];
+  
+  // Sample rules data for visualization
+  const rulesData: RuleDetail[] = [
+    {
+      id: 'rule-1',
+      name: 'Location Risk Score',
+      category: 'location',
+      description: 'Flags transactions from high-risk countries based on fraud rate data',
+      effectiveness: 94.3,
+      triggerCount: 2451,
+      falsePositives: 138,
+      falsePositiveRate: 5.7,
+      businessImpact: 87,
+      revenueImpact: 142000,
+      alertsGenerated: 243,
+      correlation: 'High with Amount rules',
+      position: { x: 50, y: 50 },
+      size: 20,
+      optimizationSuggestions: [
+        {
+          title: 'Increase Threshold',
+          description: 'Increasing the risk threshold by 5% could reduce false positives without affecting detection.',
+          impact: 'medium',
+          color: 'green'
+        },
+        {
+          title: 'Combine with Velocity',
+          description: 'Correlation analysis suggests combining with Velocity rules could improve effectiveness.',
+          impact: 'high',
+          color: 'blue'
+        },
+        {
+          title: 'Refine Country Risk List',
+          description: 'Some countries in your high-risk list have low fraud rates and could be re-evaluated.',
+          impact: 'medium',
+          color: 'amber'
+        }
+      ]
+    },
+    {
+      id: 'rule-2',
+      name: 'Transaction Amount Threshold',
+      category: 'transaction',
+      description: 'Flags high-value transactions above defined thresholds',
+      effectiveness: 82.5,
+      triggerCount: 1876,
+      falsePositives: 328,
+      falsePositiveRate: 17.5,
+      businessImpact: 76,
+      revenueImpact: 235000,
+      alertsGenerated: 198,
+      correlation: 'Medium with Device rules',
+      position: { x: 25, y: 25 },
+      size: 16,
+      optimizationSuggestions: [
+        {
+          title: 'Adjust Thresholds by Region',
+          description: 'Use different thresholds based on transaction location for better precision.',
+          impact: 'high',
+          color: 'blue'
+        },
+        {
+          title: 'Add User History Context',
+          description: 'Consider user purchase history to reduce false positives for trustworthy customers.',
+          impact: 'high',
+          color: 'green'
+        }
+      ]
+    },
+    {
+      id: 'rule-3',
+      name: 'Velocity Check',
+      category: 'velocity',
+      description: 'Detects multiple transactions in a short time period',
+      effectiveness: 91.6,
+      triggerCount: 965,
+      falsePositives: 81,
+      falsePositiveRate: 8.4,
+      businessImpact: 92,
+      revenueImpact: 118000,
+      alertsGenerated: 175,
+      correlation: 'High with Authentication rules',
+      position: { x: 75, y: 75 },
+      size: 16,
+      optimizationSuggestions: [
+        {
+          title: 'Personalize Time Windows',
+          description: 'Adjust velocity windows based on user behavior patterns for fewer false positives.',
+          impact: 'medium',
+          color: 'green'
+        }
+      ]
+    },
+    {
+      id: 'rule-4',
+      name: 'Device Fingerprinting',
+      category: 'device',
+      description: 'Evaluates device reputation and fingerprint characteristics',
+      effectiveness: 88.3,
+      triggerCount: 1241,
+      falsePositives: 145,
+      falsePositiveRate: 11.7,
+      businessImpact: 85,
+      revenueImpact: 93000,
+      alertsGenerated: 152,
+      correlation: 'Medium with Location rules',
+      position: { x: 33, y: 66 },
+      size: 14,
+      optimizationSuggestions: [
+        {
+          title: 'Enhance Device Attributes',
+          description: 'Collect additional device attributes to improve identification accuracy.',
+          impact: 'medium',
+          color: 'blue'
+        },
+        {
+          title: 'Reduce Browser False Positives',
+          description: 'Current rule triggers too often on certain browser updates.',
+          impact: 'medium',
+          color: 'amber'
+        }
+      ]
+    },
+    {
+      id: 'rule-5',
+      name: 'IP Address Analysis',
+      category: 'location',
+      description: 'Analyzes IP geo-location and proxy/VPN detection',
+      effectiveness: 78.9,
+      triggerCount: 3452,
+      falsePositives: 728,
+      falsePositiveRate: 21.1,
+      businessImpact: 68,
+      revenueImpact: 156000,
+      alertsGenerated: 289,
+      correlation: 'High with Authentication rules',
+      position: { x: 75, y: 33 },
+      size: 14,
+      optimizationSuggestions: [
+        {
+          title: 'Improve VPN Detection',
+          description: 'Current VPN detection generates too many false positives for legitimate users.',
+          impact: 'high',
+          color: 'red'
+        },
+        {
+          title: 'Whitelist Business Travel',
+          description: 'Create exceptions for frequent business travelers to reduce false alerts.',
+          impact: 'medium',
+          color: 'amber'
+        }
+      ]
+    }
   ];
 
   // Components for summary cards
@@ -1047,7 +1232,7 @@ export default function Analytics() {
                     </CardDescription>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Select defaultValue="effectiveness">
+                    <Select value={colorBy} onValueChange={setColorBy}>
                       <SelectTrigger className="w-[180px]">
                         <SelectValue placeholder="Color by" />
                       </SelectTrigger>
@@ -1061,7 +1246,7 @@ export default function Analytics() {
                         </SelectGroup>
                       </SelectContent>
                     </Select>
-                    <Select defaultValue="size">
+                    <Select value={sizeBy} onValueChange={setSizeBy}>
                       <SelectTrigger className="w-[180px]">
                         <SelectValue placeholder="Size by" />
                       </SelectTrigger>
@@ -1079,25 +1264,53 @@ export default function Analytics() {
                 </div>
 
                 <div className="flex flex-wrap gap-2 mt-4">
-                  <Badge variant="outline" className="bg-gray-100 cursor-pointer hover:bg-gray-200">
+                  <Badge 
+                    variant="outline" 
+                    className={`cursor-pointer ${selectedRuleCategory === 'all' ? 'bg-gray-100' : ''} hover:bg-gray-200`}
+                    onClick={() => setSelectedRuleCategory('all')}
+                  >
                     All Rules
                   </Badge>
-                  <Badge variant="outline" className="cursor-pointer">
+                  <Badge 
+                    variant="outline" 
+                    className={`cursor-pointer ${selectedRuleCategory === 'location' ? 'bg-gray-100' : ''} hover:bg-gray-200`}
+                    onClick={() => setSelectedRuleCategory('location')}
+                  >
                     Location
                   </Badge>
-                  <Badge variant="outline" className="cursor-pointer">
+                  <Badge 
+                    variant="outline" 
+                    className={`cursor-pointer ${selectedRuleCategory === 'transaction' ? 'bg-gray-100' : ''} hover:bg-gray-200`}
+                    onClick={() => setSelectedRuleCategory('transaction')}
+                  >
                     Transaction
                   </Badge>
-                  <Badge variant="outline" className="cursor-pointer">
+                  <Badge 
+                    variant="outline" 
+                    className={`cursor-pointer ${selectedRuleCategory === 'user_behavior' ? 'bg-gray-100' : ''} hover:bg-gray-200`}
+                    onClick={() => setSelectedRuleCategory('user_behavior')}
+                  >
                     User Behavior
                   </Badge>
-                  <Badge variant="outline" className="cursor-pointer">
+                  <Badge 
+                    variant="outline" 
+                    className={`cursor-pointer ${selectedRuleCategory === 'device' ? 'bg-gray-100' : ''} hover:bg-gray-200`}
+                    onClick={() => setSelectedRuleCategory('device')}
+                  >
                     Device
                   </Badge>
-                  <Badge variant="outline" className="cursor-pointer">
+                  <Badge 
+                    variant="outline" 
+                    className={`cursor-pointer ${selectedRuleCategory === 'velocity' ? 'bg-gray-100' : ''} hover:bg-gray-200`}
+                    onClick={() => setSelectedRuleCategory('velocity')}
+                  >
                     Velocity
                   </Badge>
-                  <Badge variant="outline" className="cursor-pointer">
+                  <Badge 
+                    variant="outline" 
+                    className={`cursor-pointer ${selectedRuleCategory === 'authentication' ? 'bg-gray-100' : ''} hover:bg-gray-200`}
+                    onClick={() => setSelectedRuleCategory('authentication')}
+                  >
                     Authentication
                   </Badge>
                 </div>
@@ -1109,22 +1322,63 @@ export default function Analytics() {
                       {/* Rule visualization graph would be rendered here */}
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div className="relative w-full h-full">
-                          {/* Sample interactive graph visualization */}
-                          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-blue-500 opacity-80 flex items-center justify-center text-white font-medium">
-                            Location
-                          </div>
-                          <div className="absolute top-1/4 left-1/4 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-green-500 opacity-70 flex items-center justify-center text-white font-medium">
-                            Amount
-                          </div>
-                          <div className="absolute bottom-1/4 right-1/4 transform translate-x-1/2 translate-y-1/2 w-16 h-16 rounded-full bg-purple-500 opacity-70 flex items-center justify-center text-white font-medium">
-                            Velocity
-                          </div>
-                          <div className="absolute top-1/3 right-1/3 transform translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-amber-500 opacity-70 flex items-center justify-center text-white font-medium">
-                            Device
-                          </div>
-                          <div className="absolute bottom-1/3 left-1/3 transform -translate-x-1/2 translate-y-1/2 w-14 h-14 rounded-full bg-red-500 opacity-70 flex items-center justify-center text-white font-medium">
-                            IP
-                          </div>
+                          {/* Interactive visualization based on selected filters */}
+                          {rulesData
+                            .filter(rule => selectedRuleCategory === 'all' || rule.category === selectedRuleCategory)
+                            .map((rule) => {
+                              // Calculate node color based on selected coloring
+                              let bgColor = '';
+                              if (colorBy === 'effectiveness') {
+                                if (rule.effectiveness > 90) bgColor = 'bg-green-500';
+                                else if (rule.effectiveness > 85) bgColor = 'bg-blue-500';
+                                else if (rule.effectiveness > 70) bgColor = 'bg-amber-500';
+                                else bgColor = 'bg-red-500';
+                              } else if (colorBy === 'category') {
+                                if (rule.category === 'location') bgColor = 'bg-blue-500';
+                                else if (rule.category === 'transaction') bgColor = 'bg-green-500';
+                                else if (rule.category === 'velocity') bgColor = 'bg-purple-500';
+                                else if (rule.category === 'device') bgColor = 'bg-amber-500';
+                                else if (rule.category === 'user_behavior') bgColor = 'bg-pink-500';
+                                else bgColor = 'bg-gray-500';
+                              } else if (colorBy === 'falsePositives') {
+                                if (rule.falsePositiveRate < 5) bgColor = 'bg-green-500';
+                                else if (rule.falsePositiveRate < 10) bgColor = 'bg-blue-500';
+                                else if (rule.falsePositiveRate < 15) bgColor = 'bg-amber-500';
+                                else bgColor = 'bg-red-500';
+                              } else if (colorBy === 'revenue') {
+                                if (rule.revenueImpact > 200000) bgColor = 'bg-green-500';
+                                else if (rule.revenueImpact > 100000) bgColor = 'bg-blue-500';
+                                else if (rule.revenueImpact > 50000) bgColor = 'bg-amber-500';
+                                else bgColor = 'bg-gray-500';
+                              }
+                              
+                              // Calculate node size based on selected sizing
+                              let nodeSize = rule.size;
+                              if (sizeBy === 'impact') {
+                                nodeSize = (rule.businessImpact / 10);
+                              } else if (sizeBy === 'alerts') {
+                                nodeSize = (rule.alertsGenerated / 20);
+                              } else if (sizeBy === 'uniform') {
+                                nodeSize = 15;
+                              }
+                              
+                              return (
+                                <div 
+                                  key={rule.id}
+                                  className={`absolute rounded-full ${bgColor} opacity-80 flex items-center justify-center text-white font-medium cursor-pointer transition-all duration-300 hover:opacity-100 hover:shadow-lg`}
+                                  style={{ 
+                                    top: `${rule.position.y}%`, 
+                                    left: `${rule.position.x}%`,
+                                    width: `${nodeSize}rem`,
+                                    height: `${nodeSize}rem`,
+                                    transform: 'translate(-50%, -50%)'
+                                  }}
+                                  onClick={() => setSelectedRule(rule)}
+                                >
+                                  {rule.name.split(' ')[0]}
+                                </div>
+                              );
+                            })}
                           
                           {/* Connection lines */}
                           <svg className="absolute inset-0 w-full h-full" style={{ zIndex: -1 }}>
@@ -1166,14 +1420,14 @@ export default function Analytics() {
                           <div className="h-4 w-4 rounded-full bg-blue-500 mr-2"></div>
                           <span className="text-xs font-medium">Node Size</span>
                         </div>
-                        <div className="text-xs">Trigger Frequency</div>
+                        <div className="text-xs">{sizeBy === 'size' ? 'Trigger Frequency' : sizeBy === 'impact' ? 'Business Impact' : sizeBy === 'alerts' ? 'Alerts Generated' : 'Uniform Size'}</div>
                       </div>
                       <div className="flex items-center justify-between border rounded p-2">
                         <div className="flex items-center">
                           <div className="h-4 w-4 rounded-full bg-green-500 mr-2"></div>
                           <span className="text-xs font-medium">Node Color</span>
                         </div>
-                        <div className="text-xs">Effectiveness</div>
+                        <div className="text-xs">{colorBy === 'effectiveness' ? 'Effectiveness' : colorBy === 'category' ? 'Category' : colorBy === 'falsePositives' ? 'False Positives' : 'Revenue Impact'}</div>
                       </div>
                       <div className="flex items-center justify-between border rounded p-2">
                         <div className="flex items-center">
@@ -1186,55 +1440,66 @@ export default function Analytics() {
                   </div>
                   
                   <div className="w-1/4 space-y-6">
-                    <div className="border rounded-md p-4">
-                      <h3 className="text-sm font-medium mb-3">Rule Details</h3>
-                      <div className="space-y-3">
-                        <div>
-                          <label className="text-xs text-gray-500">Name</label>
-                          <div className="text-sm font-medium">Location Risk Score</div>
-                        </div>
-                        <div>
-                          <label className="text-xs text-gray-500">Category</label>
-                          <div className="text-sm">Location</div>
-                        </div>
-                        <div>
-                          <label className="text-xs text-gray-500">Effectiveness</label>
-                          <div className="text-sm">
-                            <span className="font-medium text-green-600">94.3%</span>
+                    {selectedRule ? (
+                      <>
+                        <div className="border rounded-md p-4">
+                          <h3 className="text-sm font-medium mb-3">Rule Details</h3>
+                          <div className="space-y-3">
+                            <div>
+                              <label className="text-xs text-gray-500">Name</label>
+                              <div className="text-sm font-medium">{selectedRule.name}</div>
+                            </div>
+                            <div>
+                              <label className="text-xs text-gray-500">Category</label>
+                              <div className="text-sm">{selectedRule.category.replace('_', ' ')}</div>
+                            </div>
+                            <div>
+                              <label className="text-xs text-gray-500">Effectiveness</label>
+                              <div className="text-sm">
+                                <span className={`font-medium ${
+                                  selectedRule.effectiveness > 90 ? 'text-green-600' : 
+                                  selectedRule.effectiveness > 80 ? 'text-blue-600' : 
+                                  selectedRule.effectiveness > 70 ? 'text-amber-600' : 'text-red-600'
+                                }`}>{selectedRule.effectiveness.toFixed(1)}%</span>
+                              </div>
+                            </div>
+                            <div>
+                              <label className="text-xs text-gray-500">Trigger Count</label>
+                              <div className="text-sm">{selectedRule.triggerCount.toLocaleString()}</div>
+                            </div>
+                            <div>
+                              <label className="text-xs text-gray-500">False Positives</label>
+                              <div className="text-sm">{selectedRule.falsePositives.toLocaleString()} ({selectedRule.falsePositiveRate.toFixed(1)}%)</div>
+                            </div>
+                            <div>
+                              <label className="text-xs text-gray-500">Revenue Impact</label>
+                              <div className="text-sm">${selectedRule.revenueImpact.toLocaleString()}</div>
+                            </div>
+                            <div>
+                              <label className="text-xs text-gray-500">Correlation</label>
+                              <div className="text-sm">{selectedRule.correlation}</div>
+                            </div>
                           </div>
                         </div>
-                        <div>
-                          <label className="text-xs text-gray-500">Trigger Count</label>
-                          <div className="text-sm">2,451</div>
+                        
+                        <div className="border rounded-md p-4">
+                          <h3 className="text-sm font-medium mb-3">Optimization Suggestions</h3>
+                          <div className="space-y-2 text-xs">
+                            {selectedRule.optimizationSuggestions.map((suggestion, index) => (
+                              <div key={index} className={`p-2 bg-${suggestion.color}-50 border border-${suggestion.color}-100 rounded`}>
+                                <div className={`font-medium text-${suggestion.color}-700`}>{suggestion.title}</div>
+                                <p className={`text-${suggestion.color}-600 mt-1`}>{suggestion.description}</p>
+                              </div>
+                            ))}
+                          </div>
                         </div>
-                        <div>
-                          <label className="text-xs text-gray-500">False Positives</label>
-                          <div className="text-sm">138 (5.7%)</div>
-                        </div>
-                        <div>
-                          <label className="text-xs text-gray-500">Correlation</label>
-                          <div className="text-sm">High with Amount rules</div>
-                        </div>
+                      </>
+                    ) : (
+                      <div className="border rounded-md p-4 flex flex-col items-center justify-center h-[300px] text-gray-400">
+                        <AlertCircle className="h-10 w-10 mb-2" />
+                        <p className="text-sm">Select a rule node from the visualization to view details</p>
                       </div>
-                    </div>
-                    
-                    <div className="border rounded-md p-4">
-                      <h3 className="text-sm font-medium mb-3">Optimization Suggestions</h3>
-                      <div className="space-y-2 text-xs">
-                        <div className="p-2 bg-green-50 border border-green-100 rounded">
-                          <div className="font-medium text-green-700">Increase Threshold</div>
-                          <p className="text-green-600 mt-1">Increasing the risk threshold by 5% could reduce false positives without affecting detection.</p>
-                        </div>
-                        <div className="p-2 bg-blue-50 border border-blue-100 rounded">
-                          <div className="font-medium text-blue-700">Combine with Velocity</div>
-                          <p className="text-blue-600 mt-1">Correlation analysis suggests combining with Velocity rules could improve effectiveness.</p>
-                        </div>
-                        <div className="p-2 bg-amber-50 border border-amber-100 rounded">
-                          <div className="font-medium text-amber-700">Refine Country Risk List</div>
-                          <p className="text-amber-600 mt-1">Some countries in your high-risk list have low fraud rates and could be re-evaluated.</p>
-                        </div>
-                      </div>
-                    </div>
+                    )}
                     
                     <Button className="w-full">Export Visualization</Button>
                   </div>
