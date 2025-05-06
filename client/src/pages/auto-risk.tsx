@@ -650,7 +650,7 @@ export default function AutoRiskProtect() {
                         }
                       }}
                     >
-                      Apply to Production
+                      Activate Now
                     </Button>
                   </div>
                 </div>
