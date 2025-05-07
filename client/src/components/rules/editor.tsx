@@ -420,6 +420,7 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
               <TabsTrigger value="builder" className="flex-1">Condition Builder</TabsTrigger>
               <TabsTrigger value="natural" className="flex-1">Natural Script</TabsTrigger>
               <TabsTrigger value="json" className="flex-1">JSON View</TabsTrigger>
+              <TabsTrigger value="python" className="flex-1">Python Rules</TabsTrigger>
             </TabsList>
             
             <TabsContent value="builder" className="bg-gray-50 p-4 rounded-md border border-gray-200">
@@ -502,6 +503,177 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
               <p className="text-xs text-gray-500 mt-2">
                 Advanced: Edit the JSON directly if you're familiar with the rule format.
               </p>
+            </TabsContent>
+            
+            <TabsContent value="python" className="bg-gray-50 rounded-md border border-gray-200">
+              <div className="p-3 bg-blue-50 border-b border-blue-200 flex items-center gap-2 text-sm text-blue-800">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+                  <path d="M12 8a3 3 0 0 0-3-3h0a3 3 0 0 0-3 3v1a1 1 0 0 1-1 1 1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1 1 1 0 0 1-1-1V8Z" />
+                  <path d="M9 12v5a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-5" />
+                </svg>
+                <span>
+                  <span className="font-semibold">Advanced Data Science Rules</span> - For creating custom Python-based fraud detection rules
+                </span>
+              </div>
+              
+              <div className="p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <Badge className="bg-purple-100 text-purple-800 hover:bg-purple-200">Data Science Team</Badge>
+                  <span className="text-xs text-gray-500">Write custom Python code for advanced fraud detection</span>
+                </div>
+                
+                <div className="font-mono text-xs bg-[#1e1e1e] p-3 rounded-lg text-white overflow-auto h-72 mb-3">
+                  <pre className="whitespace-pre-wrap">
+{`# Advanced Python Rule for Fraud Detection
+# Available transaction data is in 'tx' variable
+
+import numpy as np
+from datetime import datetime, timedelta
+
+def detect_fraud(tx, historical_data, user_profile):
+    """
+    Custom fraud detection function
+    
+    Parameters:
+    - tx: Current transaction data
+    - historical_data: User's previous transactions
+    - user_profile: User profile information
+    
+    Returns:
+    - score: Risk score (0-100)
+    - reason: Reason for the score
+    - block: Boolean whether to block transaction
+    """
+    
+    # Example implementation
+    risk_score = 0
+    reasons = []
+    
+    # === Velocity Checks ===
+    if historical_data:
+        # Check for unusual transaction frequency
+        recent_txs = [t for t in historical_data 
+                     if datetime.fromisoformat(t['timestamp']) > 
+                        datetime.now() - timedelta(hours=24)]
+        
+        if len(recent_txs) > 5:
+            risk_score += 25
+            reasons.append("High transaction frequency: 5+ in 24hrs")
+    
+    # === Amount Analysis ===
+    if tx['amount'] > 1000:
+        risk_score += 15
+        reasons.append("High transaction amount")
+    
+    # === Location/IP Analysis ===
+    high_risk_countries = ['XY', 'ZZ']  # Example country codes
+    if tx.get('country_code') in high_risk_countries:
+        risk_score += 40
+        reasons.append("Transaction from high-risk country")
+    
+    # Block transaction if risk score is above threshold
+    should_block = risk_score >= 75
+    
+    return {
+        'score': risk_score,
+        'reasons': reasons,
+        'block': should_block
+    }
+`}</pre>
+                </div>
+                
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-4">
+                  <div className="border rounded-md p-3 bg-white">
+                    <h4 className="text-sm font-medium mb-2 flex items-center gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                        <path d="m22 2-7 20-4-9-9-4Z" />
+                        <path d="M22 2 11 13" />
+                      </svg>
+                      Available Data
+                    </h4>
+                    <ul className="text-xs text-gray-600 space-y-1">
+                      <li><code>tx</code> - Current transaction</li>
+                      <li><code>historical_data</code> - Past transactions</li>
+                      <li><code>user_profile</code> - User data</li>
+                      <li><code>device_info</code> - Device fingerprint</li>
+                      <li><code>location_data</code> - Geolocation info</li>
+                    </ul>
+                  </div>
+                  
+                  <div className="border rounded-md p-3 bg-white">
+                    <h4 className="text-sm font-medium mb-2 flex items-center gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                        <path d="M17 18a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v12Z" />
+                        <path d="M12 4v16" />
+                      </svg>
+                      Libraries
+                    </h4>
+                    <ul className="text-xs text-gray-600 space-y-1">
+                      <li><code>numpy</code>, <code>pandas</code></li>
+                      <li><code>scikit-learn</code></li>
+                      <li><code>tensorflow</code> (lite)</li>
+                      <li><code>datetime</code>, <code>time</code></li>
+                      <li><code>re</code>, <code>json</code>, <code>requests</code></li>
+                    </ul>
+                  </div>
+                  
+                  <div className="border rounded-md p-3 bg-white">
+                    <h4 className="text-sm font-medium mb-2 flex items-center gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                        <path d="M12 2H2v10h10V2Z" />
+                        <path d="M22 12h-10v10h10V12Z" />
+                        <path d="M12 12H2v10h10V12Z" />
+                        <path d="M22 2h-10v10h10V2Z" />
+                      </svg>
+                      Rule Output
+                    </h4>
+                    <ul className="text-xs text-gray-600 space-y-1">
+                      <li><code>score</code> - Risk score (0-100)</li>
+                      <li><code>reasons</code> - List of reasons</li>
+                      <li><code>block</code> - Whether to block</li>
+                      <li><code>review</code> - Flag for review</li>
+                      <li><code>additional_data</code> - Optional data</li>
+                    </ul>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-3 mb-3">
+                  <Button variant="default" size="sm" className="gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                      <path d="M12 2H2v10h10V2Z" />
+                      <path d="M22 12h-10v10h10V12Z" />
+                      <path d="M12 12H2v10h10V12Z" />
+                      <path d="M22 2h-10v10h10V2Z" />
+                    </svg>
+                    Test Rule
+                  </Button>
+                  
+                  <Button variant="outline" size="sm" className="gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    Request Review
+                  </Button>
+                  
+                  <div className="ml-auto">
+                    <Button variant="link" size="sm" className="text-gray-500 gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                        <path d="M2 15V9a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z" />
+                        <path d="M2 15a4 4 0 0 1 4-4h16" />
+                        <path d="M2 11h20" />
+                      </svg>
+                      View Documentation
+                    </Button>
+                  </div>
+                </div>
+                
+                <p className="text-xs text-gray-500 mt-4 border-t pt-3 border-gray-200">
+                  <strong>Note:</strong> Python rules are executed in a secure sandbox environment. Custom modules can be requested through the data science team portal.
+                </p>
+              </div>
             </TabsContent>
           </Tabs>
         </div>
