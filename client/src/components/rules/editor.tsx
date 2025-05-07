@@ -523,9 +523,23 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                   <span className="text-xs text-gray-500">Write custom Python code for advanced fraud detection</span>
                 </div>
                 
-                <div className="font-mono text-xs bg-[#1e1e1e] p-3 rounded-lg text-white overflow-auto h-72 mb-3">
-                  <pre className="whitespace-pre-wrap">
-{`# Advanced Python Rule for Fraud Detection
+                <div className="font-mono text-xs bg-[#1e1e1e] p-3 rounded-lg text-white overflow-auto h-72 mb-3 relative">
+                  <div className="absolute top-2 right-2 flex space-x-1">
+                    <button className="text-gray-400 hover:text-white px-1.5 py-0.5 rounded bg-gray-800 text-[10px] font-medium">
+                      Format
+                    </button>
+                    <button className="text-gray-400 hover:text-white px-1.5 py-0.5 rounded bg-gray-800 text-[10px] font-medium">
+                      Run
+                    </button>
+                  </div>
+                  <div className="absolute top-0 left-0 w-8 h-full bg-gray-900 flex flex-col items-center pt-3 text-gray-500 text-[10px]">
+                    {Array.from({ length: 40 }).map((_, i) => (
+                      <div key={i} className="h-[18px]">{i + 1}</div>
+                    ))}
+                  </div>
+                  <textarea
+                    className="w-full h-full bg-transparent outline-none pl-8 resize-none text-white font-mono text-xs whitespace-pre overflow-auto"
+                    defaultValue={`# Advanced Python Rule for Fraud Detection
 # Available transaction data is in 'tx' variable
 
 import numpy as np
@@ -579,8 +593,9 @@ def detect_fraud(tx, historical_data, user_profile):
         'score': risk_score,
         'reasons': reasons,
         'block': should_block
-    }
-`}</pre>
+    }`}
+                    spellCheck={false}
+                  />
                 </div>
                 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-4">
