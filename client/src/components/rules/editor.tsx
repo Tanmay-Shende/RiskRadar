@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import NaturalLanguageRule from './natural-language-rule';
@@ -518,7 +519,7 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
               
               <div className="p-4">
                 <div className="mb-3 flex items-center gap-2">
-                  <Badge className="bg-purple-100 text-purple-800 hover:bg-purple-200">Data Science Team</Badge>
+                  <div className="px-2 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-medium">Data Science Team</div>
                   <span className="text-xs text-gray-500">Write custom Python code for advanced fraud detection</span>
                 </div>
                 
