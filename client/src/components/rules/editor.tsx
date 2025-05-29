@@ -421,6 +421,7 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
               <TabsTrigger value="builder" className="flex-1">Condition Builder</TabsTrigger>
               <TabsTrigger value="natural" className="flex-1">Natural Script</TabsTrigger>
               <TabsTrigger value="amdl" className="flex-1">AMDL</TabsTrigger>
+              <TabsTrigger value="xml" className="flex-1">XML Rules</TabsTrigger>
               <TabsTrigger value="json" className="flex-1">JSON View</TabsTrigger>
               <TabsTrigger value="python" className="flex-1">Python Rules</TabsTrigger>
             </TabsList>
@@ -515,6 +516,187 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                 <div className="mb-3 flex items-center gap-2">
                   <div className="px-2 py-1 rounded-full bg-green-100 text-green-800 text-xs font-medium">Enterprise</div>
                   <span className="text-xs text-gray-500">Write machine-readable fraud detection rules with AMDL</span>
+                </div>
+                
+                <div className="font-mono text-xs bg-[#1e1e1e] p-3 rounded-lg text-white overflow-auto h-72 mb-3 relative">
+                  <div className="absolute top-2 right-2 flex space-x-1">
+                    <button className="text-gray-400 hover:text-white px-1.5 py-0.5 rounded bg-gray-800 text-[10px] font-medium">
+                      Validate
+                    </button>
+                    <button className="text-gray-400 hover:text-white px-1.5 py-0.5 rounded bg-gray-800 text-[10px] font-medium">
+                      Export
+                    </button>
+                  </div>
+                  <div className="absolute top-0 left-0 w-8 h-full bg-gray-900 flex flex-col items-center pt-3 text-gray-500 text-[10px]">
+                    {Array.from({ length: 40 }).map((_, i) => (
+                      <div key={i} className="h-[18px]">{i + 1}</div>
+                    ))}
+                  </div>
+                  <textarea
+                    className="w-full h-full bg-transparent outline-none pl-8 resize-none text-white font-mono text-xs whitespace-pre overflow-auto"
+                    defaultValue={`# AMDL Rule: High Risk Transaction Detection
+# Featurespace Adaptive Modeling Definition Language
+
+RULE "high_value_transaction_with_unusual_location" 
+DESCRIPTION "Detect high value transactions from unusual locations"
+CATEGORY "transaction_monitoring"
+VERSION 1.0
+
+WHEN
+  # Check for high value transaction
+  transaction.amount > 1000.00 USD
+  AND
+  # Check for unusual location
+  (
+    user.location_risk_score > 75
+    OR
+    transaction.country NOT IN user.previous_countries
+  )
+  AND
+  # Check for high velocity
+  COUNT(
+    transactions WHERE
+      transaction.timestamp > NOW() - 24 HOURS
+      AND transaction.user_id = user.id
+  ) > 5
+
+THEN
+  # Set risk factors
+  SET risk_score = 85
+  SET risk_reason = "High value transaction from unusual location with high velocity"
+  SET action = "REVIEW"
+  
+  # Calculate dynamic risk adjustment
+  IF transaction.amount > 5000.00 USD THEN
+    SET risk_score = risk_score + 10
+  END IF
+  
+  # Apply final decision
+  IF risk_score > 90 THEN
+    SET action = "BLOCK"
+  END IF
+END`}
+                    spellCheck={false}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-4">
+                  <div className="border rounded-md p-3 bg-white">
+                    <h4 className="text-sm font-medium mb-2 flex items-center gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                        <path d="M12 2H2v10h10V2Z" />
+                        <path d="M22 12h-10v10h10V12Z" />
+                        <path d="M12 12H2v10h10V12Z" />
+                        <path d="M22 2h-10v10h10V2Z" />
+                      </svg>
+                      AMDL Features
+                    </h4>
+                    <ul className="text-xs text-gray-600 space-y-1">
+                      <li><code>WHEN-THEN</code> structure</li>
+                      <li><code>SET</code> for output variables</li>
+                      <li><code>COUNT</code>, <code>SUM</code> aggregations</li>
+                      <li>Dynamic rule conditions</li>
+                      <li>Temporal expressions</li>
+                    </ul>
+                  </div>
+                  
+                  <div className="border rounded-md p-3 bg-white">
+                    <h4 className="text-sm font-medium mb-2 flex items-center gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                        <path d="M17 18a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v12Z" />
+                        <path d="M12 4v16" />
+                      </svg>
+                      Available Variables
+                    </h4>
+                    <ul className="text-xs text-gray-600 space-y-1">
+                      <li><code>transaction.*</code> - Current transaction</li>
+                      <li><code>user.*</code> - User profile data</li>
+                      <li><code>device.*</code> - Device information</li>
+                      <li><code>history.*</code> - Historical patterns</li>
+                      <li><code>network.*</code> - Network connections</li>
+                    </ul>
+                  </div>
+                  
+                  <div className="border rounded-md p-3 bg-white">
+                    <h4 className="text-sm font-medium mb-2 flex items-center gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                        <path d="m22 2-7 20-4-9-9-4Z" />
+                        <path d="M22 2 11 13" />
+                      </svg>
+                      Time Functions
+                    </h4>
+                    <ul className="text-xs text-gray-600 space-y-1">
+                      <li><code>NOW()</code> - Current timestamp</li>
+                      <li><code>HOURS</code>, <code>DAYS</code>, <code>WEEKS</code></li>
+                      <li><code>DATE_DIFF()</code> - Time difference</li>
+                      <li><code>IN_BUSINESS_HOURS()</code> - Business hours</li>
+                      <li><code>HOLIDAY()</code> - Check for holiday</li>
+                    </ul>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-3 mb-3">
+                  <Button variant="default" size="sm" className="gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                      <path d="M5 3a2 2 0 0 0-2 2" />
+                      <path d="M19 3a2 2 0 0 1 2 2" />
+                      <path d="M21 19a2 2 0 0 1-2 2" />
+                      <path d="M5 21a2 2 0 0 1-2-2" />
+                      <path d="M9 3h1" />
+                      <path d="M9 21h1" />
+                      <path d="M14 3h1" />
+                      <path d="M14 21h1" />
+                      <path d="M3 9v1" />
+                      <path d="M21 9v1" />
+                      <path d="M3 14v1" />
+                      <path d="M21 14v1" />
+                    </svg>
+                    Test Rule
+                  </Button>
+                  
+                  <Button variant="outline" size="sm" className="gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                      <path d="M12 12h-2a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4h-6" />
+                      <path d="M12 6V4" />
+                      <path d="M12 12v-2" />
+                      <path d="M12 18v2" />
+                    </svg>
+                    Simulate Impact
+                  </Button>
+                  
+                  <div className="ml-auto">
+                    <Button variant="link" size="sm" className="text-gray-500 gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4" />
+                        <path d="M12 8h.01" />
+                      </svg>
+                      View AMDL Documentation
+                    </Button>
+                  </div>
+                </div>
+                
+                <p className="text-xs text-gray-500 mt-4 border-t pt-3 border-gray-200">
+                  <strong>Note:</strong> AMDL rules are compiled into optimized execution plans that run on the Featurespace transaction monitoring platform. Import/export available for enterprise users.
+                </p>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="xml" className="bg-gray-50 rounded-md border border-gray-200">
+              <div className="p-3 bg-orange-50 border-b border-orange-200 flex items-center gap-2 text-sm text-orange-800">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+                <span>
+                  <span className="font-semibold">XML-Based Rule Engine</span> - Structured markup for enterprise fraud detection systems
+                </span>
+              </div>
+              
+              <div className="p-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <div className="px-2 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-medium">XML Schema</div>
+                  <span className="text-xs text-gray-500">Define rules using structured XML markup for enterprise systems</span>
                 </div>
                 
                 <div className="font-mono text-xs bg-[#1e1e1e] p-3 rounded-lg text-white overflow-auto h-72 mb-3 relative">
