@@ -705,58 +705,109 @@ END`}
                       Validate
                     </button>
                     <button className="text-gray-400 hover:text-white px-1.5 py-0.5 rounded bg-gray-800 text-[10px] font-medium">
-                      Export
+                      Schema
                     </button>
                   </div>
                   <div className="absolute top-0 left-0 w-8 h-full bg-gray-900 flex flex-col items-center pt-3 text-gray-500 text-[10px]">
-                    {Array.from({ length: 40 }).map((_, i) => (
+                    {Array.from({ length: 50 }).map((_, i) => (
                       <div key={i} className="h-[18px]">{i + 1}</div>
                     ))}
                   </div>
                   <textarea
                     className="w-full h-full bg-transparent outline-none pl-8 resize-none text-white font-mono text-xs whitespace-pre overflow-auto"
-                    defaultValue={`# AMDL Rule: High Risk Transaction Detection
-# Featurespace Adaptive Modeling Definition Language
-
-RULE "high_value_transaction_with_unusual_location" 
-DESCRIPTION "Detect high value transactions from unusual locations"
-CATEGORY "transaction_monitoring"
-VERSION 1.0
-
-WHEN
-  # Check for high value transaction
-  transaction.amount > 1000.00 USD
-  AND
-  # Check for unusual location
-  (
-    user.location_risk_score > 75
-    OR
-    transaction.country NOT IN user.previous_countries
-  )
-  AND
-  # Check for high velocity
-  COUNT(
-    transactions WHERE
-      transaction.timestamp > NOW() - 24 HOURS
-      AND transaction.user_id = user.id
-  ) > 5
-
-THEN
-  # Set risk factors
-  SET risk_score = 85
-  SET risk_reason = "High value transaction from unusual location with high velocity"
-  SET action = "REVIEW"
+                    defaultValue={`<?xml version="1.0" encoding="UTF-8"?>
+<!-- XML-Based Fraud Detection Rule -->
+<FraudRule xmlns="http://fraud-detection.com/rules/v1.0" 
+           ruleId="high_risk_transaction_001" 
+           version="1.0">
   
-  # Calculate dynamic risk adjustment
-  IF transaction.amount > 5000.00 USD THEN
-    SET risk_score = risk_score + 10
-  END IF
+  <MetaData>
+    <Name>High Value Transaction with Location Risk</Name>
+    <Description>Detects high value transactions from unusual locations</Description>
+    <Category>transaction_monitoring</Category>
+    <Priority>HIGH</Priority>
+    <CreatedBy>fraud_analyst</CreatedBy>
+    <LastModified>2024-01-15T10:30:00Z</LastModified>
+  </MetaData>
   
-  # Apply final decision
-  IF risk_score > 90 THEN
-    SET action = "BLOCK"
-  END IF
-END`}
+  <Conditions operator="AND">
+    
+    <!-- Transaction Amount Check -->
+    <Condition type="numeric">
+      <Field>transaction.amount</Field>
+      <Operator>greater_than</Operator>
+      <Value currency="USD">1000.00</Value>
+    </Condition>
+    
+    <!-- Location Risk Assessment -->
+    <ConditionGroup operator="OR">
+      <Condition type="numeric">
+        <Field>user.location_risk_score</Field>
+        <Operator>greater_than</Operator>
+        <Value>75</Value>
+      </Condition>
+      
+      <Condition type="set_membership">
+        <Field>transaction.country_code</Field>
+        <Operator>not_in</Operator>
+        <ValueSet>
+          <Value>user.previous_countries</Value>
+        </ValueSet>
+      </Condition>
+    </ConditionGroup>
+    
+    <!-- Velocity Check -->
+    <Condition type="aggregation">
+      <Field>transactions</Field>
+      <AggregateFunction>count</AggregateFunction>
+      <TimeWindow>
+        <Duration>24</Duration>
+        <Unit>hours</Unit>
+      </TimeWindow>
+      <Filter>
+        <Field>transaction.user_id</Field>
+        <Operator>equals</Operator>
+        <Value>user.id</Value>
+      </Filter>
+      <Operator>greater_than</Operator>
+      <Value>5</Value>
+    </Condition>
+    
+  </Conditions>
+  
+  <Actions>
+    <Action type="set_risk_score">
+      <Value>85</Value>
+      <Reason>High value transaction from unusual location with high velocity</Reason>
+    </Action>
+    
+    <Action type="conditional">
+      <Condition>
+        <Field>transaction.amount</Field>
+        <Operator>greater_than</Operator>
+        <Value>5000.00</Value>
+      </Condition>
+      <ThenAction type="increase_risk_score">
+        <Value>10</Value>
+      </ThenAction>
+    </Action>
+    
+    <Action type="decision">
+      <Condition>
+        <Field>computed.risk_score</Field>
+        <Operator>greater_than</Operator>
+        <Value>90</Value>
+      </Condition>
+      <ThenAction type="block_transaction">
+        <Reason>Risk score exceeds threshold</Reason>
+      </ThenAction>
+      <ElseAction type="flag_for_review">
+        <Reason>High risk transaction requiring manual review</Reason>
+      </ElseAction>
+    </Action>
+  </Actions>
+  
+</FraudRule>`}
                     spellCheck={false}
                   />
                 </div>
