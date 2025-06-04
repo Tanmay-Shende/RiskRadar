@@ -359,6 +359,76 @@ export default function PlatformDashboard() {
           </div>
         </div>
 
+        {/* Top 10 AI Insights */}
+        <Card className="border-blue-200">
+          <CardContent className="p-0">
+            <div 
+              className="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+              onClick={() => setShowInsights(!showInsights)}
+            >
+              <div className="flex items-center space-x-3">
+                <Lightbulb className="w-5 h-5 text-blue-600" />
+                <h3 className="text-lg font-semibold text-gray-900">AI Insights</h3>
+                <Badge variant="secondary" className="ml-2">
+                  {topInsights.length} insights
+                </Badge>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Button variant="ghost" size="sm">
+                  <RefreshCw className="w-4 h-4" />
+                </Button>
+                {showInsights ? (
+                  <ChevronUp className="w-5 h-5 text-gray-500" />
+                ) : (
+                  <ChevronDown className="w-5 h-5 text-gray-500" />
+                )}
+              </div>
+            </div>
+
+            {showInsights && (
+              <div className="p-4 pt-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+                  {topInsights.map((insight, index) => (
+                    <div 
+                      key={index} 
+                      className={`p-4 rounded-lg border ${insight.color} hover:shadow-md transition-all duration-200`}
+                    >
+                      <div className="flex items-start space-x-3">
+                        <div className="flex-shrink-0 mt-0.5">
+                          {insight.icon}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-semibold mb-2 leading-tight">
+                            {insight.title}
+                          </h4>
+                          <p className="text-xs opacity-80 leading-relaxed">
+                            {insight.description}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="flex items-center space-x-4 pt-4 border-t">
+                  <div className="flex-1">
+                    <Input
+                      placeholder="Ask AI about your data... (e.g., 'Show me chargebacks by region MOM')"
+                      value={aiQuery}
+                      onChange={(e) => setAiQuery(e.target.value)}
+                      className="bg-white"
+                    />
+                  </div>
+                  <Button>
+                    <MessageSquare className="w-4 h-4 mr-2" />
+                    Ask AI
+                  </Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Filters */}
         <Card>
           <CardContent className="p-6">
@@ -502,76 +572,6 @@ export default function PlatformDashboard() {
                       />
                     </PopoverContent>
                   </Popover>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Top 10 AI Insights */}
-        <Card className="border-blue-200">
-          <CardContent className="p-0">
-            <div 
-              className="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-50 transition-colors"
-              onClick={() => setShowInsights(!showInsights)}
-            >
-              <div className="flex items-center space-x-3">
-                <Lightbulb className="w-5 h-5 text-blue-600" />
-                <h3 className="text-lg font-semibold text-gray-900">AI Insights</h3>
-                <Badge variant="secondary" className="ml-2">
-                  {topInsights.length} insights
-                </Badge>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Button variant="ghost" size="sm">
-                  <RefreshCw className="w-4 h-4" />
-                </Button>
-                {showInsights ? (
-                  <ChevronUp className="w-5 h-5 text-gray-500" />
-                ) : (
-                  <ChevronDown className="w-5 h-5 text-gray-500" />
-                )}
-              </div>
-            </div>
-
-            {showInsights && (
-              <div className="p-4 pt-0">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-                  {topInsights.map((insight, index) => (
-                    <div 
-                      key={index} 
-                      className={`p-4 rounded-lg border ${insight.color} hover:shadow-md transition-all duration-200`}
-                    >
-                      <div className="flex items-start space-x-3">
-                        <div className="flex-shrink-0 mt-0.5">
-                          {insight.icon}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-sm font-semibold mb-2 leading-tight">
-                            {insight.title}
-                          </h4>
-                          <p className="text-xs opacity-80 leading-relaxed">
-                            {insight.description}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                
-                <div className="flex items-center space-x-4 pt-4 border-t">
-                  <div className="flex-1">
-                    <Input
-                      placeholder="Ask AI about your data... (e.g., 'Show me chargebacks by region MOM')"
-                      value={aiQuery}
-                      onChange={(e) => setAiQuery(e.target.value)}
-                      className="bg-white"
-                    />
-                  </div>
-                  <Button>
-                    <MessageSquare className="w-4 h-4 mr-2" />
-                    Ask AI
-                  </Button>
                 </div>
               </div>
             )}
