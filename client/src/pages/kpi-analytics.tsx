@@ -152,6 +152,92 @@ export default function KPIAnalytics() {
     setFilters(prev => ({ ...prev, [key]: value }));
   };
 
+  // Generate time-based data according to selected time range
+  const generateTimeBasedData = (timeRange: string, multiplier: number) => {
+    switch (timeRange) {
+      case 'last1h':
+        return Array.from({ length: 60 }, (_, i) => ({
+          time: `${Math.floor(i / 60) === 0 ? new Date().getHours() : new Date().getHours() - 1}:${(i % 60).toString().padStart(2, '0')}`,
+          transactions: Math.floor((Math.random() * 5000 + 15000) * multiplier),
+          accepted: Math.floor((Math.random() * 4800 + 14500) * multiplier),
+          declined: Math.floor((Math.random() * 200 + 300) * multiplier),
+          chargebacks: Math.floor((Math.random() * 10 + 20) * multiplier)
+        }));
+      
+      case 'today':
+        return Array.from({ length: 24 }, (_, i) => ({
+          time: `${i.toString().padStart(2, '0')}:00`,
+          transactions: Math.floor((Math.random() * 50000 + 100000) * multiplier),
+          accepted: Math.floor((Math.random() * 48000 + 96000) * multiplier),
+          declined: Math.floor((Math.random() * 2000 + 3000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 100 + 200) * multiplier)
+        }));
+      
+      case 'yesterday':
+        return Array.from({ length: 24 }, (_, i) => ({
+          time: `${i.toString().padStart(2, '0')}:00`,
+          transactions: Math.floor((Math.random() * 45000 + 95000) * multiplier),
+          accepted: Math.floor((Math.random() * 43000 + 91000) * multiplier),
+          declined: Math.floor((Math.random() * 1800 + 2800) * multiplier),
+          chargebacks: Math.floor((Math.random() * 90 + 180) * multiplier)
+        }));
+      
+      case 'lastWeek':
+        return Array.from({ length: 7 }, (_, i) => ({
+          time: format(subDays(new Date(), 6 - i), 'EEE'),
+          transactions: Math.floor((Math.random() * 800000 + 1200000) * multiplier),
+          accepted: Math.floor((Math.random() * 760000 + 1150000) * multiplier),
+          declined: Math.floor((Math.random() * 40000 + 45000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 2000 + 3500) * multiplier)
+        }));
+      
+      case 'lastMonth':
+        return Array.from({ length: 30 }, (_, i) => ({
+          time: format(subDays(new Date(), 29 - i), 'MMM dd'),
+          transactions: Math.floor((Math.random() * 200000 + 800000) * multiplier),
+          accepted: Math.floor((Math.random() * 190000 + 770000) * multiplier),
+          declined: Math.floor((Math.random() * 15000 + 25000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 500 + 1000) * multiplier)
+        }));
+      
+      case 'last3Months':
+        return Array.from({ length: 12 }, (_, i) => ({
+          time: format(subMonths(new Date(), 11 - i), 'MMM'),
+          transactions: Math.floor((Math.random() * 5000000 + 20000000) * multiplier),
+          accepted: Math.floor((Math.random() * 4800000 + 19200000) * multiplier),
+          declined: Math.floor((Math.random() * 200000 + 600000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 15000 + 30000) * multiplier)
+        }));
+      
+      case 'last6Months':
+        return Array.from({ length: 6 }, (_, i) => ({
+          time: format(subMonths(new Date(), 5 - i), 'MMM yyyy'),
+          transactions: Math.floor((Math.random() * 15000000 + 60000000) * multiplier),
+          accepted: Math.floor((Math.random() * 14400000 + 57600000) * multiplier),
+          declined: Math.floor((Math.random() * 600000 + 1800000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 45000 + 90000) * multiplier)
+        }));
+      
+      case 'last12Months':
+        return Array.from({ length: 12 }, (_, i) => ({
+          time: format(subMonths(new Date(), 11 - i), 'MMM yyyy'),
+          transactions: Math.floor((Math.random() * 20000000 + 80000000) * multiplier),
+          accepted: Math.floor((Math.random() * 19200000 + 76800000) * multiplier),
+          declined: Math.floor((Math.random() * 800000 + 2400000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 60000 + 120000) * multiplier)
+        }));
+      
+      default: // last24h
+        return Array.from({ length: 24 }, (_, i) => ({
+          time: `${i.toString().padStart(2, '0')}:00`,
+          transactions: Math.floor((Math.random() * 50000 + 100000) * multiplier),
+          accepted: Math.floor((Math.random() * 48000 + 96000) * multiplier),
+          declined: Math.floor((Math.random() * 2000 + 3000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 100 + 200) * multiplier)
+        }));
+    }
+  };
+
   // Generate filtered data based on current filters
   const getFilteredData = useMemo(() => {
     let multiplier = 1;
@@ -178,32 +264,77 @@ export default function KPIAnalytics() {
       multiplier *= brandMultipliers[filters.cardBrand as keyof typeof brandMultipliers] || 1;
     }
 
-    // Apply multiplier to base data
+    if (filters.currency !== 'all') {
+      const currencyMultipliers = {
+        'EUR': 0.85,
+        'GBP': 0.6,
+        'JPY': 1.4,
+        'CAD': 1.05,
+        'AUD': 0.95
+      };
+      multiplier *= currencyMultipliers[filters.currency as keyof typeof currencyMultipliers] || 1;
+    }
+
+    if (filters.txnType !== 'all') {
+      const txnTypeMultipliers = {
+        'E-commerce': 1.2,
+        'POS': 0.8,
+        'ATM': 0.6,
+        'Online': 1.15,
+        'Mobile': 1.25,
+        'Recurring': 0.9
+      };
+      multiplier *= txnTypeMultipliers[filters.txnType as keyof typeof txnTypeMultipliers] || 1;
+    }
+
+    if (filters.paymentMethod !== 'all') {
+      const paymentMethodMultipliers = {
+        'Credit Card': 1.1,
+        'Debit Card': 0.9,
+        'Digital Wallet': 1.3,
+        'Bank Transfer': 0.7,
+        'BNPL': 1.4
+      };
+      multiplier *= paymentMethodMultipliers[filters.paymentMethod as keyof typeof paymentMethodMultipliers] || 1;
+    }
+
+    // Generate time-based trends data
+    const timeBasedData = generateTimeBasedData(filters.timeRange, multiplier);
+
+    // Calculate totals based on time range and multiplier
+    const baseTotals = {
+      total: Math.floor(baseKPIData.transactions.total.count * multiplier),
+      accepted: Math.floor(baseKPIData.transactions.accepted.count * multiplier),
+      declined: Math.floor(baseKPIData.transactions.declined.count * multiplier),
+      manualReview: Math.floor(baseKPIData.transactions.manualReview.count * multiplier),
+      chargebacks: Math.floor(baseKPIData.transactions.chargebacks.count * multiplier)
+    };
+
     return {
       transactions: {
         total: {
-          count: Math.floor(baseKPIData.transactions.total.count * multiplier),
+          count: baseTotals.total,
           amount: Math.floor(baseKPIData.transactions.total.amount * multiplier),
           rate: baseKPIData.transactions.total.rate
         },
         accepted: {
-          count: Math.floor(baseKPIData.transactions.accepted.count * multiplier),
+          count: baseTotals.accepted,
           amount: Math.floor(baseKPIData.transactions.accepted.amount * multiplier),
           rate: Number((baseKPIData.transactions.accepted.rate * (multiplier > 1 ? 1.01 : 0.99)).toFixed(2))
         },
         declined: {
-          count: Math.floor(baseKPIData.transactions.declined.count * multiplier),
+          count: baseTotals.declined,
           amount: Math.floor(baseKPIData.transactions.declined.amount * multiplier),
           rate: Number((baseKPIData.transactions.declined.rate * (multiplier > 1 ? 0.99 : 1.01)).toFixed(2))
         },
         manualReview: {
-          count: Math.floor(baseKPIData.transactions.manualReview.count * multiplier),
+          count: baseTotals.manualReview,
           amount: Math.floor(baseKPIData.transactions.manualReview.amount * multiplier),
           rate: Number((baseKPIData.transactions.manualReview.rate * multiplier).toFixed(2)),
           avgReviewTime: Number((baseKPIData.transactions.manualReview.avgReviewTime * (multiplier > 1 ? 0.95 : 1.05)).toFixed(1))
         },
         chargebacks: {
-          count: Math.floor(baseKPIData.transactions.chargebacks.count * multiplier),
+          count: baseTotals.chargebacks,
           amount: Math.floor(baseKPIData.transactions.chargebacks.amount * multiplier),
           fraudToSalesRatio: Number((baseKPIData.transactions.chargebacks.fraudToSalesRatio * multiplier).toFixed(3))
         }
@@ -221,20 +352,10 @@ export default function KPIAnalytics() {
         }
       },
       trends: {
-        hourly: baseKPIData.trends.hourly.map(item => ({
-          ...item,
-          transactions: Math.floor(item.transactions * multiplier),
-          accepted: Math.floor(item.accepted * multiplier),
-          declined: Math.floor(item.declined * multiplier),
-          chargebacks: Math.floor(item.chargebacks * multiplier)
-        })),
-        daily: baseKPIData.trends.daily.map(item => ({
-          ...item,
-          transactions: Math.floor(item.transactions * multiplier),
-          accepted: Math.floor(item.accepted * multiplier),
-          declined: Math.floor(item.declined * multiplier),
-          chargebacks: Math.floor(item.chargebacks * multiplier)
-        }))
+        data: timeBasedData,
+        // Keep legacy properties for backward compatibility
+        hourly: timeBasedData,
+        daily: timeBasedData
       }
     };
   }, [filters]);
@@ -579,7 +700,7 @@ export default function KPIAnalytics() {
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
-                  <AreaChart data={getFilteredData.trends.hourly}>
+                  <AreaChart data={getFilteredData.trends.data}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="time" />
                     <YAxis />
@@ -603,7 +724,7 @@ export default function KPIAnalytics() {
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
-                  <ComposedChart data={getFilteredData.trends.hourly}>
+                  <ComposedChart data={getFilteredData.trends.data}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="time" />
                     <YAxis />
@@ -660,9 +781,9 @@ export default function KPIAnalytics() {
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={250}>
-                  <LineChart data={getFilteredData.trends.daily}>
+                  <LineChart data={getFilteredData.trends.data}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
+                    <XAxis dataKey="time" />
                     <YAxis />
                     <Tooltip />
                     <Line 
@@ -715,9 +836,9 @@ export default function KPIAnalytics() {
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
-                  <AreaChart data={getFilteredData.trends.daily}>
+                  <AreaChart data={getFilteredData.trends.data}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
+                    <XAxis dataKey="time" />
                     <YAxis />
                     <Tooltip />
                     <Area 
@@ -782,9 +903,9 @@ export default function KPIAnalytics() {
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={250}>
-                  <LineChart data={getFilteredData.trends.daily}>
+                  <LineChart data={getFilteredData.trends.data}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
+                    <XAxis dataKey="time" />
                     <YAxis />
                     <Tooltip />
                     <Line 
@@ -841,9 +962,9 @@ export default function KPIAnalytics() {
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={250}>
-                  <ComposedChart data={getFilteredData.trends.daily}>
+                  <ComposedChart data={getFilteredData.trends.data}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
+                    <XAxis dataKey="time" />
                     <YAxis />
                     <Tooltip />
                     <Bar dataKey="chargebacks" fill="#ef4444" name="Chargebacks" />
@@ -869,9 +990,9 @@ export default function KPIAnalytics() {
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={400}>
-                <ComposedChart data={getFilteredData.trends.daily}>
+                <ComposedChart data={getFilteredData.trends.data}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="date" />
+                  <XAxis dataKey="time" />
                   <YAxis yAxisId="left" />
                   <YAxis yAxisId="right" orientation="right" />
                   <Tooltip />
