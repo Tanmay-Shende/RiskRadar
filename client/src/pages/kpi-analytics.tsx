@@ -1264,265 +1264,262 @@ export default function KPIAnalytics() {
         </div>
       </div>
 
-      {/* Chargebacks Section */}
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">Chargebacks Analysis</h2>
-          <p className="text-sm text-gray-600 mt-1">Track chargeback metrics, fraud-to-sales ratios, and financial impact</p>
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm">Chargeback Metrics</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="text-center p-4 bg-red-50 rounded-lg">
-                <div className="text-2xl font-bold text-red-600">{formatNumber(getFilteredData.transactions.chargebacks.count)}</div>
-                <div className="text-sm text-gray-600">Total Chargebacks</div>
-                <div className="text-xs text-green-600">-12.3% vs last period</div>
-              </div>
-              <div className="text-center p-4 bg-orange-50 rounded-lg">
-                <div className="text-2xl font-bold text-orange-600">{getFilteredData.transactions.chargebacks.fraudToSalesRatio}%</div>
-                <div className="text-sm text-gray-600">Fraud-to-Sales Ratio</div>
-                <div className="text-xs text-green-600">-0.08% vs last period</div>
-              </div>
-              <div className="text-center p-4 bg-blue-50 rounded-lg">
-                <div className="text-2xl font-bold text-blue-600">{formatCurrency(getFilteredData.transactions.chargebacks.amount)}</div>
-                <div className="text-sm text-gray-600">Total Amount</div>
-                <div className="text-xs text-green-600">-15.7% vs last period</div>
-              </div>
-            </CardContent>
-          </Card>
 
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle>Chargeback Trends</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={250}>
-                <ComposedChart data={getFilteredData.trends.data}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="time" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="chargebacks" fill="#ef4444" name="Chargebacks" />
-                  <Line 
-                    type="monotone" 
-                    dataKey="chargebacks" 
-                    stroke="#dc2626" 
-                    strokeWidth={2}
-                    name="Trend"
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
 
-      {/* Financial Impact Section */}
-      <div className="space-y-6">
+      {/* Combined Financial Impact & Chargebacks */}
+      <div className="space-y-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Financial Impact Over Time</h2>
-          <p className="text-sm text-gray-600 mt-1">Track cumulative financial impact including revenue protection and fraud prevention savings</p>
-        </div>
-        <Card className="hover:shadow-lg transition-shadow duration-300">
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <div className="flex items-center">
-                <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
-                Financial Impact Over Time
-              </div>
-              <div className="text-right">
-                <div className="text-2xl font-bold text-green-600">
-                  {formatCurrency(getFilteredData.transactions.total.amount)}
-                </div>
-                <div className="text-xs text-green-600">Total Volume</div>
-              </div>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={400}>
-              <AreaChart data={getFilteredData.trends.data}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis 
-                  dataKey="time" 
-                  tick={{ fontSize: 12 }}
-                  tickLine={{ stroke: '#e0e0e0' }}
-                />
-                <YAxis 
-                  tickFormatter={(value) => `$${(value / 1000).toFixed(0)}K`}
-                  tick={{ fontSize: 12 }}
-                  tickLine={{ stroke: '#e0e0e0' }}
-                />
-                <Tooltip 
-                  formatter={(value, name) => [formatCurrency(Number(value)), name]}
-                  labelStyle={{ color: '#374151' }}
-                  contentStyle={{ 
-                    backgroundColor: '#fff', 
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '8px',
-                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                  }}
-                />
-                <Legend />
-                {/* Base revenue area */}
-                <Area 
-                  type="monotone" 
-                  dataKey="acceptedAmount"
-                  stackId="1"
-                  stroke="#10b981" 
-                  fill="#10b981" 
-                  fillOpacity={0.7}
-                  name="Revenue Protected"
-                />
-                {/* Fraud prevention savings */}
-                <Area 
-                  type="monotone" 
-                  dataKey="declinedAmount"
-                  stackId="1"
-                  stroke="#f59e0b" 
-                  fill="#f59e0b" 
-                  fillOpacity={0.6}
-                  name="Fraud Prevented"
-                />
-                {/* Chargeback losses */}
-                <Area 
-                  type="monotone" 
-                  dataKey="chargebacksAmount"
-                  stackId="1"
-                  stroke="#ef4444" 
-                  fill="#ef4444" 
-                  fillOpacity={0.5}
-                  name="Chargeback Losses"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Transaction Distribution Section */}
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">Transaction Distribution</h2>
-          <p className="text-sm text-gray-600 mt-1">Comprehensive breakdown of transactions across key dimensions</p>
+          <h2 className="text-xl font-bold text-gray-900">Financial Impact & Risk Analysis</h2>
+          <p className="text-sm text-gray-600">Track financial performance, chargebacks, and risk metrics</p>
         </div>
         
-        {/* Distribution Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {/* Transaction Type Distribution */}
-          <Card className="hover:shadow-lg transition-shadow duration-300">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
-                Transaction Type
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          {/* Financial Impact Chart */}
+          <Card className="lg:col-span-3">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center justify-between text-base">
+                <div className="flex items-center">
+                  <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                  Financial Impact Over Time
+                </div>
+                <div className="text-right">
+                  <div className="text-lg font-bold text-green-600">
+                    {formatCurrency(getFilteredData.transactions.total.amount)}
+                  </div>
+                  <div className="text-xs text-green-600">Total Volume</div>
+                </div>
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={250}>
-                <PieChart>
-                  <Pie
-                    data={[
-                      { name: 'Purchase', value: 45, color: '#3b82f6' },
-                      { name: 'Refund', value: 15, color: '#10b981' },
-                      { name: 'Authorization', value: 25, color: '#f59e0b' },
-                      { name: 'Chargeback', value: 15, color: '#ef4444' }
-                    ]}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={40}
-                    outerRadius={80}
-                    dataKey="value"
-                    label={({ name, value }) => `${name}: ${value}%`}
-                  >
-                    {[
-                      { name: 'Purchase', value: 45, color: '#3b82f6' },
-                      { name: 'Refund', value: 15, color: '#10b981' },
-                      { name: 'Authorization', value: 25, color: '#f59e0b' },
-                      { name: 'Chargeback', value: 15, color: '#ef4444' }
-                    ].map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          {/* Region Distribution */}
-          <Card className="hover:shadow-lg transition-shadow duration-300">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
-                Region Distribution
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={[
-                  { region: 'North America', transactions: 35000, percentage: 42 },
-                  { region: 'Europe', transactions: 28000, percentage: 34 },
-                  { region: 'Asia Pacific', transactions: 15000, percentage: 18 },
-                  { region: 'Latin America', transactions: 5000, percentage: 6 }
-                ]}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="region" tick={{ fontSize: 10 }} />
-                  <YAxis 
-                    tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
-                    width={50}
-                    tick={{ fontSize: 12 }}
+            <CardContent className="pt-0">
+              <ResponsiveContainer width="100%" height={280}>
+                <AreaChart data={getFilteredData.trends.data}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis 
+                    dataKey="time" 
+                    tick={{ fontSize: 11 }}
+                    tickLine={{ stroke: '#e0e0e0' }}
                   />
-                  <Tooltip formatter={(value) => [`${formatNumber(Number(value))}`, 'Transactions']} />
-                  <Bar dataKey="transactions" fill="#10b981" radius={[4, 4, 0, 0]} />
-                </BarChart>
+                  <YAxis 
+                    tickFormatter={(value) => `$${(value / 1000).toFixed(0)}K`}
+                    tick={{ fontSize: 11 }}
+                    tickLine={{ stroke: '#e0e0e0' }}
+                    width={60}
+                  />
+                  <Tooltip 
+                    formatter={(value, name) => [formatCurrency(Number(value)), name]}
+                    labelStyle={{ color: '#374151' }}
+                    contentStyle={{ 
+                      backgroundColor: '#fff', 
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '6px',
+                      fontSize: '12px'
+                    }}
+                  />
+                  <Legend />
+                  <Area 
+                    type="monotone" 
+                    dataKey="acceptedAmount"
+                    stackId="1"
+                    stroke="#10b981" 
+                    fill="#10b981" 
+                    fillOpacity={0.7}
+                    name="Revenue Protected"
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="declinedAmount"
+                    stackId="1"
+                    stroke="#f59e0b" 
+                    fill="#f59e0b" 
+                    fillOpacity={0.6}
+                    name="Fraud Prevented"
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="chargebacksAmount"
+                    stackId="1"
+                    stroke="#ef4444" 
+                    fill="#ef4444" 
+                    fillOpacity={0.5}
+                    name="Chargeback Losses"
+                  />
+                </AreaChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
 
-          {/* Card Brand Distribution */}
-          <Card className="hover:shadow-lg transition-shadow duration-300">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <div className="w-3 h-3 bg-purple-500 rounded-full mr-2"></div>
-                Card Brands
-              </CardTitle>
+          {/* Chargeback Metrics */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm">Risk Metrics</CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={250}>
-                <PieChart>
-                  <Pie
-                    data={[
-                      { name: 'Visa', value: 40, color: '#1a1f71' },
-                      { name: 'Mastercard', value: 30, color: '#eb001b' },
-                      { name: 'American Express', value: 20, color: '#006fcf' },
-                      { name: 'Discover', value: 10, color: '#ff6000' }
-                    ]}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={40}
-                    outerRadius={80}
-                    dataKey="value"
-                    label={({ name, value }) => `${name}: ${value}%`}
-                  >
-                    {[
-                      { name: 'Visa', value: 40, color: '#1a1f71' },
-                      { name: 'Mastercard', value: 30, color: '#eb001b' },
-                      { name: 'American Express', value: 20, color: '#006fcf' },
-                      { name: 'Discover', value: 10, color: '#ff6000' }
-                    ].map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
+            <CardContent className="space-y-3 pt-0">
+              <div className="text-center p-3 bg-red-50 rounded-lg">
+                <div className="text-lg font-bold text-red-600">{formatNumber(getFilteredData.transactions.chargebacks.count)}</div>
+                <div className="text-xs text-gray-600">Chargebacks</div>
+                <div className="text-xs text-green-600">-12.3%</div>
+              </div>
+              <div className="text-center p-3 bg-orange-50 rounded-lg">
+                <div className="text-lg font-bold text-orange-600">{getFilteredData.transactions.chargebacks.fraudToSalesRatio}%</div>
+                <div className="text-xs text-gray-600">Fraud-to-Sales</div>
+                <div className="text-xs text-green-600">-0.08%</div>
+              </div>
+              <div className="text-center p-3 bg-blue-50 rounded-lg">
+                <div className="text-lg font-bold text-blue-600">{formatCurrency(getFilteredData.transactions.chargebacks.amount)}</div>
+                <div className="text-xs text-gray-600">Loss Amount</div>
+                <div className="text-xs text-green-600">-15.7%</div>
+              </div>
             </CardContent>
           </Card>
         </div>
+      </div>
 
-        {/* Interactive Cross-Dimensional Analysis */}
+      {/* Compact Distribution Overview */}
+      <div className="space-y-4">
+        <div>
+          <h2 className="text-xl font-bold text-gray-900">Distribution Overview</h2>
+          <p className="text-sm text-gray-600">Transaction breakdown across key dimensions</p>
+        </div>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Left Column - Charts */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Transaction Type */}
+            <Card className="hover:shadow-md transition-shadow">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm flex items-center">
+                  <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                  Transaction Type
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <ResponsiveContainer width="100%" height={180}>
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: 'Purchase', value: 45, color: '#3b82f6' },
+                        { name: 'Refund', value: 15, color: '#10b981' },
+                        { name: 'Auth', value: 25, color: '#f59e0b' },
+                        { name: 'Chargeback', value: 15, color: '#ef4444' }
+                      ]}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={25}
+                      outerRadius={60}
+                      dataKey="value"
+                    >
+                      {[
+                        { name: 'Purchase', value: 45, color: '#3b82f6' },
+                        { name: 'Refund', value: 15, color: '#10b981' },
+                        { name: 'Auth', value: 25, color: '#f59e0b' },
+                        { name: 'Chargeback', value: 15, color: '#ef4444' }
+                      ].map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(value) => `${value}%`} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            {/* Region Distribution */}
+            <Card className="hover:shadow-md transition-shadow">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm flex items-center">
+                  <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                  Regions
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <ResponsiveContainer width="100%" height={180}>
+                  <BarChart data={[
+                    { region: 'NA', transactions: 35000 },
+                    { region: 'EU', transactions: 28000 },
+                    { region: 'APAC', transactions: 15000 },
+                    { region: 'LATAM', transactions: 5000 }
+                  ]}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                    <XAxis dataKey="region" tick={{ fontSize: 11 }} />
+                    <YAxis 
+                      tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                      width={40}
+                      tick={{ fontSize: 10 }}
+                    />
+                    <Tooltip formatter={(value) => [`${formatNumber(Number(value))}`, 'Transactions']} />
+                    <Bar dataKey="transactions" fill="#10b981" radius={[2, 2, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right Column - Compact Lists */}
+          <div className="space-y-4">
+            {/* Card Brands */}
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm flex items-center">
+                  <div className="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>
+                  Card Brands
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0 space-y-2">
+                {[
+                  { name: 'Visa', percentage: 40, color: 'bg-blue-600' },
+                  { name: 'Mastercard', percentage: 30, color: 'bg-red-500' },
+                  { name: 'Amex', percentage: 20, color: 'bg-blue-400' },
+                  { name: 'Discover', percentage: 10, color: 'bg-orange-500' }
+                ].map((item, index) => (
+                  <div key={index} className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <div className={`w-2 h-2 rounded-full ${item.color}`}></div>
+                      <span className="text-sm text-gray-700">{item.name}</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-16 bg-gray-200 rounded-full h-1.5">
+                        <div 
+                          className={`h-1.5 rounded-full ${item.color}`}
+                          style={{ width: `${item.percentage}%` }}
+                        ></div>
+                      </div>
+                      <span className="text-xs font-medium w-8">{item.percentage}%</span>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* Currencies */}
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm flex items-center">
+                  <div className="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
+                  Top Currencies
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0 space-y-2">
+                {[
+                  { currency: 'USD', volume: '$125M', percentage: 62 },
+                  { currency: 'EUR', volume: '$45M', percentage: 22 },
+                  { currency: 'GBP', volume: '$20M', percentage: 10 },
+                  { currency: 'CAD', volume: '$8M', percentage: 4 }
+                ].map((item, index) => (
+                  <div key={index} className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm font-medium text-gray-700">{item.currency}</span>
+                      <span className="text-xs text-gray-500">{item.volume}</span>
+                    </div>
+                    <span className="text-xs font-medium">{item.percentage}%</span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive Cross-Dimensional Analysis */}
         <div className="space-y-6">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">Interactive Cross-Dimensional Analysis</h3>
@@ -1756,94 +1753,44 @@ export default function KPIAnalytics() {
           </Card>
         </div>
 
-        {/* Second Row - Currency and Payment Method */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Currency Distribution */}
-          <Card className="hover:shadow-lg transition-shadow duration-300">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <div className="w-3 h-3 bg-yellow-500 rounded-full mr-2"></div>
-                Currency Distribution
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={[
-                  { currency: 'USD', volume: 125000000, percentage: 62 },
-                  { currency: 'EUR', volume: 45000000, percentage: 22 },
-                  { currency: 'GBP', volume: 20000000, percentage: 10 },
-                  { currency: 'CAD', volume: 8000000, percentage: 4 },
-                  { currency: 'JPY', volume: 4000000, percentage: 2 }
-                ]} layout="horizontal">
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" tickFormatter={(value) => `$${(value / 1000000).toFixed(0)}M`} />
-                  <YAxis type="category" dataKey="currency" width={50} />
-                  <Tooltip formatter={(value) => [formatCurrency(Number(value)), 'Volume']} />
-                  <Bar dataKey="volume" fill="#f59e0b" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
 
-          {/* Payment Method Distribution */}
-          <Card className="hover:shadow-lg transition-shadow duration-300">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <div className="w-3 h-3 bg-indigo-500 rounded-full mr-2"></div>
-                Payment Methods
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {[
-                  { method: 'Credit Card', percentage: 65, amount: 130000000, color: 'bg-indigo-500' },
-                  { method: 'Debit Card', percentage: 20, amount: 40000000, color: 'bg-blue-500' },
-                  { method: 'Digital Wallet', percentage: 10, amount: 20000000, color: 'bg-green-500' },
-                  { method: 'Bank Transfer', percentage: 3, amount: 6000000, color: 'bg-yellow-500' },
-                  { method: 'Other', percentage: 2, amount: 4000000, color: 'bg-gray-400' }
-                ].map((item, index) => (
-                  <div key={index} className="flex items-center justify-between">
-                    <div className="flex items-center flex-1">
-                      <div className={`w-3 h-3 rounded-full mr-3 ${item.color}`}></div>
-                      <span className="text-sm font-medium text-gray-700">{item.method}</span>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                      <div className="flex-1 bg-gray-200 rounded-full h-2 min-w-[100px]">
-                        <div 
-                          className={`h-2 rounded-full ${item.color}`}
-                          style={{ width: `${item.percentage}%` }}
-                        ></div>
-                      </div>
-                      <div className="text-right min-w-[80px]">
-                        <div className="text-sm font-semibold text-gray-900">{item.percentage}%</div>
-                        <div className="text-xs text-gray-500">{formatCurrency(item.amount)}</div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
 
       {/* Comprehensive Trends Section */}
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Comprehensive Overview</h2>
-          <p className="text-sm text-gray-600 mt-1">Complete view of all transaction trends and patterns in one unified chart</p>
+          <h2 className="text-xl font-bold text-gray-900">Comprehensive Overview</h2>
+          <p className="text-sm text-gray-600">Complete view of all transaction trends and patterns</p>
         </div>
         <Card>
-          <CardHeader>
-            <CardTitle>All Transaction Trends</CardTitle>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">All Transaction Trends</CardTitle>
           </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={400}>
+          <CardContent className="pt-0">
+            <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={getFilteredData.trends.data}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="time" />
-                <YAxis yAxisId="left" />
-                <YAxis yAxisId="right" orientation="right" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <XAxis 
+                  dataKey="time" 
+                  tick={{ fontSize: 11 }}
+                  tickLine={{ stroke: '#e0e0e0' }}
+                />
+                <YAxis 
+                  yAxisId="left"
+                  tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                  width={60}
+                  tick={{ fontSize: 11 }}
+                  axisLine={{ stroke: '#e5e7eb' }}
+                  tickLine={{ stroke: '#e5e7eb' }}
+                />
+                <YAxis 
+                  yAxisId="right" 
+                  orientation="right"
+                  tickFormatter={(value) => `${value}`}
+                  width={50}
+                  tick={{ fontSize: 11 }}
+                  axisLine={{ stroke: '#e5e7eb' }}
+                  tickLine={{ stroke: '#e5e7eb' }}
+                />
                 <Tooltip />
                 <Legend />
                 <Area 
@@ -1859,7 +1806,7 @@ export default function KPIAnalytics() {
                   type="monotone" 
                   dataKey="accepted" 
                   stroke="#10b981" 
-                  strokeWidth={3}
+                  strokeWidth={2}
                   name="Accepted"
                 />
                 <Line 
@@ -1867,7 +1814,7 @@ export default function KPIAnalytics() {
                   type="monotone" 
                   dataKey="declined" 
                   stroke="#ef4444" 
-                  strokeWidth={3}
+                  strokeWidth={2}
                   name="Declined"
                 />
                 <Line 
