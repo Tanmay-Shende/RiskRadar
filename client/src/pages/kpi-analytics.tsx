@@ -1616,7 +1616,10 @@ export default function KPIAnalytics() {
                     <Label htmlFor="metric-type" className="text-sm font-medium text-gray-700">
                       Metric
                     </Label>
-                    <Select defaultValue="count">
+                    <Select 
+                      value={crossAnalysis.metricType} 
+                      onValueChange={(value) => setCrossAnalysis(prev => ({...prev, metricType: value}))}
+                    >
                       <SelectTrigger className="bg-white">
                         <SelectValue placeholder="Select metric" />
                       </SelectTrigger>
@@ -1655,10 +1658,20 @@ export default function KPIAnalytics() {
               {/* Main Visualization */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-lg font-semibold text-gray-800">Card Brands by Region</h4>
+                  <h4 className="text-lg font-semibold text-gray-800">
+                    {crossAnalysis.secondaryDimension === 'cardBrand' ? 'Card Brands' : 
+                     crossAnalysis.secondaryDimension === 'region' ? 'Regions' :
+                     crossAnalysis.secondaryDimension === 'currency' ? 'Currencies' :
+                     crossAnalysis.secondaryDimension === 'paymentMethod' ? 'Payment Methods' :
+                     'Transaction Types'} by {crossAnalysis.primaryDimension === 'region' ? 'Region' :
+                     crossAnalysis.primaryDimension === 'cardBrand' ? 'Card Brand' :
+                     crossAnalysis.primaryDimension === 'currency' ? 'Currency' :
+                     crossAnalysis.primaryDimension === 'paymentMethod' ? 'Payment Method' :
+                     'Transaction Type'}
+                  </h4>
                   <div className="flex items-center space-x-2 text-sm text-gray-600">
-                    <span>Data points:</span>
-                    <Badge variant="outline">16 segments</Badge>
+                    <span>Chart type:</span>
+                    <Badge variant="outline">{crossAnalysis.chartType}</Badge>
                   </div>
                 </div>
 
