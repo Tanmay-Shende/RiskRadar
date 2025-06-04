@@ -240,6 +240,164 @@ export default function PlatformDashboard() {
     setFilters(prev => ({ ...prev, [key]: value }));
   };
 
+  // Function to generate filtered data based on current filters
+  const getFilteredData = () => {
+    let baseMultiplier = 1;
+    let trendVariation = 0;
+    
+    // Apply region-based multipliers
+    if (filters.region === 'north america') {
+      baseMultiplier = 1.2;
+      trendVariation = 5;
+    } else if (filters.region === 'europe') {
+      baseMultiplier = 0.9;
+      trendVariation = -2;
+    } else if (filters.region === 'asia') {
+      baseMultiplier = 1.1;
+      trendVariation = 3;
+    } else if (filters.region === 'latin america') {
+      baseMultiplier = 0.8;
+      trendVariation = -1;
+    }
+
+    // Apply card brand multipliers
+    if (filters.cardBrand === 'visa') {
+      baseMultiplier *= 1.3;
+    } else if (filters.cardBrand === 'mastercard') {
+      baseMultiplier *= 1.1;
+    } else if (filters.cardBrand === 'amex') {
+      baseMultiplier *= 0.7;
+    } else if (filters.cardBrand === 'discover') {
+      baseMultiplier *= 0.4;
+    }
+
+    // Apply currency multipliers
+    if (filters.currency === 'eur') {
+      baseMultiplier *= 0.85;
+    } else if (filters.currency === 'gbp') {
+      baseMultiplier *= 0.6;
+    } else if (filters.currency === 'jpy') {
+      baseMultiplier *= 1.4;
+    }
+
+    // Apply transaction type multipliers
+    if (filters.txnType === 'purchase') {
+      baseMultiplier *= 1.2;
+    } else if (filters.txnType === 'refund') {
+      baseMultiplier *= 0.3;
+    } else if (filters.txnType === 'withdrawal') {
+      baseMultiplier *= 0.8;
+    }
+
+    // Apply payment method multipliers
+    if (filters.paymentMethod === 'credit card') {
+      baseMultiplier *= 1.1;
+    } else if (filters.paymentMethod === 'debit card') {
+      baseMultiplier *= 0.9;
+    } else if (filters.paymentMethod === 'digital wallet') {
+      baseMultiplier *= 1.3;
+    } else if (filters.paymentMethod === 'bank transfer') {
+      baseMultiplier *= 0.7;
+    }
+
+    // Generate time-based data based on time range
+    const getTimeData = () => {
+      switch (filters.timeRange) {
+        case 'hour':
+          return Array.from({ length: 24 }, (_, i) => ({
+            time: `${i.toString().padStart(2, '0')}:00`,
+            count: Math.floor((1500 + Math.sin(i / 4) * 300) * baseMultiplier),
+            amount: Math.floor((245000 + Math.sin(i / 4) * 45000) * baseMultiplier)
+          }));
+        case 'day':
+          return Array.from({ length: 7 }, (_, i) => ({
+            time: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i],
+            count: Math.floor((2100 + Math.sin(i) * 400) * baseMultiplier),
+            amount: Math.floor((320000 + Math.sin(i) * 60000) * baseMultiplier)
+          }));
+        case 'week':
+          return Array.from({ length: 4 }, (_, i) => ({
+            time: `Week ${i + 1}`,
+            count: Math.floor((14500 + Math.sin(i) * 2500) * baseMultiplier),
+            amount: Math.floor((2240000 + Math.sin(i) * 420000) * baseMultiplier)
+          }));
+        case 'month':
+          return Array.from({ length: 6 }, (_, i) => ({
+            time: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'][i],
+            count: Math.floor((58000 + Math.sin(i) * 8000) * baseMultiplier),
+            amount: Math.floor((8960000 + Math.sin(i) * 1680000) * baseMultiplier)
+          }));
+        case 'quarter':
+          return Array.from({ length: 4 }, (_, i) => ({
+            time: `Q${i + 1}`,
+            count: Math.floor((174000 + Math.sin(i) * 24000) * baseMultiplier),
+            amount: Math.floor((26880000 + Math.sin(i) * 5040000) * baseMultiplier)
+          }));
+        default:
+          return platformData.overallVolume.trend;
+      }
+    };
+
+    const trendData = getTimeData();
+
+    return {
+      overallVolume: {
+        count: Math.floor(2354789 * baseMultiplier),
+        amount: Math.floor(1523456789 * baseMultiplier),
+        changePercent: Math.floor(12.3 + trendVariation),
+        trend: trendData
+      },
+      acceptedTxns: {
+        count: Math.floor(2287145 * baseMultiplier),
+        amount: Math.floor(1478923456 * baseMultiplier),
+        rate: Math.max(85, Math.min(98, 96.82 + trendVariation * 0.3)),
+        changePercent: Math.floor(8.7 + trendVariation),
+        trend: trendData.map(item => ({ ...item, count: Math.floor(item.count * 0.97) }))
+      },
+      blockedFraud: {
+        count: Math.floor(38567 * baseMultiplier),
+        amount: Math.floor(25678934 * baseMultiplier),
+        rate: Math.max(0.5, Math.min(5, 1.61 + trendVariation * 0.1)),
+        changePercent: Math.floor(-15.2 + trendVariation),
+        trend: trendData.map(item => ({ ...item, count: Math.floor(item.count * 0.016) }))
+      },
+      manualReview: {
+        count: Math.floor(29077 * baseMultiplier),
+        amount: Math.floor(18854321 * baseMultiplier),
+        rate: Math.max(1, Math.min(8, 1.57 + trendVariation * 0.1)),
+        changePercent: Math.floor(-8.5 + trendVariation),
+        avgReviewTime: Math.max(2, Math.min(8, 4.2 + trendVariation * 0.1)),
+        trend: trendData.map(item => ({ ...item, count: Math.floor(item.count * 0.012) }))
+      },
+      chargebacks: {
+        count: Math.floor(7234 * baseMultiplier),
+        amount: Math.floor(4567890 * baseMultiplier),
+        fraudToSalesRatio: Math.max(0.1, Math.min(1, 0.314 + trendVariation * 0.05)),
+        changePercent: Math.floor(-23.1 + trendVariation),
+        trend: trendData.map(item => ({ ...item, amount: Math.floor(item.amount * 0.003) }))
+      },
+      issuerApproval: {
+        count: Math.floor(2298765 * baseMultiplier),
+        amount: Math.floor(1487654321 * baseMultiplier),
+        rate: Math.max(90, Math.min(99, 97.87 + trendVariation * 0.2)),
+        changePercent: Math.floor(3.4 + trendVariation)
+      },
+      issuerDecline: {
+        count: Math.floor(56024 * baseMultiplier),
+        rate: Math.max(1, Math.min(10, 2.13 - trendVariation * 0.2)),
+        changePercent: Math.floor(-12.8 - trendVariation)
+      },
+      decisionMix: [
+        { decision: 'Approved', count: Math.floor(2287145 * baseMultiplier), rate: Math.floor(97.1 + trendVariation * 0.1) },
+        { decision: 'Manual Review', count: Math.floor(29077 * baseMultiplier), rate: Math.floor(1.2 + trendVariation * 0.05) },
+        { decision: 'Declined', count: Math.floor(38567 * baseMultiplier), rate: Math.floor(1.7 + trendVariation * 0.05) }
+      ]
+    };
+  };
+
+  // Get filtered platform data
+  const filteredPlatformData = getFilteredData();
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -605,17 +763,17 @@ export default function PlatformDashboard() {
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
                       <p className="text-sm text-gray-600">Total Count</p>
-                      <p className="text-2xl font-bold">{formatNumber(platformData.overallVolume.count)}</p>
-                      <p className="text-sm text-green-600">+{platformData.overallVolume.changePercent}% vs benchmark</p>
+                      <p className="text-2xl font-bold">{formatNumber(filteredPlatformData.overallVolume.count)}</p>
+                      <p className="text-sm text-green-600">+{filteredPlatformData.overallVolume.changePercent}% vs benchmark</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Total Amount</p>
-                      <p className="text-2xl font-bold">{formatCurrency(platformData.overallVolume.amount)}</p>
+                      <p className="text-2xl font-bold">{formatCurrency(filteredPlatformData.overallVolume.amount)}</p>
                       <p className="text-sm text-blue-600">$647 avg transaction</p>
                     </div>
                   </div>
                   <ResponsiveContainer width="100%" height={200}>
-                    <ComposedChart data={platformData.overallVolume.trend}>
+                    <ComposedChart data={filteredPlatformData.overallVolume.trend}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="time" />
                       <YAxis />
@@ -642,17 +800,17 @@ export default function PlatformDashboard() {
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
                       <p className="text-sm text-gray-600">Approval Rate</p>
-                      <p className="text-2xl font-bold text-green-600">{platformData.acceptedTxns.rate}%</p>
+                      <p className="text-2xl font-bold text-green-600">{filteredPlatformData.acceptedTxns.rate}%</p>
                       <p className="text-sm text-green-600">Above target by 1.82%</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Amount</p>
-                      <p className="text-2xl font-bold">{formatCurrency(platformData.acceptedTxns.amount)}</p>
-                      <p className="text-sm text-blue-600">+{platformData.acceptedTxns.changePercent}% growth</p>
+                      <p className="text-2xl font-bold">{formatCurrency(filteredPlatformData.acceptedTxns.amount)}</p>
+                      <p className="text-sm text-blue-600">+{filteredPlatformData.acceptedTxns.changePercent}% growth</p>
                     </div>
                   </div>
                   <ResponsiveContainer width="100%" height={200}>
-                    <AreaChart data={platformData.acceptedTxns.trend}>
+                    <AreaChart data={filteredPlatformData.acceptedTxns.trend}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="time" />
                       <YAxis />
@@ -791,7 +949,7 @@ export default function PlatformDashboard() {
                         labelFormatter={(label) => `Month: ${label}`}
                         content={({ active, payload, label }) => {
                           if (active && payload && payload.length) {
-                            const total = payload.reduce((sum, entry) => sum + (entry.value || 0), 0);
+                            const total = payload.reduce((sum, entry) => sum + Number(entry.value || 0), 0);
                             return (
                               <div className="bg-white p-3 border rounded shadow-lg">
                                 <p className="font-semibold">{label}</p>
