@@ -1151,9 +1151,9 @@ export default function KPIAnalytics() {
           <h2 className="text-xl font-bold text-gray-900">Fraud Prevention</h2>
           <p className="text-sm text-gray-600">Track declined transactions and fraud prevention effectiveness</p>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* Fraud Prevention Metrics - Compact */}
-          <Card>
+        <div className="grid grid-cols-1 lg:grid-cols-10 gap-4">
+          {/* Fraud Prevention Metrics - 30% width */}
+          <Card className="lg:col-span-3">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm">Prevention Metrics</CardTitle>
             </CardHeader>
@@ -1176,8 +1176,8 @@ export default function KPIAnalytics() {
             </CardContent>
           </Card>
 
-          {/* Fraud Prevention Trends - Expanded */}
-          <Card className="lg:col-span-2">
+          {/* Fraud Prevention Trends - 70% width */}
+          <Card className="lg:col-span-7">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm flex items-center justify-between">
                 <div className="flex items-center">
