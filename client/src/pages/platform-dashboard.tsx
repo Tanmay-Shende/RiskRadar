@@ -244,60 +244,71 @@ export default function PlatformDashboard() {
     let baseMultiplier = 1;
     let trendVariation = 0;
     
+    // Normalize filter values for comparison
+    const region = filters.region.toLowerCase();
+    const cardBrand = filters.cardBrand.toLowerCase();
+    const currency = filters.currency.toLowerCase();
+    const txnType = filters.txnType.toLowerCase();
+    const paymentMethod = filters.paymentMethod.toLowerCase();
+    
+    // Debug logging
+    console.log('Filter values:', { region, cardBrand, currency, txnType, paymentMethod });
+    console.log('Base multiplier before filters:', baseMultiplier);
+    
     // Apply region-based multipliers
-    if (filters.region === 'north america') {
+    if (region === 'north america') {
       baseMultiplier = 1.2;
       trendVariation = 5;
-    } else if (filters.region === 'europe') {
+    } else if (region === 'europe') {
       baseMultiplier = 0.9;
       trendVariation = -2;
-    } else if (filters.region === 'asia') {
+    } else if (region === 'asia pacific') {
       baseMultiplier = 1.1;
       trendVariation = 3;
-    } else if (filters.region === 'latin america') {
+    } else if (region === 'latin america') {
       baseMultiplier = 0.8;
       trendVariation = -1;
     }
 
     // Apply card brand multipliers
-    if (filters.cardBrand === 'visa') {
+    if (cardBrand === 'visa') {
       baseMultiplier *= 1.3;
-    } else if (filters.cardBrand === 'mastercard') {
+    } else if (cardBrand === 'mastercard') {
       baseMultiplier *= 1.1;
-    } else if (filters.cardBrand === 'amex') {
+    } else if (cardBrand === 'american express') {
       baseMultiplier *= 0.7;
-    } else if (filters.cardBrand === 'discover') {
+    } else if (cardBrand === 'discover') {
       baseMultiplier *= 0.4;
     }
 
     // Apply currency multipliers
-    if (filters.currency === 'eur') {
+    if (currency === 'eur') {
       baseMultiplier *= 0.85;
-    } else if (filters.currency === 'gbp') {
+    } else if (currency === 'gbp') {
       baseMultiplier *= 0.6;
-    } else if (filters.currency === 'jpy') {
+    } else if (currency === 'jpy') {
       baseMultiplier *= 1.4;
     }
 
     // Apply transaction type multipliers
-    if (filters.txnType === 'purchase') {
+    if (txnType === 'e-commerce') {
       baseMultiplier *= 1.2;
-    } else if (filters.txnType === 'refund') {
+    } else if (txnType === 'pos') {
       baseMultiplier *= 0.3;
-    } else if (filters.txnType === 'withdrawal') {
+    } else if (txnType === 'atm') {
       baseMultiplier *= 0.8;
     }
 
     // Apply payment method multipliers
-    if (filters.paymentMethod === 'credit card') {
+    if (paymentMethod === 'card') {
       baseMultiplier *= 1.1;
-    } else if (filters.paymentMethod === 'debit card') {
-      baseMultiplier *= 0.9;
-    } else if (filters.paymentMethod === 'digital wallet') {
+    } else if (paymentMethod === 'digital wallet') {
       baseMultiplier *= 1.3;
-    } else if (filters.paymentMethod === 'bank transfer') {
+    } else if (paymentMethod === 'bank transfer') {
       baseMultiplier *= 0.7;
     }
+
+
 
     // Generate time-based data based on time range
     const getTimeData = () => {
@@ -1222,7 +1233,7 @@ export default function PlatformDashboard() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs">Geographic Risk Score</span>
-                      <span className="text-sm font-semibold">{filters.region === 'asia' ? 'High' : filters.region === 'latin america' ? 'Low' : 'Medium'}</span>
+                      <span className="text-sm font-semibold">{filters.region.toLowerCase() === 'asia pacific' ? 'High' : filters.region.toLowerCase() === 'latin america' ? 'Low' : 'Medium'}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs">Velocity Alerts</span>
