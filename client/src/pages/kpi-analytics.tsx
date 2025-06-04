@@ -897,12 +897,16 @@ export default function KPIAnalytics() {
               <ResponsiveContainer width="100%" height={300}>
                 <AreaChart data={getFilteredData.trends.data}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="time" />
+                  <XAxis dataKey="time" tick={{ fontSize: 12 }} />
                   <YAxis 
                     tickFormatter={(value) => activeMetric === 'amount' ? 
                       `$${(value / 1000000).toFixed(0)}M` : 
-                      formatNumber(value)
+                      `${(value / 1000).toFixed(0)}K`
                     }
+                    width={80}
+                    tick={{ fontSize: 12 }}
+                    axisLine={{ stroke: '#e5e7eb' }}
+                    tickLine={{ stroke: '#e5e7eb' }}
                   />
                   <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
                   <Area 
@@ -939,12 +943,16 @@ export default function KPIAnalytics() {
               <ResponsiveContainer width="100%" height={300}>
                 <ComposedChart data={getFilteredData.trends.data}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="time" />
+                  <XAxis dataKey="time" tick={{ fontSize: 12 }} />
                   <YAxis 
                     tickFormatter={(value) => activeMetric === 'amount' ? 
                       `$${(value / 1000000).toFixed(0)}M` : 
-                      formatNumber(value)
+                      `${(value / 1000).toFixed(0)}K`
                     }
+                    width={80}
+                    tick={{ fontSize: 12 }}
+                    axisLine={{ stroke: '#e5e7eb' }}
+                    tickLine={{ stroke: '#e5e7eb' }}
                   />
                   <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
                   <Area 
@@ -1005,8 +1013,14 @@ export default function KPIAnalytics() {
               <ResponsiveContainer width="100%" height={250}>
                 <LineChart data={getFilteredData.trends.data}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="time" />
-                  <YAxis />
+                  <XAxis dataKey="time" tick={{ fontSize: 12 }} />
+                  <YAxis 
+                    tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                    width={60}
+                    tick={{ fontSize: 12 }}
+                    axisLine={{ stroke: '#e5e7eb' }}
+                    tickLine={{ stroke: '#e5e7eb' }}
+                  />
                   <Tooltip />
                   <Line 
                     type="monotone" 
@@ -1070,8 +1084,14 @@ export default function KPIAnalytics() {
               <ResponsiveContainer width="100%" height={300}>
                 <AreaChart data={getFilteredData.trends.data}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="time" />
-                  <YAxis />
+                  <XAxis dataKey="time" tick={{ fontSize: 12 }} />
+                  <YAxis 
+                    tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                    width={60}
+                    tick={{ fontSize: 12 }}
+                    axisLine={{ stroke: '#e5e7eb' }}
+                    tickLine={{ stroke: '#e5e7eb' }}
+                  />
                   <Tooltip />
                   <Area 
                     type="monotone" 
