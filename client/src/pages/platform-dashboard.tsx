@@ -1,0 +1,652 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { 
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
+  LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, ComposedChart
+} from 'recharts';
+import { 
+  TrendingUp, TrendingDown, DollarSign, Shield, Users, Activity, 
+  Clock, Target, AlertTriangle, CheckCircle, XCircle, Filter,
+  Calendar as CalendarIcon, Download, Save, Plus, Settings2,
+  Brain, MessageSquare, BarChart3, Eye, EyeOff, RefreshCw
+} from 'lucide-react';
+import { format } from 'date-fns';
+
+// Platform metrics data structure
+const platformData = {
+  overallVolume: {
+    count: 2847391,
+    amount: 1847293847,
+    changePercent: 12.4,
+    trend: [
+      { time: '00:00', count: 125000, amount: 8500000 },
+      { time: '04:00', count: 98000, amount: 6700000 },
+      { time: '08:00', count: 187000, amount: 12400000 },
+      { time: '12:00', count: 234000, amount: 15800000 },
+      { time: '16:00', count: 198000, amount: 13200000 },
+      { time: '20:00', count: 145000, amount: 9800000 }
+    ]
+  },
+  blockedFraud: {
+    count: 45892,
+    amount: 23847293,
+    rate: 1.61,
+    changePercent: -8.2,
+    trend: [
+      { time: '00:00', count: 2100, amount: 1200000 },
+      { time: '04:00', count: 1850, amount: 980000 },
+      { time: '08:00', count: 2890, amount: 1650000 },
+      { time: '12:00', count: 3250, amount: 1920000 },
+      { time: '16:00', count: 2980, amount: 1780000 },
+      { time: '20:00', count: 2320, amount: 1340000 }
+    ]
+  },
+  acceptedTxns: {
+    count: 2756892,
+    amount: 1798394827,
+    rate: 96.82,
+    changePercent: 14.1,
+    trend: [
+      { time: '00:00', count: 121500, amount: 8200000 },
+      { time: '04:00', count: 94800, amount: 6450000 },
+      { time: '08:00', count: 181200, amount: 11980000 },
+      { time: '12:00', count: 226800, amount: 15200000 },
+      { time: '16:00', count: 191200, amount: 12750000 },
+      { time: '20:00', count: 140400, amount: 9420000 }
+    ]
+  },
+  manualReview: {
+    count: 44607,
+    amount: 25051727,
+    rate: 1.57,
+    changePercent: 5.8,
+    avgReviewTime: 4.2,
+    trend: [
+      { time: '00:00', count: 1400, amount: 1100000 },
+      { time: '04:00', count: 1350, amount: 1270000 },
+      { time: '08:00', count: 2910, amount: 1770000 },
+      { time: '12:00', count: 3950, amount: 2680000 },
+      { time: '16:00', count: 2820, amount: 1670000 },
+      { time: '20:00', count: 2280, amount: 1040000 }
+    ]
+  },
+  decisionMix: [
+    { decision: 'Accept', count: 2756892, amount: 1798394827, rate: 96.82 },
+    { decision: 'Reject', count: 45892, amount: 23847293, rate: 1.61 },
+    { decision: 'Review', count: 44607, amount: 25051727, rate: 1.57 }
+  ],
+  issuerApproval: {
+    count: 2698234,
+    amount: 1745892374,
+    rate: 97.87,
+    changePercent: 1.2
+  },
+  issuerDecline: {
+    count: 58658,
+    amount: 52502453,
+    rate: 2.13,
+    changePercent: -15.6
+  },
+  chargebacks: {
+    count: 8947,
+    amount: 12847293,
+    fraudToSalesRatio: 0.314,
+    changePercent: -12.8,
+    trend: [
+      { time: '00:00', count: 120, amount: 180000 },
+      { time: '04:00', count: 98, amount: 145000 },
+      { time: '08:00', count: 187, amount: 290000 },
+      { time: '12:00', count: 234, amount: 380000 },
+      { time: '16:00', count: 198, amount: 320000 },
+      { time: '20:00', count: 145, amount: 240000 }
+    ]
+  }
+};
+
+const aiInsights = [
+  "DM volumes increased 12.4% over previous period with maintained fraud detection accuracy",
+  "Reject rates decreased 8.2% indicating improved model precision",
+  "Manual review queue processing time improved to 4.2 minutes average",
+  "Issuer decline rates dropped 15.6% suggesting better transaction quality",
+  "Chargeback rates decreased 12.8% demonstrating effective fraud prevention",
+  "Peak transaction volume occurs between 12:00-16:00 requiring scaled monitoring",
+  "Fraud-to-Sales ratio maintained at 0.314% indicating stable risk management",
+  "Accept rate increased 14.1% while maintaining security standards",
+  "Cross-border transactions show 23% higher manual review rates",
+  "Card-not-present transactions account for 78% of fraud attempts"
+];
+
+const filterOptions = {
+  merchants: ['Amazon', 'eBay', 'PayPal', 'Stripe', 'Square'],
+  regions: ['North America', 'Europe', 'Asia Pacific', 'Latin America', 'Middle East'],
+  countries: ['US', 'CA', 'UK', 'DE', 'FR', 'JP', 'AU', 'BR'],
+  currencies: ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD'],
+  cardBrands: ['Visa', 'Mastercard', 'American Express', 'Discover'],
+  paymentMethods: ['Card', 'Digital Wallet', 'Bank Transfer', 'Crypto'],
+  txnTypes: ['E-commerce', 'POS', 'ATM', 'Online', 'Mobile'],
+  mccCodes: ['5411 - Grocery', '5814 - Restaurants', '5945 - Toys', '7011 - Hotels']
+};
+
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+
+interface FilterState {
+  timeRange: string;
+  merchant: string;
+  region: string;
+  country: string;
+  currency: string;
+  cardBrand: string;
+  paymentMethod: string;
+  txnType: string;
+  mccCode: string;
+  customDateFrom: Date | undefined;
+  customDateTo: Date | undefined;
+}
+
+export default function PlatformDashboard() {
+  const [filters, setFilters] = useState<FilterState>({
+    timeRange: 'last24h',
+    merchant: 'all',
+    region: 'all',
+    country: 'all',
+    currency: 'all',
+    cardBrand: 'all',
+    paymentMethod: 'all',
+    txnType: 'all',
+    mccCode: 'all',
+    customDateFrom: undefined,
+    customDateTo: undefined
+  });
+
+  const [showAIInsights, setShowAIInsights] = useState(true);
+  const [aiQuery, setAiQuery] = useState('');
+  const [savedViews, setSavedViews] = useState(['Default View', 'Fraud Focus', 'Volume Analysis']);
+  const [activeView, setActiveView] = useState('Default View');
+  const [isCustomizing, setIsCustomizing] = useState(false);
+
+  const updateFilter = (key: keyof FilterState, value: string | Date | undefined) => {
+    setFilters(prev => ({ ...prev, [key]: value }));
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(amount);
+  };
+
+  const formatNumber = (num: number) => {
+    return new Intl.NumberFormat('en-US').format(num);
+  };
+
+  const getTimeRangeOptions = () => [
+    { value: 'last1h', label: 'Last 1 Hour' },
+    { value: 'last24h', label: 'Last 24 Hours' },
+    { value: 'today', label: 'Today' },
+    { value: 'yesterday', label: 'Yesterday' },
+    { value: 'last7d', label: 'Last Week' },
+    { value: 'last30d', label: 'Last Month' },
+    { value: 'last3m', label: 'Last 3 Months' },
+    { value: 'last6m', label: 'Last 6 Months' },
+    { value: 'last12m', label: 'Last 12 Months' },
+    { value: 'custom', label: 'Custom Range' }
+  ];
+
+  const MetricCard = ({ title, icon, count, amount, rate, changePercent, trend }: any) => (
+    <Card className="relative group hover:shadow-lg transition-all duration-300">
+      <CardContent className="p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
+              {icon}
+            </div>
+            <h3 className="font-semibold text-gray-900">{title}</h3>
+          </div>
+          <Badge variant={changePercent > 0 ? "default" : "destructive"} className="text-xs">
+            {changePercent > 0 ? '+' : ''}{changePercent}%
+          </Badge>
+        </div>
+        
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <p className="text-sm text-gray-600">Count</p>
+              <p className="text-xl font-bold">{formatNumber(count)}</p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Amount</p>
+              <p className="text-xl font-bold">{formatCurrency(amount)}</p>
+            </div>
+          </div>
+          
+          {rate && (
+            <div>
+              <p className="text-sm text-gray-600">Rate</p>
+              <p className="text-lg font-semibold text-blue-600">{rate}%</p>
+            </div>
+          )}
+          
+          <div className="flex items-center space-x-2 text-sm">
+            {changePercent > 0 ? (
+              <TrendingUp className="w-4 h-4 text-green-500" />
+            ) : (
+              <TrendingDown className="w-4 h-4 text-red-500" />
+            )}
+            <span className={changePercent > 0 ? 'text-green-600' : 'text-red-600'}>
+              {Math.abs(changePercent)}% vs previous period
+            </span>
+          </div>
+        </div>
+        
+        {trend && (
+          <div className="mt-4 h-16">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={trend}>
+                <Area type="monotone" dataKey="count" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.2} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Platform Dashboard</h1>
+            <p className="text-gray-600">Real-time decision management analytics and insights</p>
+          </div>
+          
+          <div className="flex items-center space-x-3">
+            <Button variant="outline" size="sm" onClick={() => setIsCustomizing(!isCustomizing)}>
+              <Settings2 className="w-4 h-4 mr-2" />
+              {isCustomizing ? 'Done' : 'Customize'}
+            </Button>
+            
+            <Select value={activeView} onValueChange={setActiveView}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {savedViews.map(view => (
+                  <SelectItem key={view} value={view}>{view}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            
+            <Button size="sm">
+              <Download className="w-4 h-4 mr-2" />
+              Export
+            </Button>
+          </div>
+        </div>
+
+        {/* Filters */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <Filter className="w-5 h-5 text-gray-600" />
+              <h3 className="font-semibold">Filters</h3>
+              <Badge variant="outline" className="ml-auto">
+                {Object.values(filters).filter(v => v !== 'all' && v !== undefined).length} active
+              </Badge>
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+              <div>
+                <Label className="text-sm font-medium">Time Range</Label>
+                <Select value={filters.timeRange} onValueChange={(value) => updateFilter('timeRange', value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {getTimeRangeOptions().map(option => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Region</Label>
+                <Select value={filters.region} onValueChange={(value) => updateFilter('region', value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Regions</SelectItem>
+                    {filterOptions.regions.map(region => (
+                      <SelectItem key={region} value={region.toLowerCase()}>{region}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Card Brand</Label>
+                <Select value={filters.cardBrand} onValueChange={(value) => updateFilter('cardBrand', value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Brands</SelectItem>
+                    {filterOptions.cardBrands.map(brand => (
+                      <SelectItem key={brand} value={brand.toLowerCase()}>{brand}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Currency</Label>
+                <Select value={filters.currency} onValueChange={(value) => updateFilter('currency', value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Currencies</SelectItem>
+                    {filterOptions.currencies.map(currency => (
+                      <SelectItem key={currency} value={currency.toLowerCase()}>{currency}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Txn Type</Label>
+                <Select value={filters.txnType} onValueChange={(value) => updateFilter('txnType', value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Types</SelectItem>
+                    {filterOptions.txnTypes.map(type => (
+                      <SelectItem key={type} value={type.toLowerCase()}>{type}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Payment Method</Label>
+                <Select value={filters.paymentMethod} onValueChange={(value) => updateFilter('paymentMethod', value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Methods</SelectItem>
+                    {filterOptions.paymentMethods.map(method => (
+                      <SelectItem key={method} value={method.toLowerCase()}>{method}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {filters.timeRange === 'custom' && (
+              <div className="mt-4 flex items-center space-x-4">
+                <div>
+                  <Label className="text-sm font-medium">From Date</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="w-40 justify-start">
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {filters.customDateFrom ? format(filters.customDateFrom, 'PPP') : 'Select date'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={filters.customDateFrom}
+                        onSelect={(date) => updateFilter('customDateFrom', date)}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                <div>
+                  <Label className="text-sm font-medium">To Date</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="w-40 justify-start">
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {filters.customDateTo ? format(filters.customDateTo, 'PPP') : 'Select date'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={filters.customDateTo}
+                        onSelect={(date) => updateFilter('customDateTo', date)}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* AI Insights */}
+        {showAIInsights && (
+          <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center space-x-3">
+                  <Brain className="w-6 h-6 text-blue-600" />
+                  <h3 className="text-lg font-semibold text-blue-900">AI Insights</h3>
+                </div>
+                <Button variant="ghost" size="sm" onClick={() => setShowAIInsights(false)}>
+                  <EyeOff className="w-4 h-4" />
+                </Button>
+              </div>
+              
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+                {aiInsights.slice(0, 6).map((insight, index) => (
+                  <div key={index} className="flex items-start space-x-3 p-3 bg-white rounded-lg">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0" />
+                    <p className="text-sm text-gray-700">{insight}</p>
+                  </div>
+                ))}
+              </div>
+              
+              <div className="flex items-center space-x-4">
+                <div className="flex-1">
+                  <Input
+                    placeholder="Ask AI about your data... (e.g., 'Show me chargebacks by region MOM')"
+                    value={aiQuery}
+                    onChange={(e) => setAiQuery(e.target.value)}
+                    className="bg-white"
+                  />
+                </div>
+                <Button>
+                  <MessageSquare className="w-4 h-4 mr-2" />
+                  Ask AI
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Main KPI Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          <MetricCard
+            title="Overall Volume"
+            icon={<BarChart3 className="w-5 h-5" />}
+            count={platformData.overallVolume.count}
+            amount={platformData.overallVolume.amount}
+            changePercent={platformData.overallVolume.changePercent}
+            trend={platformData.overallVolume.trend}
+          />
+          
+          <MetricCard
+            title="Blocked Fraud"
+            icon={<Shield className="w-5 h-5" />}
+            count={platformData.blockedFraud.count}
+            amount={platformData.blockedFraud.amount}
+            rate={platformData.blockedFraud.rate}
+            changePercent={platformData.blockedFraud.changePercent}
+            trend={platformData.blockedFraud.trend}
+          />
+          
+          <MetricCard
+            title="Accepted Transactions"
+            icon={<CheckCircle className="w-5 h-5" />}
+            count={platformData.acceptedTxns.count}
+            amount={platformData.acceptedTxns.amount}
+            rate={platformData.acceptedTxns.rate}
+            changePercent={platformData.acceptedTxns.changePercent}
+            trend={platformData.acceptedTxns.trend}
+          />
+          
+          <MetricCard
+            title="Manual Review"
+            icon={<Users className="w-5 h-5" />}
+            count={platformData.manualReview.count}
+            amount={platformData.manualReview.amount}
+            rate={platformData.manualReview.rate}
+            changePercent={platformData.manualReview.changePercent}
+            trend={platformData.manualReview.trend}
+          />
+          
+          <MetricCard
+            title="Issuer Approval"
+            icon={<CheckCircle className="w-5 h-5" />}
+            count={platformData.issuerApproval.count}
+            amount={platformData.issuerApproval.amount}
+            rate={platformData.issuerApproval.rate}
+            changePercent={platformData.issuerApproval.changePercent}
+          />
+          
+          <MetricCard
+            title="Chargebacks"
+            icon={<AlertTriangle className="w-5 h-5" />}
+            count={platformData.chargebacks.count}
+            amount={platformData.chargebacks.amount}
+            rate={platformData.chargebacks.fraudToSalesRatio}
+            changePercent={platformData.chargebacks.changePercent}
+            trend={platformData.chargebacks.trend}
+          />
+        </div>
+
+        {/* Decision Mix & Detailed Analytics */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Target className="w-5 h-5 text-blue-500" />
+                <span>Decision Mix</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <PieChart>
+                  <Pie
+                    data={platformData.decisionMix}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={100}
+                    fill="#8884d8"
+                    dataKey="count"
+                    label={({ decision, rate }) => `${decision}: ${rate}%`}
+                  >
+                    {platformData.decisionMix.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(value, name) => [formatNumber(Number(value)), name]} />
+                </PieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Activity className="w-5 h-5 text-green-500" />
+                <span>Transaction Trends (24h)</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <ComposedChart data={platformData.overallVolume.trend}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="time" />
+                  <YAxis yAxisId="left" />
+                  <YAxis yAxisId="right" orientation="right" />
+                  <Tooltip />
+                  <Area yAxisId="left" type="monotone" dataKey="count" fill="#3b82f6" fillOpacity={0.3} />
+                  <Line yAxisId="right" type="monotone" dataKey="amount" stroke="#10b981" strokeWidth={3} />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Manual Review Analytics */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Clock className="w-5 h-5 text-orange-500" />
+              <span>Manual Review Performance</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+              <div className="text-center p-4 bg-blue-50 rounded-lg">
+                <div className="text-2xl font-bold text-blue-600">{formatNumber(platformData.manualReview.count)}</div>
+                <div className="text-sm text-gray-600">Reviews Completed</div>
+              </div>
+              <div className="text-center p-4 bg-green-50 rounded-lg">
+                <div className="text-2xl font-bold text-green-600">{platformData.manualReview.avgReviewTime} min</div>
+                <div className="text-sm text-gray-600">Avg Review Time</div>
+              </div>
+              <div className="text-center p-4 bg-orange-50 rounded-lg">
+                <div className="text-2xl font-bold text-orange-600">{platformData.manualReview.rate}%</div>
+                <div className="text-sm text-gray-600">Review Rate</div>
+              </div>
+              <div className="text-center p-4 bg-purple-50 rounded-lg">
+                <div className="text-2xl font-bold text-purple-600">{formatCurrency(platformData.manualReview.amount)}</div>
+                <div className="text-sm text-gray-600">Review Volume</div>
+              </div>
+            </div>
+            
+            <ResponsiveContainer width="100%" height={200}>
+              <AreaChart data={platformData.manualReview.trend}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="time" />
+                <YAxis />
+                <Tooltip />
+                <Area type="monotone" dataKey="count" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.3} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        {/* Footer */}
+        <div className="text-center text-sm text-gray-500 py-4">
+          Last updated: {new Date().toLocaleString()} | Data refreshed every 5 minutes
+        </div>
+      </div>
+    </div>
+  );
+}
