@@ -20,6 +20,7 @@ import Workflow from "@/pages/workflow";
 import AutoRiskProtect from "@/pages/auto-risk";
 import KPIDashboard from "@/pages/kpi-dashboard";
 import KPIAnalytics from "@/pages/kpi-analytics";
+import KPIAnalyticsDraggable from "@/pages/kpi-analytics-draggable";
 
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
@@ -83,7 +84,7 @@ function Router() {
         <Route path="/workflow" component={Workflow} />
         <Route path="/auto-risk" component={AutoRiskProtect} />
         <Route path="/kpi-dashboard" component={KPIDashboard} />
-        <Route path="/kpi-analytics" component={KPIAnalytics} />
+        <Route path="/kpi-analytics" component={KPIAnalyticsDraggable} />
 
         <Route component={NotFound} />
       </Switch>
