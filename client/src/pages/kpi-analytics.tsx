@@ -10,7 +10,8 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { 
   AreaChart, Area, LineChart, Line, BarChart, Bar, ComposedChart,
-  PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
+  PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+  ScatterChart, Scatter, Treemap
 } from 'recharts';
 import { 
   TrendingUp, TrendingDown, Activity, DollarSign, Shield, AlertTriangle, 
@@ -1691,6 +1692,47 @@ export default function KPIAnalytics() {
                       });
                     };
 
+                    // Generate heatmap data for heat visualization
+                    const generateHeatmapData = () => {
+                      const dimensionMappings = {
+                        region: ['North America', 'Europe', 'Asia Pacific', 'Latin America'],
+                        cardBrand: ['Visa', 'Mastercard', 'American Express', 'Discover'],
+                        currency: ['USD', 'EUR', 'GBP', 'JPY'],
+                        paymentMethod: ['Credit Card', 'Debit Card', 'Digital Wallet', 'Bank Transfer'],
+                        transactionType: ['Purchase', 'Refund', 'Authorization', 'Chargeback']
+                      };
+
+                      const primaryItems = dimensionMappings[crossAnalysis.primaryDimension as keyof typeof dimensionMappings];
+                      const secondaryItems = dimensionMappings[crossAnalysis.secondaryDimension as keyof typeof dimensionMappings];
+                      const heatData: Array<{
+                        x: number;
+                        y: number;
+                        value: number;
+                        primaryItem: string;
+                        secondaryItem: string;
+                      }> = [];
+
+                      primaryItems.forEach((primaryItem, primaryIndex) => {
+                        secondaryItems.forEach((secondaryItem, secondaryIndex) => {
+                          let value = 50 + (primaryIndex * 20) + (secondaryIndex * 10) + Math.random() * 30;
+                          
+                          // Apply realistic variations
+                          if (crossAnalysis.primaryDimension === 'region' && primaryItem === 'North America') value *= 1.3;
+                          if (crossAnalysis.secondaryDimension === 'cardBrand' && secondaryItem === 'Visa') value *= 1.2;
+                          
+                          heatData.push({
+                            x: primaryIndex,
+                            y: secondaryIndex,
+                            value: Math.round(value),
+                            primaryItem,
+                            secondaryItem
+                          });
+                        });
+                      });
+
+                      return { heatData, primaryItems, secondaryItems };
+                    };
+
                     const chartData = generateCrossAnalysisData();
                     const primaryKey = crossAnalysis.primaryDimension;
                     const secondaryItems = chartData.length > 0 ? Object.keys(chartData[0]).filter(key => key !== primaryKey) : [];
@@ -1700,6 +1742,209 @@ export default function KPIAnalytics() {
                       ? ['#1a1f71', '#eb001b', '#006fcf', '#ff6000'] // Authentic card brand colors
                       : ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
 
+                    // Render different chart types based on selection
+                    if (crossAnalysis.chartType === 'heatmap') {
+                      const { heatData, primaryItems, secondaryItems: heatSecondaryItems } = generateHeatmapData();
+                      const maxValue = Math.max(...heatData.map(d => d.value));
+                      
+                      return (
+                        <div className="w-full h-[450px] bg-white rounded-lg border overflow-hidden">
+                          <div className="p-4 border-b bg-gray-50">
+                            <h4 className="text-sm font-semibold text-gray-800">Heatmap Visualization</h4>
+                            <p className="text-xs text-gray-600 mt-1">Intensity represents {crossAnalysis.metricType} values</p>
+                          </div>
+                          <div className="p-4">
+                            <div className="flex">
+                              {/* Y-axis labels */}
+                              <div className="w-24 flex flex-col justify-around h-80 mr-4">
+                                {heatSecondaryItems.map((item, index) => (
+                                  <div key={index} className="text-xs text-gray-600 text-right">{item}</div>
+                                ))}
+                              </div>
+                              {/* Heatmap grid */}
+                              <div className="flex-1">
+                                <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${primaryItems.length}, 1fr)` }}>
+                                  {heatData.map((cell, index) => {
+                                    const intensity = cell.value / maxValue;
+                                    const backgroundColor = `rgba(59, 130, 246, ${intensity})`;
+                                    return (
+                                      <div
+                                        key={index}
+                                        className="relative group cursor-pointer border border-gray-200 rounded h-16 flex items-center justify-center transition-all hover:border-blue-400 hover:shadow-md"
+                                        style={{ backgroundColor }}
+                                        title={`${cell.primaryItem} × ${cell.secondaryItem}: ${cell.value}`}
+                                      >
+                                        <span className={`text-xs font-medium ${intensity > 0.6 ? 'text-white' : 'text-gray-800'}`}>
+                                          {cell.value}
+                                        </span>
+                                        {/* Tooltip */}
+                                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
+                                          {cell.primaryItem} × {cell.secondaryItem}: {formatNumber(cell.value)}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                                {/* X-axis labels */}
+                                <div className="grid gap-1 mt-2" style={{ gridTemplateColumns: `repeat(${primaryItems.length}, 1fr)` }}>
+                                  {primaryItems.map((item, index) => (
+                                    <div key={index} className="text-xs text-gray-600 text-center">{item}</div>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                            {/* Color scale legend */}
+                            <div className="mt-4 flex items-center justify-center">
+                              <span className="text-xs text-gray-600 mr-2">Low</span>
+                              <div className="w-32 h-4 bg-gradient-to-r from-blue-100 to-blue-600 rounded"></div>
+                              <span className="text-xs text-gray-600 ml-2">High</span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    if (crossAnalysis.chartType === 'scatter') {
+                      // Generate scatter plot data with proper typing
+                      const scatterData = chartData.flatMap((item, primaryIndex) => 
+                        secondaryItems.map((secItem, secIndex) => ({
+                          x: primaryIndex + Math.random() * 0.8 - 0.4,
+                          y: item[secItem] + Math.random() * 1000 - 500,
+                          category: secItem,
+                          primaryItem: item[primaryKey]
+                        }))
+                      );
+
+                      return (
+                        <div className="w-full h-[450px] bg-white rounded-lg border overflow-hidden">
+                          <div className="p-4 border-b bg-gray-50">
+                            <h4 className="text-sm font-semibold text-gray-800">Scatter Plot Visualization</h4>
+                            <p className="text-xs text-gray-600 mt-1">Correlation analysis between dimensions</p>
+                          </div>
+                          <div className="p-4">
+                            <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${chartData.length}, 1fr)`, height: '350px' }}>
+                              {scatterData.map((point, index) => (
+                                <div 
+                                  key={index}
+                                  className="relative group"
+                                  style={{
+                                    gridColumn: Math.floor(point.x) + 1,
+                                    gridRow: Math.floor((point.y - Math.min(...scatterData.map(p => p.y))) / (Math.max(...scatterData.map(p => p.y)) - Math.min(...scatterData.map(p => p.y))) * 10) + 1
+                                  }}
+                                >
+                                  <div 
+                                    className="w-3 h-3 rounded-full border-2 border-white shadow-md cursor-pointer transition-all hover:scale-125"
+                                    style={{ backgroundColor: colors[secondaryItems.indexOf(point.category) % colors.length] }}
+                                    title={`${point.primaryItem} - ${point.category}: ${formatNumber(point.y)}`}
+                                  />
+                                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
+                                    {point.primaryItem} - {point.category}: {formatNumber(point.y)}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                            {/* Legend */}
+                            <div className="mt-4 flex flex-wrap gap-3">
+                              {secondaryItems.map((item, index) => (
+                                <div key={item} className="flex items-center text-xs">
+                                  <div 
+                                    className="w-3 h-3 rounded-full mr-2"
+                                    style={{ backgroundColor: colors[index % colors.length] }}
+                                  />
+                                  {item}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    if (crossAnalysis.chartType === 'treemap') {
+                      // Generate treemap data
+                      const treemapData = chartData.flatMap((item) => 
+                        secondaryItems.map((secItem) => ({
+                          name: `${item[primaryKey]} - ${secItem}`,
+                          size: item[secItem],
+                          category: secItem,
+                          primaryItem: item[primaryKey],
+                          fill: colors[secondaryItems.indexOf(secItem) % colors.length]
+                        }))
+                      );
+
+                      return (
+                        <div className="w-full h-[450px] bg-white rounded-lg border overflow-hidden">
+                          <div className="p-4 border-b bg-gray-50">
+                            <h4 className="text-sm font-semibold text-gray-800">Treemap Visualization</h4>
+                            <p className="text-xs text-gray-600 mt-1">Hierarchical view of {crossAnalysis.metricType} distribution</p>
+                          </div>
+                          <div className="p-4">
+                            <Treemap
+                              width={800}
+                              height={350}
+                              data={treemapData}
+                              dataKey="size"
+                              stroke="#fff"
+                              fill="#8884d8"
+                              content={(props) => {
+                                const { x, y, width, height, name, size } = props;
+                                if (width < 50 || height < 30) return null;
+                                
+                                return (
+                                  <g>
+                                    <rect
+                                      x={x}
+                                      y={y}
+                                      width={width}
+                                      height={height}
+                                      style={{
+                                        fill: props.payload?.fill || '#8884d8',
+                                        stroke: '#fff',
+                                        strokeWidth: 2,
+                                        strokeOpacity: 1,
+                                      }}
+                                    />
+                                    <text
+                                      x={x + width / 2}
+                                      y={y + height / 2 - 5}
+                                      textAnchor="middle"
+                                      fill="#fff"
+                                      fontSize="11"
+                                      fontWeight="bold"
+                                    >
+                                      {name?.split(' - ')[1]}
+                                    </text>
+                                    <text
+                                      x={x + width / 2}
+                                      y={y + height / 2 + 8}
+                                      textAnchor="middle"
+                                      fill="#fff"
+                                      fontSize="9"
+                                    >
+                                      {formatNumber(size)}
+                                    </text>
+                                  </g>
+                                );
+                              }}
+                            />
+                            {/* Legend */}
+                            <div className="mt-4 flex flex-wrap gap-3">
+                              {secondaryItems.map((item, index) => (
+                                <div key={item} className="flex items-center text-xs">
+                                  <div 
+                                    className="w-3 h-3 rounded mr-2"
+                                    style={{ backgroundColor: colors[index % colors.length] }}
+                                  />
+                                  {item}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    // Default bar chart visualization
                     return (
                       <BarChart data={chartData}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
