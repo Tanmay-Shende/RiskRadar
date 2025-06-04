@@ -1197,90 +1197,21 @@ export default function KPIAnalytics() {
       </div>
 
       {/* Issuer Performance Section */}
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">Issuer Performance</h2>
-          <p className="text-sm text-gray-600 mt-1">Monitor issuer approval and decline rates across transactions</p>
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Issuer Approval Metrics</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex justify-between items-center p-4 bg-green-50 rounded-lg">
-                <div>
-                  <p className="font-medium">Approval Rate</p>
-                  <p className="text-2xl font-bold text-green-600">{getFilteredData.issuer.approved.rate}%</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm text-gray-600">Count</p>
-                  <p className="font-semibold">{formatNumber(getFilteredData.issuer.approved.count)}</p>
-                </div>
-              </div>
-              <div className="flex justify-between items-center p-4 bg-red-50 rounded-lg">
-                <div>
-                  <p className="font-medium">Decline Rate</p>
-                  <p className="text-2xl font-bold text-red-600">{getFilteredData.issuer.declined.rate}%</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm text-gray-600">Count</p>
-                  <p className="font-semibold">{formatNumber(getFilteredData.issuer.declined.count)}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Issuer Performance Trends</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={250}>
-                <LineChart data={getFilteredData.trends.data}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="time" />
-                  <YAxis />
-                  <Tooltip />
-                  <Line 
-                    type="monotone" 
-                    dataKey="accepted" 
-                    stroke="#10b981" 
-                    strokeWidth={3}
-                    name="Approved"
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="declined" 
-                    stroke="#ef4444" 
-                    strokeWidth={3}
-                    strokeDasharray="5 5"
-                    name="Declined"
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-
-
-
-      {/* Combined Financial Impact & Chargebacks */}
+      {/* Combined Financial Impact, Issuer Performance & Risk Analysis */}
       <div className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Financial Impact & Risk Analysis</h2>
-          <p className="text-sm text-gray-600">Track financial performance, chargebacks, and risk metrics</p>
+          <h2 className="text-xl font-bold text-gray-900">Financial Impact, Issuer Performance & Risk Analysis</h2>
+          <p className="text-sm text-gray-600">Track financial performance, issuer metrics, chargebacks, and risk analysis</p>
         </div>
         
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          {/* Financial Impact Chart */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          {/* Financial Impact Chart with Issuer Trends */}
           <Card className="lg:col-span-3">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center justify-between text-base">
                 <div className="flex items-center">
                   <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                  Financial Impact Over Time
+                  Financial Impact & Issuer Trends
                 </div>
                 <div className="text-right">
                   <div className="text-lg font-bold text-green-600">
@@ -1292,7 +1223,7 @@ export default function KPIAnalytics() {
             </CardHeader>
             <CardContent className="pt-0">
               <ResponsiveContainer width="100%" height={280}>
-                <AreaChart data={getFilteredData.trends.data}>
+                <ComposedChart data={getFilteredData.trends.data}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                   <XAxis 
                     dataKey="time" 
@@ -1300,13 +1231,26 @@ export default function KPIAnalytics() {
                     tickLine={{ stroke: '#e0e0e0' }}
                   />
                   <YAxis 
+                    yAxisId="left"
                     tickFormatter={(value) => `$${(value / 1000).toFixed(0)}K`}
                     tick={{ fontSize: 11 }}
                     tickLine={{ stroke: '#e0e0e0' }}
                     width={60}
                   />
+                  <YAxis 
+                    yAxisId="right" 
+                    orientation="right"
+                    tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                    width={50}
+                    tick={{ fontSize: 11 }}
+                    axisLine={{ stroke: '#e5e7eb' }}
+                    tickLine={{ stroke: '#e5e7eb' }}
+                  />
                   <Tooltip 
-                    formatter={(value, name) => [formatCurrency(Number(value)), name]}
+                    formatter={(value, name) => [
+                      String(name).includes('Amount') ? formatCurrency(Number(value)) : formatNumber(Number(value)), 
+                      name
+                    ]}
                     labelStyle={{ color: '#374151' }}
                     contentStyle={{ 
                       backgroundColor: '#fff', 
@@ -1317,6 +1261,7 @@ export default function KPIAnalytics() {
                   />
                   <Legend />
                   <Area 
+                    yAxisId="left"
                     type="monotone" 
                     dataKey="acceptedAmount"
                     stackId="1"
@@ -1326,6 +1271,7 @@ export default function KPIAnalytics() {
                     name="Revenue Protected"
                   />
                   <Area 
+                    yAxisId="left"
                     type="monotone" 
                     dataKey="declinedAmount"
                     stackId="1"
@@ -1334,21 +1280,54 @@ export default function KPIAnalytics() {
                     fillOpacity={0.6}
                     name="Fraud Prevented"
                   />
-                  <Area 
+                  <Line 
+                    yAxisId="right"
                     type="monotone" 
-                    dataKey="chargebacksAmount"
-                    stackId="1"
-                    stroke="#ef4444" 
-                    fill="#ef4444" 
-                    fillOpacity={0.5}
-                    name="Chargeback Losses"
+                    dataKey="accepted" 
+                    stroke="#10b981" 
+                    strokeWidth={2}
+                    strokeDasharray="2 2"
+                    name="Approved Count"
                   />
-                </AreaChart>
+                  <Line 
+                    yAxisId="right"
+                    type="monotone" 
+                    dataKey="declined" 
+                    stroke="#ef4444" 
+                    strokeWidth={2}
+                    strokeDasharray="2 2"
+                    name="Declined Count"
+                  />
+                </ComposedChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
 
-          {/* Chargeback Metrics */}
+          {/* Issuer Performance Metrics */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm">Issuer Metrics</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 pt-0">
+              <div className="text-center p-3 bg-green-50 rounded-lg">
+                <div className="text-lg font-bold text-green-600">{getFilteredData.issuer.approved.rate}%</div>
+                <div className="text-xs text-gray-600">Approval Rate</div>
+                <div className="text-xs text-gray-500">{formatNumber(getFilteredData.issuer.approved.count)}</div>
+              </div>
+              <div className="text-center p-3 bg-red-50 rounded-lg">
+                <div className="text-lg font-bold text-red-600">{getFilteredData.issuer.declined.rate}%</div>
+                <div className="text-xs text-gray-600">Decline Rate</div>
+                <div className="text-xs text-gray-500">{formatNumber(getFilteredData.issuer.declined.count)}</div>
+              </div>
+              <div className="text-center p-3 bg-blue-50 rounded-lg">
+                <div className="text-lg font-bold text-blue-600">{Math.round((getFilteredData.issuer.approved.rate / (getFilteredData.issuer.approved.rate + getFilteredData.issuer.declined.rate)) * 100)}%</div>
+                <div className="text-xs text-gray-600">Success Rate</div>
+                <div className="text-xs text-green-600">+2.1%</div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Risk Metrics */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm">Risk Metrics</CardTitle>
@@ -1364,8 +1343,8 @@ export default function KPIAnalytics() {
                 <div className="text-xs text-gray-600">Fraud-to-Sales</div>
                 <div className="text-xs text-green-600">-0.08%</div>
               </div>
-              <div className="text-center p-3 bg-blue-50 rounded-lg">
-                <div className="text-lg font-bold text-blue-600">{formatCurrency(getFilteredData.transactions.chargebacks.amount)}</div>
+              <div className="text-center p-3 bg-purple-50 rounded-lg">
+                <div className="text-lg font-bold text-purple-600">{formatCurrency(getFilteredData.transactions.chargebacks.amount)}</div>
                 <div className="text-xs text-gray-600">Loss Amount</div>
                 <div className="text-xs text-green-600">-15.7%</div>
               </div>
@@ -1673,61 +1652,103 @@ export default function KPIAnalytics() {
                 </div>
 
                 <ResponsiveContainer width="100%" height={450}>
-                  <BarChart data={[
-                    {
-                      region: 'North America',
-                      Visa: 15000,
-                      Mastercard: 12000,
-                      'American Express': 6000,
-                      Discover: 2000
-                    },
-                    {
-                      region: 'Europe',
-                      Visa: 12000,
-                      Mastercard: 10000,
-                      'American Express': 4000,
-                      Discover: 2000
-                    },
-                    {
-                      region: 'Asia Pacific',
-                      Visa: 8000,
-                      Mastercard: 4000,
-                      'American Express': 2000,
-                      Discover: 1000
-                    },
-                    {
-                      region: 'Latin America',
-                      Visa: 2500,
-                      Mastercard: 1500,
-                      'American Express': 800,
-                      Discover: 200
-                    }
-                  ]}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                    <XAxis dataKey="region" tick={{ fontSize: 12 }} />
-                    <YAxis 
-                      tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
-                      width={60}
-                      tick={{ fontSize: 12 }}
-                      axisLine={{ stroke: '#e5e7eb' }}
-                      tickLine={{ stroke: '#e5e7eb' }}
-                    />
-                    <Tooltip 
-                      formatter={(value, name) => [`${formatNumber(Number(value))}`, name]}
-                      labelStyle={{ color: '#374151' }}
-                      contentStyle={{ 
-                        backgroundColor: '#fff', 
-                        border: '1px solid #e5e7eb',
-                        borderRadius: '8px',
-                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                      }}
-                    />
-                    <Legend />
-                    <Bar dataKey="Visa" stackId="a" fill="#1a1f71" radius={[0, 0, 0, 0]} />
-                    <Bar dataKey="Mastercard" stackId="a" fill="#eb001b" radius={[0, 0, 0, 0]} />
-                    <Bar dataKey="American Express" stackId="a" fill="#006fcf" radius={[0, 0, 0, 0]} />
-                    <Bar dataKey="Discover" stackId="a" fill="#ff6000" radius={[2, 2, 0, 0]} />
-                  </BarChart>
+                  {(() => {
+                    // Generate dynamic data based on selected dimensions
+                    const generateCrossAnalysisData = () => {
+                      const dimensionMappings = {
+                        region: ['North America', 'Europe', 'Asia Pacific', 'Latin America'],
+                        cardBrand: ['Visa', 'Mastercard', 'American Express', 'Discover'],
+                        currency: ['USD', 'EUR', 'GBP', 'JPY'],
+                        paymentMethod: ['Credit Card', 'Debit Card', 'Digital Wallet', 'Bank Transfer'],
+                        transactionType: ['Purchase', 'Refund', 'Authorization', 'Chargeback']
+                      };
+
+                      const primaryItems = dimensionMappings[crossAnalysis.primaryDimension as keyof typeof dimensionMappings];
+                      const secondaryItems = dimensionMappings[crossAnalysis.secondaryDimension as keyof typeof dimensionMappings];
+
+                      return primaryItems.map((primaryItem, index) => {
+                        const dataPoint: any = { [crossAnalysis.primaryDimension]: primaryItem };
+                        
+                        secondaryItems.forEach((secondaryItem, secIndex) => {
+                          // Generate realistic transaction data based on dimensions
+                          let baseValue = 5000 + (index * 2000) + (secIndex * 1000);
+                          
+                          // Apply realistic variations based on combinations
+                          if (crossAnalysis.primaryDimension === 'region') {
+                            if (primaryItem === 'North America') baseValue *= 1.5;
+                            else if (primaryItem === 'Latin America') baseValue *= 0.4;
+                          }
+                          
+                          if (crossAnalysis.secondaryDimension === 'cardBrand') {
+                            if (secondaryItem === 'Visa') baseValue *= 1.3;
+                            else if (secondaryItem === 'Discover') baseValue *= 0.3;
+                          }
+
+                          dataPoint[secondaryItem] = Math.round(baseValue + (Math.random() * 1000));
+                        });
+                        
+                        return dataPoint;
+                      });
+                    };
+
+                    const chartData = generateCrossAnalysisData();
+                    const primaryKey = crossAnalysis.primaryDimension;
+                    const secondaryItems = chartData.length > 0 ? Object.keys(chartData[0]).filter(key => key !== primaryKey) : [];
+
+                    // Color palette for consistent branding
+                    const colors = crossAnalysis.secondaryDimension === 'cardBrand' 
+                      ? ['#1a1f71', '#eb001b', '#006fcf', '#ff6000'] // Authentic card brand colors
+                      : ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+
+                    return (
+                      <BarChart data={chartData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                        <XAxis 
+                          dataKey={primaryKey} 
+                          tick={{ fontSize: 12 }} 
+                          angle={primaryKey === 'paymentMethod' ? -45 : 0}
+                          textAnchor={primaryKey === 'paymentMethod' ? 'end' : 'middle'}
+                          height={primaryKey === 'paymentMethod' ? 80 : 60}
+                        />
+                        <YAxis 
+                          tickFormatter={(value) => {
+                            if (crossAnalysis.metricType === 'amount') return `$${(value / 1000).toFixed(0)}K`;
+                            if (crossAnalysis.metricType === 'percentage') return `${value}%`;
+                            return `${(value / 1000).toFixed(0)}K`;
+                          }}
+                          width={70}
+                          tick={{ fontSize: 12 }}
+                          axisLine={{ stroke: '#e5e7eb' }}
+                          tickLine={{ stroke: '#e5e7eb' }}
+                        />
+                        <Tooltip 
+                          formatter={(value, name) => [
+                            crossAnalysis.metricType === 'amount' ? formatCurrency(Number(value)) :
+                            crossAnalysis.metricType === 'percentage' ? `${value}%` :
+                            formatNumber(Number(value)), 
+                            String(name)
+                          ]}
+                          labelStyle={{ color: '#374151' }}
+                          contentStyle={{ 
+                            backgroundColor: '#fff', 
+                            border: '1px solid #e5e7eb',
+                            borderRadius: '8px',
+                            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                          }}
+                        />
+                        <Legend />
+                        {secondaryItems.map((item, index) => (
+                          <Bar 
+                            key={item}
+                            dataKey={item} 
+                            stackId={crossAnalysis.chartType === 'stacked-bar' ? 'a' : undefined}
+                            fill={colors[index % colors.length]} 
+                            radius={index === secondaryItems.length - 1 ? [2, 2, 0, 0] : [0, 0, 0, 0]}
+                          />
+                        ))}
+                      </BarChart>
+                    );
+                  })()}
                 </ResponsiveContainer>
               </div>
 
