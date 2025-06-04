@@ -17,7 +17,8 @@ import {
   TrendingUp, TrendingDown, Activity, DollarSign, Shield, AlertTriangle, 
   Clock, Users, BarChart3, PieChart as PieChartIcon, Calendar as CalendarIcon,
   Filter, Download, MessageSquare, ChevronDown, ChevronUp, Brain, Sparkles,
-  Target, CheckCircle, XCircle, Eye, CreditCard, Globe, MapPin, GripVertical
+  Target, CheckCircle, XCircle, Eye, CreditCard, Globe, MapPin, GripVertical,
+  Settings
 } from 'lucide-react';
 import {
   DndContext,
@@ -184,6 +185,7 @@ export default function KPIAnalyticsDraggable() {
 
   const [showInsights, setShowInsights] = useState(false);
   const [activeMetric, setActiveMetric] = useState('count');
+  const [activeTab, setActiveTab] = useState('overview');
   const [crossAnalysis, setCrossAnalysis] = useState({
     primaryDimension: 'region',
     secondaryDimension: 'cardBrand',
@@ -215,13 +217,21 @@ export default function KPIAnalyticsDraggable() {
   // Generate AI insights
   const aiInsights = generateAIInsights(baseKPIData, filters);
 
+  const tabs = [
+    { id: 'overview', label: 'Overview', icon: BarChart3 },
+    { id: 'operations', label: 'Operations', icon: Settings },
+    { id: 'chargebacks', label: 'Chargebacks', icon: AlertTriangle },
+    { id: 'authentication', label: 'Authentication', icon: Shield },
+    { id: 'executive', label: 'Executive', icon: TrendingUp }
+  ];
+
   return (
     <div className="min-h-screen bg-gray-50 p-6 space-y-6">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">KPI Analytics Dashboard</h1>
-          <p className="text-gray-600 mt-1">Real-time payment processing metrics and insights - Drag panels to reorder</p>
+          <h1 className="text-3xl font-bold text-gray-900">Analytics Dashboard</h1>
+          <p className="text-gray-600 mt-1">Comprehensive payment analytics and risk management insights</p>
         </div>
         <div className="flex items-center space-x-3">
           <Button variant="outline" size="sm">
@@ -234,17 +244,44 @@ export default function KPIAnalyticsDraggable() {
         </div>
       </div>
 
-      {/* Draggable Panels Container */}
-      <DndContext 
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
-      >
-        <SortableContext items={panelOrder} strategy={verticalListSortingStrategy}>
-          <div className="space-y-6">
-            {panelOrder.map((panelId) => (
-              <SortablePanel key={panelId} id={panelId}>
-                <div className="bg-white rounded-lg p-6 shadow-sm border">
+      {/* Tab Navigation */}
+      <div className="bg-white rounded-lg shadow-sm border">
+        <div className="flex border-b">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center px-6 py-4 text-sm font-medium transition-colors ${
+                  activeTab === tab.id
+                    ? 'border-b-2 border-blue-500 text-blue-600 bg-blue-50'
+                    : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                <Icon className="w-4 h-4 mr-2" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === 'overview' && (
+        <DndContext 
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext items={panelOrder} strategy={verticalListSortingStrategy}>
+            <div className="space-y-6">
+              <div className="text-sm text-gray-600 mb-4">
+                Drag panels to reorder • Real-time KPI analytics and insights
+              </div>
+              {panelOrder.map((panelId) => (
+                <SortablePanel key={panelId} id={panelId}>
+                  <div className="bg-white rounded-lg p-6 shadow-sm border">
                   {panelId === 'transaction-analytics' && (
                     <div className="space-y-6">
                       <div className="flex items-center justify-between">
@@ -1242,6 +1279,516 @@ export default function KPIAnalyticsDraggable() {
           </div>
         </SortableContext>
       </DndContext>
+      )}
+
+      {/* Operations Dashboard */}
+      {activeTab === 'operations' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm">Processing Efficiency</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="text-center p-3 bg-green-50 rounded-lg">
+                    <div className="text-2xl font-bold text-green-600">98.7%</div>
+                    <div className="text-xs text-gray-600">Success Rate</div>
+                    <div className="text-xs text-green-600">+0.3%</div>
+                  </div>
+                  <div className="text-center p-3 bg-blue-50 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">1.2s</div>
+                    <div className="text-xs text-gray-600">Avg Response Time</div>
+                    <div className="text-xs text-green-600">-0.1s</div>
+                  </div>
+                  <div className="text-center p-3 bg-purple-50 rounded-lg">
+                    <div className="text-2xl font-bold text-purple-600">99.9%</div>
+                    <div className="text-xs text-gray-600">Uptime</div>
+                    <div className="text-xs text-gray-500">24h</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-3">
+              <CardHeader>
+                <CardTitle className="text-lg">System Performance Trends</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <ComposedChart data={[
+                    { time: '00:00', throughput: 1200, latency: 120, errors: 5 },
+                    { time: '04:00', throughput: 800, latency: 95, errors: 3 },
+                    { time: '08:00', throughput: 2100, latency: 140, errors: 8 },
+                    { time: '12:00', throughput: 2800, latency: 165, errors: 12 },
+                    { time: '16:00', throughput: 3200, latency: 180, errors: 15 },
+                    { time: '20:00', throughput: 2400, latency: 150, errors: 7 }
+                  ]}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="time" />
+                    <YAxis yAxisId="left" />
+                    <YAxis yAxisId="right" orientation="right" />
+                    <Tooltip />
+                    <Legend />
+                    <Bar yAxisId="left" dataKey="throughput" fill="#3b82f6" name="Throughput (TPS)" />
+                    <Line yAxisId="right" type="monotone" dataKey="latency" stroke="#f59e0b" name="Latency (ms)" />
+                    <Line yAxisId="right" type="monotone" dataKey="errors" stroke="#ef4444" name="Error Rate" />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Resource Utilization</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[
+                    { name: 'CPU Usage', value: 68, color: 'bg-blue-500' },
+                    { name: 'Memory', value: 45, color: 'bg-green-500' },
+                    { name: 'Network I/O', value: 32, color: 'bg-yellow-500' },
+                    { name: 'Database', value: 78, color: 'bg-purple-500' }
+                  ].map((metric) => (
+                    <div key={metric.name} className="flex items-center justify-between">
+                      <span className="text-sm font-medium">{metric.name}</span>
+                      <div className="flex items-center space-x-2">
+                        <div className="w-32 h-2 bg-gray-200 rounded-full">
+                          <div 
+                            className={`h-2 ${metric.color} rounded-full`}
+                            style={{ width: `${metric.value}%` }}
+                          />
+                        </div>
+                        <span className="text-sm font-bold w-10">{metric.value}%</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Queue Status</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {[
+                    { queue: 'Payment Processing', pending: 234, processing: 12, status: 'healthy' },
+                    { queue: 'Risk Evaluation', pending: 89, processing: 5, status: 'healthy' },
+                    { queue: 'Notifications', pending: 567, processing: 23, status: 'warning' },
+                    { queue: 'Webhooks', pending: 45, processing: 3, status: 'healthy' }
+                  ].map((queue) => (
+                    <div key={queue.queue} className="p-3 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-medium text-sm">{queue.queue}</span>
+                        <Badge variant={queue.status === 'healthy' ? 'default' : 'destructive'}>
+                          {queue.status}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between text-xs text-gray-600">
+                        <span>Pending: {queue.pending}</span>
+                        <span>Processing: {queue.processing}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      {/* Chargebacks Dashboard */}
+      {activeTab === 'chargebacks' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm">Chargeback Metrics</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="text-center p-3 bg-red-50 rounded-lg">
+                    <div className="text-2xl font-bold text-red-600">127</div>
+                    <div className="text-xs text-gray-600">This Month</div>
+                    <div className="text-xs text-green-600">-15.2%</div>
+                  </div>
+                  <div className="text-center p-3 bg-orange-50 rounded-lg">
+                    <div className="text-2xl font-bold text-orange-600">0.48%</div>
+                    <div className="text-xs text-gray-600">Chargeback Rate</div>
+                    <div className="text-xs text-green-600">-0.12%</div>
+                  </div>
+                  <div className="text-center p-3 bg-purple-50 rounded-lg">
+                    <div className="text-2xl font-bold text-purple-600">$89.4K</div>
+                    <div className="text-xs text-gray-600">Lost Revenue</div>
+                    <div className="text-xs text-green-600">-$12.3K</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-3">
+              <CardHeader>
+                <CardTitle className="text-lg">Chargeback Trends & Recovery</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <ComposedChart data={[
+                    { month: 'Jan', chargebacks: 145, recovered: 87, prevented: 23 },
+                    { month: 'Feb', chargebacks: 132, recovered: 94, prevented: 31 },
+                    { month: 'Mar', chargebacks: 158, recovered: 76, prevented: 28 },
+                    { month: 'Apr', chargebacks: 143, recovered: 89, prevented: 35 },
+                    { month: 'May', chargebacks: 127, recovered: 98, prevented: 42 },
+                    { month: 'Jun', chargebacks: 119, recovered: 102, prevented: 38 }
+                  ]}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="chargebacks" fill="#ef4444" name="Chargebacks" />
+                    <Bar dataKey="recovered" fill="#10b981" name="Recovered" />
+                    <Line type="monotone" dataKey="prevented" stroke="#3b82f6" name="Prevented" />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Chargeback Reasons</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={200}>
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: 'Fraud', value: 45, color: '#ef4444' },
+                        { name: 'Product Not Received', value: 25, color: '#f59e0b' },
+                        { name: 'Unauthorized', value: 15, color: '#3b82f6' },
+                        { name: 'Product Defective', value: 10, color: '#10b981' },
+                        { name: 'Other', value: 5, color: '#6b7280' }
+                      ]}
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={80}
+                      dataKey="value"
+                    >
+                      {[
+                        { name: 'Fraud', value: 45, color: '#ef4444' },
+                        { name: 'Product Not Received', value: 25, color: '#f59e0b' },
+                        { name: 'Unauthorized', value: 15, color: '#3b82f6' },
+                        { name: 'Product Defective', value: 10, color: '#10b981' },
+                        { name: 'Other', value: 5, color: '#6b7280' }
+                      ].map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Prevention Strategies</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {[
+                    { strategy: 'Enhanced Verification', effectiveness: 85, savings: '$23.4K' },
+                    { strategy: 'Real-time Monitoring', effectiveness: 78, savings: '$18.9K' },
+                    { strategy: 'Customer Communication', effectiveness: 92, savings: '$31.2K' },
+                    { strategy: 'Dispute Response', effectiveness: 67, savings: '$12.7K' }
+                  ].map((strategy) => (
+                    <div key={strategy.strategy} className="p-3 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-medium text-sm">{strategy.strategy}</span>
+                        <span className="text-xs font-bold text-green-600">{strategy.savings}</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <div className="flex-1 h-2 bg-gray-200 rounded-full">
+                          <div 
+                            className="h-2 bg-blue-500 rounded-full"
+                            style={{ width: `${strategy.effectiveness}%` }}
+                          />
+                        </div>
+                        <span className="text-xs font-bold">{strategy.effectiveness}%</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      {/* Authentication Dashboard */}
+      {activeTab === 'authentication' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm">Auth Metrics</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="text-center p-3 bg-green-50 rounded-lg">
+                    <div className="text-lg font-bold text-green-600">94.2%</div>
+                    <div className="text-xs text-gray-600">Success Rate</div>
+                  </div>
+                  <div className="text-center p-3 bg-blue-50 rounded-lg">
+                    <div className="text-lg font-bold text-blue-600">2.1s</div>
+                    <div className="text-xs text-gray-600">Avg Auth Time</div>
+                  </div>
+                  <div className="text-center p-3 bg-yellow-50 rounded-lg">
+                    <div className="text-lg font-bold text-yellow-600">12.3%</div>
+                    <div className="text-xs text-gray-600">Friction Rate</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-4">
+              <CardHeader>
+                <CardTitle className="text-lg">Authentication Methods Performance</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <BarChart data={[
+                    { method: 'Biometric', success: 96.8, friction: 3.2, time: 1.1 },
+                    { method: 'SMS OTP', success: 89.4, friction: 15.6, time: 45.3 },
+                    { method: 'Push Auth', success: 94.1, friction: 8.2, time: 12.7 },
+                    { method: 'Hardware Token', success: 97.2, friction: 2.1, time: 8.9 },
+                    { method: 'Voice Call', success: 87.6, friction: 22.3, time: 78.5 }
+                  ]}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="method" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="success" fill="#10b981" name="Success Rate %" />
+                    <Bar dataKey="friction" fill="#f59e0b" name="Friction Rate %" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Challenge Distribution</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {[
+                    { challenge: 'No Challenge', percentage: 72, count: '18.4K' },
+                    { challenge: 'OTP SMS', percentage: 18, count: '4.6K' },
+                    { challenge: 'Biometric', percentage: 6, count: '1.5K' },
+                    { challenge: 'Voice Call', percentage: 3, count: '0.8K' },
+                    { challenge: 'Hardware Token', percentage: 1, count: '0.3K' }
+                  ].map((item) => (
+                    <div key={item.challenge} className="flex items-center justify-between p-2 border rounded">
+                      <span className="text-sm font-medium">{item.challenge}</span>
+                      <div className="flex items-center space-x-2">
+                        <span className="text-xs text-gray-600">{item.count}</span>
+                        <span className="text-sm font-bold">{item.percentage}%</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Friction Analysis</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={200}>
+                  <LineChart data={[
+                    { hour: '00', friction: 8.2, abandonment: 12.1 },
+                    { hour: '06', friction: 6.8, abandonment: 9.3 },
+                    { hour: '12', friction: 15.4, abandonment: 18.7 },
+                    { hour: '18', friction: 12.9, abandonment: 15.2 }
+                  ]}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="hour" />
+                    <YAxis />
+                    <Tooltip />
+                    <Line type="monotone" dataKey="friction" stroke="#f59e0b" name="Friction Rate" />
+                    <Line type="monotone" dataKey="abandonment" stroke="#ef4444" name="Abandonment" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Setup Completion</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[
+                    { setup: 'Biometric Enrollment', completion: 78, users: '156K' },
+                    { setup: 'Push Notifications', completion: 92, users: '184K' },
+                    { setup: 'Backup Methods', completion: 45, users: '90K' },
+                    { setup: 'Device Registration', completion: 87, users: '174K' }
+                  ].map((setup) => (
+                    <div key={setup.setup} className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>{setup.setup}</span>
+                        <span className="font-bold">{setup.completion}%</span>
+                      </div>
+                      <div className="w-full h-2 bg-gray-200 rounded-full">
+                        <div 
+                          className="h-2 bg-blue-500 rounded-full"
+                          style={{ width: `${setup.completion}%` }}
+                        />
+                      </div>
+                      <div className="text-xs text-gray-600">{setup.users} users</div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      {/* Executive Dashboard */}
+      {activeTab === 'executive' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm">ROI Metrics</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="text-center p-3 bg-green-50 rounded-lg">
+                    <div className="text-2xl font-bold text-green-600">284%</div>
+                    <div className="text-xs text-gray-600">ROI</div>
+                    <div className="text-xs text-green-600">+23%</div>
+                  </div>
+                  <div className="text-center p-3 bg-blue-50 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">$2.8M</div>
+                    <div className="text-xs text-gray-600">Cost Savings</div>
+                    <div className="text-xs text-green-600">+$340K</div>
+                  </div>
+                  <div className="text-center p-3 bg-purple-50 rounded-lg">
+                    <div className="text-2xl font-bold text-purple-600">18 mo</div>
+                    <div className="text-xs text-gray-600">Payback Period</div>
+                    <div className="text-xs text-green-600">-3 mo</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-3">
+              <CardHeader>
+                <CardTitle className="text-lg">Financial Impact Summary</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <ComposedChart data={[
+                    { quarter: 'Q1 2023', revenue: 12.4, costs: 3.2, savings: 2.1, roi: 187 },
+                    { quarter: 'Q2 2023', revenue: 14.7, costs: 3.8, savings: 2.8, roi: 215 },
+                    { quarter: 'Q3 2023', revenue: 16.2, costs: 4.1, savings: 3.2, roi: 238 },
+                    { quarter: 'Q4 2023', revenue: 18.9, costs: 4.5, savings: 3.9, roi: 267 },
+                    { quarter: 'Q1 2024', revenue: 21.3, costs: 4.8, savings: 4.6, roi: 284 }
+                  ]}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="quarter" />
+                    <YAxis yAxisId="left" />
+                    <YAxis yAxisId="right" orientation="right" />
+                    <Tooltip />
+                    <Legend />
+                    <Bar yAxisId="left" dataKey="revenue" fill="#10b981" name="Revenue Protected ($M)" />
+                    <Bar yAxisId="left" dataKey="costs" fill="#ef4444" name="System Costs ($M)" />
+                    <Line yAxisId="right" type="monotone" dataKey="roi" stroke="#3b82f6" name="ROI %" strokeWidth={3} />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Business Impact Areas</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[
+                    { area: 'Fraud Prevention', impact: '$8.9M', growth: '+32%', description: 'Prevented fraudulent transactions' },
+                    { area: 'Operational Efficiency', impact: '$2.4M', growth: '+18%', description: 'Reduced manual review costs' },
+                    { area: 'Customer Experience', impact: '$1.8M', growth: '+24%', description: 'Improved approval rates' },
+                    { area: 'Compliance & Risk', impact: '$950K', growth: '+15%', description: 'Regulatory compliance savings' }
+                  ].map((item) => (
+                    <div key={item.area} className="p-4 border rounded-lg">
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <h4 className="font-semibold text-sm">{item.area}</h4>
+                          <p className="text-xs text-gray-600">{item.description}</p>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-bold text-green-600">{item.impact}</div>
+                          <div className="text-xs text-green-600">{item.growth}</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Strategic Initiatives</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {[
+                    { initiative: 'ML Model Enhancement', status: 'In Progress', completion: 75, budget: '$450K' },
+                    { initiative: 'API Modernization', status: 'Completed', completion: 100, budget: '$280K' },
+                    { initiative: 'Global Expansion', status: 'Planning', completion: 25, budget: '$1.2M' },
+                    { initiative: 'Real-time Analytics', status: 'In Progress', completion: 60, budget: '$320K' }
+                  ].map((item) => (
+                    <div key={item.initiative} className="p-3 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-medium text-sm">{item.initiative}</span>
+                        <Badge variant={item.status === 'Completed' ? 'default' : item.status === 'In Progress' ? 'secondary' : 'outline'}>
+                          {item.status}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between items-center mb-2">
+                        <div className="flex-1 h-2 bg-gray-200 rounded-full mr-3">
+                          <div 
+                            className="h-2 bg-blue-500 rounded-full"
+                            style={{ width: `${item.completion}%` }}
+                          />
+                        </div>
+                        <span className="text-xs font-bold">{item.completion}%</span>
+                      </div>
+                      <div className="text-xs text-gray-600">Budget: {item.budget}</div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
 
       {/* Panel Order Debug Info */}
       <Card className="mt-6">
