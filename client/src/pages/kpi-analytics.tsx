@@ -1222,6 +1222,88 @@ export default function KPIAnalytics() {
         </div>
       </div>
 
+      {/* Financial Impact Section */}
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Financial Impact Over Time</h2>
+          <p className="text-sm text-gray-600 mt-1">Track cumulative financial impact including revenue protection and fraud prevention savings</p>
+        </div>
+        <Card className="hover:shadow-lg transition-shadow duration-300">
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              <div className="flex items-center">
+                <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                Financial Impact Over Time
+              </div>
+              <div className="text-right">
+                <div className="text-2xl font-bold text-green-600">
+                  {formatCurrency(getFilteredData.transactions.total.amount)}
+                </div>
+                <div className="text-xs text-green-600">Total Volume</div>
+              </div>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={400}>
+              <AreaChart data={getFilteredData.trends.data}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <XAxis 
+                  dataKey="time" 
+                  tick={{ fontSize: 12 }}
+                  tickLine={{ stroke: '#e0e0e0' }}
+                />
+                <YAxis 
+                  tickFormatter={(value) => `$${(value / 1000).toFixed(0)}K`}
+                  tick={{ fontSize: 12 }}
+                  tickLine={{ stroke: '#e0e0e0' }}
+                />
+                <Tooltip 
+                  formatter={(value, name) => [formatCurrency(Number(value)), name]}
+                  labelStyle={{ color: '#374151' }}
+                  contentStyle={{ 
+                    backgroundColor: '#fff', 
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '8px',
+                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                  }}
+                />
+                <Legend />
+                {/* Base revenue area */}
+                <Area 
+                  type="monotone" 
+                  dataKey="acceptedAmount"
+                  stackId="1"
+                  stroke="#10b981" 
+                  fill="#10b981" 
+                  fillOpacity={0.7}
+                  name="Revenue Protected"
+                />
+                {/* Fraud prevention savings */}
+                <Area 
+                  type="monotone" 
+                  dataKey="declinedAmount"
+                  stackId="1"
+                  stroke="#f59e0b" 
+                  fill="#f59e0b" 
+                  fillOpacity={0.6}
+                  name="Fraud Prevented"
+                />
+                {/* Chargeback losses */}
+                <Area 
+                  type="monotone" 
+                  dataKey="chargebacksAmount"
+                  stackId="1"
+                  stroke="#ef4444" 
+                  fill="#ef4444" 
+                  fillOpacity={0.5}
+                  name="Chargeback Losses"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Comprehensive Trends Section */}
       <div className="space-y-6">
         <div>
