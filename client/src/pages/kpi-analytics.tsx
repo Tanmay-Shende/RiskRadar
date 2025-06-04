@@ -841,395 +841,390 @@ export default function KPIAnalytics() {
         </Card>
       </div>
 
-      {/* Main KPI Tabs */}
-      <Tabs defaultValue="transactions" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-6">
-          <TabsTrigger value="transactions">Transactions</TabsTrigger>
-          <TabsTrigger value="fraud">Fraud Prevention</TabsTrigger>
-          <TabsTrigger value="decisions">Decision Mix</TabsTrigger>
-          <TabsTrigger value="issuer">Issuer Performance</TabsTrigger>
-          <TabsTrigger value="chargebacks">Chargebacks</TabsTrigger>
-          <TabsTrigger value="trends">Trends</TabsTrigger>
-        </TabsList>
-
-        {/* Transactions Tab */}
-        <TabsContent value="transactions" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  <span>Transaction Volume Over Time</span>
-                  <div className="flex items-center space-x-2">
-                    <Button
-                      variant={activeMetric === 'count' ? 'default' : 'outline'}
-                      size="sm"
-                      onClick={() => setActiveMetric('count')}
-                    >
-                      Count
-                    </Button>
-                    <Button
-                      variant={activeMetric === 'amount' ? 'default' : 'outline'}
-                      size="sm"
-                      onClick={() => setActiveMetric('amount')}
-                    >
-                      Amount
-                    </Button>
-                  </div>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <AreaChart data={getFilteredData.trends.data}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="time" />
-                    <YAxis 
-                      tickFormatter={(value) => activeMetric === 'amount' ? 
-                        `$${(value / 1000000).toFixed(0)}M` : 
-                        formatNumber(value)
-                      }
-                    />
-                    <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
-                    <Area 
-                      type="monotone" 
-                      dataKey={activeMetric === 'amount' ? 'transactionsAmount' : 'transactions'}
-                      stroke="#3b82f6" 
-                      fill="#3b82f6" 
-                      fillOpacity={0.3} 
-                      name={activeMetric === 'amount' ? 'Transaction Volume ($)' : 'Transaction Count'}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  <span>Acceptance vs Decline Trends</span>
-                  <Badge variant="outline" className="text-xs">
-                    {activeMetric === 'amount' ? 'Amount View' : 'Count View'}
-                  </Badge>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <ComposedChart data={getFilteredData.trends.data}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="time" />
-                    <YAxis 
-                      tickFormatter={(value) => activeMetric === 'amount' ? 
-                        `$${(value / 1000000).toFixed(0)}M` : 
-                        formatNumber(value)
-                      }
-                    />
-                    <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
-                    <Area 
-                      type="monotone" 
-                      dataKey={activeMetric === 'amount' ? 'acceptedAmount' : 'accepted'}
-                      stackId="1"
-                      stroke="#10b981" 
-                      fill="#10b981" 
-                      fillOpacity={0.8}
-                      name={activeMetric === 'amount' ? 'Accepted ($)' : 'Accepted'}
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey={activeMetric === 'amount' ? 'declinedAmount' : 'declined'}
-                      stackId="1"
-                      stroke="#ef4444" 
-                      fill="#ef4444" 
-                      fillOpacity={0.8}
-                      name={activeMetric === 'amount' ? 'Declined ($)' : 'Declined'}
-                    />
-                  </ComposedChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
+      {/* Transaction Volume Section */}
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-2xl font-bold">Transaction Analytics</h2>
+          <div className="flex items-center space-x-2">
+            <Button
+              variant={activeMetric === 'count' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setActiveMetric('count')}
+            >
+              Count
+            </Button>
+            <Button
+              variant={activeMetric === 'amount' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setActiveMetric('amount')}
+            >
+              Amount
+            </Button>
           </div>
-        </TabsContent>
+        </div>
 
-        {/* Fraud Prevention Tab */}
-        <TabsContent value="fraud" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm">Fraud Prevention Metrics</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="text-center p-4 bg-red-50 rounded-lg">
-                  <div className="text-2xl font-bold text-red-600">{formatNumber(getFilteredData.transactions.declined.count)}</div>
-                  <div className="text-sm text-gray-600">Transactions Declined</div>
-                  <div className="text-xs text-green-600">-5.2% vs last period</div>
-                </div>
-                <div className="text-center p-4 bg-orange-50 rounded-lg">
-                  <div className="text-2xl font-bold text-orange-600">{formatCurrency(getFilteredData.transactions.declined.amount)}</div>
-                  <div className="text-sm text-gray-600">Amount Saved</div>
-                  <div className="text-xs text-green-600">-3.8% vs last period</div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="lg:col-span-2">
-              <CardHeader>
-                <CardTitle>Fraud Prevention Trends</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
-                  <LineChart data={getFilteredData.trends.data}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="time" />
-                    <YAxis />
-                    <Tooltip />
-                    <Line 
-                      type="monotone" 
-                      dataKey="declined" 
-                      stroke="#ef4444" 
-                      strokeWidth={3}
-                      name="Declined Transactions"
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* Decision Mix Tab */}
-        <TabsContent value="decisions" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Decision Distribution</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={[
-                        { name: 'Accepted', value: getFilteredData.transactions.accepted.count, fill: '#10b981' },
-                        { name: 'Declined', value: getFilteredData.transactions.declined.count, fill: '#ef4444' },
-                        { name: 'Manual Review', value: getFilteredData.transactions.manualReview.count, fill: '#f59e0b' }
-                      ]}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(1)}%`}
-                      outerRadius={100}
-                      fill="#8884d8"
-                      dataKey="value"
-                    />
-                    <Tooltip formatter={(value) => formatNumber(Number(value))} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Decision Trends Over Time</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <AreaChart data={getFilteredData.trends.data}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="time" />
-                    <YAxis />
-                    <Tooltip />
-                    <Area 
-                      type="monotone" 
-                      dataKey="accepted" 
-                      stackId="1"
-                      stroke="#10b981" 
-                      fill="#10b981" 
-                      fillOpacity={0.8}
-                      name="Accepted"
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="declined" 
-                      stackId="1"
-                      stroke="#ef4444" 
-                      fill="#ef4444" 
-                      fillOpacity={0.8}
-                      name="Declined"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* Issuer Performance Tab */}
-        <TabsContent value="issuer" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Issuer Approval Metrics</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex justify-between items-center p-4 bg-green-50 rounded-lg">
-                  <div>
-                    <p className="font-medium">Approval Rate</p>
-                    <p className="text-2xl font-bold text-green-600">{getFilteredData.issuer.approved.rate}%</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-gray-600">Count</p>
-                    <p className="font-semibold">{formatNumber(getFilteredData.issuer.approved.count)}</p>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center p-4 bg-red-50 rounded-lg">
-                  <div>
-                    <p className="font-medium">Decline Rate</p>
-                    <p className="text-2xl font-bold text-red-600">{getFilteredData.issuer.declined.rate}%</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-gray-600">Count</p>
-                    <p className="font-semibold">{formatNumber(getFilteredData.issuer.declined.count)}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Issuer Performance Trends</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
-                  <LineChart data={getFilteredData.trends.data}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="time" />
-                    <YAxis />
-                    <Tooltip />
-                    <Line 
-                      type="monotone" 
-                      dataKey="accepted" 
-                      stroke="#10b981" 
-                      strokeWidth={3}
-                      name="Approved"
-                    />
-                    <Line 
-                      type="monotone" 
-                      dataKey="declined" 
-                      stroke="#ef4444" 
-                      strokeWidth={3}
-                      strokeDasharray="5 5"
-                      name="Declined"
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* Chargebacks Tab */}
-        <TabsContent value="chargebacks" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm">Chargeback Metrics</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="text-center p-4 bg-red-50 rounded-lg">
-                  <div className="text-2xl font-bold text-red-600">{formatNumber(getFilteredData.transactions.chargebacks.count)}</div>
-                  <div className="text-sm text-gray-600">Total Chargebacks</div>
-                  <div className="text-xs text-green-600">-12.3% vs last period</div>
-                </div>
-                <div className="text-center p-4 bg-orange-50 rounded-lg">
-                  <div className="text-2xl font-bold text-orange-600">{getFilteredData.transactions.chargebacks.fraudToSalesRatio}%</div>
-                  <div className="text-sm text-gray-600">Fraud-to-Sales Ratio</div>
-                  <div className="text-xs text-green-600">-0.08% vs last period</div>
-                </div>
-                <div className="text-center p-4 bg-blue-50 rounded-lg">
-                  <div className="text-2xl font-bold text-blue-600">{formatCurrency(getFilteredData.transactions.chargebacks.amount)}</div>
-                  <div className="text-sm text-gray-600">Total Amount</div>
-                  <div className="text-xs text-green-600">-15.7% vs last period</div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="lg:col-span-2">
-              <CardHeader>
-                <CardTitle>Chargeback Trends</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
-                  <ComposedChart data={getFilteredData.trends.data}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="time" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="chargebacks" fill="#ef4444" name="Chargebacks" />
-                    <Line 
-                      type="monotone" 
-                      dataKey="chargebacks" 
-                      stroke="#dc2626" 
-                      strokeWidth={2}
-                      name="Trend"
-                    />
-                  </ComposedChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* Trends Tab */}
-        <TabsContent value="trends" className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card>
             <CardHeader>
-              <CardTitle>Comprehensive Transaction Trends</CardTitle>
+              <CardTitle>Transaction Volume Over Time</CardTitle>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={400}>
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart data={getFilteredData.trends.data}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="time" />
+                  <YAxis 
+                    tickFormatter={(value) => activeMetric === 'amount' ? 
+                      `$${(value / 1000000).toFixed(0)}M` : 
+                      formatNumber(value)
+                    }
+                  />
+                  <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
+                  <Area 
+                    type="monotone" 
+                    dataKey={activeMetric === 'amount' ? 'transactionsAmount' : 'transactions'}
+                    stroke="#3b82f6" 
+                    fill="#3b82f6" 
+                    fillOpacity={0.3} 
+                    name={activeMetric === 'amount' ? 'Transaction Volume ($)' : 'Transaction Count'}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <span>Acceptance vs Decline Trends</span>
+                <Badge variant="outline" className="text-xs">
+                  {activeMetric === 'amount' ? 'Amount View' : 'Count View'}
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
                 <ComposedChart data={getFilteredData.trends.data}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="time" />
-                  <YAxis yAxisId="left" />
-                  <YAxis yAxisId="right" orientation="right" />
-                  <Tooltip />
-                  <Legend />
+                  <YAxis 
+                    tickFormatter={(value) => activeMetric === 'amount' ? 
+                      `$${(value / 1000000).toFixed(0)}M` : 
+                      formatNumber(value)
+                    }
+                  />
+                  <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
                   <Area 
-                    yAxisId="left"
                     type="monotone" 
-                    dataKey="transactions" 
-                    fill="#3b82f6" 
-                    fillOpacity={0.1}
-                    name="Total Transactions"
-                  />
-                  <Line 
-                    yAxisId="left"
-                    type="monotone" 
-                    dataKey="accepted" 
+                    dataKey={activeMetric === 'amount' ? 'acceptedAmount' : 'accepted'}
+                    stackId="1"
                     stroke="#10b981" 
-                    strokeWidth={3}
-                    name="Accepted"
+                    fill="#10b981" 
+                    fillOpacity={0.8}
+                    name={activeMetric === 'amount' ? 'Accepted ($)' : 'Accepted'}
                   />
-                  <Line 
-                    yAxisId="left"
+                  <Area 
                     type="monotone" 
-                    dataKey="declined" 
+                    dataKey={activeMetric === 'amount' ? 'declinedAmount' : 'declined'}
+                    stackId="1"
                     stroke="#ef4444" 
-                    strokeWidth={3}
-                    name="Declined"
-                  />
-                  <Line 
-                    yAxisId="right"
-                    type="monotone" 
-                    dataKey="chargebacks" 
-                    stroke="#f59e0b" 
-                    strokeWidth={2}
-                    strokeDasharray="5 5"
-                    name="Chargebacks"
+                    fill="#ef4444" 
+                    fillOpacity={0.8}
+                    name={activeMetric === 'amount' ? 'Declined ($)' : 'Declined'}
                   />
                 </ComposedChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
-        </TabsContent>
-      </Tabs>
+        </div>
+      </div>
+
+      {/* Fraud Prevention Section */}
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold">Fraud Prevention</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">Fraud Prevention Metrics</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="text-center p-4 bg-red-50 rounded-lg">
+                <div className="text-2xl font-bold text-red-600">{formatNumber(getFilteredData.transactions.declined.count)}</div>
+                <div className="text-sm text-gray-600">Transactions Declined</div>
+                <div className="text-xs text-green-600">-5.2% vs last period</div>
+              </div>
+              <div className="text-center p-4 bg-orange-50 rounded-lg">
+                <div className="text-2xl font-bold text-orange-600">{formatCurrency(getFilteredData.transactions.declined.amount)}</div>
+                <div className="text-sm text-gray-600">Amount Saved</div>
+                <div className="text-xs text-green-600">-3.8% vs last period</div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle>Fraud Prevention Trends</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={250}>
+                <LineChart data={getFilteredData.trends.data}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="time" />
+                  <YAxis />
+                  <Tooltip />
+                  <Line 
+                    type="monotone" 
+                    dataKey="declined" 
+                    stroke="#ef4444" 
+                    strokeWidth={3}
+                    name="Declined Transactions"
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Decision Analysis Section */}
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold">Decision Analysis</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Decision Distribution</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <PieChart>
+                  <Pie
+                    data={[
+                      { name: 'Accepted', value: getFilteredData.transactions.accepted.count, fill: '#10b981' },
+                      { name: 'Declined', value: getFilteredData.transactions.declined.count, fill: '#ef4444' },
+                      { name: 'Manual Review', value: getFilteredData.transactions.manualReview.count, fill: '#f59e0b' }
+                    ]}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(1)}%`}
+                    outerRadius={100}
+                    fill="#8884d8"
+                    dataKey="value"
+                  />
+                  <Tooltip formatter={(value) => formatNumber(Number(value))} />
+                </PieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Decision Trends Over Time</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart data={getFilteredData.trends.data}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="time" />
+                  <YAxis />
+                  <Tooltip />
+                  <Area 
+                    type="monotone" 
+                    dataKey="accepted" 
+                    stackId="1"
+                    stroke="#10b981" 
+                    fill="#10b981" 
+                    fillOpacity={0.8}
+                    name="Accepted"
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="declined" 
+                    stackId="1"
+                    stroke="#ef4444" 
+                    fill="#ef4444" 
+                    fillOpacity={0.8}
+                    name="Declined"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Issuer Performance Section */}
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold">Issuer Performance</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Issuer Approval Metrics</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex justify-between items-center p-4 bg-green-50 rounded-lg">
+                <div>
+                  <p className="font-medium">Approval Rate</p>
+                  <p className="text-2xl font-bold text-green-600">{getFilteredData.issuer.approved.rate}%</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm text-gray-600">Count</p>
+                  <p className="font-semibold">{formatNumber(getFilteredData.issuer.approved.count)}</p>
+                </div>
+              </div>
+              <div className="flex justify-between items-center p-4 bg-red-50 rounded-lg">
+                <div>
+                  <p className="font-medium">Decline Rate</p>
+                  <p className="text-2xl font-bold text-red-600">{getFilteredData.issuer.declined.rate}%</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm text-gray-600">Count</p>
+                  <p className="font-semibold">{formatNumber(getFilteredData.issuer.declined.count)}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Issuer Performance Trends</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={250}>
+                <LineChart data={getFilteredData.trends.data}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="time" />
+                  <YAxis />
+                  <Tooltip />
+                  <Line 
+                    type="monotone" 
+                    dataKey="accepted" 
+                    stroke="#10b981" 
+                    strokeWidth={3}
+                    name="Approved"
+                  />
+                  <Line 
+                    type="monotone" 
+                    dataKey="declined" 
+                    stroke="#ef4444" 
+                    strokeWidth={3}
+                    strokeDasharray="5 5"
+                    name="Declined"
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Chargebacks Section */}
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold">Chargebacks Analysis</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">Chargeback Metrics</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="text-center p-4 bg-red-50 rounded-lg">
+                <div className="text-2xl font-bold text-red-600">{formatNumber(getFilteredData.transactions.chargebacks.count)}</div>
+                <div className="text-sm text-gray-600">Total Chargebacks</div>
+                <div className="text-xs text-green-600">-12.3% vs last period</div>
+              </div>
+              <div className="text-center p-4 bg-orange-50 rounded-lg">
+                <div className="text-2xl font-bold text-orange-600">{getFilteredData.transactions.chargebacks.fraudToSalesRatio}%</div>
+                <div className="text-sm text-gray-600">Fraud-to-Sales Ratio</div>
+                <div className="text-xs text-green-600">-0.08% vs last period</div>
+              </div>
+              <div className="text-center p-4 bg-blue-50 rounded-lg">
+                <div className="text-2xl font-bold text-blue-600">{formatCurrency(getFilteredData.transactions.chargebacks.amount)}</div>
+                <div className="text-sm text-gray-600">Total Amount</div>
+                <div className="text-xs text-green-600">-15.7% vs last period</div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle>Chargeback Trends</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={250}>
+                <ComposedChart data={getFilteredData.trends.data}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="time" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="chargebacks" fill="#ef4444" name="Chargebacks" />
+                  <Line 
+                    type="monotone" 
+                    dataKey="chargebacks" 
+                    stroke="#dc2626" 
+                    strokeWidth={2}
+                    name="Trend"
+                  />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Comprehensive Trends Section */}
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold">Comprehensive Overview</h2>
+        <Card>
+          <CardHeader>
+            <CardTitle>All Transaction Trends</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={400}>
+              <ComposedChart data={getFilteredData.trends.data}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="time" />
+                <YAxis yAxisId="left" />
+                <YAxis yAxisId="right" orientation="right" />
+                <Tooltip />
+                <Legend />
+                <Area 
+                  yAxisId="left"
+                  type="monotone" 
+                  dataKey="transactions" 
+                  fill="#3b82f6" 
+                  fillOpacity={0.1}
+                  name="Total Transactions"
+                />
+                <Line 
+                  yAxisId="left"
+                  type="monotone" 
+                  dataKey="accepted" 
+                  stroke="#10b981" 
+                  strokeWidth={3}
+                  name="Accepted"
+                />
+                <Line 
+                  yAxisId="left"
+                  type="monotone" 
+                  dataKey="declined" 
+                  stroke="#ef4444" 
+                  strokeWidth={3}
+                  name="Declined"
+                />
+                <Line 
+                  yAxisId="right"
+                  type="monotone" 
+                  dataKey="chargebacks" 
+                  stroke="#f59e0b" 
+                  strokeWidth={2}
+                  strokeDasharray="5 5"
+                  name="Chargebacks"
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Footer */}
       <div className="text-center text-sm text-gray-500 py-4">
