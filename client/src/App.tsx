@@ -83,6 +83,7 @@ function Router() {
         <Route path="/workflow" component={Workflow} />
         <Route path="/auto-risk" component={AutoRiskProtect} />
         <Route path="/kpi-dashboard" component={KPIDashboard} />
+        <Route path="/kpi-analytics" component={KPIAnalytics} />
 
         <Route component={NotFound} />
       </Switch>
