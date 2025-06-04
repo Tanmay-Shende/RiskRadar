@@ -739,7 +739,12 @@ export default function KPIAnalytics() {
                   <AreaChart data={getFilteredData.trends.data}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="time" />
-                    <YAxis />
+                    <YAxis 
+                      tickFormatter={(value) => activeMetric === 'amount' ? 
+                        `$${(value / 1000000).toFixed(0)}M` : 
+                        formatNumber(value)
+                      }
+                    />
                     <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
                     <Area 
                       type="monotone" 
@@ -768,7 +773,12 @@ export default function KPIAnalytics() {
                   <ComposedChart data={getFilteredData.trends.data}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="time" />
-                    <YAxis />
+                    <YAxis 
+                      tickFormatter={(value) => activeMetric === 'amount' ? 
+                        `$${(value / 1000000).toFixed(0)}M` : 
+                        formatNumber(value)
+                      }
+                    />
                     <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
                     <Area 
                       type="monotone" 
