@@ -159,81 +159,117 @@ export default function KPIAnalytics() {
         return Array.from({ length: 60 }, (_, i) => ({
           time: `${Math.floor(i / 60) === 0 ? new Date().getHours() : new Date().getHours() - 1}:${(i % 60).toString().padStart(2, '0')}`,
           transactions: Math.floor((Math.random() * 5000 + 15000) * multiplier),
+          transactionsAmount: Math.floor((Math.random() * 12000000 + 45000000) * multiplier),
           accepted: Math.floor((Math.random() * 4800 + 14500) * multiplier),
+          acceptedAmount: Math.floor((Math.random() * 11500000 + 43200000) * multiplier),
           declined: Math.floor((Math.random() * 200 + 300) * multiplier),
-          chargebacks: Math.floor((Math.random() * 10 + 20) * multiplier)
+          declinedAmount: Math.floor((Math.random() * 500000 + 1800000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 10 + 20) * multiplier),
+          chargebacksAmount: Math.floor((Math.random() * 25000 + 75000) * multiplier)
         }));
       
       case 'today':
         return Array.from({ length: 24 }, (_, i) => ({
           time: `${i.toString().padStart(2, '0')}:00`,
           transactions: Math.floor((Math.random() * 50000 + 100000) * multiplier),
+          transactionsAmount: Math.floor((Math.random() * 120000000 + 450000000) * multiplier),
           accepted: Math.floor((Math.random() * 48000 + 96000) * multiplier),
+          acceptedAmount: Math.floor((Math.random() * 115000000 + 432000000) * multiplier),
           declined: Math.floor((Math.random() * 2000 + 3000) * multiplier),
-          chargebacks: Math.floor((Math.random() * 100 + 200) * multiplier)
+          declinedAmount: Math.floor((Math.random() * 5000000 + 18000000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 100 + 200) * multiplier),
+          chargebacksAmount: Math.floor((Math.random() * 250000 + 750000) * multiplier)
         }));
       
       case 'yesterday':
         return Array.from({ length: 24 }, (_, i) => ({
           time: `${i.toString().padStart(2, '0')}:00`,
           transactions: Math.floor((Math.random() * 45000 + 95000) * multiplier),
+          transactionsAmount: Math.floor((Math.random() * 108000000 + 427500000) * multiplier),
           accepted: Math.floor((Math.random() * 43000 + 91000) * multiplier),
+          acceptedAmount: Math.floor((Math.random() * 103000000 + 409500000) * multiplier),
           declined: Math.floor((Math.random() * 1800 + 2800) * multiplier),
-          chargebacks: Math.floor((Math.random() * 90 + 180) * multiplier)
+          declinedAmount: Math.floor((Math.random() * 4500000 + 16200000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 90 + 180) * multiplier),
+          chargebacksAmount: Math.floor((Math.random() * 225000 + 675000) * multiplier)
         }));
       
       case 'lastWeek':
         return Array.from({ length: 7 }, (_, i) => ({
           time: format(subDays(new Date(), 6 - i), 'EEE'),
           transactions: Math.floor((Math.random() * 800000 + 1200000) * multiplier),
+          transactionsAmount: Math.floor((Math.random() * 1920000000 + 7200000000) * multiplier),
           accepted: Math.floor((Math.random() * 760000 + 1150000) * multiplier),
+          acceptedAmount: Math.floor((Math.random() * 1824000000 + 6900000000) * multiplier),
           declined: Math.floor((Math.random() * 40000 + 45000) * multiplier),
-          chargebacks: Math.floor((Math.random() * 2000 + 3500) * multiplier)
+          declinedAmount: Math.floor((Math.random() * 96000000 + 270000000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 2000 + 3500) * multiplier),
+          chargebacksAmount: Math.floor((Math.random() * 4800000 + 15750000) * multiplier)
         }));
       
       case 'lastMonth':
         return Array.from({ length: 30 }, (_, i) => ({
           time: format(subDays(new Date(), 29 - i), 'MMM dd'),
           transactions: Math.floor((Math.random() * 200000 + 800000) * multiplier),
+          transactionsAmount: Math.floor((Math.random() * 480000000 + 1800000000) * multiplier),
           accepted: Math.floor((Math.random() * 190000 + 770000) * multiplier),
+          acceptedAmount: Math.floor((Math.random() * 456000000 + 1728000000) * multiplier),
           declined: Math.floor((Math.random() * 15000 + 25000) * multiplier),
-          chargebacks: Math.floor((Math.random() * 500 + 1000) * multiplier)
+          declinedAmount: Math.floor((Math.random() * 36000000 + 54000000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 500 + 1000) * multiplier),
+          chargebacksAmount: Math.floor((Math.random() * 1200000 + 3600000) * multiplier)
         }));
       
       case 'last3Months':
         return Array.from({ length: 12 }, (_, i) => ({
           time: format(subMonths(new Date(), 11 - i), 'MMM'),
           transactions: Math.floor((Math.random() * 5000000 + 20000000) * multiplier),
+          transactionsAmount: Math.floor((Math.random() * 12000000000 + 45000000000) * multiplier),
           accepted: Math.floor((Math.random() * 4800000 + 19200000) * multiplier),
+          acceptedAmount: Math.floor((Math.random() * 11520000000 + 43200000000) * multiplier),
           declined: Math.floor((Math.random() * 200000 + 600000) * multiplier),
-          chargebacks: Math.floor((Math.random() * 15000 + 30000) * multiplier)
+          declinedAmount: Math.floor((Math.random() * 480000000 + 1350000000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 15000 + 30000) * multiplier),
+          chargebacksAmount: Math.floor((Math.random() * 36000000 + 135000000) * multiplier)
         }));
       
       case 'last6Months':
         return Array.from({ length: 6 }, (_, i) => ({
           time: format(subMonths(new Date(), 5 - i), 'MMM yyyy'),
           transactions: Math.floor((Math.random() * 15000000 + 60000000) * multiplier),
+          transactionsAmount: Math.floor((Math.random() * 36000000000 + 135000000000) * multiplier),
           accepted: Math.floor((Math.random() * 14400000 + 57600000) * multiplier),
+          acceptedAmount: Math.floor((Math.random() * 34560000000 + 129600000000) * multiplier),
           declined: Math.floor((Math.random() * 600000 + 1800000) * multiplier),
-          chargebacks: Math.floor((Math.random() * 45000 + 90000) * multiplier)
+          declinedAmount: Math.floor((Math.random() * 1440000000 + 4050000000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 45000 + 90000) * multiplier),
+          chargebacksAmount: Math.floor((Math.random() * 108000000 + 405000000) * multiplier)
         }));
       
       case 'last12Months':
         return Array.from({ length: 12 }, (_, i) => ({
           time: format(subMonths(new Date(), 11 - i), 'MMM yyyy'),
           transactions: Math.floor((Math.random() * 20000000 + 80000000) * multiplier),
+          transactionsAmount: Math.floor((Math.random() * 48000000000 + 180000000000) * multiplier),
           accepted: Math.floor((Math.random() * 19200000 + 76800000) * multiplier),
+          acceptedAmount: Math.floor((Math.random() * 46080000000 + 172800000000) * multiplier),
           declined: Math.floor((Math.random() * 800000 + 2400000) * multiplier),
-          chargebacks: Math.floor((Math.random() * 60000 + 120000) * multiplier)
+          declinedAmount: Math.floor((Math.random() * 1920000000 + 5400000000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 60000 + 120000) * multiplier),
+          chargebacksAmount: Math.floor((Math.random() * 144000000 + 540000000) * multiplier)
         }));
       
       default: // last24h
         return Array.from({ length: 24 }, (_, i) => ({
           time: `${i.toString().padStart(2, '0')}:00`,
           transactions: Math.floor((Math.random() * 50000 + 100000) * multiplier),
+          transactionsAmount: Math.floor((Math.random() * 120000000 + 450000000) * multiplier),
           accepted: Math.floor((Math.random() * 48000 + 96000) * multiplier),
+          acceptedAmount: Math.floor((Math.random() * 115000000 + 432000000) * multiplier),
           declined: Math.floor((Math.random() * 2000 + 3000) * multiplier),
-          chargebacks: Math.floor((Math.random() * 100 + 200) * multiplier)
+          declinedAmount: Math.floor((Math.random() * 5000000 + 18000000) * multiplier),
+          chargebacks: Math.floor((Math.random() * 100 + 200) * multiplier),
+          chargebacksAmount: Math.floor((Math.random() * 250000 + 750000) * multiplier)
         }));
     }
   };
@@ -707,11 +743,11 @@ export default function KPIAnalytics() {
                     <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
                     <Area 
                       type="monotone" 
-                      dataKey="transactions" 
+                      dataKey={activeMetric === 'amount' ? 'transactionsAmount' : 'transactions'}
                       stroke="#3b82f6" 
                       fill="#3b82f6" 
                       fillOpacity={0.3} 
-                      name="Total Transactions"
+                      name={activeMetric === 'amount' ? 'Transaction Volume ($)' : 'Transaction Count'}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -720,7 +756,12 @@ export default function KPIAnalytics() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Acceptance vs Decline Trends</CardTitle>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Acceptance vs Decline Trends</span>
+                  <Badge variant="outline" className="text-xs">
+                    {activeMetric === 'amount' ? 'Amount View' : 'Count View'}
+                  </Badge>
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
@@ -728,24 +769,24 @@ export default function KPIAnalytics() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="time" />
                     <YAxis />
-                    <Tooltip formatter={(value) => formatNumber(Number(value))} />
+                    <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
                     <Area 
                       type="monotone" 
-                      dataKey="accepted" 
+                      dataKey={activeMetric === 'amount' ? 'acceptedAmount' : 'accepted'}
                       stackId="1"
                       stroke="#10b981" 
                       fill="#10b981" 
                       fillOpacity={0.8}
-                      name="Accepted"
+                      name={activeMetric === 'amount' ? 'Accepted ($)' : 'Accepted'}
                     />
                     <Area 
                       type="monotone" 
-                      dataKey="declined" 
+                      dataKey={activeMetric === 'amount' ? 'declinedAmount' : 'declined'}
                       stackId="1"
                       stroke="#ef4444" 
                       fill="#ef4444" 
                       fillOpacity={0.8}
-                      name="Declined"
+                      name={activeMetric === 'amount' ? 'Declined ($)' : 'Declined'}
                     />
                   </ComposedChart>
                 </ResponsiveContainer>
