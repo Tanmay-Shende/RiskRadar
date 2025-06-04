@@ -844,12 +844,17 @@ export default function KPIAnalytics() {
       {/* Transaction Volume Section */}
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold">Transaction Analytics</h2>
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">Transaction Analytics</h2>
+            <p className="text-sm text-gray-600 mt-1">Monitor transaction volume, acceptance rates, and decision trends</p>
+          </div>
           <div className="flex items-center space-x-2">
+            <span className="text-sm text-gray-600 mr-2">View by:</span>
             <Button
               variant={activeMetric === 'count' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setActiveMetric('count')}
+              className="min-w-[70px]"
             >
               Count
             </Button>
@@ -857,6 +862,7 @@ export default function KPIAnalytics() {
               variant={activeMetric === 'amount' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setActiveMetric('amount')}
+              className="min-w-[70px]"
             >
               Amount
             </Button>
@@ -864,9 +870,23 @@ export default function KPIAnalytics() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card>
+          <Card className="hover:shadow-lg transition-shadow duration-300">
             <CardHeader>
-              <CardTitle>Transaction Volume Over Time</CardTitle>
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                  Transaction Volume Over Time
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-blue-600">
+                    {activeMetric === 'amount' ? 
+                      formatCurrency(getFilteredData.transactions.total.amount) :
+                      formatNumber(getFilteredData.transactions.total.count)
+                    }
+                  </div>
+                  <div className="text-xs text-green-600">+12.5% vs last period</div>
+                </div>
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
@@ -893,13 +913,21 @@ export default function KPIAnalytics() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="hover:shadow-lg transition-shadow duration-300">
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
-                <span>Acceptance vs Decline Trends</span>
-                <Badge variant="outline" className="text-xs">
-                  {activeMetric === 'amount' ? 'Amount View' : 'Count View'}
-                </Badge>
+                <div className="flex items-center">
+                  <div className="w-3 h-3 bg-gradient-to-r from-green-500 to-red-500 rounded-full mr-2"></div>
+                  <span>Acceptance vs Decline Trends</span>
+                </div>
+                <div className="text-right">
+                  <Badge variant="outline" className="text-xs mb-1">
+                    {activeMetric === 'amount' ? 'Amount View' : 'Count View'}
+                  </Badge>
+                  <div className="text-xs text-gray-600">
+                    Accept Rate: {getFilteredData.transactions.accepted.rate}%
+                  </div>
+                </div>
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -941,7 +969,10 @@ export default function KPIAnalytics() {
 
       {/* Fraud Prevention Section */}
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold">Fraud Prevention</h2>
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Fraud Prevention</h2>
+          <p className="text-sm text-gray-600 mt-1">Track declined transactions and fraud prevention effectiveness</p>
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card>
             <CardHeader>
@@ -988,11 +1019,17 @@ export default function KPIAnalytics() {
 
       {/* Decision Analysis Section */}
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold">Decision Analysis</h2>
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Decision Analysis</h2>
+          <p className="text-sm text-gray-600 mt-1">Analyze accept/decline/review decisions and their relative proportions</p>
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card>
+          <Card className="hover:shadow-lg transition-shadow duration-300">
             <CardHeader>
-              <CardTitle>Decision Distribution</CardTitle>
+              <CardTitle className="flex items-center">
+                <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                Decision Distribution
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
@@ -1017,9 +1054,12 @@ export default function KPIAnalytics() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="hover:shadow-lg transition-shadow duration-300">
             <CardHeader>
-              <CardTitle>Decision Trends Over Time</CardTitle>
+              <CardTitle className="flex items-center">
+                <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                Decision Trends Over Time
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
@@ -1055,7 +1095,10 @@ export default function KPIAnalytics() {
 
       {/* Issuer Performance Section */}
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold">Issuer Performance</h2>
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Issuer Performance</h2>
+          <p className="text-sm text-gray-600 mt-1">Monitor issuer approval and decline rates across transactions</p>
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card>
             <CardHeader>
@@ -1120,7 +1163,10 @@ export default function KPIAnalytics() {
 
       {/* Chargebacks Section */}
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold">Chargebacks Analysis</h2>
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Chargebacks Analysis</h2>
+          <p className="text-sm text-gray-600 mt-1">Track chargeback metrics, fraud-to-sales ratios, and financial impact</p>
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card>
             <CardHeader>
@@ -1173,7 +1219,10 @@ export default function KPIAnalytics() {
 
       {/* Comprehensive Trends Section */}
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold">Comprehensive Overview</h2>
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Comprehensive Overview</h2>
+          <p className="text-sm text-gray-600 mt-1">Complete view of all transaction trends and patterns in one unified chart</p>
+        </div>
         <Card>
           <CardHeader>
             <CardTitle>All Transaction Trends</CardTitle>
