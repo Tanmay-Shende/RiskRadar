@@ -188,6 +188,17 @@ export default function KPIAnalyticsDraggable() {
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [selectedProfile, setSelectedProfile] = useState('all');
   const [showTransactionDrilldown, setShowTransactionDrilldown] = useState(false);
+  const [drilldownDimension, setDrilldownDimension] = useState('profile');
+  const [drilldownValue, setDrilldownValue] = useState('High Risk Profile');
+  const [drilldownFilters, setDrilldownFilters] = useState({
+    region: 'all',
+    currency: 'all',
+    rule: 'all',
+    profile: 'all',
+    cardBrand: 'all',
+    merchantCategory: 'all',
+    riskLevel: 'all'
+  });
   const [crossAnalysis, setCrossAnalysis] = useState({
     primaryDimension: 'region',
     secondaryDimension: 'cardBrand',
@@ -1575,9 +1586,141 @@ export default function KPIAnalyticsDraggable() {
                     Collapse
                   </Button>
                 </CardTitle>
+                <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                    <div>
+                      <Label className="text-xs font-medium text-gray-700">Drill-down Dimension</Label>
+                      <Select value={drilldownDimension} onValueChange={setDrilldownDimension}>
+                        <SelectTrigger className="w-full mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="profile">Profile</SelectItem>
+                          <SelectItem value="region">Region</SelectItem>
+                          <SelectItem value="currency">Currency</SelectItem>
+                          <SelectItem value="rule">Rule</SelectItem>
+                          <SelectItem value="cardBrand">Card Brand</SelectItem>
+                          <SelectItem value="merchantCategory">Merchant Category</SelectItem>
+                          <SelectItem value="riskLevel">Risk Level</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs font-medium text-gray-700">Filter by Region</Label>
+                      <Select value={drilldownFilters.region} onValueChange={(value) => setDrilldownFilters(prev => ({ ...prev, region: value }))}>
+                        <SelectTrigger className="w-full mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Regions</SelectItem>
+                          <SelectItem value="north-america">North America</SelectItem>
+                          <SelectItem value="europe">Europe</SelectItem>
+                          <SelectItem value="apac">APAC</SelectItem>
+                          <SelectItem value="latin-america">Latin America</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs font-medium text-gray-700">Filter by Currency</Label>
+                      <Select value={drilldownFilters.currency} onValueChange={(value) => setDrilldownFilters(prev => ({ ...prev, currency: value }))}>
+                        <SelectTrigger className="w-full mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Currencies</SelectItem>
+                          <SelectItem value="usd">USD</SelectItem>
+                          <SelectItem value="eur">EUR</SelectItem>
+                          <SelectItem value="gbp">GBP</SelectItem>
+                          <SelectItem value="jpy">JPY</SelectItem>
+                          <SelectItem value="cad">CAD</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs font-medium text-gray-700">Filter by Card Brand</Label>
+                      <Select value={drilldownFilters.cardBrand} onValueChange={(value) => setDrilldownFilters(prev => ({ ...prev, cardBrand: value }))}>
+                        <SelectTrigger className="w-full mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Card Brands</SelectItem>
+                          <SelectItem value="visa">Visa</SelectItem>
+                          <SelectItem value="mastercard">Mastercard</SelectItem>
+                          <SelectItem value="amex">American Express</SelectItem>
+                          <SelectItem value="discover">Discover</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                      <Label className="text-xs font-medium text-gray-700">Filter by Rule</Label>
+                      <Select value={drilldownFilters.rule} onValueChange={(value) => setDrilldownFilters(prev => ({ ...prev, rule: value }))}>
+                        <SelectTrigger className="w-full mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Rules</SelectItem>
+                          <SelectItem value="velocity">Velocity Check</SelectItem>
+                          <SelectItem value="geo-location">Geo-location</SelectItem>
+                          <SelectItem value="device-fingerprint">Device Fingerprint</SelectItem>
+                          <SelectItem value="bin-check">BIN Check</SelectItem>
+                          <SelectItem value="amount-threshold">Amount Threshold</SelectItem>
+                          <SelectItem value="frequency">Frequency Analysis</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs font-medium text-gray-700">Filter by Risk Level</Label>
+                      <Select value={drilldownFilters.riskLevel} onValueChange={(value) => setDrilldownFilters(prev => ({ ...prev, riskLevel: value }))}>
+                        <SelectTrigger className="w-full mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Risk Levels</SelectItem>
+                          <SelectItem value="low">Low (0-30)</SelectItem>
+                          <SelectItem value="medium">Medium (31-70)</SelectItem>
+                          <SelectItem value="high">High (71-100)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex items-end">
+                      <Button className="w-full" size="sm">
+                        <Filter className="w-4 h-4 mr-2" />
+                        Apply Filters
+                      </Button>
+                    </div>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm">Applied Filters</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      {Object.entries(drilldownFilters).map(([key, value]) => (
+                        value !== 'all' && (
+                          <div key={key} className="flex items-center justify-between text-xs">
+                            <span className="text-gray-600 capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
+                            <Badge variant="outline" className="text-xs">
+                              {value === 'north-america' ? 'North America' :
+                               value === 'latin-america' ? 'Latin America' :
+                               value === 'device-fingerprint' ? 'Device Fingerprint' :
+                               value === 'amount-threshold' ? 'Amount Threshold' :
+                               value === 'geo-location' ? 'Geo-location' :
+                               value === 'bin-check' ? 'BIN Check' :
+                               value.charAt(0).toUpperCase() + value.slice(1)}
+                            </Badge>
+                          </div>
+                        )
+                      ))}
+                      {Object.values(drilldownFilters).every(v => v === 'all') && (
+                        <div className="text-xs text-gray-500 italic">No filters applied</div>
+                      )}
+                    </CardContent>
+                  </Card>
                   <Card>
                     <CardHeader className="pb-3">
                       <CardTitle className="text-sm">Profile Summary</CardTitle>
@@ -1676,45 +1819,66 @@ export default function KPIAnalyticsDraggable() {
                           </tr>
                         </thead>
                         <tbody>
-                          {[
-                            { id: 'TXN001234', amount: '$89.99', decision: 'Approved', rules: 'Velocity Check', score: 23, time: '14:32:45' },
-                            { id: 'TXN001235', amount: '$456.78', decision: 'Blocked', rules: 'Geo-location, Amount', score: 87, time: '14:33:12' },
-                            { id: 'TXN001236', amount: '$12.50', decision: 'Approved', rules: 'Device Check', score: 18, time: '14:33:45' },
-                            { id: 'TXN001237', amount: '$234.56', decision: 'Manual Review', rules: 'BIN, Frequency', score: 65, time: '14:34:23' },
-                            { id: 'TXN001238', amount: '$78.90', decision: 'Approved', rules: 'None', score: 12, time: '14:35:01' },
-                            { id: 'TXN001239', amount: '$189.45', decision: 'Blocked', rules: 'Geo-location, Velocity', score: 92, time: '14:35:34' },
-                            { id: 'TXN001240', amount: '$56.78', decision: 'Approved', rules: 'Device Fingerprint', score: 15, time: '14:36:12' },
-                            { id: 'TXN001241', amount: '$1,245.00', decision: 'Manual Review', rules: 'Amount, BIN', score: 68, time: '14:36:45' }
-                          ].map((txn) => (
-                            <tr key={txn.id} className="border-b hover:bg-gray-50">
-                              <td className="p-2 font-mono">{txn.id}</td>
-                              <td className="p-2">{txn.amount}</td>
-                              <td className="p-2">
-                                <Badge variant={
-                                  txn.decision === 'Approved' ? 'default' : 
-                                  txn.decision === 'Blocked' ? 'destructive' : 'secondary'
-                                }>
-                                  {txn.decision}
-                                </Badge>
-                              </td>
-                              <td className="p-2">{txn.rules}</td>
-                              <td className="p-2">
-                                <span className={`font-bold ${
-                                  txn.score > 70 ? 'text-red-600' : 
-                                  txn.score > 40 ? 'text-yellow-600' : 'text-green-600'
-                                }`}>
-                                  {txn.score}
-                                </span>
-                              </td>
-                              <td className="p-2 font-mono">{txn.time}</td>
-                              <td className="p-2">
-                                <Button size="sm" variant="outline" className="text-xs">
-                                  <Eye className="w-3 h-3 mr-1" />
-                                  Details
-                                </Button>
-                              </td>
-                            </tr>
-                          ))}
+                          {(() => {
+                            const baseTransactions = [
+                              { id: 'TXN001234', amount: '$89.99', decision: 'Approved', rules: 'Velocity Check', score: 23, time: '14:32:45', region: 'north-america', currency: 'usd', cardBrand: 'visa', rule: 'velocity' },
+                              { id: 'TXN001235', amount: '$456.78', decision: 'Blocked', rules: 'Geo-location, Amount', score: 87, time: '14:33:12', region: 'europe', currency: 'eur', cardBrand: 'mastercard', rule: 'geo-location' },
+                              { id: 'TXN001236', amount: '$12.50', decision: 'Approved', rules: 'Device Check', score: 18, time: '14:33:45', region: 'apac', currency: 'jpy', cardBrand: 'visa', rule: 'device-fingerprint' },
+                              { id: 'TXN001237', amount: '$234.56', decision: 'Manual Review', rules: 'BIN, Frequency', score: 65, time: '14:34:23', region: 'north-america', currency: 'usd', cardBrand: 'amex', rule: 'bin-check' },
+                              { id: 'TXN001238', amount: '$78.90', decision: 'Approved', rules: 'None', score: 12, time: '14:35:01', region: 'europe', currency: 'gbp', cardBrand: 'visa', rule: 'none' },
+                              { id: 'TXN001239', amount: '$189.45', decision: 'Blocked', rules: 'Geo-location, Velocity', score: 92, time: '14:35:34', region: 'latin-america', currency: 'usd', cardBrand: 'mastercard', rule: 'velocity' },
+                              { id: 'TXN001240', amount: '$56.78', decision: 'Approved', rules: 'Device Fingerprint', score: 15, time: '14:36:12', region: 'north-america', currency: 'cad', cardBrand: 'visa', rule: 'device-fingerprint' },
+                              { id: 'TXN001241', amount: '$1,245.00', decision: 'Manual Review', rules: 'Amount, BIN', score: 68, time: '14:36:45', region: 'europe', currency: 'eur', cardBrand: 'amex', rule: 'amount-threshold' },
+                              { id: 'TXN001242', amount: '$323.45', decision: 'Blocked', rules: 'Frequency Analysis', score: 78, time: '14:37:23', region: 'apac', currency: 'jpy', cardBrand: 'discover', rule: 'frequency' },
+                              { id: 'TXN001243', amount: '$45.67', decision: 'Approved', rules: 'Low Risk', score: 8, time: '14:38:01', region: 'north-america', currency: 'usd', cardBrand: 'visa', rule: 'none' },
+                              { id: 'TXN001244', amount: '$876.54', decision: 'Blocked', rules: 'High Amount, Velocity', score: 94, time: '14:38:45', region: 'europe', currency: 'eur', cardBrand: 'mastercard', rule: 'velocity' },
+                              { id: 'TXN001245', amount: '$123.78', decision: 'Approved', rules: 'Device Check', score: 22, time: '14:39:12', region: 'latin-america', currency: 'usd', cardBrand: 'visa', rule: 'device-fingerprint' }
+                            ];
+
+                            const filteredTransactions = baseTransactions.filter(txn => {
+                              if (drilldownFilters.region !== 'all' && txn.region !== drilldownFilters.region) return false;
+                              if (drilldownFilters.currency !== 'all' && txn.currency !== drilldownFilters.currency) return false;
+                              if (drilldownFilters.cardBrand !== 'all' && txn.cardBrand !== drilldownFilters.cardBrand) return false;
+                              if (drilldownFilters.rule !== 'all' && txn.rule !== drilldownFilters.rule) return false;
+                              if (drilldownFilters.riskLevel !== 'all') {
+                                if (drilldownFilters.riskLevel === 'low' && txn.score > 30) return false;
+                                if (drilldownFilters.riskLevel === 'medium' && (txn.score <= 30 || txn.score > 70)) return false;
+                                if (drilldownFilters.riskLevel === 'high' && txn.score <= 70) return false;
+                              }
+                              return true;
+                            });
+                            
+                            return filteredTransactions.map((txn) => (
+                              <tr key={txn.id} className="border-b hover:bg-gray-50">
+                                <td className="p-2 font-mono">{txn.id}</td>
+                                <td className="p-2">{txn.amount}</td>
+                                <td className="p-2">
+                                  <Badge variant={
+                                    txn.decision === 'Approved' ? 'default' : 
+                                    txn.decision === 'Blocked' ? 'destructive' : 'secondary'
+                                  }>
+                                    {txn.decision}
+                                  </Badge>
+                                </td>
+                                <td className="p-2">{txn.rules}</td>
+                                <td className="p-2">
+                                  <span className={`font-bold ${
+                                    txn.score > 70 ? 'text-red-600' : 
+                                    txn.score > 40 ? 'text-yellow-600' : 'text-green-600'
+                                  }`}>
+                                    {txn.score}
+                                  </span>
+                                </td>
+                                <td className="p-2 font-mono">{txn.time}</td>
+                                <td className="p-2">
+                                  <Button size="sm" variant="outline" className="text-xs">
+                                    <Eye className="w-3 h-3 mr-1" />
+                                    Details
+                                  </Button>
+                                </td>
+                              </tr>
+                            ));
+                          })()}
                         </tbody>
                       </table>
                     </div>
@@ -2235,21 +2399,7 @@ export default function KPIAnalyticsDraggable() {
         </div>
       )}
 
-      {/* Panel Order Debug Info */}
-      <Card className="mt-6">
-        <CardHeader>
-          <CardTitle className="text-sm">Current Panel Order</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {panelOrder.map((panelId, index) => (
-              <Badge key={panelId} variant="outline" className="text-xs">
-                {index + 1}. {panelId.replace('-', ' ')}
-              </Badge>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+
     </div>
   );
 }
