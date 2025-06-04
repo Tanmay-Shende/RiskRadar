@@ -199,6 +199,11 @@ export default function KPIAnalyticsDraggable() {
     merchantCategory: 'all',
     riskLevel: 'all'
   });
+
+  const handleDrillDown = (dimension: string, value: string) => {
+    setDrilldownFilters(prev => ({ ...prev, [dimension]: value }));
+    setShowTransactionDrilldown(true);
+  };
   const [crossAnalysis, setCrossAnalysis] = useState({
     primaryDimension: 'region',
     secondaryDimension: 'cardBrand',
@@ -591,7 +596,10 @@ export default function KPIAnalyticsDraggable() {
                           <CardContent>
                             <div className="space-y-6">
                               <div className="grid grid-cols-3 gap-4">
-                                <div className="text-center p-4 bg-green-50 rounded-lg border-l-4 border-green-500">
+                                <div 
+                                  className="text-center p-4 bg-green-50 rounded-lg border-l-4 border-green-500 cursor-pointer hover:bg-green-100 transition-colors"
+                                  onClick={() => handleDrillDown('riskLevel', 'low')}
+                                >
                                   <div className="text-2xl font-bold text-green-600">
                                     {formatNumber(baseKPIData.transactions.accepted.count)}
                                   </div>
@@ -599,8 +607,12 @@ export default function KPIAnalyticsDraggable() {
                                   <div className="text-xs text-green-600 mt-1">
                                     {baseKPIData.transactions.accepted.rate}%
                                   </div>
+                                  <div className="text-xs text-green-500 mt-1">Click to drill down</div>
                                 </div>
-                                <div className="text-center p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
+                                <div 
+                                  className="text-center p-4 bg-red-50 rounded-lg border-l-4 border-red-500 cursor-pointer hover:bg-red-100 transition-colors"
+                                  onClick={() => handleDrillDown('riskLevel', 'high')}
+                                >
                                   <div className="text-2xl font-bold text-red-600">
                                     {formatNumber(baseKPIData.transactions.declined.count)}
                                   </div>
@@ -608,8 +620,12 @@ export default function KPIAnalyticsDraggable() {
                                   <div className="text-xs text-red-600 mt-1">
                                     {baseKPIData.transactions.declined.rate}%
                                   </div>
+                                  <div className="text-xs text-red-500 mt-1">Click to drill down</div>
                                 </div>
-                                <div className="text-center p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
+                                <div 
+                                  className="text-center p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500 cursor-pointer hover:bg-yellow-100 transition-colors"
+                                  onClick={() => handleDrillDown('riskLevel', 'medium')}
+                                >
                                   <div className="text-2xl font-bold text-yellow-600">
                                     {formatNumber(baseKPIData.transactions.manualReview.count)}
                                   </div>
@@ -617,6 +633,7 @@ export default function KPIAnalyticsDraggable() {
                                   <div className="text-xs text-yellow-600 mt-1">
                                     {baseKPIData.transactions.manualReview.rate}%
                                   </div>
+                                  <div className="text-xs text-yellow-500 mt-1">Click to drill down</div>
                                 </div>
                               </div>
 
@@ -1137,7 +1154,7 @@ export default function KPIAnalyticsDraggable() {
                                   ]}
                                 ]}
                                 dataKey="size"
-                                ratio={4/3}
+                                aspectRatio={4/3}
                                 stroke="#fff"
                                 fill="#8884d8"
                               />
