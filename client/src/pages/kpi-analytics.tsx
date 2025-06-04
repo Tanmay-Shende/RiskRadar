@@ -95,36 +95,156 @@ const filterOptions = {
   modelScoreRanges: ['0-20', '21-40', '41-60', '61-80', '81-100']
 };
 
-const aiInsights = [
-  {
-    type: "critical",
-    icon: <AlertTriangle className="w-4 h-4" />,
-    title: "Decline rate spike detected in Asia Pacific region",
-    description: "45% increase in decline rates for Visa transactions in the last 2 hours. Potential issuer connectivity issues.",
-    color: "text-red-600 bg-red-50 border-red-200"
-  },
-  {
-    type: "opportunity",
-    icon: <TrendingUp className="w-4 h-4" />,
-    title: "Manual review efficiency improved by 23%",
-    description: "Average review time decreased from 5.2 to 4.2 minutes. New ML model showing positive impact.",
-    color: "text-green-600 bg-green-50 border-green-200"
-  },
-  {
-    type: "pattern",
-    icon: <Brain className="w-4 h-4" />,
-    title: "Chargeback concentration in restaurant MCC codes",
-    description: "78% of chargebacks this week from dining establishments. Consider adjusting risk rules for this vertical.",
-    color: "text-orange-600 bg-orange-50 border-orange-200"
-  },
-  {
-    type: "anomaly",
-    icon: <Eye className="w-4 h-4" />,
-    title: "Unusual transaction volume pattern detected",
-    description: "Digital wallet transactions 340% above baseline during 2-4 AM EST. Monitoring for suspicious activity.",
-    color: "text-purple-600 bg-purple-50 border-purple-200"
+// Helper functions for formatting
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(amount);
+};
+
+const formatNumber = (value: number) => {
+  return new Intl.NumberFormat('en-US').format(value);
+};
+
+// Dynamic AI insights generation based on actual data and filters
+const generateAIInsights = (data: any, filters: KPIFilters) => {
+  // Local formatting functions within the scope
+  const formatCurrencyLocal = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(amount);
+  };
+
+  const formatNumberLocal = (value: number) => {
+    return new Intl.NumberFormat('en-US').format(value);
+  };
+
+  const insights: Array<{
+    type: string;
+    icon: JSX.Element;
+    title: string;
+    description: string;
+    color: string;
+  }> = [];
+  
+  // Calculate key metrics for analysis
+  const acceptanceRate = data.transactions.accepted.rate;
+  const declineRate = data.transactions.declined.rate;
+  const manualReviewRate = data.transactions.manualReview.rate;
+  const chargebackCount = data.transactions.chargebacks.count;
+  const totalVolume = data.transactions.total.amount;
+  
+  // Generate acceptance rate insights
+  if (acceptanceRate < 85) {
+    insights.push({
+      type: "critical",
+      icon: <AlertTriangle className="w-4 h-4" />,
+      title: `Low acceptance rate: ${acceptanceRate}%`,
+      description: `Acceptance rate is below optimal threshold. ${filters.region !== 'all' ? `In ${filters.region} region, ` : ''}consider reviewing risk rules for ${filters.cardBrand !== 'all' ? filters.cardBrand : 'all card brands'}.`,
+      color: "text-red-600 bg-red-50 border-red-200"
+    });
+  } else if (acceptanceRate > 95) {
+    insights.push({
+      type: "opportunity",
+      icon: <TrendingUp className="w-4 h-4" />,
+      title: `Excellent acceptance rate: ${acceptanceRate}%`,
+      description: `High acceptance rate indicates optimal fraud protection balance. ${filters.timeRange !== 'all' ? `Performance in ${filters.timeRange} period ` : ''}exceeds industry benchmarks.`,
+      color: "text-green-600 bg-green-50 border-green-200"
+    });
   }
-];
+  
+  // Generate decline rate insights
+  if (declineRate > 15) {
+    insights.push({
+      type: "pattern",
+      icon: <Brain className="w-4 h-4" />,
+      title: `High decline rate detected: ${declineRate}%`,
+      description: `${filters.currency !== 'all' ? `${filters.currency} transactions` : 'Transactions'} showing elevated decline rates. ${filters.paymentMethod !== 'all' ? `${filters.paymentMethod} method` : 'Payment methods'} may need optimization.`,
+      color: "text-orange-600 bg-orange-50 border-orange-200"
+    });
+  }
+  
+  // Generate manual review insights
+  if (manualReviewRate > 8) {
+    insights.push({
+      type: "anomaly",
+      icon: <Eye className="w-4 h-4" />,
+      title: `High manual review rate: ${manualReviewRate}%`,
+      description: `Manual review volume is elevated. ${filters.txnType !== 'all' ? `${filters.txnType} transactions` : 'Transaction patterns'} may indicate need for rule adjustments.`,
+      color: "text-purple-600 bg-purple-50 border-purple-200"
+    });
+  } else if (manualReviewRate < 3) {
+    insights.push({
+      type: "opportunity",
+      icon: <TrendingUp className="w-4 h-4" />,
+      title: `Efficient review process: ${manualReviewRate}% manual review`,
+      description: `Low manual review rate with ${data.transactions.manualReview.avgReviewTime} min average review time. Automation performing effectively.`,
+      color: "text-green-600 bg-green-50 border-green-200"
+    });
+  }
+  
+  // Generate volume-based insights
+  if (totalVolume > 50000000) { // $50M+
+    insights.push({
+      type: "pattern",
+      icon: <DollarSign className="w-4 h-4" />,
+      title: `High transaction volume: ${formatCurrencyLocal(totalVolume)}`,
+      description: `Transaction volume indicates strong business performance. ${filters.region !== 'all' ? `${filters.region} region` : 'All regions'} contributing to growth.`,
+      color: "text-blue-600 bg-blue-50 border-blue-200"
+    });
+  }
+  
+  // Generate chargeback insights
+  if (chargebackCount > 100) {
+    insights.push({
+      type: "critical",
+      icon: <AlertTriangle className="w-4 h-4" />,
+      title: `Elevated chargeback count: ${formatNumberLocal(chargebackCount)}`,
+      description: `Chargeback volume requires attention. ${data.transactions.chargebacks.fraudToSalesRatio}% fraud-to-sales ratio needs monitoring.`,
+      color: "text-red-600 bg-red-50 border-red-200"
+    });
+  }
+  
+  // Generate filter-specific insights
+  if (filters.region !== 'all') {
+    insights.push({
+      type: "pattern",
+      icon: <Globe className="w-4 h-4" />,
+      title: `Regional focus: ${filters.region} analysis`,
+      description: `Filtered view shows ${filters.region} performance. Consider comparing with other regions for optimization opportunities.`,
+      color: "text-indigo-600 bg-indigo-50 border-indigo-200"
+    });
+  }
+  
+  if (filters.cardBrand !== 'all') {
+    insights.push({
+      type: "pattern",
+      icon: <CreditCard className="w-4 h-4" />,
+      title: `Card brand analysis: ${filters.cardBrand}`,
+      description: `${filters.cardBrand} specific performance metrics. Cross-brand comparison could reveal optimization strategies.`,
+      color: "text-cyan-600 bg-cyan-50 border-cyan-200"
+    });
+  }
+  
+  // Ensure we have at least 4 insights, add generic ones if needed
+  if (insights.length < 4) {
+    insights.push({
+      type: "opportunity",
+      icon: <Brain className="w-4 h-4" />,
+      title: "Data-driven optimization opportunity",
+      description: `Current filter combination (${Object.values(filters).filter(v => v !== 'all').length} active filters) provides focused analysis for targeted improvements.`,
+      color: "text-green-600 bg-green-50 border-green-200"
+    });
+  }
+  
+  return insights.slice(0, 4); // Return maximum 4 insights
+};
 
 export default function KPIAnalytics() {
   // Cross-dimensional analysis state
@@ -426,6 +546,9 @@ export default function KPIAnalytics() {
   const getActiveFiltersCount = () => {
     return Object.values(filters).filter(v => v !== 'all' && v !== undefined && v !== '').length - 1; // -1 for timeRange
   };
+
+  // Generate dynamic AI insights based on current data and filters
+  const aiInsights = generateAIInsights(getFilteredData, filters);
 
   return (
     <div className="min-h-screen bg-gray-50 p-6 space-y-6">
