@@ -1145,56 +1145,111 @@ export default function KPIAnalytics() {
         </div>
       </div>
 
-      {/* Fraud Prevention Section */}
-      <div className="space-y-6">
+      {/* Fraud Prevention Section - Compact Layout */}
+      <div className="space-y-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Fraud Prevention</h2>
-          <p className="text-sm text-gray-600 mt-1">Track declined transactions and fraud prevention effectiveness</p>
+          <h2 className="text-xl font-bold text-gray-900">Fraud Prevention</h2>
+          <p className="text-sm text-gray-600">Track declined transactions and fraud prevention effectiveness</p>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Fraud Prevention Metrics - Compact */}
           <Card>
-            <CardHeader>
-              <CardTitle className="text-sm">Fraud Prevention Metrics</CardTitle>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm">Prevention Metrics</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="text-center p-4 bg-red-50 rounded-lg">
-                <div className="text-2xl font-bold text-red-600">{formatNumber(getFilteredData.transactions.declined.count)}</div>
-                <div className="text-sm text-gray-600">Transactions Declined</div>
-                <div className="text-xs text-green-600">-5.2% vs last period</div>
+            <CardContent className="space-y-3 pt-0">
+              <div className="text-center p-3 bg-red-50 rounded-lg">
+                <div className="text-lg font-bold text-red-600">{formatNumber(getFilteredData.transactions.declined.count)}</div>
+                <div className="text-xs text-gray-600">Transactions Declined</div>
+                <div className="text-xs text-green-600">-5.2%</div>
               </div>
-              <div className="text-center p-4 bg-orange-50 rounded-lg">
-                <div className="text-2xl font-bold text-orange-600">{formatCurrency(getFilteredData.transactions.declined.amount)}</div>
-                <div className="text-sm text-gray-600">Amount Saved</div>
-                <div className="text-xs text-green-600">-3.8% vs last period</div>
+              <div className="text-center p-3 bg-orange-50 rounded-lg">
+                <div className="text-lg font-bold text-orange-600">{formatCurrency(getFilteredData.transactions.declined.amount)}</div>
+                <div className="text-xs text-gray-600">Amount Saved</div>
+                <div className="text-xs text-green-600">-3.8%</div>
+              </div>
+              <div className="text-center p-3 bg-purple-50 rounded-lg">
+                <div className="text-lg font-bold text-purple-600">{getFilteredData.transactions.declined.rate}%</div>
+                <div className="text-xs text-gray-600">Decline Rate</div>
+                <div className="text-xs text-green-600">-1.2%</div>
               </div>
             </CardContent>
           </Card>
 
+          {/* Fraud Prevention Trends - Expanded */}
           <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle>Fraud Prevention Trends</CardTitle>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center justify-between">
+                <div className="flex items-center">
+                  <div className="w-2 h-2 bg-red-500 rounded-full mr-2"></div>
+                  Fraud Prevention Trends
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-bold text-red-600">
+                    {((getFilteredData.transactions.declined.amount / getFilteredData.transactions.total.amount) * 100).toFixed(2)}%
+                  </div>
+                  <div className="text-xs text-gray-600">Fraud Prevention Rate</div>
+                </div>
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={250}>
-                <LineChart data={getFilteredData.trends.data}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="time" tick={{ fontSize: 12 }} />
+            <CardContent className="pt-0">
+              <ResponsiveContainer width="100%" height={220}>
+                <ComposedChart data={getFilteredData.trends.data}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis 
+                    dataKey="time" 
+                    tick={{ fontSize: 11 }}
+                    tickLine={{ stroke: '#e0e0e0' }}
+                  />
                   <YAxis 
+                    yAxisId="left"
                     tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
-                    width={60}
-                    tick={{ fontSize: 12 }}
+                    width={50}
+                    tick={{ fontSize: 11 }}
                     axisLine={{ stroke: '#e5e7eb' }}
                     tickLine={{ stroke: '#e5e7eb' }}
                   />
-                  <Tooltip />
+                  <YAxis 
+                    yAxisId="right"
+                    orientation="right"
+                    tickFormatter={(value) => `$${(value / 1000000).toFixed(0)}M`}
+                    width={50}
+                    tick={{ fontSize: 11 }}
+                    axisLine={{ stroke: '#f59e0b' }}
+                    tickLine={{ stroke: '#f59e0b' }}
+                  />
+                  <Tooltip 
+                    formatter={(value, name) => [
+                      String(name).includes('Amount') ? formatCurrency(Number(value)) : formatNumber(Number(value)), 
+                      name
+                    ]}
+                    contentStyle={{ 
+                      backgroundColor: '#fff', 
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '6px',
+                      fontSize: '12px'
+                    }}
+                  />
+                  <Legend />
                   <Line 
+                    yAxisId="left"
                     type="monotone" 
                     dataKey="declined" 
                     stroke="#ef4444" 
                     strokeWidth={3}
-                    name="Declined Transactions"
+                    name="Declined Count"
+                    dot={{ fill: '#ef4444', strokeWidth: 2, r: 3 }}
                   />
-                </LineChart>
+                  <Area 
+                    yAxisId="right"
+                    type="monotone" 
+                    dataKey="declinedAmount"
+                    stroke="#f59e0b" 
+                    fill="#f59e0b" 
+                    fillOpacity={0.3}
+                    name="Amount Saved"
+                  />
+                </ComposedChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
