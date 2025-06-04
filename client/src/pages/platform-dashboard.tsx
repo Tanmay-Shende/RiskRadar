@@ -18,7 +18,8 @@ import {
   TrendingUp, TrendingDown, DollarSign, Shield, Users, Activity, 
   Clock, Target, AlertTriangle, CheckCircle, XCircle, Filter,
   Calendar as CalendarIcon, Download, Save, Plus, Settings2,
-  Brain, MessageSquare, BarChart3, Eye, EyeOff, RefreshCw
+  Brain, MessageSquare, BarChart3, Eye, EyeOff, RefreshCw,
+  ChevronDown, ChevronUp, Lightbulb, Zap
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -113,17 +114,77 @@ const platformData = {
   }
 };
 
-const aiInsights = [
-  "DM volumes increased 12.4% over previous period with maintained fraud detection accuracy",
-  "Reject rates decreased 8.2% indicating improved model precision",
-  "Manual review queue processing time improved to 4.2 minutes average",
-  "Issuer decline rates dropped 15.6% suggesting better transaction quality",
-  "Chargeback rates decreased 12.8% demonstrating effective fraud prevention",
-  "Peak transaction volume occurs between 12:00-16:00 requiring scaled monitoring",
-  "Fraud-to-Sales ratio maintained at 0.314% indicating stable risk management",
-  "Accept rate increased 14.1% while maintaining security standards",
-  "Cross-border transactions show 23% higher manual review rates",
-  "Card-not-present transactions account for 78% of fraud attempts"
+const topInsights = [
+  {
+    type: "alert",
+    icon: <AlertTriangle className="w-4 h-4" />,
+    color: "text-red-600 bg-red-50 border-red-200",
+    title: "Fraud attempts are up 23% in the last month",
+    description: "Significant increase detected. Requires immediate attention to strengthen prevention mechanisms."
+  },
+  {
+    type: "info",
+    icon: <Shield className="w-4 h-4" />,
+    color: "text-blue-600 bg-blue-50 border-blue-200",
+    title: "35% of fraud comes from location-based rules",
+    description: "Geographic filtering remains your highest risk signal."
+  },
+  {
+    type: "success",
+    icon: <CheckCircle className="w-4 h-4" />,
+    color: "text-green-600 bg-green-50 border-green-200",
+    title: "Your detection rate is excellent at 92%",
+    description: "Currently detecting 92% vs the industry average of 85% for fraud detection."
+  },
+  {
+    type: "warning",
+    icon: <Target className="w-4 h-4" />,
+    color: "text-yellow-600 bg-yellow-50 border-yellow-200",
+    title: "7% false positive rate needs attention",
+    description: "Above optimal threshold. Review rules to reduce legitimate transactions being flagged."
+  },
+  {
+    type: "info",
+    icon: <Clock className="w-4 h-4" />,
+    color: "text-purple-600 bg-purple-50 border-purple-200",
+    title: "Most fraud attempts occur between 2-6 AM",
+    description: "Peak fraud activity during early morning hours."
+  },
+  {
+    type: "success",
+    icon: <Users className="w-4 h-4" />,
+    color: "text-green-600 bg-green-50 border-green-200",
+    title: "Account takeover is your top fraud type at 45%",
+    description: "Focus on strengthening account security and implementing better authentication."
+  },
+  {
+    type: "info",
+    icon: <DollarSign className="w-4 h-4" />,
+    color: "text-blue-600 bg-blue-50 border-blue-200",
+    title: "Prevented $71,000 in fraud losses this month",
+    description: "Your system successfully prevented significant losses."
+  },
+  {
+    type: "warning",
+    icon: <Activity className="w-4 h-4" />,
+    color: "text-orange-600 bg-orange-50 border-orange-200",
+    title: "IP Address rules are underperforming",
+    description: "These rules have lower efficiency at 56%, contributing to many false positives."
+  },
+  {
+    type: "success",
+    icon: <BarChart3 className="w-4 h-4" />,
+    color: "text-green-600 bg-green-50 border-green-200",
+    title: "Transaction Amount rules performing exceptionally well",
+    description: "These rules have 94% efficiency and have caught various high-value fraud attempts."
+  },
+  {
+    type: "info",
+    icon: <TrendingUp className="w-4 h-4" />,
+    color: "text-blue-600 bg-blue-50 border-blue-200",
+    title: "Risk score trending higher in this quarter",
+    description: "Average risk score has increased from 56 to 62, indicating more high-risk activity."
+  }
 ];
 
 const filterOptions = {
@@ -173,6 +234,7 @@ export default function PlatformDashboard() {
   const [savedViews, setSavedViews] = useState(['Default View', 'Fraud Focus', 'Volume Analysis']);
   const [activeView, setActiveView] = useState('Default View');
   const [isCustomizing, setIsCustomizing] = useState(false);
+  const [showInsights, setShowInsights] = useState(true);
 
   const updateFilter = (key: keyof FilterState, value: string | Date | undefined) => {
     setFilters(prev => ({ ...prev, [key]: value }));
@@ -446,46 +508,75 @@ export default function PlatformDashboard() {
           </CardContent>
         </Card>
 
-        {/* AI Insights */}
-        {showAIInsights && (
-          <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center space-x-3">
-                  <Brain className="w-6 h-6 text-blue-600" />
-                  <h3 className="text-lg font-semibold text-blue-900">AI Insights</h3>
-                </div>
-                <Button variant="ghost" size="sm" onClick={() => setShowAIInsights(false)}>
-                  <EyeOff className="w-4 h-4" />
-                </Button>
+        {/* Top 10 AI Insights */}
+        <Card className="border-blue-200">
+          <CardContent className="p-0">
+            <div 
+              className="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+              onClick={() => setShowInsights(!showInsights)}
+            >
+              <div className="flex items-center space-x-3">
+                <Lightbulb className="w-5 h-5 text-blue-600" />
+                <h3 className="text-lg font-semibold text-gray-900">AI Insights</h3>
+                <Badge variant="secondary" className="ml-2">
+                  {topInsights.length} insights
+                </Badge>
               </div>
-              
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-                {aiInsights.slice(0, 6).map((insight, index) => (
-                  <div key={index} className="flex items-start space-x-3 p-3 bg-white rounded-lg">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0" />
-                    <p className="text-sm text-gray-700">{insight}</p>
+              <div className="flex items-center space-x-2">
+                <Button variant="ghost" size="sm">
+                  <RefreshCw className="w-4 h-4" />
+                </Button>
+                {showInsights ? (
+                  <ChevronUp className="w-5 h-5 text-gray-500" />
+                ) : (
+                  <ChevronDown className="w-5 h-5 text-gray-500" />
+                )}
+              </div>
+            </div>
+
+            {showInsights && (
+              <div className="p-4 pt-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+                  {topInsights.map((insight, index) => (
+                    <div 
+                      key={index} 
+                      className={`p-4 rounded-lg border ${insight.color} hover:shadow-md transition-all duration-200`}
+                    >
+                      <div className="flex items-start space-x-3">
+                        <div className="flex-shrink-0 mt-0.5">
+                          {insight.icon}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-semibold mb-2 leading-tight">
+                            {insight.title}
+                          </h4>
+                          <p className="text-xs opacity-80 leading-relaxed">
+                            {insight.description}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="flex items-center space-x-4 pt-4 border-t">
+                  <div className="flex-1">
+                    <Input
+                      placeholder="Ask AI about your data... (e.g., 'Show me chargebacks by region MOM')"
+                      value={aiQuery}
+                      onChange={(e) => setAiQuery(e.target.value)}
+                      className="bg-white"
+                    />
                   </div>
-                ))}
-              </div>
-              
-              <div className="flex items-center space-x-4">
-                <div className="flex-1">
-                  <Input
-                    placeholder="Ask AI about your data... (e.g., 'Show me chargebacks by region MOM')"
-                    value={aiQuery}
-                    onChange={(e) => setAiQuery(e.target.value)}
-                    className="bg-white"
-                  />
+                  <Button>
+                    <MessageSquare className="w-4 h-4 mr-2" />
+                    Ask AI
+                  </Button>
                 </div>
-                <Button>
-                  <MessageSquare className="w-4 h-4 mr-2" />
-                  Ask AI
-                </Button>
               </div>
-            </CardContent>
-          </Card>
-        )}
+            )}
+          </CardContent>
+        </Card>
 
         {/* Main KPI Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
