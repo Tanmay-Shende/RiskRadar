@@ -578,160 +578,421 @@ export default function PlatformDashboard() {
           </CardContent>
         </Card>
 
-        {/* Main KPI Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-          <MetricCard
-            title="Overall Volume"
-            icon={<BarChart3 className="w-5 h-5" />}
-            count={platformData.overallVolume.count}
-            amount={platformData.overallVolume.amount}
-            changePercent={platformData.overallVolume.changePercent}
-            trend={platformData.overallVolume.trend}
-          />
-          
-          <MetricCard
-            title="Blocked Fraud"
-            icon={<Shield className="w-5 h-5" />}
-            count={platformData.blockedFraud.count}
-            amount={platformData.blockedFraud.amount}
-            rate={platformData.blockedFraud.rate}
-            changePercent={platformData.blockedFraud.changePercent}
-            trend={platformData.blockedFraud.trend}
-          />
-          
-          <MetricCard
-            title="Accepted Transactions"
-            icon={<CheckCircle className="w-5 h-5" />}
-            count={platformData.acceptedTxns.count}
-            amount={platformData.acceptedTxns.amount}
-            rate={platformData.acceptedTxns.rate}
-            changePercent={platformData.acceptedTxns.changePercent}
-            trend={platformData.acceptedTxns.trend}
-          />
-          
-          <MetricCard
-            title="Manual Review"
-            icon={<Users className="w-5 h-5" />}
-            count={platformData.manualReview.count}
-            amount={platformData.manualReview.amount}
-            rate={platformData.manualReview.rate}
-            changePercent={platformData.manualReview.changePercent}
-            trend={platformData.manualReview.trend}
-          />
-          
-          <MetricCard
-            title="Issuer Approval"
-            icon={<CheckCircle className="w-5 h-5" />}
-            count={platformData.issuerApproval.count}
-            amount={platformData.issuerApproval.amount}
-            rate={platformData.issuerApproval.rate}
-            changePercent={platformData.issuerApproval.changePercent}
-          />
-          
-          <MetricCard
-            title="Chargebacks"
-            icon={<AlertTriangle className="w-5 h-5" />}
-            count={platformData.chargebacks.count}
-            amount={platformData.chargebacks.amount}
-            rate={platformData.chargebacks.fraudToSalesRatio}
-            changePercent={platformData.chargebacks.changePercent}
-            trend={platformData.chargebacks.trend}
-          />
-        </div>
+        {/* KPI Tabs for Strategic Analysis */}
+        <Tabs defaultValue="volume" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-5">
+            <TabsTrigger value="volume">Volume & Flow</TabsTrigger>
+            <TabsTrigger value="fraud">Fraud Detection</TabsTrigger>
+            <TabsTrigger value="decisions">Decision Quality</TabsTrigger>
+            <TabsTrigger value="performance">Performance</TabsTrigger>
+            <TabsTrigger value="risk">Risk & Compliance</TabsTrigger>
+          </TabsList>
 
-        {/* Decision Mix & Detailed Analytics */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Target className="w-5 h-5 text-blue-500" />
-                <span>Decision Mix</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={platformData.decisionMix}
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={100}
-                    fill="#8884d8"
-                    dataKey="count"
-                    label={({ decision, rate }) => `${decision}: ${rate}%`}
-                  >
-                    {platformData.decisionMix.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(value, name) => [formatNumber(Number(value)), name]} />
-                </PieChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
+          {/* Volume & Flow Tab */}
+          <TabsContent value="volume" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span className="flex items-center space-x-2">
+                      <BarChart3 className="w-5 h-5 text-blue-500" />
+                      <span>Overall Transaction Volume</span>
+                    </span>
+                    <Badge variant="outline">Industry Benchmark: 2.1M</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <p className="text-sm text-gray-600">Total Count</p>
+                      <p className="text-2xl font-bold">{formatNumber(platformData.overallVolume.count)}</p>
+                      <p className="text-sm text-green-600">+{platformData.overallVolume.changePercent}% vs benchmark</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Total Amount</p>
+                      <p className="text-2xl font-bold">{formatCurrency(platformData.overallVolume.amount)}</p>
+                      <p className="text-sm text-blue-600">$647 avg transaction</p>
+                    </div>
+                  </div>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <ComposedChart data={platformData.overallVolume.trend}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="time" />
+                      <YAxis />
+                      <Tooltip />
+                      <Area type="monotone" dataKey="count" fill="#3b82f6" fillOpacity={0.2} />
+                      <Line type="monotone" dataKey="count" stroke="#3b82f6" strokeWidth={2} />
+                      <Line type="monotone" dataKey="amount" stroke="#10b981" strokeWidth={2} strokeDasharray="5 5" />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Activity className="w-5 h-5 text-green-500" />
-                <span>Transaction Trends (24h)</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <ComposedChart data={platformData.overallVolume.trend}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="time" />
-                  <YAxis yAxisId="left" />
-                  <YAxis yAxisId="right" orientation="right" />
-                  <Tooltip />
-                  <Area yAxisId="left" type="monotone" dataKey="count" fill="#3b82f6" fillOpacity={0.3} />
-                  <Line yAxisId="right" type="monotone" dataKey="amount" stroke="#10b981" strokeWidth={3} />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Manual Review Analytics */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Clock className="w-5 h-5 text-orange-500" />
-              <span>Manual Review Performance</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-              <div className="text-center p-4 bg-blue-50 rounded-lg">
-                <div className="text-2xl font-bold text-blue-600">{formatNumber(platformData.manualReview.count)}</div>
-                <div className="text-sm text-gray-600">Reviews Completed</div>
-              </div>
-              <div className="text-center p-4 bg-green-50 rounded-lg">
-                <div className="text-2xl font-bold text-green-600">{platformData.manualReview.avgReviewTime} min</div>
-                <div className="text-sm text-gray-600">Avg Review Time</div>
-              </div>
-              <div className="text-center p-4 bg-orange-50 rounded-lg">
-                <div className="text-2xl font-bold text-orange-600">{platformData.manualReview.rate}%</div>
-                <div className="text-sm text-gray-600">Review Rate</div>
-              </div>
-              <div className="text-center p-4 bg-purple-50 rounded-lg">
-                <div className="text-2xl font-bold text-purple-600">{formatCurrency(platformData.manualReview.amount)}</div>
-                <div className="text-sm text-gray-600">Review Volume</div>
-              </div>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span className="flex items-center space-x-2">
+                      <CheckCircle className="w-5 h-5 text-green-500" />
+                      <span>Accepted Transactions</span>
+                    </span>
+                    <Badge variant="outline">Target: 95%+</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <p className="text-sm text-gray-600">Approval Rate</p>
+                      <p className="text-2xl font-bold text-green-600">{platformData.acceptedTxns.rate}%</p>
+                      <p className="text-sm text-green-600">Above target by 1.82%</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Amount</p>
+                      <p className="text-2xl font-bold">{formatCurrency(platformData.acceptedTxns.amount)}</p>
+                      <p className="text-sm text-blue-600">+{platformData.acceptedTxns.changePercent}% growth</p>
+                    </div>
+                  </div>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <AreaChart data={platformData.acceptedTxns.trend}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="time" />
+                      <YAxis />
+                      <Tooltip />
+                      <Area type="monotone" dataKey="count" stroke="#10b981" fill="#10b981" fillOpacity={0.3} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
             </div>
-            
-            <ResponsiveContainer width="100%" height={200}>
-              <AreaChart data={platformData.manualReview.trend}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="time" />
-                <YAxis />
-                <Tooltip />
-                <Area type="monotone" dataKey="count" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.3} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Transaction Flow Analysis</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <ComposedChart data={platformData.overallVolume.trend}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="time" />
+                    <YAxis yAxisId="left" />
+                    <YAxis yAxisId="right" orientation="right" />
+                    <Tooltip />
+                    <Area yAxisId="left" type="monotone" dataKey="count" fill="#3b82f6" fillOpacity={0.1} />
+                    <Line yAxisId="left" type="monotone" dataKey="count" stroke="#3b82f6" strokeWidth={3} name="Transaction Count" />
+                    <Line yAxisId="right" type="monotone" dataKey="amount" stroke="#10b981" strokeWidth={3} name="Amount ($)" />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Fraud Detection Tab */}
+          <TabsContent value="fraud" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span className="flex items-center space-x-2">
+                      <Shield className="w-5 h-5 text-red-500" />
+                      <span>Blocked Fraud</span>
+                    </span>
+                    <Badge variant="destructive">Industry Avg: 2.1%</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <p className="text-sm text-gray-600">Block Rate</p>
+                      <p className="text-2xl font-bold text-red-600">{platformData.blockedFraud.rate}%</p>
+                      <p className="text-sm text-green-600">0.49% below industry avg</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Prevented Loss</p>
+                      <p className="text-2xl font-bold">{formatCurrency(platformData.blockedFraud.amount)}</p>
+                      <p className="text-sm text-red-600">{platformData.blockedFraud.changePercent}% change</p>
+                    </div>
+                  </div>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <ComposedChart data={platformData.blockedFraud.trend}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="time" />
+                      <YAxis />
+                      <Tooltip />
+                      <Area type="monotone" dataKey="count" stroke="#ef4444" fill="#ef4444" fillOpacity={0.2} />
+                      <Line type="monotone" dataKey="count" stroke="#ef4444" strokeWidth={2} />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span className="flex items-center space-x-2">
+                      <AlertTriangle className="w-5 h-5 text-orange-500" />
+                      <span>Chargebacks</span>
+                    </span>
+                    <Badge variant="outline">Target: {"<"}0.5%</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <p className="text-sm text-gray-600">Fraud-to-Sales Ratio</p>
+                      <p className="text-2xl font-bold text-orange-600">{platformData.chargebacks.fraudToSalesRatio}%</p>
+                      <p className="text-sm text-red-600">Above target threshold</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Total Loss</p>
+                      <p className="text-2xl font-bold">{formatCurrency(platformData.chargebacks.amount)}</p>
+                      <p className="text-sm text-green-600">{Math.abs(platformData.chargebacks.changePercent)}% decrease</p>
+                    </div>
+                  </div>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <AreaChart data={platformData.chargebacks.trend}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="time" />
+                      <YAxis />
+                      <Tooltip />
+                      <Area type="monotone" dataKey="amount" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.3} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Decision Quality Tab */}
+          <TabsContent value="decisions" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Target className="w-5 h-5 text-blue-500" />
+                    <span>Decision Mix Distribution</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={platformData.decisionMix}
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={100}
+                        fill="#8884d8"
+                        dataKey="count"
+                        label={({ decision, rate }) => `${decision}: ${rate}%`}
+                      >
+                        {platformData.decisionMix.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(value, name) => [formatNumber(Number(value)), name]} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span className="flex items-center space-x-2">
+                      <Users className="w-5 h-5 text-purple-500" />
+                      <span>Manual Review Performance</span>
+                    </span>
+                    <Badge variant="outline">Target: {"<"}4 min</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <p className="text-sm text-gray-600">Avg Review Time</p>
+                      <p className="text-2xl font-bold text-purple-600">{platformData.manualReview.avgReviewTime} min</p>
+                      <p className="text-sm text-red-600">0.2 min above target</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-600">Review Rate</p>
+                      <p className="text-2xl font-bold">{platformData.manualReview.rate}%</p>
+                      <p className="text-sm text-blue-600">+{platformData.manualReview.changePercent}% change</p>
+                    </div>
+                  </div>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <AreaChart data={platformData.manualReview.trend}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="time" />
+                      <YAxis />
+                      <Tooltip />
+                      <Area type="monotone" dataKey="count" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.3} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Performance Tab */}
+          <TabsContent value="performance" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span className="flex items-center space-x-2">
+                      <Activity className="w-5 h-5 text-green-500" />
+                      <span>Issuer Performance</span>
+                    </span>
+                    <Badge variant="outline">Industry Benchmark: 96%</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                      <div>
+                        <p className="font-medium">Approval Rate</p>
+                        <p className="text-2xl font-bold text-green-600">{platformData.issuerApproval.rate}%</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm text-gray-600">vs Benchmark</p>
+                        <p className="text-green-600">+1.87%</p>
+                      </div>
+                    </div>
+                    <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                      <div>
+                        <p className="font-medium">Decline Rate</p>
+                        <p className="text-2xl font-bold text-red-600">{platformData.issuerDecline.rate}%</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm text-gray-600">Change</p>
+                        <p className="text-green-600">{platformData.issuerDecline.changePercent}%</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Transaction Processing Trends</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={250}>
+                    <ComposedChart data={platformData.overallVolume.trend}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="time" />
+                      <YAxis />
+                      <Tooltip />
+                      <Area type="monotone" dataKey="count" fill="#3b82f6" fillOpacity={0.1} />
+                      <Line type="monotone" dataKey="count" stroke="#3b82f6" strokeWidth={2} name="Processed" />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Risk & Compliance Tab */}
+          <TabsContent value="risk" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Risk Metrics Overview</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="text-center p-4 bg-blue-50 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">0.314%</div>
+                    <div className="text-sm text-gray-600">Fraud-to-Sales Ratio</div>
+                    <div className="text-xs text-green-600">Within acceptable range</div>
+                  </div>
+                  <div className="text-center p-4 bg-green-50 rounded-lg">
+                    <div className="text-2xl font-bold text-green-600">98.2%</div>
+                    <div className="text-sm text-gray-600">Detection Accuracy</div>
+                    <div className="text-xs text-green-600">Above industry standard</div>
+                  </div>
+                  <div className="text-center p-4 bg-orange-50 rounded-lg">
+                    <div className="text-2xl font-bold text-orange-600">2.3%</div>
+                    <div className="text-sm text-gray-600">False Positive Rate</div>
+                    <div className="text-xs text-red-600">Needs optimization</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Compliance Status</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm">PCI DSS</span>
+                      <Badge variant="default">Compliant</Badge>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm">GDPR</span>
+                      <Badge variant="default">Compliant</Badge>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm">AML/KYC</span>
+                      <Badge variant="default">Compliant</Badge>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm">SOX</span>
+                      <Badge variant="secondary">In Review</Badge>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Risk Indicators</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs">High Risk Transactions</span>
+                      <span className="text-sm font-semibold">1.2%</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs">Geographic Risk Score</span>
+                      <span className="text-sm font-semibold">Medium</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs">Velocity Alerts</span>
+                      <span className="text-sm font-semibold">247</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs">Account Takeover Risk</span>
+                      <span className="text-sm font-semibold">Low</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Risk Score Trending vs Industry Benchmark</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <ComposedChart data={platformData.chargebacks.trend.map((item, index) => ({
+                    ...item,
+                    riskScore: 62 + Math.sin(index) * 5,
+                    benchmark: 58
+                  }))}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="time" />
+                    <YAxis />
+                    <Tooltip />
+                    <Line type="monotone" dataKey="riskScore" stroke="#ef4444" strokeWidth={3} name="Current Risk Score" />
+                    <Line type="monotone" dataKey="benchmark" stroke="#94a3b8" strokeWidth={2} strokeDasharray="5 5" name="Industry Benchmark" />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+
+
 
         {/* Footer */}
         <div className="text-center text-sm text-gray-500 py-4">
