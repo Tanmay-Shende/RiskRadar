@@ -1027,10 +1027,17 @@ export default function KPIAnalytics() {
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
-                <AreaChart data={getFilteredData.trends.data}>
+                <ComposedChart data={getFilteredData.trends.data.map((item, index) => ({
+                  ...item,
+                  changePercent: index > 0 ? 
+                    ((activeMetric === 'amount' ? item.transactionsAmount : item.transactions) - 
+                     (activeMetric === 'amount' ? getFilteredData.trends.data[index - 1].transactionsAmount : getFilteredData.trends.data[index - 1].transactions)) / 
+                    (activeMetric === 'amount' ? getFilteredData.trends.data[index - 1].transactionsAmount : getFilteredData.trends.data[index - 1].transactions) * 100 : 0
+                }))}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="time" tick={{ fontSize: 12 }} />
                   <YAxis 
+                    yAxisId="left"
                     tickFormatter={(value) => activeMetric === 'amount' ? 
                       `$${(value / 1000000).toFixed(0)}M` : 
                       `${(value / 1000).toFixed(0)}K`
@@ -1040,8 +1047,24 @@ export default function KPIAnalytics() {
                     axisLine={{ stroke: '#e5e7eb' }}
                     tickLine={{ stroke: '#e5e7eb' }}
                   />
-                  <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
+                  <YAxis 
+                    yAxisId="right"
+                    orientation="right"
+                    tickFormatter={(value) => `${value.toFixed(1)}%`}
+                    width={60}
+                    tick={{ fontSize: 12 }}
+                    axisLine={{ stroke: '#f59e0b' }}
+                    tickLine={{ stroke: '#f59e0b' }}
+                  />
+                  <Tooltip 
+                    formatter={(value, name) => {
+                      if (name === 'Change %') return [`${Number(value).toFixed(1)}%`, name];
+                      return [activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value)), name];
+                    }}
+                  />
+                  <Legend />
                   <Area 
+                    yAxisId="left"
                     type="monotone" 
                     dataKey={activeMetric === 'amount' ? 'transactionsAmount' : 'transactions'}
                     stroke="#3b82f6" 
@@ -1049,7 +1072,17 @@ export default function KPIAnalytics() {
                     fillOpacity={0.3} 
                     name={activeMetric === 'amount' ? 'Transaction Volume ($)' : 'Transaction Count'}
                   />
-                </AreaChart>
+                  <Line 
+                    yAxisId="right"
+                    type="monotone" 
+                    dataKey="changePercent"
+                    stroke="#f59e0b" 
+                    strokeWidth={3}
+                    strokeDasharray="5 5"
+                    name="Change %"
+                    dot={{ fill: '#f59e0b', strokeWidth: 2, r: 4 }}
+                  />
+                </ComposedChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
