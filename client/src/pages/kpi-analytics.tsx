@@ -17,8 +17,27 @@ import {
   TrendingUp, TrendingDown, Activity, DollarSign, Shield, AlertTriangle, 
   Clock, Users, BarChart3, PieChart as PieChartIcon, Calendar as CalendarIcon,
   Filter, Download, MessageSquare, ChevronDown, ChevronUp, Brain, Sparkles,
-  Target, CheckCircle, XCircle, Eye, CreditCard, Globe, MapPin
+  Target, CheckCircle, XCircle, Eye, CreditCard, Globe, MapPin, GripVertical
 } from 'lucide-react';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import {
+  useSortable,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { format, addDays, subDays, subHours, subMonths, startOfDay, endOfDay } from 'date-fns';
 
 // Base data structure for real-time KPI metrics
@@ -246,7 +265,48 @@ const generateAIInsights = (data: any, filters: KPIFilters) => {
   return insights.slice(0, 4); // Return maximum 4 insights
 };
 
+// Sortable panel wrapper component
+function SortablePanel({ id, children }: { id: string; children: React.ReactNode }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} className="relative group">
+      <div
+        className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing bg-white rounded p-1 shadow-sm border"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="w-4 h-4 text-gray-400" />
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export default function KPIAnalytics() {
+  // Panel ordering state
+  const [panelOrder, setPanelOrder] = useState([
+    'transaction-analytics',
+    'fraud-prevention', 
+    'decision-analysis',
+    'financial-impact',
+    'distribution-overview',
+    'cross-dimensional-analysis'
+  ]);
+
   // Cross-dimensional analysis state
   const [crossAnalysis, setCrossAnalysis] = useState({
     primaryDimension: 'region',
@@ -276,6 +336,27 @@ export default function KPIAnalytics() {
   const [activeMetric, setActiveMetric] = useState('count');
   const [aiQuery, setAiQuery] = useState('');
   const [savedViews, setSavedViews] = useState(['Default View', 'Fraud Focus', 'Volume Analysis']);
+
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  // Handle drag end
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      setPanelOrder((items) => {
+        const oldIndex = items.indexOf(active.id as string);
+        const newIndex = items.indexOf(over.id as string);
+        return arrayMove(items, oldIndex, newIndex);
+      });
+    }
+  };
 
   const updateFilter = (key: keyof KPIFilters, value: string | Date | undefined) => {
     setFilters(prev => ({ ...prev, [key]: value }));
@@ -549,6 +630,294 @@ export default function KPIAnalytics() {
 
   // Generate dynamic AI insights based on current data and filters
   const aiInsights = generateAIInsights(getFilteredData, filters);
+
+  // Panel render function
+  const renderPanel = (panelId: string) => {
+    switch (panelId) {
+      case 'transaction-analytics':
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900">Transaction Analytics</h2>
+                <p className="text-sm text-gray-600 mt-1">Monitor transaction volume, acceptance rates, and decision trends</p>
+              </div>
+              <div className="flex items-center space-x-2">
+                <span className="text-sm text-gray-600 mr-2">View by:</span>
+                <Button
+                  variant={activeMetric === 'count' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setActiveMetric('count')}
+                  className="min-w-[70px]"
+                >
+                  Count
+                </Button>
+                <Button
+                  variant={activeMetric === 'amount' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setActiveMetric('amount')}
+                  className="min-w-[70px]"
+                >
+                  Amount
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="hover:shadow-lg transition-shadow duration-300">
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                      Transaction Volume Over Time
+                    </div>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-blue-600">
+                        {activeMetric === 'amount' ? 
+                          formatCurrency(getFilteredData.transactions.total.amount) :
+                          formatNumber(getFilteredData.transactions.total.count)
+                        }
+                      </div>
+                      <div className="text-xs text-green-600">+12.5% vs last period</div>
+                    </div>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <ComposedChart data={getFilteredData.trends.data.map((item, index) => ({
+                      ...item,
+                      changePercent: index > 0 ? 
+                        ((activeMetric === 'amount' ? item.transactionsAmount : item.transactions) - 
+                         (activeMetric === 'amount' ? getFilteredData.trends.data[index - 1].transactionsAmount : getFilteredData.trends.data[index - 1].transactions)) / 
+                        (activeMetric === 'amount' ? getFilteredData.trends.data[index - 1].transactionsAmount : getFilteredData.trends.data[index - 1].transactions) * 100 : 0
+                    }))}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="time" tick={{ fontSize: 12 }} />
+                      <YAxis 
+                        yAxisId="left"
+                        tickFormatter={(value) => activeMetric === 'amount' ? 
+                          `$${(value / 1000000).toFixed(0)}M` : 
+                          `${(value / 1000).toFixed(0)}K`
+                        }
+                        width={80}
+                        tick={{ fontSize: 12 }}
+                        axisLine={{ stroke: '#e5e7eb' }}
+                        tickLine={{ stroke: '#e5e7eb' }}
+                      />
+                      <YAxis 
+                        yAxisId="right"
+                        orientation="right"
+                        tickFormatter={(value) => `${value.toFixed(1)}%`}
+                        width={60}
+                        tick={{ fontSize: 12 }}
+                        axisLine={{ stroke: '#f59e0b' }}
+                        tickLine={{ stroke: '#f59e0b' }}
+                      />
+                      <Tooltip 
+                        formatter={(value, name) => {
+                          if (name === 'Change %') return [`${Number(value).toFixed(1)}%`, name];
+                          return [activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value)), name];
+                        }}
+                      />
+                      <Legend />
+                      <Area 
+                        yAxisId="left"
+                        type="monotone" 
+                        dataKey={activeMetric === 'amount' ? 'transactionsAmount' : 'transactions'}
+                        stroke="#3b82f6" 
+                        fill="#3b82f6" 
+                        fillOpacity={0.3} 
+                        name={activeMetric === 'amount' ? 'Transaction Volume ($)' : 'Transaction Count'}
+                      />
+                      <Line 
+                        yAxisId="right"
+                        type="monotone" 
+                        dataKey="changePercent"
+                        stroke="#f59e0b" 
+                        strokeWidth={3}
+                        strokeDasharray="5 5"
+                        name="Change %"
+                        dot={{ fill: '#f59e0b', strokeWidth: 2, r: 4 }}
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card className="hover:shadow-lg transition-shadow duration-300">
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className="w-3 h-3 bg-gradient-to-r from-green-500 to-red-500 rounded-full mr-2"></div>
+                      <span>Acceptance vs Decline Trends</span>
+                    </div>
+                    <div className="text-right">
+                      <Badge variant="outline" className="text-xs mb-1">
+                        {activeMetric === 'amount' ? 'Amount View' : 'Count View'}
+                      </Badge>
+                      <div className="text-xs text-gray-600">
+                        Accept Rate: {getFilteredData.transactions.accepted.rate}%
+                      </div>
+                    </div>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <ComposedChart data={getFilteredData.trends.data}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="time" tick={{ fontSize: 12 }} />
+                      <YAxis 
+                        tickFormatter={(value) => activeMetric === 'amount' ? 
+                          `$${(value / 1000000).toFixed(0)}M` : 
+                          `${(value / 1000).toFixed(0)}K`
+                        }
+                        width={80}
+                        tick={{ fontSize: 12 }}
+                        axisLine={{ stroke: '#e5e7eb' }}
+                        tickLine={{ stroke: '#e5e7eb' }}
+                      />
+                      <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
+                      <Area 
+                        type="monotone" 
+                        dataKey={activeMetric === 'amount' ? 'acceptedAmount' : 'accepted'}
+                        stackId="1"
+                        stroke="#10b981" 
+                        fill="#10b981" 
+                        fillOpacity={0.8}
+                        name={activeMetric === 'amount' ? 'Accepted ($)' : 'Accepted'}
+                      />
+                      <Area 
+                        type="monotone" 
+                        dataKey={activeMetric === 'amount' ? 'declinedAmount' : 'declined'}
+                        stackId="1"
+                        stroke="#ef4444" 
+                        fill="#ef4444" 
+                        fillOpacity={0.8}
+                        name={activeMetric === 'amount' ? 'Declined ($)' : 'Declined'}
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+
+      case 'fraud-prevention':
+        return (
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">Fraud Prevention</h2>
+              <p className="text-sm text-gray-600">Track declined transactions and fraud prevention effectiveness</p>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-10 gap-4">
+              <Card className="lg:col-span-3">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm">Prevention Metrics</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 pt-0">
+                  <div className="text-center p-3 bg-red-50 rounded-lg">
+                    <div className="text-lg font-bold text-red-600">{formatNumber(getFilteredData.transactions.declined.count)}</div>
+                    <div className="text-xs text-gray-600">Transactions Declined</div>
+                    <div className="text-xs text-green-600">-5.2%</div>
+                  </div>
+                  <div className="text-center p-3 bg-orange-50 rounded-lg">
+                    <div className="text-lg font-bold text-orange-600">{formatCurrency(getFilteredData.transactions.declined.amount)}</div>
+                    <div className="text-xs text-gray-600">Amount Saved</div>
+                    <div className="text-xs text-green-600">-3.8%</div>
+                  </div>
+                  <div className="text-center p-3 bg-purple-50 rounded-lg">
+                    <div className="text-lg font-bold text-purple-600">{getFilteredData.transactions.declined.rate}%</div>
+                    <div className="text-xs text-gray-600">Decline Rate</div>
+                    <div className="text-xs text-green-600">-1.2%</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="lg:col-span-7">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className="w-2 h-2 bg-red-500 rounded-full mr-2"></div>
+                      Fraud Prevention Trends
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm font-bold text-red-600">
+                        {((getFilteredData.transactions.declined.amount / getFilteredData.transactions.total.amount) * 100).toFixed(2)}%
+                      </div>
+                      <div className="text-xs text-gray-600">Fraud Prevention Rate</div>
+                    </div>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <ResponsiveContainer width="100%" height={220}>
+                    <ComposedChart data={getFilteredData.trends.data}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                      <XAxis 
+                        dataKey="time" 
+                        tick={{ fontSize: 11 }}
+                        tickLine={{ stroke: '#e0e0e0' }}
+                      />
+                      <YAxis 
+                        yAxisId="left"
+                        tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                        width={50}
+                        tick={{ fontSize: 11 }}
+                        axisLine={{ stroke: '#e5e7eb' }}
+                        tickLine={{ stroke: '#e5e7eb' }}
+                      />
+                      <YAxis 
+                        yAxisId="right"
+                        orientation="right"
+                        tickFormatter={(value) => `$${(value / 1000000).toFixed(0)}M`}
+                        width={50}
+                        tick={{ fontSize: 11 }}
+                        axisLine={{ stroke: '#f59e0b' }}
+                        tickLine={{ stroke: '#f59e0b' }}
+                      />
+                      <Tooltip 
+                        formatter={(value, name) => [
+                          String(name).includes('Amount') ? formatCurrency(Number(value)) : formatNumber(Number(value)), 
+                          name
+                        ]}
+                        contentStyle={{ 
+                          backgroundColor: '#fff', 
+                          border: '1px solid #e5e7eb',
+                          borderRadius: '6px',
+                          fontSize: '12px'
+                        }}
+                      />
+                      <Legend />
+                      <Line 
+                        yAxisId="left"
+                        type="monotone" 
+                        dataKey="declined" 
+                        stroke="#ef4444" 
+                        strokeWidth={3}
+                        name="Declined Count"
+                        dot={{ fill: '#ef4444', strokeWidth: 2, r: 3 }}
+                      />
+                      <Area 
+                        yAxisId="right"
+                        type="monotone" 
+                        dataKey="declinedAmount"
+                        stroke="#f59e0b" 
+                        fill="#f59e0b" 
+                        fillOpacity={0.3}
+                        name="Amount Saved"
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 p-6 space-y-6">
