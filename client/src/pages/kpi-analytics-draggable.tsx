@@ -240,41 +240,575 @@ export default function KPIAnalyticsDraggable() {
               <SortablePanel key={panelId} id={panelId}>
                 <div className="bg-white rounded-lg p-6 shadow-sm border">
                   {panelId === 'transaction-analytics' && (
-                    <div>
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Transaction Analytics</h2>
-                      <p className="text-sm text-gray-600 mb-4">Monitor transaction volume, acceptance rates, and decision trends</p>
-                      <div className="h-64 bg-gray-100 rounded-lg flex items-center justify-center text-gray-500">
-                        Transaction Analytics Content (Drag me!)
+                    <div className="space-y-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h2 className="text-2xl font-bold text-gray-900">Transaction Analytics</h2>
+                          <p className="text-sm text-gray-600 mt-1">Monitor transaction volume, acceptance rates, and decision trends</p>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm text-gray-600 mr-2">View by:</span>
+                          <Button
+                            variant={activeMetric === 'count' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setActiveMetric('count')}
+                            className="min-w-[70px]"
+                          >
+                            Count
+                          </Button>
+                          <Button
+                            variant={activeMetric === 'amount' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setActiveMetric('amount')}
+                            className="min-w-[70px]"
+                          >
+                            Amount
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <Card className="hover:shadow-lg transition-shadow duration-300">
+                          <CardHeader>
+                            <CardTitle className="flex items-center justify-between">
+                              <div className="flex items-center">
+                                <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                                Transaction Volume Over Time
+                              </div>
+                              <div className="text-right">
+                                <div className="text-2xl font-bold text-blue-600">
+                                  {activeMetric === 'amount' ? 
+                                    formatCurrency(baseKPIData.transactions.total.amount) :
+                                    formatNumber(baseKPIData.transactions.total.count)
+                                  }
+                                </div>
+                                <div className="text-xs text-green-600">+12.5% vs last period</div>
+                              </div>
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <ResponsiveContainer width="100%" height={300}>
+                              <ComposedChart data={baseKPIData.trends.data.map((item, index) => ({
+                                ...item,
+                                changePercent: index > 0 ? 
+                                  ((activeMetric === 'amount' ? item.transactionsAmount : item.transactions) - 
+                                   (activeMetric === 'amount' ? baseKPIData.trends.data[index - 1].transactionsAmount : baseKPIData.trends.data[index - 1].transactions)) / 
+                                  (activeMetric === 'amount' ? baseKPIData.trends.data[index - 1].transactionsAmount : baseKPIData.trends.data[index - 1].transactions) * 100 : 0
+                              }))}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="time" tick={{ fontSize: 12 }} />
+                                <YAxis 
+                                  yAxisId="left"
+                                  tickFormatter={(value) => activeMetric === 'amount' ? 
+                                    `$${(value / 1000000).toFixed(0)}M` : 
+                                    `${(value / 1000).toFixed(0)}K`
+                                  }
+                                  width={80}
+                                  tick={{ fontSize: 12 }}
+                                  axisLine={{ stroke: '#e5e7eb' }}
+                                  tickLine={{ stroke: '#e5e7eb' }}
+                                />
+                                <YAxis 
+                                  yAxisId="right"
+                                  orientation="right"
+                                  tickFormatter={(value) => `${value.toFixed(1)}%`}
+                                  width={60}
+                                  tick={{ fontSize: 12 }}
+                                  axisLine={{ stroke: '#f59e0b' }}
+                                  tickLine={{ stroke: '#f59e0b' }}
+                                />
+                                <Tooltip 
+                                  formatter={(value, name) => {
+                                    if (name === 'Change %') return [`${Number(value).toFixed(1)}%`, name];
+                                    return [activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value)), name];
+                                  }}
+                                />
+                                <Legend />
+                                <Area 
+                                  yAxisId="left"
+                                  type="monotone" 
+                                  dataKey={activeMetric === 'amount' ? 'transactionsAmount' : 'transactions'}
+                                  stroke="#3b82f6" 
+                                  fill="#3b82f6" 
+                                  fillOpacity={0.3} 
+                                  name={activeMetric === 'amount' ? 'Transaction Volume ($)' : 'Transaction Count'}
+                                />
+                                <Line 
+                                  yAxisId="right"
+                                  type="monotone" 
+                                  dataKey="changePercent"
+                                  stroke="#f59e0b" 
+                                  strokeWidth={3}
+                                  strokeDasharray="5 5"
+                                  name="Change %"
+                                  dot={{ fill: '#f59e0b', strokeWidth: 2, r: 4 }}
+                                />
+                              </ComposedChart>
+                            </ResponsiveContainer>
+                          </CardContent>
+                        </Card>
+
+                        <Card className="hover:shadow-lg transition-shadow duration-300">
+                          <CardHeader>
+                            <CardTitle className="flex items-center justify-between">
+                              <div className="flex items-center">
+                                <div className="w-3 h-3 bg-gradient-to-r from-green-500 to-red-500 rounded-full mr-2"></div>
+                                <span>Acceptance vs Decline Trends</span>
+                              </div>
+                              <div className="text-right">
+                                <Badge variant="outline" className="text-xs mb-1">
+                                  {activeMetric === 'amount' ? 'Amount View' : 'Count View'}
+                                </Badge>
+                                <div className="text-xs text-gray-600">
+                                  Accept Rate: {baseKPIData.transactions.accepted.rate}%
+                                </div>
+                              </div>
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <ResponsiveContainer width="100%" height={300}>
+                              <ComposedChart data={baseKPIData.trends.data}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="time" tick={{ fontSize: 12 }} />
+                                <YAxis 
+                                  tickFormatter={(value) => activeMetric === 'amount' ? 
+                                    `$${(value / 1000000).toFixed(0)}M` : 
+                                    `${(value / 1000).toFixed(0)}K`
+                                  }
+                                  width={80}
+                                  tick={{ fontSize: 12 }}
+                                  axisLine={{ stroke: '#e5e7eb' }}
+                                  tickLine={{ stroke: '#e5e7eb' }}
+                                />
+                                <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
+                                <Area 
+                                  type="monotone" 
+                                  dataKey={activeMetric === 'amount' ? 'acceptedAmount' : 'accepted'}
+                                  stackId="1"
+                                  stroke="#10b981" 
+                                  fill="#10b981" 
+                                  fillOpacity={0.8}
+                                  name={activeMetric === 'amount' ? 'Accepted ($)' : 'Accepted'}
+                                />
+                                <Area 
+                                  type="monotone" 
+                                  dataKey={activeMetric === 'amount' ? 'declinedAmount' : 'declined'}
+                                  stackId="1"
+                                  stroke="#ef4444" 
+                                  fill="#ef4444" 
+                                  fillOpacity={0.8}
+                                  name={activeMetric === 'amount' ? 'Declined ($)' : 'Declined'}
+                                />
+                              </ComposedChart>
+                            </ResponsiveContainer>
+                          </CardContent>
+                        </Card>
                       </div>
                     </div>
                   )}
                   
                   {panelId === 'fraud-prevention' && (
-                    <div>
-                      <h2 className="text-xl font-bold text-gray-900 mb-2">Fraud Prevention</h2>
-                      <p className="text-sm text-gray-600 mb-4">Track declined transactions and fraud prevention effectiveness</p>
-                      <div className="h-48 bg-red-50 rounded-lg flex items-center justify-center text-red-500">
-                        Fraud Prevention Content (30% metrics, 70% trends)
+                    <div className="space-y-4">
+                      <div>
+                        <h2 className="text-xl font-bold text-gray-900">Fraud Prevention</h2>
+                        <p className="text-sm text-gray-600">Track declined transactions and fraud prevention effectiveness</p>
+                      </div>
+                      <div className="grid grid-cols-1 lg:grid-cols-10 gap-4">
+                        <Card className="lg:col-span-3">
+                          <CardHeader className="pb-3">
+                            <CardTitle className="text-sm">Prevention Metrics</CardTitle>
+                          </CardHeader>
+                          <CardContent className="space-y-3 pt-0">
+                            <div className="text-center p-3 bg-red-50 rounded-lg">
+                              <div className="text-lg font-bold text-red-600">{formatNumber(baseKPIData.transactions.declined.count)}</div>
+                              <div className="text-xs text-gray-600">Transactions Declined</div>
+                              <div className="text-xs text-green-600">-5.2%</div>
+                            </div>
+                            <div className="text-center p-3 bg-orange-50 rounded-lg">
+                              <div className="text-lg font-bold text-orange-600">{formatCurrency(baseKPIData.transactions.declined.amount)}</div>
+                              <div className="text-xs text-gray-600">Amount Saved</div>
+                              <div className="text-xs text-green-600">-3.8%</div>
+                            </div>
+                            <div className="text-center p-3 bg-purple-50 rounded-lg">
+                              <div className="text-lg font-bold text-purple-600">{baseKPIData.transactions.declined.rate}%</div>
+                              <div className="text-xs text-gray-600">Decline Rate</div>
+                              <div className="text-xs text-green-600">-1.2%</div>
+                            </div>
+                          </CardContent>
+                        </Card>
+
+                        <Card className="lg:col-span-7">
+                          <CardHeader className="pb-3">
+                            <CardTitle className="text-sm flex items-center justify-between">
+                              <div className="flex items-center">
+                                <div className="w-2 h-2 bg-red-500 rounded-full mr-2"></div>
+                                Fraud Prevention Trends
+                              </div>
+                              <div className="text-right">
+                                <div className="text-sm font-bold text-red-600">
+                                  {((baseKPIData.transactions.declined.amount / baseKPIData.transactions.total.amount) * 100).toFixed(2)}%
+                                </div>
+                                <div className="text-xs text-gray-600">Fraud Prevention Rate</div>
+                              </div>
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent className="pt-0">
+                            <ResponsiveContainer width="100%" height={220}>
+                              <ComposedChart data={baseKPIData.trends.data}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                                <XAxis 
+                                  dataKey="time" 
+                                  tick={{ fontSize: 11 }}
+                                  tickLine={{ stroke: '#e0e0e0' }}
+                                />
+                                <YAxis 
+                                  yAxisId="left"
+                                  tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                                  width={50}
+                                  tick={{ fontSize: 11 }}
+                                  axisLine={{ stroke: '#e5e7eb' }}
+                                  tickLine={{ stroke: '#e5e7eb' }}
+                                />
+                                <YAxis 
+                                  yAxisId="right"
+                                  orientation="right"
+                                  tickFormatter={(value) => `$${(value / 1000000).toFixed(0)}M`}
+                                  width={50}
+                                  tick={{ fontSize: 11 }}
+                                  axisLine={{ stroke: '#f59e0b' }}
+                                  tickLine={{ stroke: '#f59e0b' }}
+                                />
+                                <Tooltip 
+                                  formatter={(value, name) => [
+                                    String(name).includes('Amount') ? formatCurrency(Number(value)) : formatNumber(Number(value)), 
+                                    name
+                                  ]}
+                                  contentStyle={{ 
+                                    backgroundColor: '#fff', 
+                                    border: '1px solid #e5e7eb',
+                                    borderRadius: '6px',
+                                    fontSize: '12px'
+                                  }}
+                                />
+                                <Legend />
+                                <Line 
+                                  yAxisId="left"
+                                  type="monotone" 
+                                  dataKey="declined" 
+                                  stroke="#ef4444" 
+                                  strokeWidth={3}
+                                  name="Declined Count"
+                                  dot={{ fill: '#ef4444', strokeWidth: 2, r: 3 }}
+                                />
+                                <Area 
+                                  yAxisId="right"
+                                  type="monotone" 
+                                  dataKey="declinedAmount"
+                                  stroke="#f59e0b" 
+                                  fill="#f59e0b" 
+                                  fillOpacity={0.3}
+                                  name="Amount Saved"
+                                />
+                              </ComposedChart>
+                            </ResponsiveContainer>
+                          </CardContent>
+                        </Card>
                       </div>
                     </div>
                   )}
                   
                   {panelId === 'decision-analysis' && (
-                    <div>
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Decision Analysis</h2>
-                      <p className="text-sm text-gray-600 mb-4">Analyze accept/decline/review decisions and their relative proportions</p>
-                      <div className="h-64 bg-blue-50 rounded-lg flex items-center justify-center text-blue-500">
-                        Decision Analysis Content
+                    <div className="space-y-6">
+                      <div>
+                        <h2 className="text-2xl font-bold text-gray-900">Decision Analysis</h2>
+                        <p className="text-sm text-gray-600 mt-1">Analyze accept/decline/review decisions and their relative proportions</p>
+                      </div>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <Card className="hover:shadow-lg transition-shadow duration-300">
+                          <CardHeader>
+                            <CardTitle className="flex items-center">
+                              <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                              Decision Distribution
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="space-y-6">
+                              <div className="grid grid-cols-3 gap-4">
+                                <div className="text-center p-4 bg-green-50 rounded-lg border-l-4 border-green-500">
+                                  <div className="text-2xl font-bold text-green-600">
+                                    {formatNumber(baseKPIData.transactions.accepted.count)}
+                                  </div>
+                                  <div className="text-sm text-gray-600">Accepted</div>
+                                  <div className="text-xs text-green-600 mt-1">
+                                    {baseKPIData.transactions.accepted.rate}%
+                                  </div>
+                                </div>
+                                <div className="text-center p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
+                                  <div className="text-2xl font-bold text-red-600">
+                                    {formatNumber(baseKPIData.transactions.declined.count)}
+                                  </div>
+                                  <div className="text-sm text-gray-600">Declined</div>
+                                  <div className="text-xs text-red-600 mt-1">
+                                    {baseKPIData.transactions.declined.rate}%
+                                  </div>
+                                </div>
+                                <div className="text-center p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
+                                  <div className="text-2xl font-bold text-yellow-600">
+                                    {formatNumber(baseKPIData.transactions.manualReview.count)}
+                                  </div>
+                                  <div className="text-sm text-gray-600">Manual Review</div>
+                                  <div className="text-xs text-yellow-600 mt-1">
+                                    {baseKPIData.transactions.manualReview.rate}%
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="space-y-4">
+                                {[
+                                  { 
+                                    name: 'Accepted', 
+                                    value: baseKPIData.transactions.accepted.count, 
+                                    color: 'bg-green-500',
+                                    bgColor: 'bg-green-100'
+                                  },
+                                  { 
+                                    name: 'Declined', 
+                                    value: baseKPIData.transactions.declined.count, 
+                                    color: 'bg-red-500',
+                                    bgColor: 'bg-red-100'
+                                  },
+                                  { 
+                                    name: 'Manual Review', 
+                                    value: baseKPIData.transactions.manualReview.count, 
+                                    color: 'bg-yellow-500',
+                                    bgColor: 'bg-yellow-100'
+                                  }
+                                ].map((item, index) => {
+                                  const total = baseKPIData.transactions.accepted.count + 
+                                                baseKPIData.transactions.declined.count + 
+                                                baseKPIData.transactions.manualReview.count;
+                                  const percentage = (item.value / total) * 100;
+                                  
+                                  return (
+                                    <div key={index} className="flex items-center space-x-4">
+                                      <div className="w-20 text-sm font-medium text-gray-700">{item.name}</div>
+                                      <div className={`flex-1 h-8 ${item.bgColor} rounded-lg relative overflow-hidden`}>
+                                        <div 
+                                          className={`h-full ${item.color} rounded-lg transition-all duration-500 ease-out flex items-center justify-end pr-3`}
+                                          style={{ width: `${percentage}%` }}
+                                        >
+                                          <span className="text-white text-xs font-semibold">
+                                            {formatNumber(item.value)}
+                                          </span>
+                                        </div>
+                                      </div>
+                                      <div className="w-16 text-right text-sm font-semibold text-gray-900">
+                                        {percentage.toFixed(1)}%
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+
+                        <Card className="hover:shadow-lg transition-shadow duration-300">
+                          <CardHeader>
+                            <CardTitle className="flex items-center">
+                              <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                              Decision Trends Over Time
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <ResponsiveContainer width="100%" height={300}>
+                              <AreaChart data={baseKPIData.trends.data}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="time" tick={{ fontSize: 12 }} />
+                                <YAxis 
+                                  tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                                  width={60}
+                                  tick={{ fontSize: 12 }}
+                                  axisLine={{ stroke: '#e5e7eb' }}
+                                  tickLine={{ stroke: '#e5e7eb' }}
+                                />
+                                <Tooltip />
+                                <Area 
+                                  type="monotone" 
+                                  dataKey="accepted" 
+                                  stackId="1"
+                                  stroke="#10b981" 
+                                  fill="#10b981" 
+                                  fillOpacity={0.8}
+                                  name="Accepted"
+                                />
+                                <Area 
+                                  type="monotone" 
+                                  dataKey="declined" 
+                                  stackId="1"
+                                  stroke="#ef4444" 
+                                  fill="#ef4444" 
+                                  fillOpacity={0.8}
+                                  name="Declined"
+                                />
+                              </AreaChart>
+                            </ResponsiveContainer>
+                          </CardContent>
+                        </Card>
                       </div>
                     </div>
                   )}
                   
                   {panelId === 'financial-impact' && (
-                    <div>
-                      <h2 className="text-xl font-bold text-gray-900 mb-2">Financial Impact & Risk Analysis</h2>
-                      <p className="text-sm text-gray-600 mb-4">Track financial performance, issuer metrics, chargebacks, and risk analysis</p>
-                      <div className="h-64 bg-green-50 rounded-lg flex items-center justify-center text-green-500">
-                        Financial Impact Content
+                    <div className="space-y-4">
+                      <div>
+                        <h2 className="text-xl font-bold text-gray-900">Financial Impact, Issuer Performance & Risk Analysis</h2>
+                        <p className="text-sm text-gray-600">Track financial performance, issuer metrics, chargebacks, and risk analysis</p>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+                        <Card className="lg:col-span-3">
+                          <CardHeader className="pb-3">
+                            <CardTitle className="flex items-center justify-between text-base">
+                              <div className="flex items-center">
+                                <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                                Financial Impact & Issuer Trends
+                              </div>
+                              <div className="text-right">
+                                <div className="text-lg font-bold text-green-600">
+                                  {formatCurrency(baseKPIData.transactions.total.amount)}
+                                </div>
+                                <div className="text-xs text-green-600">Total Volume</div>
+                              </div>
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent className="pt-0">
+                            <ResponsiveContainer width="100%" height={280}>
+                              <ComposedChart data={baseKPIData.trends.data}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                                <XAxis 
+                                  dataKey="time" 
+                                  tick={{ fontSize: 11 }}
+                                  tickLine={{ stroke: '#e0e0e0' }}
+                                />
+                                <YAxis 
+                                  yAxisId="left"
+                                  tickFormatter={(value) => `$${(value / 1000).toFixed(0)}K`}
+                                  tick={{ fontSize: 11 }}
+                                  tickLine={{ stroke: '#e0e0e0' }}
+                                  width={60}
+                                />
+                                <YAxis 
+                                  yAxisId="right" 
+                                  orientation="right"
+                                  tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                                  width={50}
+                                  tick={{ fontSize: 11 }}
+                                  axisLine={{ stroke: '#e5e7eb' }}
+                                  tickLine={{ stroke: '#e5e7eb' }}
+                                />
+                                <Tooltip 
+                                  formatter={(value, name) => [
+                                    String(name).includes('Amount') ? formatCurrency(Number(value)) : formatNumber(Number(value)), 
+                                    name
+                                  ]}
+                                  labelStyle={{ color: '#374151' }}
+                                  contentStyle={{ 
+                                    backgroundColor: '#fff', 
+                                    border: '1px solid #e5e7eb',
+                                    borderRadius: '6px',
+                                    fontSize: '12px'
+                                  }}
+                                />
+                                <Legend />
+                                <Area 
+                                  yAxisId="left"
+                                  type="monotone" 
+                                  dataKey="acceptedAmount"
+                                  stackId="1"
+                                  stroke="#10b981" 
+                                  fill="#10b981" 
+                                  fillOpacity={0.7}
+                                  name="Revenue Protected"
+                                />
+                                <Area 
+                                  yAxisId="left"
+                                  type="monotone" 
+                                  dataKey="declinedAmount"
+                                  stackId="1"
+                                  stroke="#f59e0b" 
+                                  fill="#f59e0b" 
+                                  fillOpacity={0.6}
+                                  name="Fraud Prevented"
+                                />
+                                <Line 
+                                  yAxisId="right"
+                                  type="monotone" 
+                                  dataKey="accepted" 
+                                  stroke="#10b981" 
+                                  strokeWidth={2}
+                                  strokeDasharray="2 2"
+                                  name="Approved Count"
+                                />
+                                <Line 
+                                  yAxisId="right"
+                                  type="monotone" 
+                                  dataKey="declined" 
+                                  stroke="#ef4444" 
+                                  strokeWidth={2}
+                                  strokeDasharray="2 2"
+                                  name="Declined Count"
+                                />
+                              </ComposedChart>
+                            </ResponsiveContainer>
+                          </CardContent>
+                        </Card>
+
+                        <Card>
+                          <CardHeader className="pb-3">
+                            <CardTitle className="text-sm">Issuer Metrics</CardTitle>
+                          </CardHeader>
+                          <CardContent className="space-y-3 pt-0">
+                            <div className="text-center p-3 bg-green-50 rounded-lg">
+                              <div className="text-lg font-bold text-green-600">{baseKPIData.issuer.approved.rate}%</div>
+                              <div className="text-xs text-gray-600">Approval Rate</div>
+                              <div className="text-xs text-gray-500">{formatNumber(baseKPIData.issuer.approved.count)}</div>
+                            </div>
+                            <div className="text-center p-3 bg-red-50 rounded-lg">
+                              <div className="text-lg font-bold text-red-600">{baseKPIData.issuer.declined.rate}%</div>
+                              <div className="text-xs text-gray-600">Decline Rate</div>
+                              <div className="text-xs text-gray-500">{formatNumber(baseKPIData.issuer.declined.count)}</div>
+                            </div>
+                            <div className="text-center p-3 bg-blue-50 rounded-lg">
+                              <div className="text-lg font-bold text-blue-600">{Math.round((baseKPIData.issuer.approved.rate / (baseKPIData.issuer.approved.rate + baseKPIData.issuer.declined.rate)) * 100)}%</div>
+                              <div className="text-xs text-gray-600">Success Rate</div>
+                              <div className="text-xs text-green-600">+2.1%</div>
+                            </div>
+                          </CardContent>
+                        </Card>
+
+                        <Card>
+                          <CardHeader className="pb-3">
+                            <CardTitle className="text-sm">Risk Metrics</CardTitle>
+                          </CardHeader>
+                          <CardContent className="space-y-3 pt-0">
+                            <div className="text-center p-3 bg-red-50 rounded-lg">
+                              <div className="text-lg font-bold text-red-600">{formatNumber(baseKPIData.transactions.chargebacks.count)}</div>
+                              <div className="text-xs text-gray-600">Chargebacks</div>
+                              <div className="text-xs text-green-600">-12.3%</div>
+                            </div>
+                            <div className="text-center p-3 bg-orange-50 rounded-lg">
+                              <div className="text-lg font-bold text-orange-600">{baseKPIData.transactions.chargebacks.fraudToSalesRatio}%</div>
+                              <div className="text-xs text-gray-600">Fraud-to-Sales</div>
+                              <div className="text-xs text-green-600">-0.08%</div>
+                            </div>
+                            <div className="text-center p-3 bg-purple-50 rounded-lg">
+                              <div className="text-lg font-bold text-purple-600">{formatCurrency(baseKPIData.transactions.chargebacks.amount)}</div>
+                              <div className="text-xs text-gray-600">Loss Amount</div>
+                              <div className="text-xs text-green-600">-15.7%</div>
+                            </div>
+                          </CardContent>
+                        </Card>
                       </div>
                     </div>
                   )}
