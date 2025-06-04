@@ -126,6 +126,14 @@ const aiInsights = [
 ];
 
 export default function KPIAnalytics() {
+  // Cross-dimensional analysis state
+  const [crossAnalysis, setCrossAnalysis] = useState({
+    primaryDimension: 'region',
+    secondaryDimension: 'cardBrand',
+    chartType: 'stacked-bar',
+    metricType: 'count'
+  });
+
   const [filters, setFilters] = useState<KPIFilters>({
     timeRange: 'last24h',
     merchantName: 'all',
@@ -1514,69 +1522,223 @@ export default function KPIAnalytics() {
           </Card>
         </div>
 
-        {/* Cross-Dimensional Analysis */}
+        {/* Interactive Cross-Dimensional Analysis */}
         <div className="space-y-6">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Cross-Dimensional Analysis</h3>
-            <p className="text-sm text-gray-600">Card brand distribution across different regions</p>
+            <h3 className="text-lg font-semibold text-gray-900">Interactive Cross-Dimensional Analysis</h3>
+            <p className="text-sm text-gray-600">Explore relationships between different transaction dimensions with customizable visualizations</p>
           </div>
           
           <Card className="hover:shadow-lg transition-shadow duration-300">
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <div className="w-3 h-3 bg-purple-500 rounded-full mr-2"></div>
-                Card Brands by Region
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <div className="w-3 h-3 bg-purple-500 rounded-full mr-2"></div>
+                  Cross-Dimensional Explorer
+                </div>
+                <Badge variant="secondary" className="bg-purple-100 text-purple-700">
+                  Interactive
+                </Badge>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={400}>
-                <BarChart data={[
-                  {
-                    region: 'North America',
-                    Visa: 15000,
-                    Mastercard: 12000,
-                    'American Express': 6000,
-                    Discover: 2000
-                  },
-                  {
-                    region: 'Europe',
-                    Visa: 12000,
-                    Mastercard: 10000,
-                    'American Express': 4000,
-                    Discover: 2000
-                  },
-                  {
-                    region: 'Asia Pacific',
-                    Visa: 8000,
-                    Mastercard: 4000,
-                    'American Express': 2000,
-                    Discover: 1000
-                  },
-                  {
-                    region: 'Latin America',
-                    Visa: 2500,
-                    Mastercard: 1500,
-                    'American Express': 800,
-                    Discover: 200
-                  }
-                ]}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="region" tick={{ fontSize: 12 }} />
-                  <YAxis 
-                    tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
-                    width={50}
-                    tick={{ fontSize: 12 }}
-                    axisLine={{ stroke: '#e5e7eb' }}
-                    tickLine={{ stroke: '#e5e7eb' }}
-                  />
-                  <Tooltip formatter={(value) => [`${formatNumber(Number(value))}`, 'Transactions']} />
-                  <Legend />
-                  <Bar dataKey="Visa" stackId="a" fill="#1a1f71" />
-                  <Bar dataKey="Mastercard" stackId="a" fill="#eb001b" />
-                  <Bar dataKey="American Express" stackId="a" fill="#006fcf" />
-                  <Bar dataKey="Discover" stackId="a" fill="#ff6000" />
-                </BarChart>
-              </ResponsiveContainer>
+              {/* Analysis Configuration Panel */}
+              <div className="bg-gray-50 rounded-lg p-6 mb-6 border">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  {/* Primary Dimension */}
+                  <div className="space-y-2">
+                    <Label htmlFor="primary-dimension" className="text-sm font-medium text-gray-700">
+                      Primary Dimension
+                    </Label>
+                    <Select 
+                      value={crossAnalysis.primaryDimension} 
+                      onValueChange={(value) => setCrossAnalysis(prev => ({...prev, primaryDimension: value}))}
+                    >
+                      <SelectTrigger className="bg-white">
+                        <SelectValue placeholder="Select primary dimension" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="region">Region</SelectItem>
+                        <SelectItem value="cardBrand">Card Brand</SelectItem>
+                        <SelectItem value="currency">Currency</SelectItem>
+                        <SelectItem value="paymentMethod">Payment Method</SelectItem>
+                        <SelectItem value="transactionType">Transaction Type</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Secondary Dimension */}
+                  <div className="space-y-2">
+                    <Label htmlFor="secondary-dimension" className="text-sm font-medium text-gray-700">
+                      Secondary Dimension
+                    </Label>
+                    <Select 
+                      value={crossAnalysis.secondaryDimension} 
+                      onValueChange={(value) => setCrossAnalysis(prev => ({...prev, secondaryDimension: value}))}
+                    >
+                      <SelectTrigger className="bg-white">
+                        <SelectValue placeholder="Select secondary dimension" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="cardBrand">Card Brand</SelectItem>
+                        <SelectItem value="region">Region</SelectItem>
+                        <SelectItem value="currency">Currency</SelectItem>
+                        <SelectItem value="paymentMethod">Payment Method</SelectItem>
+                        <SelectItem value="transactionType">Transaction Type</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Chart Type */}
+                  <div className="space-y-2">
+                    <Label htmlFor="chart-type" className="text-sm font-medium text-gray-700">
+                      Visualization Type
+                    </Label>
+                    <Select 
+                      value={crossAnalysis.chartType} 
+                      onValueChange={(value) => setCrossAnalysis(prev => ({...prev, chartType: value}))}
+                    >
+                      <SelectTrigger className="bg-white">
+                        <SelectValue placeholder="Select chart type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="stacked-bar">Stacked Bar Chart</SelectItem>
+                        <SelectItem value="grouped-bar">Grouped Bar Chart</SelectItem>
+                        <SelectItem value="heatmap">Heatmap</SelectItem>
+                        <SelectItem value="treemap">Treemap</SelectItem>
+                        <SelectItem value="scatter">Scatter Plot</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Metric Type */}
+                  <div className="space-y-2">
+                    <Label htmlFor="metric-type" className="text-sm font-medium text-gray-700">
+                      Metric
+                    </Label>
+                    <Select defaultValue="count">
+                      <SelectTrigger className="bg-white">
+                        <SelectValue placeholder="Select metric" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="count">Transaction Count</SelectItem>
+                        <SelectItem value="amount">Transaction Amount</SelectItem>
+                        <SelectItem value="avgAmount">Average Amount</SelectItem>
+                        <SelectItem value="percentage">Percentage Share</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Advanced Options */}
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-4">
+                      <Button variant="outline" size="sm" className="text-xs">
+                        <Download className="w-3 h-3 mr-1" />
+                        Export Data
+                      </Button>
+                      <Button variant="outline" size="sm" className="text-xs">
+                        <Eye className="w-3 h-3 mr-1" />
+                        View Details
+                      </Button>
+                    </div>
+                    <div className="flex items-center space-x-2 text-xs text-gray-600">
+                      <span>Auto-refresh:</span>
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <span>Live</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Main Visualization */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-lg font-semibold text-gray-800">Card Brands by Region</h4>
+                  <div className="flex items-center space-x-2 text-sm text-gray-600">
+                    <span>Data points:</span>
+                    <Badge variant="outline">16 segments</Badge>
+                  </div>
+                </div>
+
+                <ResponsiveContainer width="100%" height={450}>
+                  <BarChart data={[
+                    {
+                      region: 'North America',
+                      Visa: 15000,
+                      Mastercard: 12000,
+                      'American Express': 6000,
+                      Discover: 2000
+                    },
+                    {
+                      region: 'Europe',
+                      Visa: 12000,
+                      Mastercard: 10000,
+                      'American Express': 4000,
+                      Discover: 2000
+                    },
+                    {
+                      region: 'Asia Pacific',
+                      Visa: 8000,
+                      Mastercard: 4000,
+                      'American Express': 2000,
+                      Discover: 1000
+                    },
+                    {
+                      region: 'Latin America',
+                      Visa: 2500,
+                      Mastercard: 1500,
+                      'American Express': 800,
+                      Discover: 200
+                    }
+                  ]}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                    <XAxis dataKey="region" tick={{ fontSize: 12 }} />
+                    <YAxis 
+                      tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                      width={60}
+                      tick={{ fontSize: 12 }}
+                      axisLine={{ stroke: '#e5e7eb' }}
+                      tickLine={{ stroke: '#e5e7eb' }}
+                    />
+                    <Tooltip 
+                      formatter={(value, name) => [`${formatNumber(Number(value))}`, name]}
+                      labelStyle={{ color: '#374151' }}
+                      contentStyle={{ 
+                        backgroundColor: '#fff', 
+                        border: '1px solid #e5e7eb',
+                        borderRadius: '8px',
+                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                      }}
+                    />
+                    <Legend />
+                    <Bar dataKey="Visa" stackId="a" fill="#1a1f71" radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="Mastercard" stackId="a" fill="#eb001b" radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="American Express" stackId="a" fill="#006fcf" radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="Discover" stackId="a" fill="#ff6000" radius={[2, 2, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Summary Statistics */}
+              <div className="mt-6 bg-blue-50 rounded-lg p-4">
+                <h5 className="text-sm font-semibold text-blue-900 mb-3">Analysis Insights</h5>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                  <div className="bg-white rounded p-3">
+                    <div className="text-blue-600 font-semibold">Dominant Pattern</div>
+                    <div className="text-gray-700">Visa leads in all regions</div>
+                  </div>
+                  <div className="bg-white rounded p-3">
+                    <div className="text-blue-600 font-semibold">Regional Leader</div>
+                    <div className="text-gray-700">North America (43% of volume)</div>
+                  </div>
+                  <div className="bg-white rounded p-3">
+                    <div className="text-blue-600 font-semibold">Opportunity</div>
+                    <div className="text-gray-700">Amex growth in Asia Pacific</div>
+                  </div>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>
