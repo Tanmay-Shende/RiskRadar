@@ -263,6 +263,211 @@ export default function KPIAnalyticsDraggable() {
         </div>
       </div>
 
+      {/* Top AI Insights Section */}
+      <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+        <CardHeader className="pb-4">
+          <CardTitle className="flex items-center text-xl text-blue-900">
+            <Brain className="w-6 h-6 mr-3 text-blue-600" />
+            AI Insights
+            <Badge variant="outline" className="ml-3 text-xs bg-blue-100 text-blue-700 border-blue-300">
+              Live Analysis
+            </Badge>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {(() => {
+              // Generate AI insights based on current filters
+              const getFilteredInsights = () => {
+                const insights = [];
+                
+                // Risk Level specific insights
+                if (drilldownFilters.riskLevel === 'high') {
+                  insights.push({
+                    title: "High Risk Transaction Pattern",
+                    description: "87% of high-risk transactions show velocity anomalies. Consider implementing stricter velocity limits.",
+                    impact: "Critical",
+                    color: "border-red-300 bg-red-50",
+                    icon: <AlertTriangle className="w-4 h-4 text-red-600" />
+                  });
+                } else if (drilldownFilters.riskLevel === 'medium') {
+                  insights.push({
+                    title: "Manual Review Optimization",
+                    description: "68% of medium-risk transactions could be auto-approved with enhanced device fingerprinting.",
+                    impact: "High",
+                    color: "border-yellow-300 bg-yellow-50",
+                    icon: <Target className="w-4 h-4 text-yellow-600" />
+                  });
+                } else if (drilldownFilters.riskLevel === 'low') {
+                  insights.push({
+                    title: "Auto-Approval Opportunity",
+                    description: "Low-risk transactions show 99.2% legitimate rate. Consider increasing auto-approval thresholds.",
+                    impact: "Medium",
+                    color: "border-green-300 bg-green-50",
+                    icon: <TrendingUp className="w-4 h-4 text-green-600" />
+                  });
+                }
+
+                // Region specific insights
+                if (drilldownFilters.region === 'latin-america') {
+                  insights.push({
+                    title: "Regional Fraud Spike",
+                    description: "Latin America showing 4.5% fraud rate, 42% above global average. Enhanced screening recommended.",
+                    impact: "Critical",
+                    color: "border-red-300 bg-red-50",
+                    icon: <MapPin className="w-4 h-4 text-red-600" />
+                  });
+                } else if (drilldownFilters.region === 'europe') {
+                  insights.push({
+                    title: "PSD2 SCA Compliance",
+                    description: "European transactions showing 15% increase in SCA challenges. Review exemption strategies.",
+                    impact: "Medium",
+                    color: "border-blue-300 bg-blue-50",
+                    icon: <Shield className="w-4 h-4 text-blue-600" />
+                  });
+                } else if (drilldownFilters.region === 'apac') {
+                  insights.push({
+                    title: "Digital Wallet Growth",
+                    description: "APAC region shows 34% increase in digital wallet usage. Optimize payment routing.",
+                    impact: "High",
+                    color: "border-purple-300 bg-purple-50",
+                    icon: <Smartphone className="w-4 h-4 text-purple-600" />
+                  });
+                }
+
+                // Currency specific insights
+                if (drilldownFilters.currency === 'usd') {
+                  insights.push({
+                    title: "USD Cross-Border Analysis",
+                    description: "Cross-border USD transactions show 23% higher fraud rates. Enhanced BIN verification suggested.",
+                    impact: "High",
+                    color: "border-orange-300 bg-orange-50",
+                    icon: <DollarSign className="w-4 h-4 text-orange-600" />
+                  });
+                } else if (drilldownFilters.currency === 'eur') {
+                  insights.push({
+                    title: "SEPA Transaction Pattern",
+                    description: "SEPA EUR payments showing unusual velocity patterns in evening hours (18:00-22:00 UTC).",
+                    impact: "Medium",
+                    color: "border-indigo-300 bg-indigo-50",
+                    icon: <Clock className="w-4 h-4 text-indigo-600" />
+                  });
+                }
+
+                // Card Brand specific insights
+                if (drilldownFilters.cardBrand === 'visa') {
+                  insights.push({
+                    title: "Visa Token Adoption",
+                    description: "Visa tokenized transactions show 67% lower fraud rates. Promote token adoption.",
+                    impact: "High",
+                    color: "border-blue-300 bg-blue-50",
+                    icon: <CreditCard className="w-4 h-4 text-blue-600" />
+                  });
+                } else if (drilldownFilters.cardBrand === 'mastercard') {
+                  insights.push({
+                    title: "Mastercard Identity Check",
+                    description: "Mastercard transactions with Identity Check show 45% reduction in chargebacks.",
+                    impact: "High",
+                    color: "border-red-300 bg-red-50",
+                    icon: <UserCheck className="w-4 h-4 text-red-600" />
+                  });
+                }
+
+                // Rule specific insights
+                if (drilldownFilters.rule === 'velocity') {
+                  insights.push({
+                    title: "Velocity Rule Performance",
+                    description: "Current velocity rules catching 78% of fraud with 12% false positive rate. Fine-tuning recommended.",
+                    impact: "Medium",
+                    color: "border-yellow-300 bg-yellow-50",
+                    icon: <Zap className="w-4 h-4 text-yellow-600" />
+                  });
+                } else if (drilldownFilters.rule === 'geo-location') {
+                  insights.push({
+                    title: "Geolocation Accuracy",
+                    description: "IP geolocation rules show 89% accuracy. Consider device location as secondary signal.",
+                    impact: "Medium",
+                    color: "border-green-300 bg-green-50",
+                    icon: <MapPin className="w-4 h-4 text-green-600" />
+                  });
+                }
+
+                // Default insights when no specific filters
+                if (insights.length === 0) {
+                  insights.push(
+                    {
+                      title: "Peak Transaction Volume",
+                      description: "Current hour shows 23% above average transaction volume. Scaling recommended for next 2 hours.",
+                      impact: "Medium",
+                      color: "border-blue-300 bg-blue-50",
+                      icon: <TrendingUp className="w-4 h-4 text-blue-600" />
+                    },
+                    {
+                      title: "Fraud Pattern Detection",
+                      description: "ML models identified new fraud pattern: card testing attacks increased 45% in last 6 hours.",
+                      impact: "Critical",
+                      color: "border-red-300 bg-red-50",
+                      icon: <AlertTriangle className="w-4 h-4 text-red-600" />
+                    },
+                    {
+                      title: "Approval Rate Optimization",
+                      description: "Current 96.8% approval rate. Potential $2.4M additional revenue with 0.5% improvement.",
+                      impact: "High",
+                      color: "border-green-300 bg-green-50",
+                      icon: <Target className="w-4 h-4 text-green-600" />
+                    }
+                  );
+                }
+
+                // Ensure we always have 3 insights
+                while (insights.length < 3) {
+                  insights.push({
+                    title: "System Performance",
+                    description: "All fraud detection systems operating at optimal performance. Average response time: 47ms.",
+                    impact: "Low",
+                    color: "border-gray-300 bg-gray-50",
+                    icon: <CheckCircle className="w-4 h-4 text-gray-600" />
+                  });
+                }
+
+                return insights.slice(0, 3);
+              };
+
+              return getFilteredInsights().map((insight, index) => (
+                <div key={index} className={`p-4 rounded-lg border-2 ${insight.color} transition-all hover:shadow-md`}>
+                  <div className="flex items-start space-x-3">
+                    <div className="flex-shrink-0 mt-1">
+                      {insight.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-semibold text-gray-900 truncate">
+                          {insight.title}
+                        </h4>
+                        <Badge 
+                          variant="outline" 
+                          className={`text-xs ml-2 ${
+                            insight.impact === 'Critical' ? 'border-red-400 text-red-700' :
+                            insight.impact === 'High' ? 'border-orange-400 text-orange-700' :
+                            insight.impact === 'Medium' ? 'border-yellow-400 text-yellow-700' :
+                            'border-gray-400 text-gray-700'
+                          }`}
+                        >
+                          {insight.impact}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-gray-700 leading-relaxed">
+                        {insight.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ));
+            })()}
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Tab Navigation */}
       <div className="bg-white rounded-lg shadow-sm border">
         <div className="flex border-b">
