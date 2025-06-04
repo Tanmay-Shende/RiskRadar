@@ -337,54 +337,59 @@ export default function KPIAnalytics() {
     // Generate time-based trends data
     const timeBasedData = generateTimeBasedData(filters.timeRange, multiplier);
 
-    // Calculate totals based on time range and multiplier
-    const baseTotals = {
-      total: Math.floor(baseKPIData.transactions.total.count * multiplier),
-      accepted: Math.floor(baseKPIData.transactions.accepted.count * multiplier),
-      declined: Math.floor(baseKPIData.transactions.declined.count * multiplier),
-      manualReview: Math.floor(baseKPIData.transactions.manualReview.count * multiplier),
-      chargebacks: Math.floor(baseKPIData.transactions.chargebacks.count * multiplier)
-    };
+    // Calculate totals based on aggregated time range data
+    const totalTransactions = timeBasedData.reduce((sum, d) => sum + d.transactions, 0);
+    const totalAccepted = timeBasedData.reduce((sum, d) => sum + d.accepted, 0);
+    const totalDeclined = timeBasedData.reduce((sum, d) => sum + d.declined, 0);
+    const totalChargebacks = timeBasedData.reduce((sum, d) => sum + d.chargebacks, 0);
+    
+    const totalTransactionsAmount = timeBasedData.reduce((sum, d) => sum + d.transactionsAmount, 0);
+    const totalAcceptedAmount = timeBasedData.reduce((sum, d) => sum + d.acceptedAmount, 0);
+    const totalDeclinedAmount = timeBasedData.reduce((sum, d) => sum + d.declinedAmount, 0);
+    const totalChargebacksAmount = timeBasedData.reduce((sum, d) => sum + d.chargebacksAmount, 0);
+
+    const manualReviewCount = Math.floor(totalTransactions * 0.15); // 15% of transactions go to manual review
+    const manualReviewAmount = Math.floor(totalTransactionsAmount * 0.15);
 
     return {
       transactions: {
         total: {
-          count: baseTotals.total,
-          amount: Math.floor(baseKPIData.transactions.total.amount * multiplier),
-          rate: baseKPIData.transactions.total.rate
+          count: totalTransactions,
+          amount: totalTransactionsAmount,
+          rate: 100
         },
         accepted: {
-          count: baseTotals.accepted,
-          amount: Math.floor(baseKPIData.transactions.accepted.amount * multiplier),
-          rate: Number((baseKPIData.transactions.accepted.rate * (multiplier > 1 ? 1.01 : 0.99)).toFixed(2))
+          count: totalAccepted,
+          amount: totalAcceptedAmount,
+          rate: totalTransactions > 0 ? Number(((totalAccepted / totalTransactions) * 100).toFixed(1)) : 0
         },
         declined: {
-          count: baseTotals.declined,
-          amount: Math.floor(baseKPIData.transactions.declined.amount * multiplier),
-          rate: Number((baseKPIData.transactions.declined.rate * (multiplier > 1 ? 0.99 : 1.01)).toFixed(2))
+          count: totalDeclined,
+          amount: totalDeclinedAmount,
+          rate: totalTransactions > 0 ? Number(((totalDeclined / totalTransactions) * 100).toFixed(1)) : 0
         },
         manualReview: {
-          count: baseTotals.manualReview,
-          amount: Math.floor(baseKPIData.transactions.manualReview.amount * multiplier),
-          rate: Number((baseKPIData.transactions.manualReview.rate * multiplier).toFixed(2)),
-          avgReviewTime: Number((baseKPIData.transactions.manualReview.avgReviewTime * (multiplier > 1 ? 0.95 : 1.05)).toFixed(1))
+          count: manualReviewCount,
+          amount: manualReviewAmount,
+          rate: totalTransactions > 0 ? Number(((manualReviewCount / totalTransactions) * 100).toFixed(1)) : 0,
+          avgReviewTime: Number((4.5 + Math.random() * 2).toFixed(1)) // 4.5-6.5 minutes
         },
         chargebacks: {
-          count: baseTotals.chargebacks,
-          amount: Math.floor(baseKPIData.transactions.chargebacks.amount * multiplier),
-          fraudToSalesRatio: Number((baseKPIData.transactions.chargebacks.fraudToSalesRatio * multiplier).toFixed(3))
+          count: totalChargebacks,
+          amount: totalChargebacksAmount,
+          fraudToSalesRatio: totalTransactionsAmount > 0 ? Number(((totalChargebacksAmount / totalTransactionsAmount) * 100).toFixed(3)) : 0
         }
       },
       issuer: {
         approved: {
-          count: Math.floor(baseKPIData.issuer.approved.count * multiplier),
-          amount: Math.floor(baseKPIData.issuer.approved.amount * multiplier),
-          rate: Number((baseKPIData.issuer.approved.rate * (multiplier > 1 ? 1.01 : 0.99)).toFixed(2))
+          count: totalAccepted, // Issuer approved = accepted transactions
+          amount: totalAcceptedAmount,
+          rate: totalTransactions > 0 ? Number(((totalAccepted / totalTransactions) * 100).toFixed(1)) : 0
         },
         declined: {
-          count: Math.floor(baseKPIData.issuer.declined.count * multiplier),
-          amount: Math.floor(baseKPIData.issuer.declined.amount * multiplier),
-          rate: Number((baseKPIData.issuer.declined.rate * (multiplier > 1 ? 0.99 : 1.01)).toFixed(2))
+          count: totalDeclined, // Issuer declined = declined transactions
+          amount: totalDeclinedAmount,
+          rate: totalTransactions > 0 ? Number(((totalDeclined / totalTransactions) * 100).toFixed(1)) : 0
         }
       },
       trends: {
