@@ -1514,6 +1514,73 @@ export default function KPIAnalytics() {
           </Card>
         </div>
 
+        {/* Cross-Dimensional Analysis */}
+        <div className="space-y-6">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900">Cross-Dimensional Analysis</h3>
+            <p className="text-sm text-gray-600">Card brand distribution across different regions</p>
+          </div>
+          
+          <Card className="hover:shadow-lg transition-shadow duration-300">
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <div className="w-3 h-3 bg-purple-500 rounded-full mr-2"></div>
+                Card Brands by Region
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={400}>
+                <BarChart data={[
+                  {
+                    region: 'North America',
+                    Visa: 15000,
+                    Mastercard: 12000,
+                    'American Express': 6000,
+                    Discover: 2000
+                  },
+                  {
+                    region: 'Europe',
+                    Visa: 12000,
+                    Mastercard: 10000,
+                    'American Express': 4000,
+                    Discover: 2000
+                  },
+                  {
+                    region: 'Asia Pacific',
+                    Visa: 8000,
+                    Mastercard: 4000,
+                    'American Express': 2000,
+                    Discover: 1000
+                  },
+                  {
+                    region: 'Latin America',
+                    Visa: 2500,
+                    Mastercard: 1500,
+                    'American Express': 800,
+                    Discover: 200
+                  }
+                ]}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="region" tick={{ fontSize: 12 }} />
+                  <YAxis 
+                    tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                    width={50}
+                    tick={{ fontSize: 12 }}
+                    axisLine={{ stroke: '#e5e7eb' }}
+                    tickLine={{ stroke: '#e5e7eb' }}
+                  />
+                  <Tooltip formatter={(value) => [`${formatNumber(Number(value))}`, 'Transactions']} />
+                  <Legend />
+                  <Bar dataKey="Visa" stackId="a" fill="#1a1f71" />
+                  <Bar dataKey="Mastercard" stackId="a" fill="#eb001b" />
+                  <Bar dataKey="American Express" stackId="a" fill="#006fcf" />
+                  <Bar dataKey="Discover" stackId="a" fill="#ff6000" />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Second Row - Currency and Payment Method */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Currency Distribution */}
