@@ -1202,7 +1202,7 @@ export default function PlatformDashboard() {
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={250}>
-                  <ComposedChart data={platformData.chargebacks.trend.map((item, index) => ({
+                  <ComposedChart data={filteredPlatformData.chargebacks.trend.map((item, index) => ({
                     ...item,
                     riskScore: 62 + Math.sin(index) * 5,
                     benchmark: 58
