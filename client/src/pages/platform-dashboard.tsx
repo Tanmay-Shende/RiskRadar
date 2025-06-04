@@ -773,23 +773,93 @@ export default function PlatformDashboard() {
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={300}>
-                    <PieChart>
-                      <Pie
-                        data={platformData.decisionMix}
-                        cx="50%"
-                        cy="50%"
-                        outerRadius={100}
-                        fill="#8884d8"
-                        dataKey="count"
-                        label={({ decision, rate }) => `${decision}: ${rate}%`}
-                      >
-                        {platformData.decisionMix.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip formatter={(value, name) => [formatNumber(Number(value)), name]} />
-                    </PieChart>
+                    <AreaChart
+                      data={[
+                        { month: '2024-01', approved: 140000, declined: 25000, review: 15000 },
+                        { month: '2024-02', approved: 145000, declined: 22000, review: 18000 },
+                        { month: '2024-03', approved: 150000, declined: 20000, review: 20000 },
+                        { month: '2024-04', approved: 172000, declined: 8500, review: 6200 },
+                        { month: '2024-05', approved: 178000, declined: 7800, review: 5800 },
+                        { month: '2024-06', approved: 185000, declined: 7200, review: 5200 }
+                      ]}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis />
+                      <Tooltip 
+                        formatter={(value, name) => [formatNumber(Number(value)), name]}
+                        labelFormatter={(label) => `Month: ${label}`}
+                        content={({ active, payload, label }) => {
+                          if (active && payload && payload.length) {
+                            const total = payload.reduce((sum, entry) => sum + (entry.value || 0), 0);
+                            return (
+                              <div className="bg-white p-3 border rounded shadow-lg">
+                                <p className="font-semibold">{label}</p>
+                                {payload.map((entry, index) => (
+                                  <p key={index} style={{ color: entry.color }}>
+                                    {entry.name}: {formatCurrency(Number(entry.value))}
+                                    <span className="ml-2 text-gray-500">
+                                      ({((Number(entry.value) / total) * 100).toFixed(1)}%)
+                                    </span>
+                                  </p>
+                                ))}
+                                <p className="font-medium border-t pt-1 mt-1">
+                                  Total: {formatCurrency(total)}
+                                </p>
+                              </div>
+                            );
+                          }
+                          return null;
+                        }}
+                      />
+                      <Area 
+                        type="monotone" 
+                        dataKey="approved" 
+                        stackId="1" 
+                        stroke="#10b981" 
+                        fill="#10b981" 
+                        fillOpacity={0.8}
+                        name="Approved"
+                      />
+                      <Area 
+                        type="monotone" 
+                        dataKey="review" 
+                        stackId="1" 
+                        stroke="#f59e0b" 
+                        fill="#f59e0b" 
+                        fillOpacity={0.8}
+                        name="Manual Review"
+                      />
+                      <Area 
+                        type="monotone" 
+                        dataKey="declined" 
+                        stackId="1" 
+                        stroke="#ef4444" 
+                        fill="#ef4444" 
+                        fillOpacity={0.8}
+                        name="Declined"
+                      />
+                    </AreaChart>
                   </ResponsiveContainer>
+                  
+                  {/* Decision Mix Summary */}
+                  <div className="grid grid-cols-3 gap-4 mt-4">
+                    <div className="text-center p-3 bg-green-50 rounded-lg">
+                      <div className="text-lg font-bold text-green-600">92.1%</div>
+                      <div className="text-sm text-gray-600">Approved</div>
+                      <div className="text-xs text-green-600">+2.1% vs last month</div>
+                    </div>
+                    <div className="text-center p-3 bg-orange-50 rounded-lg">
+                      <div className="text-lg font-bold text-orange-600">4.5%</div>
+                      <div className="text-sm text-gray-600">Manual Review</div>
+                      <div className="text-xs text-red-600">-0.8% vs last month</div>
+                    </div>
+                    <div className="text-center p-3 bg-red-50 rounded-lg">
+                      <div className="text-lg font-bold text-red-600">3.4%</div>
+                      <div className="text-sm text-gray-600">Declined</div>
+                      <div className="text-xs text-green-600">-1.3% vs last month</div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
