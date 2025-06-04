@@ -161,8 +161,7 @@ export default function KPIAnalyticsDraggable() {
     'fraud-prevention', 
     'decision-analysis',
     'financial-impact',
-    'distribution-overview',
-    'cross-dimensional-analysis'
+    'distribution-overview'
   ]);
 
   // State management
@@ -186,6 +185,9 @@ export default function KPIAnalyticsDraggable() {
   const [showInsights, setShowInsights] = useState(false);
   const [activeMetric, setActiveMetric] = useState('count');
   const [activeTab, setActiveTab] = useState('overview');
+  const [selectedTransaction, setSelectedTransaction] = useState(null);
+  const [selectedProfile, setSelectedProfile] = useState('all');
+  const [showTransactionDrilldown, setShowTransactionDrilldown] = useState(false);
   const [crossAnalysis, setCrossAnalysis] = useState({
     primaryDimension: 'region',
     secondaryDimension: 'cardBrand',
@@ -219,6 +221,7 @@ export default function KPIAnalyticsDraggable() {
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: BarChart3 },
+    { id: 'analysis', label: 'Analysis', icon: Brain },
     { id: 'operations', label: 'Operations', icon: Settings },
     { id: 'chargebacks', label: 'Chargebacks', icon: AlertTriangle },
     { id: 'authentication', label: 'Authentication', icon: Shield },
@@ -1279,6 +1282,443 @@ export default function KPIAnalyticsDraggable() {
           </div>
         </SortableContext>
       </DndContext>
+      )}
+
+      {/* Analysis Dashboard */}
+      {activeTab === 'analysis' && (
+        <div className="space-y-6">
+          {/* Cross-Dimensional Analysis */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <span className="text-xl">Cross-Dimensional Analysis</span>
+                <div className="flex items-center space-x-2">
+                  <Select value={crossAnalysis.chartType} onValueChange={(value) => setCrossAnalysis(prev => ({ ...prev, chartType: value }))}>
+                    <SelectTrigger className="w-32">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="heatmap">Heatmap</SelectItem>
+                      <SelectItem value="treemap">Treemap</SelectItem>
+                      <SelectItem value="scatter">Scatter Plot</SelectItem>
+                      <SelectItem value="stacked-bar">Stacked Bar</SelectItem>
+                      <SelectItem value="grouped-bar">Grouped Bar</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
+                <div>
+                  <Label className="text-xs font-medium text-gray-700">Primary Dimension</Label>
+                  <Select value={crossAnalysis.primaryDimension} onValueChange={(value) => setCrossAnalysis(prev => ({ ...prev, primaryDimension: value }))}>
+                    <SelectTrigger className="w-full mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="region">Region</SelectItem>
+                      <SelectItem value="cardBrand">Card Brand</SelectItem>
+                      <SelectItem value="paymentMethod">Payment Method</SelectItem>
+                      <SelectItem value="merchantCategory">Merchant Category</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs font-medium text-gray-700">Secondary Dimension</Label>
+                  <Select value={crossAnalysis.secondaryDimension} onValueChange={(value) => setCrossAnalysis(prev => ({ ...prev, secondaryDimension: value }))}>
+                    <SelectTrigger className="w-full mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="cardBrand">Card Brand</SelectItem>
+                      <SelectItem value="region">Region</SelectItem>
+                      <SelectItem value="paymentMethod">Payment Method</SelectItem>
+                      <SelectItem value="riskLevel">Risk Level</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs font-medium text-gray-700">Metric Type</Label>
+                  <Select value={crossAnalysis.metricType} onValueChange={(value) => setCrossAnalysis(prev => ({ ...prev, metricType: value }))}>
+                    <SelectTrigger className="w-full mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="count">Transaction Count</SelectItem>
+                      <SelectItem value="amount">Transaction Amount</SelectItem>
+                      <SelectItem value="fraudRate">Fraud Rate</SelectItem>
+                      <SelectItem value="approvalRate">Approval Rate</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex items-end">
+                  <Button className="w-full" size="sm">
+                    <BarChart3 className="w-4 h-4 mr-2" />
+                    Update Analysis
+                  </Button>
+                </div>
+              </div>
+
+              {crossAnalysis.chartType === 'stacked-bar' && (
+                <ResponsiveContainer width="100%" height={400}>
+                  <BarChart data={[
+                    { name: 'North America', Visa: 1423, Mastercard: 987, Amex: 437, Other: 234 },
+                    { name: 'Europe', Visa: 945, Mastercard: 678, Amex: 269, Other: 156 },
+                    { name: 'APAC', Visa: 617, Mastercard: 432, Amex: 185, Other: 98 },
+                    { name: 'Latin America', Visa: 234, Mastercard: 167, Amex: 89, Other: 45 }
+                  ]}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                    <YAxis tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`} />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="Visa" stackId="a" fill="#1f77b4" />
+                    <Bar dataKey="Mastercard" stackId="a" fill="#ff7f0e" />
+                    <Bar dataKey="Amex" stackId="a" fill="#2ca02c" />
+                    <Bar dataKey="Other" stackId="a" fill="#d62728" />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Rules & Profiles Management */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Risk Profiles Performance</span>
+                  <Select value={selectedProfile} onValueChange={setSelectedProfile}>
+                    <SelectTrigger className="w-40">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Profiles</SelectItem>
+                      <SelectItem value="high-risk">High Risk Profile</SelectItem>
+                      <SelectItem value="ecommerce">E-commerce Profile</SelectItem>
+                      <SelectItem value="international">International Profile</SelectItem>
+                      <SelectItem value="mobile">Mobile Profile</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[
+                    { 
+                      name: 'High Risk Profile', 
+                      rules: 15, 
+                      effectiveness: 89, 
+                      falsePositive: 3.2, 
+                      transactions: 45678,
+                      blocked: 4521,
+                      savings: '$2.8M'
+                    },
+                    { 
+                      name: 'E-commerce Profile', 
+                      rules: 12, 
+                      effectiveness: 94, 
+                      falsePositive: 2.1, 
+                      transactions: 123456,
+                      blocked: 2468,
+                      savings: '$1.9M'
+                    },
+                    { 
+                      name: 'International Profile', 
+                      rules: 18, 
+                      effectiveness: 76, 
+                      falsePositive: 5.8, 
+                      transactions: 34567,
+                      blocked: 3456,
+                      savings: '$1.2M'
+                    },
+                    { 
+                      name: 'Mobile Profile', 
+                      rules: 9, 
+                      effectiveness: 91, 
+                      falsePositive: 2.9, 
+                      transactions: 67890,
+                      blocked: 1234,
+                      savings: '$890K'
+                    }
+                  ].map((profile) => (
+                    <div key={profile.name} className="p-4 border rounded-lg hover:bg-gray-50 cursor-pointer"
+                         onClick={() => setShowTransactionDrilldown(true)}>
+                      <div className="flex justify-between items-start mb-3">
+                        <div>
+                          <h4 className="font-semibold text-sm">{profile.name}</h4>
+                          <p className="text-xs text-gray-600">{profile.rules} active rules</p>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-sm font-bold text-green-600">{profile.savings}</div>
+                          <div className="text-xs text-gray-600">Fraud Prevented</div>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-3 text-xs">
+                        <div className="text-center">
+                          <div className="font-bold text-blue-600">{profile.effectiveness}%</div>
+                          <div className="text-gray-600">Effectiveness</div>
+                        </div>
+                        <div className="text-center">
+                          <div className="font-bold text-orange-600">{profile.falsePositive}%</div>
+                          <div className="text-gray-600">False Positive</div>
+                        </div>
+                        <div className="text-center">
+                          <div className="font-bold text-purple-600">{formatNumber(profile.blocked)}</div>
+                          <div className="text-gray-600">Blocked</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Brain className="w-5 h-5 mr-2" />
+                  AI Pattern Insights
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-start space-x-3">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                      <div>
+                        <h5 className="font-semibold text-sm text-blue-900">Emerging Pattern Detected</h5>
+                        <p className="text-xs text-blue-700 mt-1">
+                          Unusual spike in declined transactions from UK IP addresses using US-issued cards during 14:00-16:00 UTC. 
+                          <span className="font-semibold"> 23% increase</span> from baseline.
+                        </p>
+                        <div className="flex justify-between items-center mt-2">
+                          <span className="text-xs text-blue-600">Confidence: 94%</span>
+                          <Button size="sm" variant="outline" className="text-xs">
+                            Investigate
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <div className="flex items-start space-x-3">
+                      <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
+                      <div>
+                        <h5 className="font-semibold text-sm text-yellow-900">Velocity Pattern Alert</h5>
+                        <p className="text-xs text-yellow-700 mt-1">
+                          Multiple small transactions (&lt;$50) from same device fingerprint across different merchants. 
+                          <span className="font-semibold"> 15 transactions</span> in 2 hours.
+                        </p>
+                        <div className="flex justify-between items-center mt-2">
+                          <span className="text-xs text-yellow-600">Confidence: 87%</span>
+                          <Button size="sm" variant="outline" className="text-xs">
+                            Review
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                    <div className="flex items-start space-x-3">
+                      <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                      <div>
+                        <h5 className="font-semibold text-sm text-green-900">Profile Optimization</h5>
+                        <p className="text-xs text-green-700 mt-1">
+                          E-commerce Profile showing improved performance. Consider reducing velocity threshold 
+                          for <span className="font-semibold">12% efficiency gain</span>.
+                        </p>
+                        <div className="flex justify-between items-center mt-2">
+                          <span className="text-xs text-green-600">Impact: High</span>
+                          <Button size="sm" variant="outline" className="text-xs">
+                            Apply
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <div className="flex items-start space-x-3">
+                      <div className="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+                      <div>
+                        <h5 className="font-semibold text-sm text-red-900">Critical Fraud Vector</h5>
+                        <p className="text-xs text-red-700 mt-1">
+                          Coordinated attack detected: Similar BIN ranges, sequential card numbers, 
+                          distributed across multiple merchant accounts. <span className="font-semibold">High risk</span>.
+                        </p>
+                        <div className="flex justify-between items-center mt-2">
+                          <span className="text-xs text-red-600">Severity: Critical</span>
+                          <Button size="sm" variant="destructive" className="text-xs">
+                            Block
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Transaction Drill-down Modal */}
+          {showTransactionDrilldown && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+              <div className="bg-white rounded-lg p-6 max-w-6xl w-full max-h-[90vh] overflow-y-auto">
+                <div className="flex justify-between items-center mb-6">
+                  <h2 className="text-xl font-bold">Transaction Drill-down Analysis</h2>
+                  <Button variant="outline" onClick={() => setShowTransactionDrilldown(false)}>
+                    <XCircle className="w-4 h-4" />
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm">Profile Summary</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">Active Rules:</span>
+                          <span className="text-xs font-bold">15</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">Total Transactions:</span>
+                          <span className="text-xs font-bold">45,678</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">Blocked:</span>
+                          <span className="text-xs font-bold text-red-600">4,521</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">Approved:</span>
+                          <span className="text-xs font-bold text-green-600">41,157</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm">Performance Metrics</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">Effectiveness:</span>
+                          <span className="text-xs font-bold text-blue-600">89%</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">False Positive:</span>
+                          <span className="text-xs font-bold text-orange-600">3.2%</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">Precision:</span>
+                          <span className="text-xs font-bold text-purple-600">96.8%</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">Recall:</span>
+                          <span className="text-xs font-bold text-green-600">89.4%</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm">Financial Impact</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">Fraud Prevented:</span>
+                          <span className="text-xs font-bold text-green-600">$2.8M</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">Revenue Protected:</span>
+                          <span className="text-xs font-bold text-blue-600">$41.2M</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">False Declines:</span>
+                          <span className="text-xs font-bold text-red-600">$1.3M</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-xs text-gray-600">Net Benefit:</span>
+                          <span className="text-xs font-bold text-green-600">$1.5M</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Individual Transaction Analysis</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left p-2">Transaction ID</th>
+                            <th className="text-left p-2">Amount</th>
+                            <th className="text-left p-2">Decision</th>
+                            <th className="text-left p-2">Rules Triggered</th>
+                            <th className="text-left p-2">Risk Score</th>
+                            <th className="text-left p-2">Time</th>
+                            <th className="text-left p-2">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {[
+                            { id: 'TXN001234', amount: '$89.99', decision: 'Approved', rules: 'Velocity Check', score: 23, time: '14:32:45' },
+                            { id: 'TXN001235', amount: '$456.78', decision: 'Blocked', rules: 'Geo-location, Amount', score: 87, time: '14:33:12' },
+                            { id: 'TXN001236', amount: '$12.50', decision: 'Approved', rules: 'Device Check', score: 18, time: '14:33:45' },
+                            { id: 'TXN001237', amount: '$234.56', decision: 'Manual Review', rules: 'BIN, Frequency', score: 65, time: '14:34:23' },
+                            { id: 'TXN001238', amount: '$78.90', decision: 'Approved', rules: 'None', score: 12, time: '14:35:01' }
+                          ].map((txn) => (
+                            <tr key={txn.id} className="border-b hover:bg-gray-50">
+                              <td className="p-2 font-mono">{txn.id}</td>
+                              <td className="p-2">{txn.amount}</td>
+                              <td className="p-2">
+                                <Badge variant={
+                                  txn.decision === 'Approved' ? 'default' : 
+                                  txn.decision === 'Blocked' ? 'destructive' : 'secondary'
+                                }>
+                                  {txn.decision}
+                                </Badge>
+                              </td>
+                              <td className="p-2">{txn.rules}</td>
+                              <td className="p-2">
+                                <span className={`font-bold ${
+                                  txn.score > 70 ? 'text-red-600' : 
+                                  txn.score > 40 ? 'text-yellow-600' : 'text-green-600'
+                                }`}>
+                                  {txn.score}
+                                </span>
+                              </td>
+                              <td className="p-2 font-mono">{txn.time}</td>
+                              <td className="p-2">
+                                <Button size="sm" variant="outline" className="text-xs">
+                                  <Eye className="w-3 h-3 mr-1" />
+                                  Details
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Operations Dashboard */}
