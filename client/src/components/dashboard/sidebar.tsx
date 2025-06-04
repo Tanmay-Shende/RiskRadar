@@ -15,7 +15,8 @@ import {
   Network,
   Workflow as WorkflowIcon,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Brain
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/ui/avatar';
@@ -70,6 +71,7 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
   const analyticsItems: NavItem[] = [
     { icon: <LineChart className="mr-3 h-5 w-5" />, label: 'Analytics', href: '/analytics' },
     { icon: <BarChartHorizontal className="mr-3 h-5 w-5" />, label: 'KPI Dashboard', href: '/kpi-dashboard' },
+    { icon: <Brain className="mr-3 h-5 w-5" />, label: 'Platform KPIs', href: '/platform-kpi' },
     { icon: <FileBarChart className="mr-3 h-5 w-5" />, label: 'Reports', href: '/reports' },
   ];
   
