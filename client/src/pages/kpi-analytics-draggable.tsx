@@ -1564,17 +1564,19 @@ export default function KPIAnalyticsDraggable() {
             </Card>
           </div>
 
-          {/* Transaction Drill-down Modal */}
+          {/* Transaction Drill-down Analysis Panel */}
           {showTransactionDrilldown && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-              <div className="bg-white rounded-lg p-6 max-w-6xl w-full max-h-[90vh] overflow-y-auto">
-                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-xl font-bold">Transaction Drill-down Analysis</h2>
-                  <Button variant="outline" onClick={() => setShowTransactionDrilldown(false)}>
-                    <XCircle className="w-4 h-4" />
+            <Card className="mt-6">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span className="text-xl">Transaction Drill-down Analysis</span>
+                  <Button variant="outline" size="sm" onClick={() => setShowTransactionDrilldown(false)}>
+                    <ChevronUp className="w-4 h-4 mr-2" />
+                    Collapse
                   </Button>
-                </div>
-
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
                   <Card>
                     <CardHeader className="pb-3">
@@ -1679,7 +1681,10 @@ export default function KPIAnalyticsDraggable() {
                             { id: 'TXN001235', amount: '$456.78', decision: 'Blocked', rules: 'Geo-location, Amount', score: 87, time: '14:33:12' },
                             { id: 'TXN001236', amount: '$12.50', decision: 'Approved', rules: 'Device Check', score: 18, time: '14:33:45' },
                             { id: 'TXN001237', amount: '$234.56', decision: 'Manual Review', rules: 'BIN, Frequency', score: 65, time: '14:34:23' },
-                            { id: 'TXN001238', amount: '$78.90', decision: 'Approved', rules: 'None', score: 12, time: '14:35:01' }
+                            { id: 'TXN001238', amount: '$78.90', decision: 'Approved', rules: 'None', score: 12, time: '14:35:01' },
+                            { id: 'TXN001239', amount: '$189.45', decision: 'Blocked', rules: 'Geo-location, Velocity', score: 92, time: '14:35:34' },
+                            { id: 'TXN001240', amount: '$56.78', decision: 'Approved', rules: 'Device Fingerprint', score: 15, time: '14:36:12' },
+                            { id: 'TXN001241', amount: '$1,245.00', decision: 'Manual Review', rules: 'Amount, BIN', score: 68, time: '14:36:45' }
                           ].map((txn) => (
                             <tr key={txn.id} className="border-b hover:bg-gray-50">
                               <td className="p-2 font-mono">{txn.id}</td>
@@ -1715,8 +1720,8 @@ export default function KPIAnalyticsDraggable() {
                     </div>
                   </CardContent>
                 </Card>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
           )}
         </div>
       )}
