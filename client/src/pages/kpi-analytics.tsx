@@ -643,6 +643,20 @@ export default function KPIAnalytics() {
             <div className="text-xs text-gray-500 mt-1">
               Volume: {formatCurrency(getFilteredData.transactions.total.amount)}
             </div>
+            {/* Mini trend chart */}
+            <div className="mt-3">
+              <ResponsiveContainer width="100%" height={40}>
+                <LineChart data={getFilteredData.trends.data.slice(-7)}>
+                  <Line 
+                    type="monotone" 
+                    dataKey="transactions" 
+                    stroke="#3b82f6" 
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
 
@@ -659,6 +673,23 @@ export default function KPIAnalytics() {
             </div>
             <div className="text-xs text-gray-500 mt-1">
               {formatNumber(getFilteredData.transactions.accepted.count)} transactions
+            </div>
+            {/* Mini trend chart */}
+            <div className="mt-3">
+              <ResponsiveContainer width="100%" height={40}>
+                <LineChart data={getFilteredData.trends.data.slice(-7).map(d => ({ 
+                  ...d, 
+                  acceptanceRate: Math.round((d.accepted / d.transactions) * 100) 
+                }))}>
+                  <Line 
+                    type="monotone" 
+                    dataKey="acceptanceRate" 
+                    stroke="#10b981" 
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
@@ -677,6 +708,23 @@ export default function KPIAnalytics() {
             <div className="text-xs text-gray-500 mt-1">
               {formatNumber(getFilteredData.transactions.declined.count)} transactions
             </div>
+            {/* Mini trend chart */}
+            <div className="mt-3">
+              <ResponsiveContainer width="100%" height={40}>
+                <LineChart data={getFilteredData.trends.data.slice(-7).map(d => ({ 
+                  ...d, 
+                  declineRate: Math.round((d.declined / d.transactions) * 100) 
+                }))}>
+                  <Line 
+                    type="monotone" 
+                    dataKey="declineRate" 
+                    stroke="#ef4444" 
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
 
@@ -693,6 +741,20 @@ export default function KPIAnalytics() {
             </div>
             <div className="text-xs text-gray-500 mt-1">
               Avg review: {getFilteredData.transactions.manualReview.avgReviewTime} min
+            </div>
+            {/* Mini trend chart */}
+            <div className="mt-3">
+              <ResponsiveContainer width="100%" height={40}>
+                <LineChart data={getFilteredData.trends.data.slice(-7)}>
+                  <Line 
+                    type="monotone" 
+                    dataKey="chargebacks" 
+                    stroke="#f59e0b" 
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
