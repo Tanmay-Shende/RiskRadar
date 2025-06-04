@@ -1,0 +1,925 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { 
+  AreaChart, Area, LineChart, Line, BarChart, Bar, ComposedChart,
+  PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
+} from 'recharts';
+import { 
+  TrendingUp, TrendingDown, Activity, DollarSign, Shield, AlertTriangle, 
+  Clock, Users, BarChart3, PieChart as PieChartIcon, Calendar as CalendarIcon,
+  Filter, Download, MessageSquare, ChevronDown, ChevronUp, Brain, Sparkles,
+  Target, CheckCircle, XCircle, Eye, CreditCard, Globe, MapPin
+} from 'lucide-react';
+import { format, addDays, subDays, subHours, subMonths, startOfDay, endOfDay } from 'date-fns';
+
+// Base data structure for real-time KPI metrics
+const baseKPIData = {
+  transactions: {
+    total: { count: 2847291, amount: 1847293847, rate: 100 },
+    accepted: { count: 2756892, amount: 1798394827, rate: 96.82 },
+    declined: { count: 90399, amount: 48899020, rate: 3.18 },
+    manualReview: { count: 44607, amount: 25051727, rate: 1.57, avgReviewTime: 4.2 },
+    chargebacks: { count: 8934, amount: 4729387, fraudToSalesRatio: 0.314 }
+  },
+  issuer: {
+    approved: { count: 2698453, amount: 1762847293, rate: 94.77 },
+    declined: { count: 148838, amount: 84446554, rate: 5.23 }
+  },
+  trends: {
+    hourly: Array.from({ length: 24 }, (_, i) => ({
+      time: `${i.toString().padStart(2, '0')}:00`,
+      transactions: Math.floor(Math.random() * 50000) + 100000,
+      accepted: Math.floor(Math.random() * 48000) + 96000,
+      declined: Math.floor(Math.random() * 2000) + 3000,
+      chargebacks: Math.floor(Math.random() * 100) + 200
+    })),
+    daily: Array.from({ length: 30 }, (_, i) => ({
+      date: format(subDays(new Date(), 29 - i), 'MMM dd'),
+      transactions: Math.floor(Math.random() * 200000) + 800000,
+      accepted: Math.floor(Math.random() * 190000) + 770000,
+      declined: Math.floor(Math.random() * 15000) + 25000,
+      chargebacks: Math.floor(Math.random() * 500) + 1000
+    }))
+  }
+};
+
+interface KPIFilters {
+  timeRange: string;
+  merchantName: string;
+  mid: string;
+  region: string;
+  country: string;
+  currency: string;
+  cardBrand: string;
+  paymentMethod: string;
+  txnType: string;
+  mccCode: string;
+  dmProfile: string;
+  modelScoreRange: string;
+  customDateFrom: Date | undefined;
+  customDateTo: Date | undefined;
+}
+
+const timeRangeOptions = [
+  { value: 'last24h', label: 'Last 24 Hours' },
+  { value: 'last1h', label: 'Last 1 Hour' },
+  { value: 'today', label: 'Today' },
+  { value: 'yesterday', label: 'Yesterday' },
+  { value: 'lastWeek', label: 'Last Week' },
+  { value: 'lastMonth', label: 'Last Month' },
+  { value: 'last3Months', label: 'Last 3 Months' },
+  { value: 'last6Months', label: 'Last 6 Months' },
+  { value: 'last12Months', label: 'Last 12 Months' },
+  { value: 'custom', label: 'Custom Range' }
+];
+
+const filterOptions = {
+  merchants: ['Amazon Pay', 'PayPal', 'Stripe', 'Square', 'Adyen'],
+  regions: ['North America', 'Europe', 'Asia Pacific', 'Latin America', 'Middle East'],
+  countries: ['US', 'CA', 'UK', 'DE', 'FR', 'JP', 'AU', 'BR', 'MX'],
+  currencies: ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'CHF'],
+  cardBrands: ['Visa', 'Mastercard', 'American Express', 'Discover', 'JCB'],
+  paymentMethods: ['Credit Card', 'Debit Card', 'Digital Wallet', 'Bank Transfer', 'BNPL'],
+  txnTypes: ['E-commerce', 'POS', 'ATM', 'Online', 'Mobile', 'Recurring'],
+  mccCodes: ['5411 - Grocery', '5814 - Restaurants', '5945 - Toys', '7011 - Hotels', '5812 - Eating'],
+  dmProfiles: ['High Risk', 'Medium Risk', 'Low Risk', 'VIP', 'New Customer'],
+  modelScoreRanges: ['0-20', '21-40', '41-60', '61-80', '81-100']
+};
+
+const aiInsights = [
+  {
+    type: "critical",
+    icon: <AlertTriangle className="w-4 h-4" />,
+    title: "Decline rate spike detected in Asia Pacific region",
+    description: "45% increase in decline rates for Visa transactions in the last 2 hours. Potential issuer connectivity issues.",
+    color: "text-red-600 bg-red-50 border-red-200"
+  },
+  {
+    type: "opportunity",
+    icon: <TrendingUp className="w-4 h-4" />,
+    title: "Manual review efficiency improved by 23%",
+    description: "Average review time decreased from 5.2 to 4.2 minutes. New ML model showing positive impact.",
+    color: "text-green-600 bg-green-50 border-green-200"
+  },
+  {
+    type: "pattern",
+    icon: <Brain className="w-4 h-4" />,
+    title: "Chargeback concentration in restaurant MCC codes",
+    description: "78% of chargebacks this week from dining establishments. Consider adjusting risk rules for this vertical.",
+    color: "text-orange-600 bg-orange-50 border-orange-200"
+  },
+  {
+    type: "anomaly",
+    icon: <Eye className="w-4 h-4" />,
+    title: "Unusual transaction volume pattern detected",
+    description: "Digital wallet transactions 340% above baseline during 2-4 AM EST. Monitoring for suspicious activity.",
+    color: "text-purple-600 bg-purple-50 border-purple-200"
+  }
+];
+
+export default function KPIAnalytics() {
+  const [filters, setFilters] = useState<KPIFilters>({
+    timeRange: 'last24h',
+    merchantName: 'all',
+    mid: 'all',
+    region: 'all',
+    country: 'all',
+    currency: 'all',
+    cardBrand: 'all',
+    paymentMethod: 'all',
+    txnType: 'all',
+    mccCode: 'all',
+    dmProfile: 'all',
+    modelScoreRange: 'all',
+    customDateFrom: undefined,
+    customDateTo: undefined
+  });
+
+  const [showInsights, setShowInsights] = useState(false);
+  const [activeMetric, setActiveMetric] = useState('count');
+  const [aiQuery, setAiQuery] = useState('');
+  const [savedViews, setSavedViews] = useState(['Default View', 'Fraud Focus', 'Volume Analysis']);
+
+  const updateFilter = (key: keyof KPIFilters, value: string | Date | undefined) => {
+    setFilters(prev => ({ ...prev, [key]: value }));
+  };
+
+  // Generate filtered data based on current filters
+  const getFilteredData = useMemo(() => {
+    let multiplier = 1;
+    
+    // Apply filter-based multipliers
+    if (filters.region !== 'all') {
+      const regionMultipliers = {
+        'North America': 1.2,
+        'Europe': 0.9,
+        'Asia Pacific': 1.1,
+        'Latin America': 0.8,
+        'Middle East': 0.7
+      };
+      multiplier *= regionMultipliers[filters.region as keyof typeof regionMultipliers] || 1;
+    }
+
+    if (filters.cardBrand !== 'all') {
+      const brandMultipliers = {
+        'Visa': 1.3,
+        'Mastercard': 1.1,
+        'American Express': 0.7,
+        'Discover': 0.4
+      };
+      multiplier *= brandMultipliers[filters.cardBrand as keyof typeof brandMultipliers] || 1;
+    }
+
+    // Apply multiplier to base data
+    return {
+      transactions: {
+        total: {
+          count: Math.floor(baseKPIData.transactions.total.count * multiplier),
+          amount: Math.floor(baseKPIData.transactions.total.amount * multiplier),
+          rate: baseKPIData.transactions.total.rate
+        },
+        accepted: {
+          count: Math.floor(baseKPIData.transactions.accepted.count * multiplier),
+          amount: Math.floor(baseKPIData.transactions.accepted.amount * multiplier),
+          rate: Number((baseKPIData.transactions.accepted.rate * (multiplier > 1 ? 1.01 : 0.99)).toFixed(2))
+        },
+        declined: {
+          count: Math.floor(baseKPIData.transactions.declined.count * multiplier),
+          amount: Math.floor(baseKPIData.transactions.declined.amount * multiplier),
+          rate: Number((baseKPIData.transactions.declined.rate * (multiplier > 1 ? 0.99 : 1.01)).toFixed(2))
+        },
+        manualReview: {
+          count: Math.floor(baseKPIData.transactions.manualReview.count * multiplier),
+          amount: Math.floor(baseKPIData.transactions.manualReview.amount * multiplier),
+          rate: Number((baseKPIData.transactions.manualReview.rate * multiplier).toFixed(2)),
+          avgReviewTime: Number((baseKPIData.transactions.manualReview.avgReviewTime * (multiplier > 1 ? 0.95 : 1.05)).toFixed(1))
+        },
+        chargebacks: {
+          count: Math.floor(baseKPIData.transactions.chargebacks.count * multiplier),
+          amount: Math.floor(baseKPIData.transactions.chargebacks.amount * multiplier),
+          fraudToSalesRatio: Number((baseKPIData.transactions.chargebacks.fraudToSalesRatio * multiplier).toFixed(3))
+        }
+      },
+      issuer: {
+        approved: {
+          count: Math.floor(baseKPIData.issuer.approved.count * multiplier),
+          amount: Math.floor(baseKPIData.issuer.approved.amount * multiplier),
+          rate: Number((baseKPIData.issuer.approved.rate * (multiplier > 1 ? 1.01 : 0.99)).toFixed(2))
+        },
+        declined: {
+          count: Math.floor(baseKPIData.issuer.declined.count * multiplier),
+          amount: Math.floor(baseKPIData.issuer.declined.amount * multiplier),
+          rate: Number((baseKPIData.issuer.declined.rate * (multiplier > 1 ? 0.99 : 1.01)).toFixed(2))
+        }
+      },
+      trends: {
+        hourly: baseKPIData.trends.hourly.map(item => ({
+          ...item,
+          transactions: Math.floor(item.transactions * multiplier),
+          accepted: Math.floor(item.accepted * multiplier),
+          declined: Math.floor(item.declined * multiplier),
+          chargebacks: Math.floor(item.chargebacks * multiplier)
+        })),
+        daily: baseKPIData.trends.daily.map(item => ({
+          ...item,
+          transactions: Math.floor(item.transactions * multiplier),
+          accepted: Math.floor(item.accepted * multiplier),
+          declined: Math.floor(item.declined * multiplier),
+          chargebacks: Math.floor(item.chargebacks * multiplier)
+        }))
+      }
+    };
+  }, [filters]);
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(amount);
+  };
+
+  const formatNumber = (value: number) => {
+    return new Intl.NumberFormat('en-US').format(value);
+  };
+
+  const getActiveFiltersCount = () => {
+    return Object.values(filters).filter(v => v !== 'all' && v !== undefined && v !== '').length - 1; // -1 for timeRange
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6 space-y-6">
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">KPI Analytics Dashboard</h1>
+          <p className="text-gray-600 mt-1">Real-time payment processing metrics and insights</p>
+        </div>
+        <div className="flex items-center space-x-3">
+          <Button variant="outline" size="sm">
+            <Download className="w-4 h-4 mr-2" />
+            Export PDF
+          </Button>
+          <Badge variant="outline" className="bg-green-50 text-green-700">
+            Live Data
+          </Badge>
+        </div>
+      </div>
+
+      {/* AI Insights Section */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between cursor-pointer" onClick={() => setShowInsights(!showInsights)}>
+            <div className="flex items-center space-x-2">
+              <Sparkles className="w-5 h-5 text-purple-600" />
+              <CardTitle className="text-lg">AI-Generated Insights</CardTitle>
+              <Badge variant="secondary" className="text-xs">
+                {aiInsights.length} insights
+              </Badge>
+            </div>
+            {showInsights ? (
+              <ChevronUp className="w-5 h-5 text-gray-500" />
+            ) : (
+              <ChevronDown className="w-5 h-5 text-gray-500" />
+            )}
+          </div>
+        </CardHeader>
+        
+        {showInsights && (
+          <CardContent className="pt-0">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              {aiInsights.map((insight, index) => (
+                <div 
+                  key={index} 
+                  className={`p-4 rounded-lg border ${insight.color} hover:shadow-md transition-all duration-200`}
+                >
+                  <div className="flex items-start space-x-3">
+                    <div className="flex-shrink-0 mt-0.5">
+                      {insight.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-sm font-semibold mb-2 leading-tight">
+                        {insight.title}
+                      </h4>
+                      <p className="text-xs opacity-80 leading-relaxed">
+                        {insight.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            
+            <div className="flex items-center space-x-4 pt-4 border-t">
+              <div className="flex-1">
+                <Input
+                  placeholder="Ask AI about your data... (e.g., 'Show me decline patterns by region')"
+                  value={aiQuery}
+                  onChange={(e) => setAiQuery(e.target.value)}
+                  className="bg-white"
+                />
+              </div>
+              <Button>
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Ask AI
+              </Button>
+            </div>
+          </CardContent>
+        )}
+      </Card>
+
+      {/* Filters Section */}
+      <Card>
+        <CardContent className="p-6">
+          <div className="flex items-center gap-2 mb-4">
+            <Filter className="w-5 h-5 text-gray-600" />
+            <h3 className="font-semibold">Filters & Dimensions</h3>
+            <Badge variant="outline" className="ml-auto">
+              {getActiveFiltersCount()} active
+            </Badge>
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <div>
+              <Label className="text-sm font-medium">Time Range</Label>
+              <Select value={filters.timeRange} onValueChange={(value) => updateFilter('timeRange', value)}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {timeRangeOptions.map(option => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium">Region</Label>
+              <Select value={filters.region} onValueChange={(value) => updateFilter('region', value)}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Regions</SelectItem>
+                  {filterOptions.regions.map(region => (
+                    <SelectItem key={region} value={region}>{region}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium">Card Brand</Label>
+              <Select value={filters.cardBrand} onValueChange={(value) => updateFilter('cardBrand', value)}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Brands</SelectItem>
+                  {filterOptions.cardBrands.map(brand => (
+                    <SelectItem key={brand} value={brand}>{brand}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium">Currency</Label>
+              <Select value={filters.currency} onValueChange={(value) => updateFilter('currency', value)}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Currencies</SelectItem>
+                  {filterOptions.currencies.map(currency => (
+                    <SelectItem key={currency} value={currency}>{currency}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium">Transaction Type</Label>
+              <Select value={filters.txnType} onValueChange={(value) => updateFilter('txnType', value)}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  {filterOptions.txnTypes.map(type => (
+                    <SelectItem key={type} value={type}>{type}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium">Payment Method</Label>
+              <Select value={filters.paymentMethod} onValueChange={(value) => updateFilter('paymentMethod', value)}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Methods</SelectItem>
+                  {filterOptions.paymentMethods.map(method => (
+                    <SelectItem key={method} value={method}>{method}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Show active filters */}
+          {getActiveFiltersCount() > 0 && (
+            <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+              <p className="text-sm font-medium text-blue-800 mb-2">Active Filters:</p>
+              <div className="flex flex-wrap gap-2">
+                {filters.region !== 'all' && (
+                  <Badge variant="outline" className="bg-white">
+                    <Globe className="w-3 h-3 mr-1" />
+                    Region: {filters.region}
+                  </Badge>
+                )}
+                {filters.cardBrand !== 'all' && (
+                  <Badge variant="outline" className="bg-white">
+                    <CreditCard className="w-3 h-3 mr-1" />
+                    Card: {filters.cardBrand}
+                  </Badge>
+                )}
+                {filters.currency !== 'all' && (
+                  <Badge variant="outline" className="bg-white">
+                    <DollarSign className="w-3 h-3 mr-1" />
+                    Currency: {filters.currency}
+                  </Badge>
+                )}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* KPI Overview Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Transactions</CardTitle>
+            <Activity className="h-4 w-4 text-blue-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatNumber(getFilteredData.transactions.total.count)}</div>
+            <div className="text-xs text-green-600 flex items-center mt-1">
+              <TrendingUp className="h-3 w-3 mr-1" />
+              +12.5% from last period
+            </div>
+            <div className="text-xs text-gray-500 mt-1">
+              Volume: {formatCurrency(getFilteredData.transactions.total.amount)}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Acceptance Rate</CardTitle>
+            <CheckCircle className="h-4 w-4 text-green-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">{getFilteredData.transactions.accepted.rate}%</div>
+            <div className="text-xs text-green-600 flex items-center mt-1">
+              <TrendingUp className="h-3 w-3 mr-1" />
+              +0.8% from last period
+            </div>
+            <div className="text-xs text-gray-500 mt-1">
+              {formatNumber(getFilteredData.transactions.accepted.count)} transactions
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Decline Rate</CardTitle>
+            <XCircle className="h-4 w-4 text-red-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-red-600">{getFilteredData.transactions.declined.rate}%</div>
+            <div className="text-xs text-red-600 flex items-center mt-1">
+              <TrendingDown className="h-3 w-3 mr-1" />
+              -0.8% from last period
+            </div>
+            <div className="text-xs text-gray-500 mt-1">
+              {formatNumber(getFilteredData.transactions.declined.count)} transactions
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Manual Review Rate</CardTitle>
+            <Eye className="h-4 w-4 text-orange-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-orange-600">{getFilteredData.transactions.manualReview.rate}%</div>
+            <div className="text-xs text-green-600 flex items-center mt-1">
+              <TrendingDown className="h-3 w-3 mr-1" />
+              -0.3% from last period
+            </div>
+            <div className="text-xs text-gray-500 mt-1">
+              Avg review: {getFilteredData.transactions.manualReview.avgReviewTime} min
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Main KPI Tabs */}
+      <Tabs defaultValue="transactions" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-6">
+          <TabsTrigger value="transactions">Transactions</TabsTrigger>
+          <TabsTrigger value="fraud">Fraud Prevention</TabsTrigger>
+          <TabsTrigger value="decisions">Decision Mix</TabsTrigger>
+          <TabsTrigger value="issuer">Issuer Performance</TabsTrigger>
+          <TabsTrigger value="chargebacks">Chargebacks</TabsTrigger>
+          <TabsTrigger value="trends">Trends</TabsTrigger>
+        </TabsList>
+
+        {/* Transactions Tab */}
+        <TabsContent value="transactions" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Transaction Volume Over Time</span>
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      variant={activeMetric === 'count' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setActiveMetric('count')}
+                    >
+                      Count
+                    </Button>
+                    <Button
+                      variant={activeMetric === 'amount' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setActiveMetric('amount')}
+                    >
+                      Amount
+                    </Button>
+                  </div>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <AreaChart data={getFilteredData.trends.hourly}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="time" />
+                    <YAxis />
+                    <Tooltip formatter={(value) => activeMetric === 'amount' ? formatCurrency(Number(value)) : formatNumber(Number(value))} />
+                    <Area 
+                      type="monotone" 
+                      dataKey="transactions" 
+                      stroke="#3b82f6" 
+                      fill="#3b82f6" 
+                      fillOpacity={0.3} 
+                      name="Total Transactions"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Acceptance vs Decline Trends</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <ComposedChart data={getFilteredData.trends.hourly}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="time" />
+                    <YAxis />
+                    <Tooltip formatter={(value) => formatNumber(Number(value))} />
+                    <Area 
+                      type="monotone" 
+                      dataKey="accepted" 
+                      stackId="1"
+                      stroke="#10b981" 
+                      fill="#10b981" 
+                      fillOpacity={0.8}
+                      name="Accepted"
+                    />
+                    <Area 
+                      type="monotone" 
+                      dataKey="declined" 
+                      stackId="1"
+                      stroke="#ef4444" 
+                      fill="#ef4444" 
+                      fillOpacity={0.8}
+                      name="Declined"
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        {/* Fraud Prevention Tab */}
+        <TabsContent value="fraud" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm">Fraud Prevention Metrics</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="text-center p-4 bg-red-50 rounded-lg">
+                  <div className="text-2xl font-bold text-red-600">{formatNumber(getFilteredData.transactions.declined.count)}</div>
+                  <div className="text-sm text-gray-600">Transactions Declined</div>
+                  <div className="text-xs text-green-600">-5.2% vs last period</div>
+                </div>
+                <div className="text-center p-4 bg-orange-50 rounded-lg">
+                  <div className="text-2xl font-bold text-orange-600">{formatCurrency(getFilteredData.transactions.declined.amount)}</div>
+                  <div className="text-sm text-gray-600">Amount Saved</div>
+                  <div className="text-xs text-green-600">-3.8% vs last period</div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-2">
+              <CardHeader>
+                <CardTitle>Fraud Prevention Trends</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <LineChart data={getFilteredData.trends.daily}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Line 
+                      type="monotone" 
+                      dataKey="declined" 
+                      stroke="#ef4444" 
+                      strokeWidth={3}
+                      name="Declined Transactions"
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        {/* Decision Mix Tab */}
+        <TabsContent value="decisions" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Decision Distribution</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: 'Accepted', value: getFilteredData.transactions.accepted.count, fill: '#10b981' },
+                        { name: 'Declined', value: getFilteredData.transactions.declined.count, fill: '#ef4444' },
+                        { name: 'Manual Review', value: getFilteredData.transactions.manualReview.count, fill: '#f59e0b' }
+                      ]}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(1)}%`}
+                      outerRadius={100}
+                      fill="#8884d8"
+                      dataKey="value"
+                    />
+                    <Tooltip formatter={(value) => formatNumber(Number(value))} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Decision Trends Over Time</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <AreaChart data={getFilteredData.trends.daily}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Area 
+                      type="monotone" 
+                      dataKey="accepted" 
+                      stackId="1"
+                      stroke="#10b981" 
+                      fill="#10b981" 
+                      fillOpacity={0.8}
+                      name="Accepted"
+                    />
+                    <Area 
+                      type="monotone" 
+                      dataKey="declined" 
+                      stackId="1"
+                      stroke="#ef4444" 
+                      fill="#ef4444" 
+                      fillOpacity={0.8}
+                      name="Declined"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        {/* Issuer Performance Tab */}
+        <TabsContent value="issuer" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Issuer Approval Metrics</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex justify-between items-center p-4 bg-green-50 rounded-lg">
+                  <div>
+                    <p className="font-medium">Approval Rate</p>
+                    <p className="text-2xl font-bold text-green-600">{getFilteredData.issuer.approved.rate}%</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm text-gray-600">Count</p>
+                    <p className="font-semibold">{formatNumber(getFilteredData.issuer.approved.count)}</p>
+                  </div>
+                </div>
+                <div className="flex justify-between items-center p-4 bg-red-50 rounded-lg">
+                  <div>
+                    <p className="font-medium">Decline Rate</p>
+                    <p className="text-2xl font-bold text-red-600">{getFilteredData.issuer.declined.rate}%</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm text-gray-600">Count</p>
+                    <p className="font-semibold">{formatNumber(getFilteredData.issuer.declined.count)}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Issuer Performance Trends</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <LineChart data={getFilteredData.trends.daily}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Line 
+                      type="monotone" 
+                      dataKey="accepted" 
+                      stroke="#10b981" 
+                      strokeWidth={3}
+                      name="Approved"
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="declined" 
+                      stroke="#ef4444" 
+                      strokeWidth={3}
+                      strokeDasharray="5 5"
+                      name="Declined"
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        {/* Chargebacks Tab */}
+        <TabsContent value="chargebacks" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm">Chargeback Metrics</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="text-center p-4 bg-red-50 rounded-lg">
+                  <div className="text-2xl font-bold text-red-600">{formatNumber(getFilteredData.transactions.chargebacks.count)}</div>
+                  <div className="text-sm text-gray-600">Total Chargebacks</div>
+                  <div className="text-xs text-green-600">-12.3% vs last period</div>
+                </div>
+                <div className="text-center p-4 bg-orange-50 rounded-lg">
+                  <div className="text-2xl font-bold text-orange-600">{getFilteredData.transactions.chargebacks.fraudToSalesRatio}%</div>
+                  <div className="text-sm text-gray-600">Fraud-to-Sales Ratio</div>
+                  <div className="text-xs text-green-600">-0.08% vs last period</div>
+                </div>
+                <div className="text-center p-4 bg-blue-50 rounded-lg">
+                  <div className="text-2xl font-bold text-blue-600">{formatCurrency(getFilteredData.transactions.chargebacks.amount)}</div>
+                  <div className="text-sm text-gray-600">Total Amount</div>
+                  <div className="text-xs text-green-600">-15.7% vs last period</div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-2">
+              <CardHeader>
+                <CardTitle>Chargeback Trends</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <ComposedChart data={getFilteredData.trends.daily}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="chargebacks" fill="#ef4444" name="Chargebacks" />
+                    <Line 
+                      type="monotone" 
+                      dataKey="chargebacks" 
+                      stroke="#dc2626" 
+                      strokeWidth={2}
+                      name="Trend"
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        {/* Trends Tab */}
+        <TabsContent value="trends" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Comprehensive Transaction Trends</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={400}>
+                <ComposedChart data={getFilteredData.trends.daily}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="date" />
+                  <YAxis yAxisId="left" />
+                  <YAxis yAxisId="right" orientation="right" />
+                  <Tooltip />
+                  <Legend />
+                  <Area 
+                    yAxisId="left"
+                    type="monotone" 
+                    dataKey="transactions" 
+                    fill="#3b82f6" 
+                    fillOpacity={0.1}
+                    name="Total Transactions"
+                  />
+                  <Line 
+                    yAxisId="left"
+                    type="monotone" 
+                    dataKey="accepted" 
+                    stroke="#10b981" 
+                    strokeWidth={3}
+                    name="Accepted"
+                  />
+                  <Line 
+                    yAxisId="left"
+                    type="monotone" 
+                    dataKey="declined" 
+                    stroke="#ef4444" 
+                    strokeWidth={3}
+                    name="Declined"
+                  />
+                  <Line 
+                    yAxisId="right"
+                    type="monotone" 
+                    dataKey="chargebacks" 
+                    stroke="#f59e0b" 
+                    strokeWidth={2}
+                    strokeDasharray="5 5"
+                    name="Chargebacks"
+                  />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {/* Footer */}
+      <div className="text-center text-sm text-gray-500 py-4">
+        Last updated: {new Date().toLocaleString()} | Data refreshed in real-time
+      </div>
+    </div>
+  );
+}

@@ -19,7 +19,8 @@ import RiskGraph from "@/pages/risk-graph";
 import Workflow from "@/pages/workflow";
 import AutoRiskProtect from "@/pages/auto-risk";
 import KPIDashboard from "@/pages/kpi-dashboard";
-import PlatformDashboard from "@/pages/platform-dashboard";
+import KPIAnalytics from "@/pages/kpi-analytics";
+
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import DashboardLayout from "@/components/dashboard/layout";
@@ -82,7 +83,7 @@ function Router() {
         <Route path="/workflow" component={Workflow} />
         <Route path="/auto-risk" component={AutoRiskProtect} />
         <Route path="/kpi-dashboard" component={KPIDashboard} />
-        <Route path="/platform-dashboard" component={PlatformDashboard} />
+
         <Route component={NotFound} />
       </Switch>
     </DashboardLayout>
