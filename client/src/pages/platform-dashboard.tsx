@@ -235,7 +235,6 @@ export default function PlatformDashboard() {
   const [activeView, setActiveView] = useState('Default View');
   const [isCustomizing, setIsCustomizing] = useState(false);
   const [showInsights, setShowInsights] = useState(false);
-
   const updateFilter = (key: keyof FilterState, value: string | Date | undefined) => {
     setFilters(prev => ({ ...prev, [key]: value }));
   };
@@ -395,7 +394,7 @@ export default function PlatformDashboard() {
     };
   };
 
-  // Get filtered platform data
+  // Get filtered platform data (recalculated on every render when filters change)
   const filteredPlatformData = getFilteredData();
 
   const formatCurrency = (amount: number) => {
@@ -596,7 +595,51 @@ export default function PlatformDashboard() {
               <Badge variant="outline" className="ml-auto">
                 {Object.values(filters).filter(v => v !== 'all' && v !== undefined).length} active
               </Badge>
+              {Object.values(filters).some(v => v !== 'all' && v !== undefined) && (
+                <Badge variant="secondary" className="animate-pulse">
+                  Charts Updated
+                </Badge>
+              )}
             </div>
+            
+            {/* Active Filters Display */}
+            {Object.values(filters).some(v => v !== 'all' && v !== undefined) && (
+              <div className="mb-4 p-3 bg-blue-50 rounded-lg">
+                <p className="text-sm font-medium text-blue-800 mb-2">Active Filters:</p>
+                <div className="flex flex-wrap gap-2">
+                  {filters.region !== 'all' && (
+                    <Badge variant="outline" className="bg-white">
+                      Region: {filters.region.charAt(0).toUpperCase() + filters.region.slice(1)}
+                    </Badge>
+                  )}
+                  {filters.cardBrand !== 'all' && (
+                    <Badge variant="outline" className="bg-white">
+                      Card: {filters.cardBrand.toUpperCase()}
+                    </Badge>
+                  )}
+                  {filters.currency !== 'all' && (
+                    <Badge variant="outline" className="bg-white">
+                      Currency: {filters.currency.toUpperCase()}
+                    </Badge>
+                  )}
+                  {filters.txnType !== 'all' && (
+                    <Badge variant="outline" className="bg-white">
+                      Type: {filters.txnType.charAt(0).toUpperCase() + filters.txnType.slice(1)}
+                    </Badge>
+                  )}
+                  {filters.paymentMethod !== 'all' && (
+                    <Badge variant="outline" className="bg-white">
+                      Payment: {filters.paymentMethod.charAt(0).toUpperCase() + filters.paymentMethod.slice(1)}
+                    </Badge>
+                  )}
+                  {filters.timeRange !== 'day' && (
+                    <Badge variant="outline" className="bg-white">
+                      Period: {filters.timeRange.charAt(0).toUpperCase() + filters.timeRange.slice(1)}
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            )}
             
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
               <div>
@@ -1202,7 +1245,7 @@ export default function PlatformDashboard() {
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={250}>
-                  <ComposedChart data={filteredPlatformData.chargebacks.trend.map((item, index) => ({
+                  <ComposedChart data={filteredPlatformData.chargebacks.trend.map((item: any, index: number) => ({
                     ...item,
                     riskScore: 62 + Math.sin(index) * 5,
                     benchmark: 58
