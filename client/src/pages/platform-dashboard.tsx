@@ -860,17 +860,17 @@ export default function PlatformDashboard() {
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
                       <p className="text-sm text-gray-600">Block Rate</p>
-                      <p className="text-2xl font-bold text-red-600">{platformData.blockedFraud.rate}%</p>
+                      <p className="text-2xl font-bold text-red-600">{filteredPlatformData.blockedFraud.rate}%</p>
                       <p className="text-sm text-green-600">0.49% below industry avg</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Prevented Loss</p>
-                      <p className="text-2xl font-bold">{formatCurrency(platformData.blockedFraud.amount)}</p>
-                      <p className="text-sm text-red-600">{platformData.blockedFraud.changePercent}% change</p>
+                      <p className="text-2xl font-bold">{formatCurrency(filteredPlatformData.blockedFraud.amount)}</p>
+                      <p className="text-sm text-red-600">{filteredPlatformData.blockedFraud.changePercent}% change</p>
                     </div>
                   </div>
                   <ResponsiveContainer width="100%" height={200}>
-                    <ComposedChart data={platformData.blockedFraud.trend}>
+                    <ComposedChart data={filteredPlatformData.blockedFraud.trend}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="time" />
                       <YAxis />
@@ -896,17 +896,17 @@ export default function PlatformDashboard() {
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
                       <p className="text-sm text-gray-600">Fraud-to-Sales Ratio</p>
-                      <p className="text-2xl font-bold text-orange-600">{platformData.chargebacks.fraudToSalesRatio}%</p>
+                      <p className="text-2xl font-bold text-orange-600">{filteredPlatformData.chargebacks.fraudToSalesRatio}%</p>
                       <p className="text-sm text-red-600">Above target threshold</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Total Loss</p>
-                      <p className="text-2xl font-bold">{formatCurrency(platformData.chargebacks.amount)}</p>
-                      <p className="text-sm text-green-600">{Math.abs(platformData.chargebacks.changePercent)}% decrease</p>
+                      <p className="text-2xl font-bold">{formatCurrency(filteredPlatformData.chargebacks.amount)}</p>
+                      <p className="text-sm text-green-600">{Math.abs(filteredPlatformData.chargebacks.changePercent)}% decrease</p>
                     </div>
                   </div>
                   <ResponsiveContainer width="100%" height={200}>
-                    <AreaChart data={platformData.chargebacks.trend}>
+                    <AreaChart data={filteredPlatformData.chargebacks.trend}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="time" />
                       <YAxis />
@@ -1035,17 +1035,17 @@ export default function PlatformDashboard() {
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
                       <p className="text-sm text-gray-600">Avg Review Time</p>
-                      <p className="text-2xl font-bold text-purple-600">{platformData.manualReview.avgReviewTime} min</p>
+                      <p className="text-2xl font-bold text-purple-600">{filteredPlatformData.manualReview.avgReviewTime} min</p>
                       <p className="text-sm text-red-600">0.2 min above target</p>
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Review Rate</p>
-                      <p className="text-2xl font-bold">{platformData.manualReview.rate}%</p>
-                      <p className="text-sm text-blue-600">+{platformData.manualReview.changePercent}% change</p>
+                      <p className="text-2xl font-bold">{filteredPlatformData.manualReview.rate}%</p>
+                      <p className="text-sm text-blue-600">+{filteredPlatformData.manualReview.changePercent}% change</p>
                     </div>
                   </div>
                   <ResponsiveContainer width="100%" height={200}>
-                    <AreaChart data={platformData.manualReview.trend}>
+                    <AreaChart data={filteredPlatformData.manualReview.trend}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="time" />
                       <YAxis />
@@ -1076,7 +1076,7 @@ export default function PlatformDashboard() {
                     <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
                       <div>
                         <p className="font-medium">Approval Rate</p>
-                        <p className="text-2xl font-bold text-green-600">{platformData.issuerApproval.rate}%</p>
+                        <p className="text-2xl font-bold text-green-600">{filteredPlatformData.issuerApproval.rate}%</p>
                       </div>
                       <div className="text-right">
                         <p className="text-sm text-gray-600">vs Benchmark</p>
@@ -1086,11 +1086,11 @@ export default function PlatformDashboard() {
                     <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
                       <div>
                         <p className="font-medium">Decline Rate</p>
-                        <p className="text-2xl font-bold text-red-600">{platformData.issuerDecline.rate}%</p>
+                        <p className="text-2xl font-bold text-red-600">{filteredPlatformData.issuerDecline.rate}%</p>
                       </div>
                       <div className="text-right">
                         <p className="text-sm text-gray-600">Change</p>
-                        <p className="text-green-600">{platformData.issuerDecline.changePercent}%</p>
+                        <p className="text-green-600">{filteredPlatformData.issuerDecline.changePercent}%</p>
                       </div>
                     </div>
                   </div>
@@ -1103,7 +1103,7 @@ export default function PlatformDashboard() {
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={250}>
-                    <ComposedChart data={platformData.overallVolume.trend}>
+                    <ComposedChart data={filteredPlatformData.overallVolume.trend}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="time" />
                       <YAxis />
