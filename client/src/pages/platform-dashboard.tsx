@@ -234,7 +234,7 @@ export default function PlatformDashboard() {
   const [savedViews, setSavedViews] = useState(['Default View', 'Fraud Focus', 'Volume Analysis']);
   const [activeView, setActiveView] = useState('Default View');
   const [isCustomizing, setIsCustomizing] = useState(false);
-  const [showInsights, setShowInsights] = useState(true);
+  const [showInsights, setShowInsights] = useState(false);
 
   const updateFilter = (key: keyof FilterState, value: string | Date | undefined) => {
     setFilters(prev => ({ ...prev, [key]: value }));
