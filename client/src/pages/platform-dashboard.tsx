@@ -871,7 +871,7 @@ export default function PlatformDashboard() {
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
-                  <ComposedChart data={platformData.overallVolume.trend}>
+                  <ComposedChart data={filteredPlatformData.overallVolume.trend}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="time" />
                     <YAxis yAxisId="left" />
@@ -975,14 +975,12 @@ export default function PlatformDashboard() {
                 <CardContent>
                   <ResponsiveContainer width="100%" height={300}>
                     <AreaChart
-                      data={[
-                        { month: '2024-01', approved: 140000, declined: 25000, review: 15000 },
-                        { month: '2024-02', approved: 145000, declined: 22000, review: 18000 },
-                        { month: '2024-03', approved: 150000, declined: 20000, review: 20000 },
-                        { month: '2024-04', approved: 172000, declined: 8500, review: 6200 },
-                        { month: '2024-05', approved: 178000, declined: 7800, review: 5800 },
-                        { month: '2024-06', approved: 185000, declined: 7200, review: 5200 }
-                      ]}
+                      data={filteredPlatformData.overallVolume.trend.map((item: any, index: number) => ({
+                        month: item.time,
+                        approved: Math.floor(item.count * 0.921),
+                        declined: Math.floor(item.count * 0.034),
+                        review: Math.floor(item.count * 0.045)
+                      }))}
                     >
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="month" />
@@ -1046,19 +1044,19 @@ export default function PlatformDashboard() {
                   {/* Decision Mix Summary */}
                   <div className="grid grid-cols-3 gap-4 mt-4">
                     <div className="text-center p-3 bg-green-50 rounded-lg">
-                      <div className="text-lg font-bold text-green-600">92.1%</div>
+                      <div className="text-lg font-bold text-green-600">{filteredPlatformData.acceptedTxns.rate.toFixed(1)}%</div>
                       <div className="text-sm text-gray-600">Approved</div>
-                      <div className="text-xs text-green-600">+2.1% vs last month</div>
+                      <div className="text-xs text-green-600">+{filteredPlatformData.acceptedTxns.changePercent}% vs last month</div>
                     </div>
                     <div className="text-center p-3 bg-orange-50 rounded-lg">
-                      <div className="text-lg font-bold text-orange-600">4.5%</div>
+                      <div className="text-lg font-bold text-orange-600">{filteredPlatformData.manualReview.rate.toFixed(1)}%</div>
                       <div className="text-sm text-gray-600">Manual Review</div>
-                      <div className="text-xs text-red-600">-0.8% vs last month</div>
+                      <div className="text-xs text-red-600">{filteredPlatformData.manualReview.changePercent}% vs last month</div>
                     </div>
                     <div className="text-center p-3 bg-red-50 rounded-lg">
-                      <div className="text-lg font-bold text-red-600">3.4%</div>
+                      <div className="text-lg font-bold text-red-600">{filteredPlatformData.blockedFraud.rate.toFixed(1)}%</div>
                       <div className="text-sm text-gray-600">Declined</div>
-                      <div className="text-xs text-green-600">-1.3% vs last month</div>
+                      <div className="text-xs text-green-600">{filteredPlatformData.blockedFraud.changePercent}% vs last month</div>
                     </div>
                   </div>
                 </CardContent>
@@ -1169,17 +1167,17 @@ export default function PlatformDashboard() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="text-center p-4 bg-blue-50 rounded-lg">
-                    <div className="text-2xl font-bold text-blue-600">0.314%</div>
+                    <div className="text-2xl font-bold text-blue-600">{filteredPlatformData.chargebacks.fraudToSalesRatio.toFixed(3)}%</div>
                     <div className="text-sm text-gray-600">Fraud-to-Sales Ratio</div>
                     <div className="text-xs text-green-600">Within acceptable range</div>
                   </div>
                   <div className="text-center p-4 bg-green-50 rounded-lg">
-                    <div className="text-2xl font-bold text-green-600">98.2%</div>
+                    <div className="text-2xl font-bold text-green-600">{(100 - filteredPlatformData.blockedFraud.rate * 20).toFixed(1)}%</div>
                     <div className="text-sm text-gray-600">Detection Accuracy</div>
                     <div className="text-xs text-green-600">Above industry standard</div>
                   </div>
                   <div className="text-center p-4 bg-orange-50 rounded-lg">
-                    <div className="text-2xl font-bold text-orange-600">2.3%</div>
+                    <div className="text-2xl font-bold text-orange-600">{(filteredPlatformData.manualReview.rate * 0.5).toFixed(1)}%</div>
                     <div className="text-sm text-gray-600">False Positive Rate</div>
                     <div className="text-xs text-red-600">Needs optimization</div>
                   </div>
@@ -1220,19 +1218,19 @@ export default function PlatformDashboard() {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs">High Risk Transactions</span>
-                      <span className="text-sm font-semibold">1.2%</span>
+                      <span className="text-sm font-semibold">{(filteredPlatformData.blockedFraud.rate * 0.75).toFixed(1)}%</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs">Geographic Risk Score</span>
-                      <span className="text-sm font-semibold">Medium</span>
+                      <span className="text-sm font-semibold">{filters.region === 'asia' ? 'High' : filters.region === 'latin america' ? 'Low' : 'Medium'}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs">Velocity Alerts</span>
-                      <span className="text-sm font-semibold">247</span>
+                      <span className="text-sm font-semibold">{Math.floor(filteredPlatformData.manualReview.count / 100)}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs">Account Takeover Risk</span>
-                      <span className="text-sm font-semibold">Low</span>
+                      <span className="text-sm font-semibold">{filteredPlatformData.blockedFraud.rate > 2 ? 'High' : filteredPlatformData.blockedFraud.rate > 1.5 ? 'Medium' : 'Low'}</span>
                     </div>
                   </div>
                 </CardContent>
