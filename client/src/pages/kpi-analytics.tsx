@@ -647,6 +647,21 @@ export default function KPIAnalytics() {
             <div className="mt-3">
               <ResponsiveContainer width="100%" height={40}>
                 <LineChart data={getFilteredData.trends.data.slice(-7)}>
+                  <Tooltip 
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="bg-white p-2 border rounded shadow-lg text-xs">
+                            <p className="font-medium">{label}</p>
+                            <p className="text-blue-600">
+                              Transactions: {formatNumber(Number(payload[0].value || 0))}
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
                   <Line 
                     type="monotone" 
                     dataKey="transactions" 
@@ -681,6 +696,28 @@ export default function KPIAnalytics() {
                   ...d, 
                   acceptanceRate: Math.round((d.accepted / d.transactions) * 100) 
                 }))}>
+                  <Tooltip 
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        const data = payload[0].payload;
+                        return (
+                          <div className="bg-white p-2 border rounded shadow-lg text-xs">
+                            <p className="font-medium">{label}</p>
+                            <p className="text-green-600">
+                              Acceptance Rate: {payload[0].value}%
+                            </p>
+                            <p className="text-gray-600">
+                              Accepted: {formatNumber(data.accepted)}
+                            </p>
+                            <p className="text-gray-600">
+                              Total: {formatNumber(data.transactions)}
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
                   <Line 
                     type="monotone" 
                     dataKey="acceptanceRate" 
@@ -715,6 +752,28 @@ export default function KPIAnalytics() {
                   ...d, 
                   declineRate: Math.round((d.declined / d.transactions) * 100) 
                 }))}>
+                  <Tooltip 
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        const data = payload[0].payload;
+                        return (
+                          <div className="bg-white p-2 border rounded shadow-lg text-xs">
+                            <p className="font-medium">{label}</p>
+                            <p className="text-red-600">
+                              Decline Rate: {Number(payload[0].value || 0)}%
+                            </p>
+                            <p className="text-gray-600">
+                              Declined: {formatNumber(data.declined)}
+                            </p>
+                            <p className="text-gray-600">
+                              Total: {formatNumber(data.transactions)}
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
                   <Line 
                     type="monotone" 
                     dataKey="declineRate" 
@@ -746,6 +805,28 @@ export default function KPIAnalytics() {
             <div className="mt-3">
               <ResponsiveContainer width="100%" height={40}>
                 <LineChart data={getFilteredData.trends.data.slice(-7)}>
+                  <Tooltip 
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        const data = payload[0].payload;
+                        return (
+                          <div className="bg-white p-2 border rounded shadow-lg text-xs">
+                            <p className="font-medium">{label}</p>
+                            <p className="text-orange-600">
+                              Chargebacks: {formatNumber(Number(payload[0].value || 0))}
+                            </p>
+                            <p className="text-gray-600">
+                              Review Rate: {getFilteredData.transactions.manualReview.rate}%
+                            </p>
+                            <p className="text-gray-600">
+                              Avg Review: {getFilteredData.transactions.manualReview.avgReviewTime} min
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
                   <Line 
                     type="monotone" 
                     dataKey="chargebacks" 
