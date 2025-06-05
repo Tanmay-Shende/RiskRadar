@@ -1175,11 +1175,11 @@ export default function KPIAnalyticsDraggable() {
                                   onClick={() => handleDrillDown('riskLevel', 'low')}
                                 >
                                   <div className="text-2xl font-bold text-green-600">
-                                    {formatNumber(baseKPIData.transactions.accepted.count)}
+                                    {formatNumber(filteredKPIData.transactions.accepted.count)}
                                   </div>
                                   <div className="text-sm text-gray-600">Accepted</div>
                                   <div className="text-xs text-green-600 mt-1">
-                                    {baseKPIData.transactions.accepted.rate}%
+                                    {filteredKPIData.transactions.accepted.rate}%
                                   </div>
                                   <div className="text-xs text-green-500 mt-1">Click to drill down</div>
                                 </div>
@@ -1188,11 +1188,11 @@ export default function KPIAnalyticsDraggable() {
                                   onClick={() => handleDrillDown('riskLevel', 'high')}
                                 >
                                   <div className="text-2xl font-bold text-red-600">
-                                    {formatNumber(baseKPIData.transactions.declined.count)}
+                                    {formatNumber(filteredKPIData.transactions.declined.count)}
                                   </div>
                                   <div className="text-sm text-gray-600">Declined</div>
                                   <div className="text-xs text-red-600 mt-1">
-                                    {baseKPIData.transactions.declined.rate}%
+                                    {filteredKPIData.transactions.declined.rate}%
                                   </div>
                                   <div className="text-xs text-red-500 mt-1">Click to drill down</div>
                                 </div>
@@ -1201,11 +1201,11 @@ export default function KPIAnalyticsDraggable() {
                                   onClick={() => handleDrillDown('riskLevel', 'medium')}
                                 >
                                   <div className="text-2xl font-bold text-yellow-600">
-                                    {formatNumber(baseKPIData.transactions.manualReview.count)}
+                                    {formatNumber(filteredKPIData.transactions.manualReview.count)}
                                   </div>
                                   <div className="text-sm text-gray-600">Manual Review</div>
                                   <div className="text-xs text-yellow-600 mt-1">
-                                    {baseKPIData.transactions.manualReview.rate}%
+                                    {filteredKPIData.transactions.manualReview.rate}%
                                   </div>
                                   <div className="text-xs text-yellow-500 mt-1">Click to drill down</div>
                                 </div>
@@ -1215,26 +1215,26 @@ export default function KPIAnalyticsDraggable() {
                                 {[
                                   { 
                                     name: 'Accepted', 
-                                    value: baseKPIData.transactions.accepted.count, 
+                                    value: filteredKPIData.transactions.accepted.count, 
                                     color: 'bg-green-500',
                                     bgColor: 'bg-green-100'
                                   },
                                   { 
                                     name: 'Declined', 
-                                    value: baseKPIData.transactions.declined.count, 
+                                    value: filteredKPIData.transactions.declined.count, 
                                     color: 'bg-red-500',
                                     bgColor: 'bg-red-100'
                                   },
                                   { 
                                     name: 'Manual Review', 
-                                    value: baseKPIData.transactions.manualReview.count, 
+                                    value: filteredKPIData.transactions.manualReview.count, 
                                     color: 'bg-yellow-500',
                                     bgColor: 'bg-yellow-100'
                                   }
                                 ].map((item, index) => {
-                                  const total = baseKPIData.transactions.accepted.count + 
-                                                baseKPIData.transactions.declined.count + 
-                                                baseKPIData.transactions.manualReview.count;
+                                  const total = filteredKPIData.transactions.accepted.count + 
+                                                filteredKPIData.transactions.declined.count + 
+                                                filteredKPIData.transactions.manualReview.count;
                                   const percentage = (item.value / total) * 100;
                                   
                                   return (
@@ -1270,7 +1270,7 @@ export default function KPIAnalyticsDraggable() {
                           </CardHeader>
                           <CardContent>
                             <ResponsiveContainer width="100%" height={300}>
-                              <AreaChart data={baseKPIData.trends.data}>
+                              <AreaChart data={filteredKPIData.trends.data}>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="time" tick={{ fontSize: 12 }} />
                                 <YAxis 
@@ -1324,7 +1324,7 @@ export default function KPIAnalyticsDraggable() {
                               </div>
                               <div className="text-right">
                                 <div className="text-lg font-bold text-green-600">
-                                  {formatCurrency(baseKPIData.transactions.total.amount)}
+                                  {formatCurrency(filteredKPIData.transactions.total.amount)}
                                 </div>
                                 <div className="text-xs text-green-600">Total Volume</div>
                               </div>
@@ -1332,7 +1332,7 @@ export default function KPIAnalyticsDraggable() {
                           </CardHeader>
                           <CardContent className="pt-0">
                             <ResponsiveContainer width="100%" height={280}>
-                              <ComposedChart data={baseKPIData.trends.data}>
+                              <ComposedChart data={filteredKPIData.trends.data}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                                 <XAxis 
                                   dataKey="time" 
@@ -1418,17 +1418,17 @@ export default function KPIAnalyticsDraggable() {
                           </CardHeader>
                           <CardContent className="space-y-3 pt-0">
                             <div className="text-center p-3 bg-green-50 rounded-lg">
-                              <div className="text-lg font-bold text-green-600">{baseKPIData.issuer.approved.rate}%</div>
+                              <div className="text-lg font-bold text-green-600">{filteredKPIData.issuer.approved.rate}%</div>
                               <div className="text-xs text-gray-600">Approval Rate</div>
-                              <div className="text-xs text-gray-500">{formatNumber(baseKPIData.issuer.approved.count)}</div>
+                              <div className="text-xs text-gray-500">{formatNumber(filteredKPIData.issuer.approved.count)}</div>
                             </div>
                             <div className="text-center p-3 bg-red-50 rounded-lg">
-                              <div className="text-lg font-bold text-red-600">{baseKPIData.issuer.declined.rate}%</div>
+                              <div className="text-lg font-bold text-red-600">{filteredKPIData.issuer.declined.rate}%</div>
                               <div className="text-xs text-gray-600">Decline Rate</div>
-                              <div className="text-xs text-gray-500">{formatNumber(baseKPIData.issuer.declined.count)}</div>
+                              <div className="text-xs text-gray-500">{formatNumber(filteredKPIData.issuer.declined.count)}</div>
                             </div>
                             <div className="text-center p-3 bg-blue-50 rounded-lg">
-                              <div className="text-lg font-bold text-blue-600">{Math.round((baseKPIData.issuer.approved.rate / (baseKPIData.issuer.approved.rate + baseKPIData.issuer.declined.rate)) * 100)}%</div>
+                              <div className="text-lg font-bold text-blue-600">{Math.round((filteredKPIData.issuer.approved.rate / (filteredKPIData.issuer.approved.rate + filteredKPIData.issuer.declined.rate)) * 100)}%</div>
                               <div className="text-xs text-gray-600">Success Rate</div>
                               <div className="text-xs text-green-600">+2.1%</div>
                             </div>
@@ -1441,17 +1441,17 @@ export default function KPIAnalyticsDraggable() {
                           </CardHeader>
                           <CardContent className="space-y-3 pt-0">
                             <div className="text-center p-3 bg-red-50 rounded-lg">
-                              <div className="text-lg font-bold text-red-600">{formatNumber(baseKPIData.transactions.chargebacks.count)}</div>
+                              <div className="text-lg font-bold text-red-600">{formatNumber(filteredKPIData.transactions.chargebacks.count)}</div>
                               <div className="text-xs text-gray-600">Chargebacks</div>
                               <div className="text-xs text-green-600">-12.3%</div>
                             </div>
                             <div className="text-center p-3 bg-orange-50 rounded-lg">
-                              <div className="text-lg font-bold text-orange-600">{baseKPIData.transactions.chargebacks.fraudToSalesRatio}%</div>
+                              <div className="text-lg font-bold text-orange-600">{filteredKPIData.transactions.chargebacks.fraudToSalesRatio}%</div>
                               <div className="text-xs text-gray-600">Fraud-to-Sales</div>
                               <div className="text-xs text-green-600">-0.08%</div>
                             </div>
                             <div className="text-center p-3 bg-purple-50 rounded-lg">
-                              <div className="text-lg font-bold text-purple-600">{formatCurrency(baseKPIData.transactions.chargebacks.amount)}</div>
+                              <div className="text-lg font-bold text-purple-600">{formatCurrency(filteredKPIData.transactions.chargebacks.amount)}</div>
                               <div className="text-xs text-gray-600">Loss Amount</div>
                               <div className="text-xs text-green-600">-15.7%</div>
                             </div>
