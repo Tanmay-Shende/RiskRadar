@@ -18,7 +18,7 @@ import {
   Clock, Users, BarChart3, PieChart as PieChartIcon, Calendar as CalendarIcon,
   Filter, Download, MessageSquare, ChevronDown, ChevronUp, Brain, Sparkles,
   Target, CheckCircle, XCircle, Eye, CreditCard, Globe, MapPin, GripVertical,
-  Settings, RefreshCw, Smartphone, UserCheck, Zap
+  Settings, RefreshCw, Smartphone, UserCheck, Zap, X
 } from 'lucide-react';
 import {
   DndContext,
@@ -356,6 +356,118 @@ export default function KPIAnalyticsDraggable() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6 space-y-6">
+      {/* Sticky Filter Bar */}
+      <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border border-gray-200 rounded-lg px-4 py-3 shadow-sm -mx-6 mb-6">
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <div className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-gray-500" />
+            <select
+              value={filters.timeRange}
+              onChange={(e) => setFilters(prev => ({ ...prev, timeRange: e.target.value }))}
+              className="border border-gray-300 rounded-md px-3 py-1 text-sm bg-white hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="last24h">24h</option>
+              <option value="last7d">7d</option>
+              <option value="last30d">30d</option>
+              <option value="last90d">90d</option>
+            </select>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-gray-500" />
+            <select
+              value={filters.region}
+              onChange={(e) => setFilters(prev => ({ ...prev, region: e.target.value }))}
+              className="border border-gray-300 rounded-md px-3 py-1 text-sm bg-white hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="">All Regions</option>
+              <option value="US">US</option>
+              <option value="EU">EU</option>
+              <option value="APAC">APAC</option>
+            </select>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <DollarSign className="h-4 w-4 text-gray-500" />
+            <select
+              value={filters.currency}
+              onChange={(e) => setFilters(prev => ({ ...prev, currency: e.target.value }))}
+              className="border border-gray-300 rounded-md px-3 py-1 text-sm bg-white hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="">All Currencies</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <CreditCard className="h-4 w-4 text-gray-500" />
+            <select
+              value={filters.cardBrand}
+              onChange={(e) => setFilters(prev => ({ ...prev, cardBrand: e.target.value }))}
+              className="border border-gray-300 rounded-md px-3 py-1 text-sm bg-white hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="">All Brands</option>
+              <option value="visa">Visa</option>
+              <option value="mastercard">Mastercard</option>
+              <option value="amex">Amex</option>
+            </select>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <Shield className="h-4 w-4 text-gray-500" />
+            <select
+              value={filters.modelScoreRange}
+              onChange={(e) => setFilters(prev => ({ ...prev, modelScoreRange: e.target.value }))}
+              className="border border-gray-300 rounded-md px-3 py-1 text-sm bg-white hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="">All Risk</option>
+              <option value="0-30">Low (0-30)</option>
+              <option value="31-70">Medium (31-70)</option>
+              <option value="71-100">High (71-100)</option>
+            </select>
+          </div>
+          
+          {Object.values(filters).some(value => value && value !== 'last24h') && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setFilters({
+                timeRange: 'last24h',
+                merchantName: '',
+                mid: '',
+                region: '',
+                country: '',
+                currency: '',
+                cardBrand: '',
+                paymentMethod: '',
+                txnType: '',
+                mccCode: '',
+                dmProfile: '',
+                modelScoreRange: '',
+                customDateFrom: undefined,
+                customDateTo: undefined
+              })}
+              className="h-8 px-3 text-sm text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+            >
+              <X className="h-4 w-4 mr-1" />
+              Clear All
+            </Button>
+          )}
+          
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+            className="h-8 px-3 text-sm ml-auto border-gray-300 hover:bg-gray-50"
+          >
+            <Filter className="h-4 w-4 mr-1" />
+            {showAdvancedFilters ? 'Less' : 'More'}
+          </Button>
+        </div>
+      </div>
+
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
@@ -374,7 +486,8 @@ export default function KPIAnalyticsDraggable() {
       </div>
 
       {/* Advanced Filters Section */}
-      <Card className="bg-white border-gray-200">
+      {showAdvancedFilters && (
+        <Card className="bg-white border-gray-200">
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center text-lg text-gray-900">
             <Filter className="w-5 h-5 mr-3 text-blue-600" />
