@@ -274,20 +274,22 @@ export default function KPIAnalyticsDraggable() {
   // State management
   const [filters, setFilters] = useState<KPIFilters>({
     timeRange: 'last24h',
-    merchantName: 'all',
-    mid: 'all',
-    region: 'all',
-    country: 'all',
-    currency: 'all',
-    cardBrand: 'all',
-    paymentMethod: 'all',
-    txnType: 'all',
-    mccCode: 'all',
-    dmProfile: 'all',
-    modelScoreRange: 'all',
+    merchantName: '',
+    mid: '',
+    region: '',
+    country: '',
+    currency: '',
+    cardBrand: '',
+    paymentMethod: '',
+    txnType: '',
+    mccCode: '',
+    dmProfile: '',
+    modelScoreRange: '',
     customDateFrom: undefined,
     customDateTo: undefined
   });
+
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   // Get filtered data based on current filters
   const filteredKPIData = useMemo(() => getFilteredData(baseKPIData, filters), [filters]);
@@ -744,6 +746,7 @@ export default function KPIAnalyticsDraggable() {
           </div>
         </CardContent>
       </Card>
+      )}
 
       {/* Top AI Insights Section */}
       <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
