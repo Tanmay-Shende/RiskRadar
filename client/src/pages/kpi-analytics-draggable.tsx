@@ -357,9 +357,9 @@ export default function KPIAnalyticsDraggable() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 space-y-6">
+    <div className="min-h-screen bg-gray-50">
       {/* Sticky Filter Bar */}
-      <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border border-gray-200 rounded-lg px-4 py-3 shadow-sm -mx-6 mb-6">
+      <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200 px-6 py-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-gray-500" />
@@ -470,26 +470,27 @@ export default function KPIAnalyticsDraggable() {
         </div>
       </div>
 
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Analytics Dashboard</h1>
-          <p className="text-gray-600 mt-1">Comprehensive payment analytics and risk management insights</p>
+      <div className="p-6 space-y-6">
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Analytics Dashboard</h1>
+            <p className="text-gray-600 mt-1">Comprehensive payment analytics and risk management insights</p>
+          </div>
+          <div className="flex items-center space-x-3">
+            <Button variant="outline" size="sm">
+              <Download className="w-4 h-4 mr-2" />
+              Export PDF
+            </Button>
+            <Badge variant="outline" className="bg-green-50 text-green-700">
+              Live Data
+            </Badge>
+          </div>
         </div>
-        <div className="flex items-center space-x-3">
-          <Button variant="outline" size="sm">
-            <Download className="w-4 h-4 mr-2" />
-            Export PDF
-          </Button>
-          <Badge variant="outline" className="bg-green-50 text-green-700">
-            Live Data
-          </Badge>
-        </div>
-      </div>
 
-      {/* Advanced Filters Section */}
-      {showAdvancedFilters && (
-        <Card className="bg-white border-gray-200">
+        {/* Advanced Filters Section */}
+        {showAdvancedFilters && (
+          <Card className="bg-white border-gray-200">
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center text-lg text-gray-900">
             <Filter className="w-5 h-5 mr-3 text-blue-600" />
@@ -3106,7 +3107,7 @@ export default function KPIAnalyticsDraggable() {
         </div>
       )}
 
-
+      </div>
     </div>
   );
 }
