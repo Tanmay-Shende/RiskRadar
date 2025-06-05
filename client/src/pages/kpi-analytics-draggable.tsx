@@ -924,12 +924,12 @@ export default function KPIAnalyticsDraggable() {
                           </CardHeader>
                           <CardContent>
                             <ResponsiveContainer width="100%" height={300}>
-                              <ComposedChart data={baseKPIData.trends.data.map((item, index) => ({
+                              <ComposedChart data={filteredKPIData.trends.data.map((item, index) => ({
                                 ...item,
                                 changePercent: index > 0 ? 
                                   ((activeMetric === 'amount' ? item.transactionsAmount : item.transactions) - 
-                                   (activeMetric === 'amount' ? baseKPIData.trends.data[index - 1].transactionsAmount : baseKPIData.trends.data[index - 1].transactions)) / 
-                                  (activeMetric === 'amount' ? baseKPIData.trends.data[index - 1].transactionsAmount : baseKPIData.trends.data[index - 1].transactions) * 100 : 0
+                                   (activeMetric === 'amount' ? filteredKPIData.trends.data[index - 1].transactionsAmount : filteredKPIData.trends.data[index - 1].transactions)) / 
+                                  (activeMetric === 'amount' ? filteredKPIData.trends.data[index - 1].transactionsAmount : filteredKPIData.trends.data[index - 1].transactions) * 100 : 0
                               }))}>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="time" tick={{ fontSize: 12 }} />
@@ -996,14 +996,14 @@ export default function KPIAnalyticsDraggable() {
                                   {activeMetric === 'amount' ? 'Amount View' : 'Count View'}
                                 </Badge>
                                 <div className="text-xs text-gray-600">
-                                  Accept Rate: {baseKPIData.transactions.accepted.rate}%
+                                  Accept Rate: {filteredKPIData.transactions.accepted.rate}%
                                 </div>
                               </div>
                             </CardTitle>
                           </CardHeader>
                           <CardContent>
                             <ResponsiveContainer width="100%" height={300}>
-                              <ComposedChart data={baseKPIData.trends.data}>
+                              <ComposedChart data={filteredKPIData.trends.data}>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="time" tick={{ fontSize: 12 }} />
                                 <YAxis 
@@ -1056,17 +1056,17 @@ export default function KPIAnalyticsDraggable() {
                           </CardHeader>
                           <CardContent className="space-y-3 pt-0">
                             <div className="text-center p-3 bg-red-50 rounded-lg">
-                              <div className="text-lg font-bold text-red-600">{formatNumber(baseKPIData.transactions.declined.count)}</div>
+                              <div className="text-lg font-bold text-red-600">{formatNumber(filteredKPIData.transactions.declined.count)}</div>
                               <div className="text-xs text-gray-600">Transactions Declined</div>
                               <div className="text-xs text-green-600">-5.2%</div>
                             </div>
                             <div className="text-center p-3 bg-orange-50 rounded-lg">
-                              <div className="text-lg font-bold text-orange-600">{formatCurrency(baseKPIData.transactions.declined.amount)}</div>
+                              <div className="text-lg font-bold text-orange-600">{formatCurrency(filteredKPIData.transactions.declined.amount)}</div>
                               <div className="text-xs text-gray-600">Amount Saved</div>
                               <div className="text-xs text-green-600">-3.8%</div>
                             </div>
                             <div className="text-center p-3 bg-purple-50 rounded-lg">
-                              <div className="text-lg font-bold text-purple-600">{baseKPIData.transactions.declined.rate}%</div>
+                              <div className="text-lg font-bold text-purple-600">{filteredKPIData.transactions.declined.rate}%</div>
                               <div className="text-xs text-gray-600">Decline Rate</div>
                               <div className="text-xs text-green-600">-1.2%</div>
                             </div>
@@ -1082,7 +1082,7 @@ export default function KPIAnalyticsDraggable() {
                               </div>
                               <div className="text-right">
                                 <div className="text-sm font-bold text-red-600">
-                                  {((baseKPIData.transactions.declined.amount / baseKPIData.transactions.total.amount) * 100).toFixed(2)}%
+                                  {((filteredKPIData.transactions.declined.amount / filteredKPIData.transactions.total.amount) * 100).toFixed(2)}%
                                 </div>
                                 <div className="text-xs text-gray-600">Fraud Prevention Rate</div>
                               </div>
@@ -1090,7 +1090,7 @@ export default function KPIAnalyticsDraggable() {
                           </CardHeader>
                           <CardContent className="pt-0">
                             <ResponsiveContainer width="100%" height={220}>
-                              <ComposedChart data={baseKPIData.trends.data}>
+                              <ComposedChart data={filteredKPIData.trends.data}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                                 <XAxis 
                                   dataKey="time" 
