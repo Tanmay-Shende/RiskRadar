@@ -390,16 +390,16 @@ export default function KPIAnalyticsDraggable() {
     );
   };
 
-  // Grid-based dashboard cards configuration with positions
+  // Grid-based dashboard cards configuration with positions and sizes
   const [dashboardCards, setDashboardCards] = useState([
-    { id: 'transaction-volume', position: { row: 1, col: 1 } },
-    { id: 'acceptance-rates', position: { row: 1, col: 2 } },
-    { id: 'fraud-prevention', position: { row: 1, col: 3 } },
-    { id: 'decision-distribution', position: { row: 2, col: 1 } },
-    { id: 'performance-metrics', position: { row: 2, col: 2 } },
-    { id: 'risk-analysis', position: { row: 2, col: 3 } },
-    { id: 'velocity-monitoring', position: { row: 3, col: 1 } },
-    { id: 'geographic-insights', position: { row: 3, col: 2 } }
+    { id: 'fraud-prevention', size: 'large', position: { row: 1, col: 1 } },
+    { id: 'decision-analysis', size: 'large', position: { row: 1, col: 2 } },
+    { id: 'financial-impact', size: 'medium', position: { row: 2, col: 1 } },
+    { id: 'issuer-performance', size: 'medium', position: { row: 2, col: 2 } },
+    { id: 'risk-analysis', size: 'medium', position: { row: 2, col: 3 } },
+    { id: 'distribution-overview', size: 'standard', position: { row: 3, col: 1 } },
+    { id: 'transaction-volume', size: 'standard', position: { row: 3, col: 2 } },
+    { id: 'acceptance-rates', size: 'standard', position: { row: 3, col: 3 } }
   ]);
 
   // AI Insights for each card
@@ -428,11 +428,29 @@ export default function KPIAnalyticsDraggable() {
         impact: "Critical", 
         recommendation: "Implement stricter velocity limits"
       },
-      'decision-distribution': {
-        title: "Manual Review Reduction",
-        description: "68% of manual reviews could be automated with device fingerprinting. Potential 4-hour processing time reduction.",
+      'decision-analysis': {
+        title: "Decision Optimization",
+        description: "Analysis shows 23% of declined transactions could be approved with enhanced scoring. $1.8M revenue opportunity identified.",
         impact: "High",
-        recommendation: "Deploy enhanced device intelligence"
+        recommendation: "Implement gradient boosting model"
+      },
+      'financial-impact': {
+        title: "Revenue Protection",
+        description: "Current fraud prevention saves $4.2M monthly. Chargeback ratio at 0.47%. Consider dynamic pricing for high-risk segments.",
+        impact: "Medium",
+        recommendation: "Deploy risk-based pricing strategy"
+      },
+      'issuer-performance': {
+        title: "Issuer Optimization",
+        description: "Bank A shows 89% approval rate vs 94% average. Routing optimization could improve approval by 3.2% for this issuer.",
+        impact: "High",
+        recommendation: "Optimize issuer routing logic"
+      },
+      'distribution-overview': {
+        title: "Channel Performance",
+        description: "Mobile transactions have 12% higher approval rates. Web channel needs attention with 8% decline rate increase.",
+        impact: "Medium",
+        recommendation: "Enhance web channel validation"
       },
       'performance-metrics': {
         title: "System Optimization",
@@ -755,40 +773,200 @@ export default function KPIAnalyticsDraggable() {
     );
   };
 
-  const GeographicInsightsCard = () => {
-    const geoData = [
-      { region: 'North America', transactions: 45234, risk: 2.1, color: '#10b981' },
-      { region: 'Europe', transactions: 32156, risk: 3.4, color: '#f59e0b' },
-      { region: 'Southeast Asia', transactions: 18923, risk: 8.7, color: '#ef4444' },
-      { region: 'Latin America', transactions: 12445, risk: 4.2, color: '#f59e0b' }
+  const DecisionAnalysisCard = () => {
+    const decisionData = [
+      { hour: '00:00', approved: 1245, declined: 234, manual: 89 },
+      { hour: '04:00', approved: 890, declined: 156, manual: 67 },
+      { hour: '08:00', approved: 2340, declined: 445, manual: 123 },
+      { hour: '12:00', approved: 3450, declined: 567, manual: 234 },
+      { hour: '16:00', approved: 2890, declined: 423, manual: 178 },
+      { hour: '20:00', approved: 1950, declined: 289, manual: 145 }
+    ];
+
+    return (
+      <div className="space-y-6">
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-3xl font-bold">$1.8M</div>
+            <div className="text-sm text-gray-600">Revenue Opportunity</div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center text-green-600">
+              <TrendingUp className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">23%</span>
+            </div>
+            <div className="text-xs text-gray-500">improvable decisions</div>
+          </div>
+        </div>
+        <ResponsiveContainer width="100%" height={280}>
+          <ComposedChart data={decisionData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="hour" />
+            <YAxis />
+            <Tooltip />
+            <Bar dataKey="approved" fill="#10b981" />
+            <Bar dataKey="declined" fill="#ef4444" />
+            <Line type="monotone" dataKey="manual" stroke="#f59e0b" strokeWidth={3} />
+            <Legend />
+          </ComposedChart>
+        </ResponsiveContainer>
+        <div className="grid grid-cols-3 gap-4">
+          <div className="text-center">
+            <div className="text-lg font-bold text-green-600">94.2%</div>
+            <div className="text-xs text-gray-500">Approval Rate</div>
+          </div>
+          <div className="text-center">
+            <div className="text-lg font-bold text-red-600">4.6%</div>
+            <div className="text-xs text-gray-500">Decline Rate</div>
+          </div>
+          <div className="text-center">
+            <div className="text-lg font-bold text-yellow-600">1.2%</div>
+            <div className="text-xs text-gray-500">Manual Review</div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const FinancialImpactCard = () => {
+    const impactData = [
+      { category: 'Fraud Prevented', amount: 4200000, percentage: 78 },
+      { category: 'Revenue Protected', amount: 2800000, percentage: 52 },
+      { category: 'Chargeback Savings', amount: 890000, percentage: 16 },
+      { category: 'False Positive Cost', amount: -340000, percentage: -6 }
     ];
 
     return (
       <div className="space-y-4">
         <div className="flex justify-between items-center">
           <div>
-            <div className="text-2xl font-bold">108.7K</div>
-            <div className="text-sm text-gray-600">Global Transactions</div>
+            <div className="text-2xl font-bold">$7.55M</div>
+            <div className="text-sm text-gray-600">Monthly Impact</div>
           </div>
           <div className="text-right">
-            <div className="flex items-center text-red-600">
-              <MapPin className="h-4 w-4 mr-1" />
-              <span className="text-sm font-medium">SEA +34%</span>
+            <div className="flex items-center text-green-600">
+              <DollarSign className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">0.47%</span>
             </div>
-            <div className="text-xs text-gray-500">chargebacks</div>
+            <div className="text-xs text-gray-500">chargeback ratio</div>
           </div>
         </div>
         <div className="space-y-3">
-          {geoData.map((item, index) => (
-            <div key={index} className="flex justify-between items-center">
-              <div className="flex items-center space-x-2">
-                <div className={`w-3 h-3 rounded-full`} style={{ backgroundColor: item.color }} />
-                <span className="text-sm">{item.region}</span>
+          {impactData.map((item, index) => (
+            <div key={index} className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span>{item.category}</span>
+                <span className={`font-medium ${item.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  ${Math.abs(item.amount).toLocaleString()}
+                </span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div 
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    item.amount > 0 ? 'bg-green-500' : 'bg-red-500'
+                  }`}
+                  style={{ width: `${Math.abs(item.percentage)}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const IssuerPerformanceCard = () => {
+    const issuerData = [
+      { issuer: 'Bank A', approval: 89, volume: 23456, trend: -2.1 },
+      { issuer: 'Bank B', approval: 94, volume: 34567, trend: 1.4 },
+      { issuer: 'Bank C', approval: 91, volume: 18923, trend: 0.8 },
+      { issuer: 'Bank D', approval: 96, volume: 45234, trend: 2.3 }
+    ];
+
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-2xl font-bold">93.2%</div>
+            <div className="text-sm text-gray-600">Average Approval</div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center text-orange-600">
+              <AlertTriangle className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">3.2%</span>
+            </div>
+            <div className="text-xs text-gray-500">optimization potential</div>
+          </div>
+        </div>
+        <div className="space-y-3">
+          {issuerData.map((item, index) => (
+            <div key={index} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+              <div className="flex items-center space-x-3">
+                <div className={`w-3 h-3 rounded-full ${
+                  item.approval >= 95 ? 'bg-green-500' : 
+                  item.approval >= 90 ? 'bg-yellow-500' : 'bg-red-500'
+                }`} />
+                <span className="text-sm font-medium">{item.issuer}</span>
               </div>
               <div className="text-right">
-                <div className="text-sm font-medium">{item.transactions.toLocaleString()}</div>
-                <div className="text-xs text-gray-500">{item.risk}% risk</div>
+                <div className="text-sm font-bold">{item.approval}%</div>
+                <div className={`text-xs ${item.trend > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {item.trend > 0 ? '+' : ''}{item.trend}%
+                </div>
               </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const DistributionOverviewCard = () => {
+    const channelData = [
+      { name: 'Mobile', value: 45, color: '#10b981' },
+      { name: 'Web', value: 32, color: '#3b82f6' },
+      { name: 'API', value: 18, color: '#f59e0b' },
+      { name: 'POS', value: 5, color: '#ef4444' }
+    ];
+
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-2xl font-bold">4</div>
+            <div className="text-sm text-gray-600">Active Channels</div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center text-green-600">
+              <Smartphone className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">+12%</span>
+            </div>
+            <div className="text-xs text-gray-500">mobile advantage</div>
+          </div>
+        </div>
+        <ResponsiveContainer width="100%" height={140}>
+          <PieChart>
+            <Pie
+              data={channelData}
+              cx="50%"
+              cy="50%"
+              innerRadius={25}
+              outerRadius={60}
+              paddingAngle={2}
+              dataKey="value"
+            >
+              {channelData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={entry.color} />
+              ))}
+            </Pie>
+            <Tooltip />
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="grid grid-cols-2 gap-2">
+          {channelData.map((item, index) => (
+            <div key={index} className="flex items-center space-x-2">
+              <div className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
+              <span className="text-xs">{item.name}: {item.value}%</span>
             </div>
           ))}
         </div>
@@ -798,14 +976,14 @@ export default function KPIAnalyticsDraggable() {
 
   const renderDashboardCard = (cardId: string) => {
     const cardComponents = {
-      'transaction-volume': <TransactionVolumeCard />,
-      'acceptance-rates': <AcceptanceRatesCard />,
       'fraud-prevention': <FraudPreventionCard />,
-      'decision-distribution': <DecisionDistributionCard />,
-      'performance-metrics': <PerformanceMetricsCard />,
+      'decision-analysis': <DecisionAnalysisCard />,
+      'financial-impact': <FinancialImpactCard />,
+      'issuer-performance': <IssuerPerformanceCard />,
       'risk-analysis': <RiskAnalysisCard />,
-      'velocity-monitoring': <VelocityMonitoringCard />,
-      'geographic-insights': <GeographicInsightsCard />
+      'distribution-overview': <DistributionOverviewCard />,
+      'transaction-volume': <TransactionVolumeCard />,
+      'acceptance-rates': <AcceptanceRatesCard />
     };
 
     return cardComponents[cardId as keyof typeof cardComponents] || null;
@@ -813,16 +991,21 @@ export default function KPIAnalyticsDraggable() {
 
   const getCardTitle = (cardId: string) => {
     const cardTitles = {
-      'transaction-volume': 'Transaction Volume',
-      'acceptance-rates': 'Acceptance Rates',
       'fraud-prevention': 'Fraud Prevention',
-      'decision-distribution': 'Decision Distribution',
-      'performance-metrics': 'Performance Metrics',
+      'decision-analysis': 'Decision Analysis',
+      'financial-impact': 'Financial Impact',
+      'issuer-performance': 'Issuer Performance & Risk Analysis',
       'risk-analysis': 'Risk Analysis',
-      'velocity-monitoring': 'Velocity Monitoring',
-      'geographic-insights': 'Geographic Insights'
+      'distribution-overview': 'Distribution Overview',
+      'transaction-volume': 'Transaction Volume',
+      'acceptance-rates': 'Acceptance Rates'
     };
     return cardTitles[cardId as keyof typeof cardTitles] || 'Unknown Card';
+  };
+
+  const getCardSize = (cardId: string) => {
+    const card = dashboardCards.find(c => c.id === cardId);
+    return card?.size || 'standard';
   };
 
   const tabs = [
@@ -1185,14 +1368,22 @@ export default function KPIAnalyticsDraggable() {
                 Drag cards to reposition in any grid area • Real-time KPI analytics with AI insights
               </div>
               
-              {/* Dashboard Cards Grid - 3x3 flexible grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[600px]">
+              {/* Dashboard Cards Grid - Flexible sizing */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 auto-rows-min">
                 {dashboardCards.map((card) => (
                   <SortablePanel key={card.id} id={card.id}>
-                    <Card className="h-full hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200">
+                    <Card className={`
+                      hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200
+                      ${getCardSize(card.id) === 'large' ? 'md:col-span-2 lg:col-span-2' : ''}
+                      ${getCardSize(card.id) === 'medium' ? 'lg:col-span-1' : ''}
+                      ${getCardSize(card.id) === 'standard' ? 'col-span-1' : ''}
+                      ${getCardSize(card.id) === 'large' ? 'min-h-[500px]' : getCardSize(card.id) === 'medium' ? 'min-h-[400px]' : 'min-h-[320px]'}
+                    `}>
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
-                          <CardTitle className="text-lg font-semibold text-gray-900">
+                          <CardTitle className={`font-semibold text-gray-900 ${
+                            getCardSize(card.id) === 'large' ? 'text-xl' : 'text-lg'
+                          }`}>
                             {getCardTitle(card.id)}
                           </CardTitle>
                           <div className="flex items-center space-x-2">
@@ -1203,7 +1394,7 @@ export default function KPIAnalyticsDraggable() {
                           </div>
                         </div>
                       </CardHeader>
-                      <CardContent className="pt-0">
+                      <CardContent className="pt-0 h-full">
                         {renderDashboardCard(card.id)}
                       </CardContent>
                     </Card>
