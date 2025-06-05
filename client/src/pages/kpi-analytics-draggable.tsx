@@ -362,22 +362,7 @@ export default function KPIAnalyticsDraggable() {
     <div className="min-h-screen bg-gray-50 flex">
       {/* Main Content */}
       <div className={`flex-1 transition-all duration-300 ${showRightPanel ? 'mr-80' : 'mr-0'} p-6 space-y-6`}>
-        {/* Filter Toggle Button */}
-        <div className="fixed top-4 right-4 z-50">
-          <Button
-            onClick={() => setShowRightPanel(!showRightPanel)}
-            className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg"
-            size="sm"
-          >
-            <Filter className="h-4 w-4 mr-2" />
-            Filters
-            {Object.values(filters).some(value => value && value !== 'last24h') && (
-              <Badge variant="secondary" className="ml-2 bg-white text-blue-600">
-                {Object.values(filters).filter(value => value && value !== 'last24h').length}
-              </Badge>
-            )}
-          </Button>
-        </div>
+
 
         {/* Header */}
         <div className="flex justify-between items-center">
@@ -661,24 +646,53 @@ export default function KPIAnalyticsDraggable() {
 
       {/* Tab Navigation */}
       <div className="bg-white rounded-lg shadow-sm border">
-        <div className="flex border-b">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center px-6 py-4 text-sm font-medium transition-colors ${
-                  activeTab === tab.id
-                    ? 'border-b-2 border-blue-500 text-blue-600 bg-blue-50'
-                    : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                }`}
-              >
-                <Icon className="w-4 h-4 mr-2" />
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="flex justify-between items-center border-b">
+          <div className="flex">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center px-6 py-4 text-sm font-medium transition-colors ${
+                    activeTab === tab.id
+                      ? 'border-b-2 border-blue-500 text-blue-600 bg-blue-50'
+                      : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 mr-2" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+          
+          {/* Filter Toggle Button */}
+          <div className="px-4 py-2">
+            <Button
+              onClick={() => setShowRightPanel(!showRightPanel)}
+              variant="outline"
+              size="sm"
+              className={`transition-all duration-200 ${
+                showRightPanel 
+                  ? 'bg-blue-50 border-blue-300 text-blue-700 hover:bg-blue-100' 
+                  : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              <Filter className="h-4 w-4 mr-2" />
+              Filters
+              {Object.values(filters).some(value => value && value !== 'last24h' && value !== 'all') && (
+                <Badge variant="secondary" className="ml-2 bg-blue-100 text-blue-700 border-blue-200">
+                  {Object.values(filters).filter(value => value && value !== 'last24h' && value !== 'all').length}
+                </Badge>
+              )}
+              {showRightPanel ? (
+                <ChevronRight className="h-3 w-3 ml-1 rotate-180 transition-transform" />
+              ) : (
+                <ChevronRight className="h-3 w-3 ml-1 transition-transform" />
+              )}
+            </Button>
+          </div>
         </div>
       </div>
 
