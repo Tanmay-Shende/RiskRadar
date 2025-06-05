@@ -16,7 +16,7 @@ import {
 import { 
   TrendingUp, TrendingDown, Activity, DollarSign, Shield, AlertTriangle, 
   Clock, Users, BarChart3, PieChart as PieChartIcon, Calendar as CalendarIcon,
-  Filter, Download, MessageSquare, ChevronDown, ChevronUp, Brain, Sparkles,
+  Filter, Download, MessageSquare, ChevronDown, ChevronUp, ChevronRight, Brain, Sparkles,
   Target, CheckCircle, XCircle, Eye, CreditCard, Globe, MapPin, GripVertical,
   Settings, RefreshCw, Smartphone, UserCheck, Zap, X
 } from 'lucide-react';
