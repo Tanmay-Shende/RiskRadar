@@ -18,7 +18,7 @@ import {
   Clock, Users, BarChart3, PieChart as PieChartIcon, Calendar as CalendarIcon,
   Filter, Download, MessageSquare, ChevronDown, ChevronUp, ChevronRight, Brain, Sparkles,
   Target, CheckCircle, XCircle, Eye, CreditCard, Globe, MapPin, GripVertical,
-  Settings, RefreshCw, Smartphone, UserCheck, Zap, X
+  Settings, RefreshCw, Smartphone, UserCheck, Zap, X, Info, HelpCircle
 } from 'lucide-react';
 import {
   DndContext,
@@ -333,12 +333,12 @@ export default function KPIAnalyticsDraggable() {
     })
   );
 
-  // Handle drag end
+  // Handle drag end for cards
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      setPanelOrder((items) => {
+      setDashboardCards((items) => {
         const oldIndex = items.indexOf(active.id as string);
         const newIndex = items.indexOf(over.id as string);
         return arrayMove(items, oldIndex, newIndex);
@@ -346,8 +346,339 @@ export default function KPIAnalyticsDraggable() {
     }
   };
 
-  // Generate AI insights
-  const aiInsights = generateAIInsights(baseKPIData, filters);
+  // AI Info Button Component
+  const AIInfoButton = ({ cardId }: { cardId: string }) => {
+    const insight = getCardAIInsight(cardId);
+    return (
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0 text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+          >
+            <Brain className="h-4 w-4" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-80 p-4" side="left">
+          <div className="space-y-3">
+            <div className="flex items-center space-x-2">
+              <Brain className="h-4 w-4 text-blue-600" />
+              <h4 className="font-semibold text-sm">{insight.title}</h4>
+              <Badge 
+                variant="outline" 
+                className={`text-xs ${
+                  insight.impact === 'Critical' ? 'border-red-400 text-red-700' :
+                  insight.impact === 'High' ? 'border-orange-400 text-orange-700' :
+                  insight.impact === 'Medium' ? 'border-yellow-400 text-yellow-700' :
+                  'border-gray-400 text-gray-700'
+                }`}
+              >
+                {insight.impact}
+              </Badge>
+            </div>
+            <p className="text-xs text-gray-700 leading-relaxed">
+              {insight.description}
+            </p>
+            <div className="pt-2 border-t border-gray-200">
+              <p className="text-xs font-medium text-gray-800">Recommendation:</p>
+              <p className="text-xs text-blue-700 mt-1">{insight.recommendation}</p>
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
+    );
+  };
+
+  // Standard dashboard cards configuration
+  const [dashboardCards, setDashboardCards] = useState([
+    'transaction-volume',
+    'acceptance-rates',
+    'fraud-prevention', 
+    'decision-distribution',
+    'performance-metrics'
+  ]);
+
+  // AI Insights for each card
+  const getCardAIInsight = (cardId: string) => {
+    const insights: Record<string, {
+      title: string;
+      description: string;
+      impact: string;
+      recommendation: string;
+    }> = {
+      'transaction-volume': {
+        title: "Volume Optimization",
+        description: "Current volume shows 23% increase. Peak processing capacity at 87%. Consider auto-scaling for next 2 hours.",
+        impact: "Medium",
+        recommendation: "Enable auto-scaling during peak hours"
+      },
+      'acceptance-rates': {
+        title: "Approval Enhancement", 
+        description: "96.8% approval rate with potential $2.4M additional revenue at 0.5% improvement. Focus on medium-risk transactions.",
+        impact: "High",
+        recommendation: "Optimize medium-risk decision rules"
+      },
+      'fraud-prevention': {
+        title: "Fraud Pattern Alert",
+        description: "New card testing pattern detected. 45% increase in velocity attacks. Enhanced BIN validation recommended.",
+        impact: "Critical", 
+        recommendation: "Implement stricter velocity limits"
+      },
+      'decision-distribution': {
+        title: "Manual Review Reduction",
+        description: "68% of manual reviews could be automated with device fingerprinting. Potential 4-hour processing time reduction.",
+        impact: "High",
+        recommendation: "Deploy enhanced device intelligence"
+      },
+      'performance-metrics': {
+        title: "System Optimization",
+        description: "Average response time 47ms. All systems optimal. Consider regional CDN for 15% latency improvement.",
+        impact: "Low",
+        recommendation: "Deploy regional CDN infrastructure"
+      }
+    };
+    return insights[cardId] || insights['performance-metrics'];
+  };
+
+  // Individual Card Components
+  const TransactionVolumeCard = () => {
+    const volumeData = [
+      { time: '00:00', volume: 1200, approved: 1156, blocked: 44 },
+      { time: '04:00', volume: 890, approved: 862, blocked: 28 },
+      { time: '08:00', volume: 2340, approved: 2264, blocked: 76 },
+      { time: '12:00', volume: 3450, approved: 3312, blocked: 138 },
+      { time: '16:00', volume: 2890, approved: 2801, blocked: 89 },
+      { time: '20:00', volume: 1950, approved: 1891, blocked: 59 }
+    ];
+
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-2xl font-bold">$2.4M</div>
+            <div className="text-sm text-gray-600">Transaction Volume</div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center text-green-600">
+              <TrendingUp className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">+23.4%</span>
+            </div>
+            <div className="text-xs text-gray-500">vs last week</div>
+          </div>
+        </div>
+        <ResponsiveContainer width="100%" height={180}>
+          <AreaChart data={volumeData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="time" />
+            <YAxis />
+            <Tooltip />
+            <Area type="monotone" dataKey="approved" stackId="1" stroke="#10b981" fill="#10b981" />
+            <Area type="monotone" dataKey="blocked" stackId="1" stroke="#ef4444" fill="#ef4444" />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  };
+
+  const AcceptanceRatesCard = () => {
+    const rateData = [
+      { name: 'Approved', value: 96.8, color: '#10b981' },
+      { name: 'Blocked', value: 2.4, color: '#ef4444' },
+      { name: 'Manual Review', value: 0.8, color: '#f59e0b' }
+    ];
+
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-2xl font-bold">96.8%</div>
+            <div className="text-sm text-gray-600">Approval Rate</div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center text-green-600">
+              <TrendingUp className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">+0.3%</span>
+            </div>
+            <div className="text-xs text-gray-500">vs last month</div>
+          </div>
+        </div>
+        <ResponsiveContainer width="100%" height={180}>
+          <PieChart>
+            <Pie
+              data={rateData}
+              cx="50%"
+              cy="50%"
+              innerRadius={40}
+              outerRadius={80}
+              paddingAngle={5}
+              dataKey="value"
+            >
+              {rateData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={entry.color} />
+              ))}
+            </Pie>
+            <Tooltip />
+            <Legend />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  };
+
+  const FraudPreventionCard = () => {
+    const fraudData = [
+      { day: 'Mon', prevented: 145, attempted: 167 },
+      { day: 'Tue', prevented: 178, attempted: 203 },
+      { day: 'Wed', prevented: 156, attempted: 189 },
+      { day: 'Thu', prevented: 192, attempted: 234 },
+      { day: 'Fri', prevented: 201, attempted: 245 },
+      { day: 'Sat', prevented: 134, attempted: 156 },
+      { day: 'Sun', prevented: 89, attempted: 112 }
+    ];
+
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-2xl font-bold">1,295</div>
+            <div className="text-sm text-gray-600">Fraud Attempts Blocked</div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center text-red-600">
+              <TrendingUp className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">+45%</span>
+            </div>
+            <div className="text-xs text-gray-500">velocity attacks</div>
+          </div>
+        </div>
+        <ResponsiveContainer width="100%" height={180}>
+          <BarChart data={fraudData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="day" />
+            <YAxis />
+            <Tooltip />
+            <Bar dataKey="prevented" fill="#10b981" />
+            <Bar dataKey="attempted" fill="#ef4444" opacity={0.7} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  };
+
+  const DecisionDistributionCard = () => {
+    const decisionData = [
+      { type: 'Auto Approved', count: 12456, percentage: 89.2 },
+      { type: 'Auto Blocked', count: 890, percentage: 6.4 },
+      { type: 'Manual Review', count: 612, percentage: 4.4 }
+    ];
+
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-2xl font-bold">13,958</div>
+            <div className="text-sm text-gray-600">Total Decisions</div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center text-orange-600">
+              <Clock className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">68%</span>
+            </div>
+            <div className="text-xs text-gray-500">automatable</div>
+          </div>
+        </div>
+        <div className="space-y-3">
+          {decisionData.map((item, index) => (
+            <div key={index} className="flex justify-between items-center">
+              <div className="flex items-center space-x-2">
+                <div className={`w-3 h-3 rounded-full ${
+                  index === 0 ? 'bg-green-500' : 
+                  index === 1 ? 'bg-red-500' : 'bg-yellow-500'
+                }`} />
+                <span className="text-sm">{item.type}</span>
+              </div>
+              <div className="text-right">
+                <div className="text-sm font-medium">{item.count.toLocaleString()}</div>
+                <div className="text-xs text-gray-500">{item.percentage}%</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const PerformanceMetricsCard = () => {
+    const performanceData = [
+      { metric: 'Response Time', value: '47ms', trend: '+2ms', color: 'green' },
+      { metric: 'Throughput', value: '2.4K/sec', trend: '+340/sec', color: 'green' },
+      { metric: 'Error Rate', value: '0.02%', trend: '-0.01%', color: 'green' },
+      { metric: 'Uptime', value: '99.98%', trend: '+0.01%', color: 'green' }
+    ];
+
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-2xl font-bold">99.98%</div>
+            <div className="text-sm text-gray-600">System Uptime</div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center text-green-600">
+              <CheckCircle className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">Optimal</span>
+            </div>
+            <div className="text-xs text-gray-500">all systems</div>
+          </div>
+        </div>
+        <div className="space-y-3">
+          {performanceData.map((item, index) => (
+            <div key={index} className="flex justify-between items-center">
+              <span className="text-sm text-gray-600">{item.metric}</span>
+              <div className="text-right">
+                <div className="text-sm font-medium">{item.value}</div>
+                <div className={`text-xs ${item.color === 'green' ? 'text-green-600' : 'text-red-600'}`}>
+                  {item.trend}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const renderDashboardCard = (cardId: string) => {
+    const cardComponents = {
+      'transaction-volume': <TransactionVolumeCard />,
+      'acceptance-rates': <AcceptanceRatesCard />,
+      'fraud-prevention': <FraudPreventionCard />,
+      'decision-distribution': <DecisionDistributionCard />,
+      'performance-metrics': <PerformanceMetricsCard />
+    };
+
+    const cardTitles = {
+      'transaction-volume': 'Transaction Volume',
+      'acceptance-rates': 'Acceptance Rates',
+      'fraud-prevention': 'Fraud Prevention',
+      'decision-distribution': 'Decision Distribution',
+      'performance-metrics': 'Performance Metrics'
+    };
+
+    return cardComponents[cardId as keyof typeof cardComponents] || null;
+  };
+
+  const getCardTitle = (cardId: string) => {
+    const cardTitles = {
+      'transaction-volume': 'Transaction Volume',
+      'acceptance-rates': 'Acceptance Rates',
+      'fraud-prevention': 'Fraud Prevention',
+      'decision-distribution': 'Decision Distribution',
+      'performance-metrics': 'Performance Metrics'
+    };
+    return cardTitles[cardId as keyof typeof cardTitles] || 'Unknown Card';
+  };
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: BarChart3 },
@@ -703,10 +1034,36 @@ export default function KPIAnalyticsDraggable() {
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
-          <SortableContext items={panelOrder} strategy={verticalListSortingStrategy}>
+          <SortableContext items={dashboardCards} strategy={verticalListSortingStrategy}>
             <div className="space-y-6">
               <div className="text-sm text-gray-600 mb-4">
-                Drag panels to reorder • Real-time KPI analytics and insights
+                Drag cards to reorder • Real-time KPI analytics with AI insights
+              </div>
+              
+              {/* Dashboard Cards Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                {dashboardCards.map((cardId) => (
+                  <SortablePanel key={cardId} id={cardId}>
+                    <Card className="h-full hover:shadow-lg transition-shadow duration-200">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-lg font-semibold text-gray-900">
+                            {getCardTitle(cardId)}
+                          </CardTitle>
+                          <div className="flex items-center space-x-2">
+                            <AIInfoButton cardId={cardId} />
+                            <div className="cursor-grab active:cursor-grabbing">
+                              <GripVertical className="h-4 w-4 text-gray-400" />
+                            </div>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pt-0">
+                        {renderDashboardCard(cardId)}
+                      </CardContent>
+                    </Card>
+                  </SortablePanel>
+                ))}
               </div>
               
               {/* AI Insights Section - Collapsible */}
