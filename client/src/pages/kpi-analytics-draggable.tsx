@@ -359,142 +359,26 @@ export default function KPIAnalyticsDraggable() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 space-y-6">
-      {/* Floating Filter Button */}
-      <div className="fixed top-4 right-4 z-50">
-        <Button
-          onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-          className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg"
-          size="sm"
-        >
-          <Filter className="h-4 w-4 mr-2" />
-          Filters
-          {Object.values(filters).some(value => value && value !== 'last24h') && (
-            <Badge variant="secondary" className="ml-2 bg-white text-blue-600">
-              {Object.values(filters).filter(value => value && value !== 'last24h').length}
-            </Badge>
-          )}
-        </Button>
-      </div>
-
-      {/* Filter Dropdown Panel */}
-      {showAdvancedFilters && (
-        <div className="fixed top-16 right-4 z-50 bg-white rounded-lg shadow-xl border border-gray-200 p-4 w-80">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-gray-900">Quick Filters</h3>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowAdvancedFilters(false)}
-              className="h-6 w-6 p-0"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-          
-          <div className="space-y-3">
-            <div>
-              <label className="text-xs font-medium text-gray-700 mb-1 block">Time Range</label>
-              <select
-                value={filters.timeRange}
-                onChange={(e) => setFilters(prev => ({ ...prev, timeRange: e.target.value }))}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              >
-                <option value="last24h">Last 24 Hours</option>
-                <option value="last7d">Last 7 Days</option>
-                <option value="last30d">Last 30 Days</option>
-                <option value="last90d">Last 90 Days</option>
-              </select>
-            </div>
-            
-            <div>
-              <label className="text-xs font-medium text-gray-700 mb-1 block">Region</label>
-              <select
-                value={filters.region}
-                onChange={(e) => setFilters(prev => ({ ...prev, region: e.target.value }))}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              >
-                <option value="">All Regions</option>
-                <option value="US">United States</option>
-                <option value="EU">Europe</option>
-                <option value="APAC">Asia Pacific</option>
-              </select>
-            </div>
-            
-            <div>
-              <label className="text-xs font-medium text-gray-700 mb-1 block">Currency</label>
-              <select
-                value={filters.currency}
-                onChange={(e) => setFilters(prev => ({ ...prev, currency: e.target.value }))}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              >
-                <option value="">All Currencies</option>
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
-                <option value="GBP">GBP</option>
-              </select>
-            </div>
-            
-            <div>
-              <label className="text-xs font-medium text-gray-700 mb-1 block">Card Brand</label>
-              <select
-                value={filters.cardBrand}
-                onChange={(e) => setFilters(prev => ({ ...prev, cardBrand: e.target.value }))}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              >
-                <option value="">All Brands</option>
-                <option value="visa">Visa</option>
-                <option value="mastercard">Mastercard</option>
-                <option value="amex">American Express</option>
-              </select>
-            </div>
-            
-            <div>
-              <label className="text-xs font-medium text-gray-700 mb-1 block">Risk Level</label>
-              <select
-                value={filters.modelScoreRange}
-                onChange={(e) => setFilters(prev => ({ ...prev, modelScoreRange: e.target.value }))}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              >
-                <option value="">All Risk Levels</option>
-                <option value="0-30">Low Risk (0-30)</option>
-                <option value="31-70">Medium Risk (31-70)</option>
-                <option value="71-100">High Risk (71-100)</option>
-              </select>
-            </div>
-            
-            {Object.values(filters).some(value => value && value !== 'last24h') && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setFilters({
-                  timeRange: 'last24h',
-                  merchantName: '',
-                  mid: '',
-                  region: '',
-                  country: '',
-                  currency: '',
-                  cardBrand: '',
-                  paymentMethod: '',
-                  txnType: '',
-                  mccCode: '',
-                  dmProfile: '',
-                  modelScoreRange: '',
-                  customDateFrom: undefined,
-                  customDateTo: undefined
-                })}
-                className="w-full mt-3"
-              >
-                <X className="h-4 w-4 mr-2" />
-                Clear All Filters
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
-
+    <div className="min-h-screen bg-gray-50 flex">
       {/* Main Content */}
-      <div>
+      <div className={`flex-1 transition-all duration-300 ${showRightPanel ? 'mr-80' : 'mr-0'} p-6 space-y-6`}>
+        {/* Filter Toggle Button */}
+        <div className="fixed top-4 right-4 z-50">
+          <Button
+            onClick={() => setShowRightPanel(!showRightPanel)}
+            className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg"
+            size="sm"
+          >
+            <Filter className="h-4 w-4 mr-2" />
+            Filters
+            {Object.values(filters).some(value => value && value !== 'last24h') && (
+              <Badge variant="secondary" className="ml-2 bg-white text-blue-600">
+                {Object.values(filters).filter(value => value && value !== 'last24h').length}
+              </Badge>
+            )}
+          </Button>
+        </div>
+
         {/* Header */}
         <div className="flex justify-between items-center">
           <div>
@@ -813,10 +697,10 @@ export default function KPIAnalyticsDraggable() {
               
               {/* AI Insights Section - Collapsible */}
               <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
-                <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center justify-between text-xl text-blue-900">
+                <CardHeader className={showInsights ? "pb-4" : "pb-2"}>
+                  <CardTitle className="flex items-center justify-between text-lg text-blue-900">
                     <div className="flex items-center">
-                      <Brain className="w-6 h-6 mr-3 text-blue-600" />
+                      <Brain className="w-5 h-5 mr-3 text-blue-600" />
                       AI Insights
                       <Badge variant="outline" className="ml-3 text-xs bg-blue-100 text-blue-700 border-blue-300">
                         Live Analysis
@@ -3061,6 +2945,207 @@ export default function KPIAnalyticsDraggable() {
         </div>
       )}
 
+      </div>
+
+      {/* Right-side Collapsible Filter Panel */}
+      <div className={`fixed top-0 right-0 h-full bg-white shadow-xl border-l border-gray-200 transition-transform duration-300 z-40 ${
+        showRightPanel ? 'translate-x-0' : 'translate-x-full'
+      } w-80`}>
+        <div className="p-6 h-full overflow-y-auto">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-semibold text-gray-900">Advanced Filters</h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowRightPanel(false)}
+              className="h-8 w-8 p-0"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+          
+          <div className="space-y-4">
+            <div>
+              <Label className="text-sm font-medium text-gray-700">Time Range</Label>
+              <Select value={filters.timeRange} onValueChange={(value) => setFilters(prev => ({ ...prev, timeRange: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="last24h">Last 24 Hours</SelectItem>
+                  <SelectItem value="last7d">Last 7 Days</SelectItem>
+                  <SelectItem value="last30d">Last 30 Days</SelectItem>
+                  <SelectItem value="last90d">Last 90 Days</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label className="text-sm font-medium text-gray-700">Merchant</Label>
+              <Select value={filters.merchantName} onValueChange={(value) => setFilters(prev => ({ ...prev, merchantName: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Merchants</SelectItem>
+                  <SelectItem value="amazon">Amazon</SelectItem>
+                  <SelectItem value="walmart">Walmart</SelectItem>
+                  <SelectItem value="target">Target</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium text-gray-700">Region</Label>
+              <Select value={filters.region} onValueChange={(value) => setFilters(prev => ({ ...prev, region: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Regions</SelectItem>
+                  <SelectItem value="north-america">North America</SelectItem>
+                  <SelectItem value="europe">Europe</SelectItem>
+                  <SelectItem value="apac">APAC</SelectItem>
+                  <SelectItem value="latin-america">Latin America</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium text-gray-700">Currency</Label>
+              <Select value={filters.currency} onValueChange={(value) => setFilters(prev => ({ ...prev, currency: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Currencies</SelectItem>
+                  <SelectItem value="usd">USD</SelectItem>
+                  <SelectItem value="eur">EUR</SelectItem>
+                  <SelectItem value="gbp">GBP</SelectItem>
+                  <SelectItem value="jpy">JPY</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium text-gray-700">Card Brand</Label>
+              <Select value={filters.cardBrand} onValueChange={(value) => setFilters(prev => ({ ...prev, cardBrand: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Brands</SelectItem>
+                  <SelectItem value="visa">Visa</SelectItem>
+                  <SelectItem value="mastercard">Mastercard</SelectItem>
+                  <SelectItem value="amex">American Express</SelectItem>
+                  <SelectItem value="discover">Discover</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium text-gray-700">Payment Method</Label>
+              <Select value={filters.paymentMethod} onValueChange={(value) => setFilters(prev => ({ ...prev, paymentMethod: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Methods</SelectItem>
+                  <SelectItem value="credit-card">Credit Card</SelectItem>
+                  <SelectItem value="debit-card">Debit Card</SelectItem>
+                  <SelectItem value="digital-wallet">Digital Wallet</SelectItem>
+                  <SelectItem value="bank-transfer">Bank Transfer</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium text-gray-700">Risk Level</Label>
+              <Select value={filters.modelScoreRange} onValueChange={(value) => setFilters(prev => ({ ...prev, modelScoreRange: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Risk Levels</SelectItem>
+                  <SelectItem value="0-30">Low Risk (0-30)</SelectItem>
+                  <SelectItem value="31-70">Medium Risk (31-70)</SelectItem>
+                  <SelectItem value="71-100">High Risk (71-100)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium text-gray-700">Country</Label>
+              <Select value={filters.country} onValueChange={(value) => setFilters(prev => ({ ...prev, country: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Countries</SelectItem>
+                  <SelectItem value="us">United States</SelectItem>
+                  <SelectItem value="ca">Canada</SelectItem>
+                  <SelectItem value="gb">United Kingdom</SelectItem>
+                  <SelectItem value="de">Germany</SelectItem>
+                  <SelectItem value="fr">France</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            {/* Active Filters Display */}
+            <div className="pt-4 border-t border-gray-200">
+              <div className="mb-3">
+                <span className="text-sm font-medium text-gray-700">Active Filters:</span>
+              </div>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {Object.entries(filters).map(([key, value]) => (
+                  value !== 'all' && value !== undefined && value !== 'last24h' && (
+                    <Badge key={key} variant="outline" className="text-xs">
+                      {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}: {
+                        value === 'north-america' ? 'North America' :
+                        value === 'latin-america' ? 'Latin America' :
+                        value === 'credit-card' ? 'Credit Card' :
+                        value === 'debit-card' ? 'Debit Card' :
+                        value === 'digital-wallet' ? 'Digital Wallet' :
+                        value === 'bank-transfer' ? 'Bank Transfer' :
+                        value.charAt(0).toUpperCase() + value.slice(1)
+                      }
+                    </Badge>
+                  )
+                ))}
+                {Object.values(filters).every(v => v === 'all' || v === undefined || v === 'last24h') && (
+                  <span className="text-xs text-gray-500 italic">No filters applied</span>
+                )}
+              </div>
+              
+              {Object.values(filters).some(value => value !== 'all' && value !== undefined && value !== 'last24h') && (
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setFilters({
+                    timeRange: 'last24h',
+                    merchantName: 'all',
+                    mid: 'all',
+                    region: 'all',
+                    country: 'all',
+                    currency: 'all',
+                    cardBrand: 'all',
+                    paymentMethod: 'all',
+                    txnType: 'all',
+                    mccCode: 'all',
+                    dmProfile: 'all',
+                    modelScoreRange: 'all',
+                    customDateFrom: undefined,
+                    customDateTo: undefined
+                  })}
+                  className="w-full"
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Clear All Filters
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
