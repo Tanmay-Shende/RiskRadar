@@ -291,6 +291,7 @@ export default function KPIAnalyticsDraggable() {
 
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [showInsights, setShowInsights] = useState(true);
+  const [showRightPanel, setShowRightPanel] = useState(false);
 
   // Get filtered data based on current filters
   const filteredKPIData = useMemo(() => getFilteredData(baseKPIData, filters), [filters]);
