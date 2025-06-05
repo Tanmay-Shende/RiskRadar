@@ -18,7 +18,7 @@ import {
   Clock, Users, BarChart3, PieChart as PieChartIcon, Calendar as CalendarIcon,
   Filter, Download, MessageSquare, ChevronDown, ChevronUp, Brain, Sparkles,
   Target, CheckCircle, XCircle, Eye, CreditCard, Globe, MapPin, GripVertical,
-  Settings
+  Settings, RefreshCw, Smartphone, UserCheck, Zap
 } from 'lucide-react';
 import {
   DndContext,
@@ -75,6 +75,113 @@ const baseKPIData = {
 };
 
 // Generate AI insights based on data and filters
+// Dynamic data generation based on filters
+const getFilteredData = (baseData: any, filters: KPIFilters) => {
+  const timeMultiplier = filters.timeRange === 'last24h' ? 1 : 
+                        filters.timeRange === 'last7d' ? 7 : 
+                        filters.timeRange === 'last30d' ? 30 : 
+                        filters.timeRange === 'last90d' ? 90 : 1;
+
+  const regionMultiplier = filters.region === 'north-america' ? 1.2 :
+                          filters.region === 'europe' ? 0.8 :
+                          filters.region === 'apac' ? 0.6 :
+                          filters.region === 'latin-america' ? 0.3 : 1;
+
+  const currencyMultiplier = filters.currency === 'usd' ? 1 :
+                            filters.currency === 'eur' ? 0.85 :
+                            filters.currency === 'gbp' ? 0.78 :
+                            filters.currency === 'jpy' ? 110 :
+                            filters.currency === 'cad' ? 1.25 : 1;
+
+  const cardBrandMultiplier = filters.cardBrand === 'visa' ? 1.1 :
+                             filters.cardBrand === 'mastercard' ? 0.9 :
+                             filters.cardBrand === 'amex' ? 0.7 :
+                             filters.cardBrand === 'discover' ? 0.4 : 1;
+
+  const paymentMethodMultiplier = filters.paymentMethod === 'credit-card' ? 1.2 :
+                                 filters.paymentMethod === 'debit-card' ? 0.8 :
+                                 filters.paymentMethod === 'digital-wallet' ? 0.6 :
+                                 filters.paymentMethod === 'bank-transfer' ? 0.3 : 1;
+
+  const totalMultiplier = timeMultiplier * regionMultiplier * cardBrandMultiplier * paymentMethodMultiplier;
+
+  // Apply filters to transaction data
+  const filteredTransactions = {
+    total: {
+      count: Math.round(baseData.transactions.total.count * totalMultiplier),
+      amount: Math.round(baseData.transactions.total.amount * totalMultiplier * currencyMultiplier),
+      rate: 100
+    },
+    accepted: {
+      count: Math.round(baseData.transactions.accepted.count * totalMultiplier * 
+               (filters.dmProfile === 'high-risk' ? 0.7 : filters.dmProfile === 'low-risk' ? 1.1 : 1)),
+      amount: Math.round(baseData.transactions.accepted.amount * totalMultiplier * currencyMultiplier),
+      rate: filters.dmProfile === 'high-risk' ? 85.2 : filters.dmProfile === 'low-risk' ? 98.5 : 96.82
+    },
+    declined: {
+      count: Math.round(baseData.transactions.declined.count * totalMultiplier * 
+               (filters.dmProfile === 'high-risk' ? 1.8 : filters.dmProfile === 'low-risk' ? 0.3 : 1)),
+      amount: Math.round(baseData.transactions.declined.amount * totalMultiplier * currencyMultiplier),
+      rate: filters.dmProfile === 'high-risk' ? 14.8 : filters.dmProfile === 'low-risk' ? 1.5 : 3.18
+    },
+    manualReview: {
+      count: Math.round(baseData.transactions.manualReview.count * totalMultiplier * 
+               (filters.modelScoreRange === '31-70' ? 2.1 : filters.modelScoreRange === '0-30' ? 0.2 : 1)),
+      amount: Math.round(baseData.transactions.manualReview.amount * totalMultiplier * currencyMultiplier),
+      rate: filters.modelScoreRange === '31-70' ? 4.8 : filters.modelScoreRange === '0-30' ? 0.3 : 1.57,
+      avgReviewTime: filters.region === 'latin-america' ? 6.8 : filters.region === 'europe' ? 3.2 : 4.2
+    },
+    chargebacks: {
+      count: Math.round(baseData.transactions.chargebacks.count * totalMultiplier * 
+               (filters.region === 'latin-america' ? 2.3 : filters.region === 'apac' ? 0.6 : 1)),
+      amount: Math.round(baseData.transactions.chargebacks.amount * totalMultiplier * currencyMultiplier),
+      fraudToSalesRatio: filters.region === 'latin-america' ? 0.721 : filters.region === 'apac' ? 0.189 : 0.314
+    }
+  };
+
+  // Apply filters to trend data
+  const filteredTrends = baseData.trends.data.map((item: any) => ({
+    ...item,
+    transactions: Math.round(item.transactions * totalMultiplier),
+    accepted: Math.round(item.accepted * totalMultiplier * (filteredTransactions.accepted.rate / 100)),
+    declined: Math.round(item.declined * totalMultiplier * (filteredTransactions.declined.rate / 100)),
+    transactionsAmount: Math.round(item.transactionsAmount * totalMultiplier * currencyMultiplier),
+    acceptedAmount: Math.round(item.acceptedAmount * totalMultiplier * currencyMultiplier),
+    declinedAmount: Math.round(item.declinedAmount * totalMultiplier * currencyMultiplier)
+  }));
+
+  // Apply filters to regional data
+  const filteredRegions = Object.entries(baseData.regions).reduce((acc: any, [region, data]: [string, any]) => {
+    if (filters.region === 'all' || filters.region === region.toLowerCase().replace(' ', '-')) {
+      acc[region] = {
+        transactions: Math.round(data.transactions * (filters.region !== 'all' ? 1 : regionMultiplier)),
+        amount: Math.round(data.amount * currencyMultiplier * (filters.region !== 'all' ? 1 : regionMultiplier)),
+        fraudRate: filters.region === 'latin-america' ? 4.5 : 
+                   filters.region === 'europe' ? 3.2 :
+                   filters.region === 'apac' ? 2.1 :
+                   filters.region === 'north-america' ? 2.8 : data.fraudRate
+      };
+    }
+    return acc;
+  }, {});
+
+  return {
+    transactions: filteredTransactions,
+    trends: { data: filteredTrends },
+    regions: filteredRegions,
+    issuer: {
+      approved: {
+        count: filteredTransactions.accepted.count,
+        rate: filteredTransactions.accepted.rate
+      },
+      declined: {
+        count: filteredTransactions.declined.count,
+        rate: filteredTransactions.declined.rate
+      }
+    }
+  };
+};
+
 const generateAIInsights = (data: any, filters: KPIFilters) => {
   const insights = [
     {
@@ -182,6 +289,9 @@ export default function KPIAnalyticsDraggable() {
     customDateTo: undefined
   });
 
+  // Get filtered data based on current filters
+  const filteredKPIData = useMemo(() => getFilteredData(baseKPIData, filters), [filters]);
+
   const [showInsights, setShowInsights] = useState(false);
   const [activeMetric, setActiveMetric] = useState('count');
   const [activeTab, setActiveTab] = useState('overview');
@@ -262,6 +372,265 @@ export default function KPIAnalyticsDraggable() {
           </Badge>
         </div>
       </div>
+
+      {/* Advanced Filters Section */}
+      <Card className="bg-white border-gray-200">
+        <CardHeader className="pb-4">
+          <CardTitle className="flex items-center text-lg text-gray-900">
+            <Filter className="w-5 h-5 mr-3 text-blue-600" />
+            Advanced Filters
+            <Badge variant="outline" className="ml-3 text-xs bg-gray-100 text-gray-700 border-gray-300">
+              Real-time
+            </Badge>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+            <div>
+              <Label className="text-xs font-medium text-gray-700">Time Range</Label>
+              <Select value={filters.timeRange} onValueChange={(value) => setFilters(prev => ({ ...prev, timeRange: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="last24h">Last 24 Hours</SelectItem>
+                  <SelectItem value="last7d">Last 7 Days</SelectItem>
+                  <SelectItem value="last30d">Last 30 Days</SelectItem>
+                  <SelectItem value="last90d">Last 90 Days</SelectItem>
+                  <SelectItem value="custom">Custom Range</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label className="text-xs font-medium text-gray-700">Merchant</Label>
+              <Select value={filters.merchantName} onValueChange={(value) => setFilters(prev => ({ ...prev, merchantName: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Merchants</SelectItem>
+                  <SelectItem value="amazon">Amazon</SelectItem>
+                  <SelectItem value="walmart">Walmart</SelectItem>
+                  <SelectItem value="target">Target</SelectItem>
+                  <SelectItem value="bestbuy">Best Buy</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-gray-700">Region</Label>
+              <Select value={filters.region} onValueChange={(value) => setFilters(prev => ({ ...prev, region: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Regions</SelectItem>
+                  <SelectItem value="north-america">North America</SelectItem>
+                  <SelectItem value="europe">Europe</SelectItem>
+                  <SelectItem value="apac">APAC</SelectItem>
+                  <SelectItem value="latin-america">Latin America</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-gray-700">Currency</Label>
+              <Select value={filters.currency} onValueChange={(value) => setFilters(prev => ({ ...prev, currency: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Currencies</SelectItem>
+                  <SelectItem value="usd">USD</SelectItem>
+                  <SelectItem value="eur">EUR</SelectItem>
+                  <SelectItem value="gbp">GBP</SelectItem>
+                  <SelectItem value="jpy">JPY</SelectItem>
+                  <SelectItem value="cad">CAD</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-gray-700">Card Brand</Label>
+              <Select value={filters.cardBrand} onValueChange={(value) => setFilters(prev => ({ ...prev, cardBrand: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Brands</SelectItem>
+                  <SelectItem value="visa">Visa</SelectItem>
+                  <SelectItem value="mastercard">Mastercard</SelectItem>
+                  <SelectItem value="amex">American Express</SelectItem>
+                  <SelectItem value="discover">Discover</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-gray-700">Payment Method</Label>
+              <Select value={filters.paymentMethod} onValueChange={(value) => setFilters(prev => ({ ...prev, paymentMethod: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Methods</SelectItem>
+                  <SelectItem value="credit-card">Credit Card</SelectItem>
+                  <SelectItem value="debit-card">Debit Card</SelectItem>
+                  <SelectItem value="digital-wallet">Digital Wallet</SelectItem>
+                  <SelectItem value="bank-transfer">Bank Transfer</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-gray-700">Transaction Type</Label>
+              <Select value={filters.txnType} onValueChange={(value) => setFilters(prev => ({ ...prev, txnType: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="purchase">Purchase</SelectItem>
+                  <SelectItem value="refund">Refund</SelectItem>
+                  <SelectItem value="authorization">Authorization</SelectItem>
+                  <SelectItem value="capture">Capture</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mt-4">
+            <div>
+              <Label className="text-xs font-medium text-gray-700">MCC Code</Label>
+              <Select value={filters.mccCode} onValueChange={(value) => setFilters(prev => ({ ...prev, mccCode: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All MCC</SelectItem>
+                  <SelectItem value="5411">5411 - Grocery</SelectItem>
+                  <SelectItem value="5912">5912 - Drug Store</SelectItem>
+                  <SelectItem value="5541">5541 - Gas Station</SelectItem>
+                  <SelectItem value="5999">5999 - Misc Retail</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-gray-700">DM Profile</Label>
+              <Select value={filters.dmProfile} onValueChange={(value) => setFilters(prev => ({ ...prev, dmProfile: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Profiles</SelectItem>
+                  <SelectItem value="high-risk">High Risk</SelectItem>
+                  <SelectItem value="medium-risk">Medium Risk</SelectItem>
+                  <SelectItem value="low-risk">Low Risk</SelectItem>
+                  <SelectItem value="whitelist">Whitelist</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-gray-700">Model Score Range</Label>
+              <Select value={filters.modelScoreRange} onValueChange={(value) => setFilters(prev => ({ ...prev, modelScoreRange: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Scores</SelectItem>
+                  <SelectItem value="0-30">0-30 (Low Risk)</SelectItem>
+                  <SelectItem value="31-70">31-70 (Medium Risk)</SelectItem>
+                  <SelectItem value="71-100">71-100 (High Risk)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="text-xs font-medium text-gray-700">Country</Label>
+              <Select value={filters.country} onValueChange={(value) => setFilters(prev => ({ ...prev, country: value }))}>
+                <SelectTrigger className="w-full mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Countries</SelectItem>
+                  <SelectItem value="us">United States</SelectItem>
+                  <SelectItem value="ca">Canada</SelectItem>
+                  <SelectItem value="gb">United Kingdom</SelectItem>
+                  <SelectItem value="de">Germany</SelectItem>
+                  <SelectItem value="fr">France</SelectItem>
+                  <SelectItem value="jp">Japan</SelectItem>
+                  <SelectItem value="au">Australia</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-end">
+              <Button className="w-full" size="sm">
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Apply Filters
+              </Button>
+            </div>
+          </div>
+
+          {/* Active Filters Display */}
+          <div className="mt-4 pt-4 border-t border-gray-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <span className="text-sm font-medium text-gray-700">Active Filters:</span>
+                <div className="flex flex-wrap gap-1">
+                  {Object.entries(filters).map(([key, value]) => (
+                    value !== 'all' && value !== undefined && (
+                      <Badge key={key} variant="outline" className="text-xs">
+                        {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}: {
+                          value === 'north-america' ? 'North America' :
+                          value === 'latin-america' ? 'Latin America' :
+                          value === 'credit-card' ? 'Credit Card' :
+                          value === 'debit-card' ? 'Debit Card' :
+                          value === 'digital-wallet' ? 'Digital Wallet' :
+                          value === 'bank-transfer' ? 'Bank Transfer' :
+                          value === 'high-risk' ? 'High Risk' :
+                          value === 'medium-risk' ? 'Medium Risk' :
+                          value === 'low-risk' ? 'Low Risk' :
+                          value.charAt(0).toUpperCase() + value.slice(1)
+                        }
+                      </Badge>
+                    )
+                  ))}
+                  {Object.values(filters).every(v => v === 'all' || v === undefined) && (
+                    <span className="text-xs text-gray-500 italic">No filters applied</span>
+                  )}
+                </div>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setFilters({
+                  timeRange: 'last24h',
+                  merchantName: 'all',
+                  mid: 'all',
+                  region: 'all',
+                  country: 'all',
+                  currency: 'all',
+                  cardBrand: 'all',
+                  paymentMethod: 'all',
+                  txnType: 'all',
+                  mccCode: 'all',
+                  dmProfile: 'all',
+                  modelScoreRange: 'all',
+                  customDateFrom: undefined,
+                  customDateTo: undefined
+                })}
+                className="text-xs"
+              >
+                Clear All
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Top AI Insights Section */}
       <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
@@ -545,8 +914,8 @@ export default function KPIAnalyticsDraggable() {
                               <div className="text-right">
                                 <div className="text-2xl font-bold text-blue-600">
                                   {activeMetric === 'amount' ? 
-                                    formatCurrency(baseKPIData.transactions.total.amount) :
-                                    formatNumber(baseKPIData.transactions.total.count)
+                                    formatCurrency(filteredKPIData.transactions.total.amount) :
+                                    formatNumber(filteredKPIData.transactions.total.count)
                                   }
                                 </div>
                                 <div className="text-xs text-green-600">+12.5% vs last period</div>
