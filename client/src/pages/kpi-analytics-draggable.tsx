@@ -1362,44 +1362,204 @@ export default function KPIAnalyticsDraggable() {
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
-          <SortableContext items={dashboardCards.map(card => card.id)} strategy={verticalListSortingStrategy}>
+          <SortableContext items={[
+            'fraud-prevention', 'decision-analysis', 'financial-impact', 
+            'issuer-performance', 'risk-analysis', 'distribution-overview',
+            'transaction-volume', 'acceptance-rates'
+          ]} strategy={verticalListSortingStrategy}>
             <div className="space-y-6">
               <div className="text-sm text-gray-600 mb-4">
                 Drag cards to reposition in any grid area • Real-time KPI analytics with AI insights
               </div>
               
-              {/* Dashboard Cards Grid - Flexible sizing */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 auto-rows-min">
-                {dashboardCards.map((card) => (
-                  <SortablePanel key={card.id} id={card.id}>
-                    <Card className={`
-                      hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200
-                      ${getCardSize(card.id) === 'large' ? 'md:col-span-2 lg:col-span-2' : ''}
-                      ${getCardSize(card.id) === 'medium' ? 'lg:col-span-1' : ''}
-                      ${getCardSize(card.id) === 'standard' ? 'col-span-1' : ''}
-                      ${getCardSize(card.id) === 'large' ? 'min-h-[500px]' : getCardSize(card.id) === 'medium' ? 'min-h-[400px]' : 'min-h-[320px]'}
-                    `}>
+              {/* Dashboard Cards Grid - Table-like positioning */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 min-h-[800px]">
+                {/* Large Cards - 2 columns each */}
+                <div className="md:col-span-2 lg:col-span-2">
+                  <SortablePanel key="fraud-prevention" id="fraud-prevention">
+                    <Card className="h-[400px] hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200">
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
-                          <CardTitle className={`font-semibold text-gray-900 ${
-                            getCardSize(card.id) === 'large' ? 'text-xl' : 'text-lg'
-                          }`}>
-                            {getCardTitle(card.id)}
+                          <CardTitle className="text-xl font-semibold text-gray-900">
+                            Fraud Prevention
                           </CardTitle>
                           <div className="flex items-center space-x-2">
-                            <AIInfoButton cardId={card.id} />
+                            <AIInfoButton cardId="fraud-prevention" />
                             <div className="cursor-grab active:cursor-grabbing">
                               <GripVertical className="h-4 w-4 text-gray-400" />
                             </div>
                           </div>
                         </div>
                       </CardHeader>
-                      <CardContent className="pt-0 h-full">
-                        {renderDashboardCard(card.id)}
+                      <CardContent className="pt-0 h-full overflow-y-auto">
+                        <FraudPreventionCard />
                       </CardContent>
                     </Card>
                   </SortablePanel>
-                ))}
+                </div>
+
+                <div className="md:col-span-2 lg:col-span-2">
+                  <SortablePanel key="decision-analysis" id="decision-analysis">
+                    <Card className="h-[400px] hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-xl font-semibold text-gray-900">
+                            Decision Analysis
+                          </CardTitle>
+                          <div className="flex items-center space-x-2">
+                            <AIInfoButton cardId="decision-analysis" />
+                            <div className="cursor-grab active:cursor-grabbing">
+                              <GripVertical className="h-4 w-4 text-gray-400" />
+                            </div>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pt-0 h-full overflow-y-auto">
+                        <DecisionAnalysisCard />
+                      </CardContent>
+                    </Card>
+                  </SortablePanel>
+                </div>
+
+                {/* Medium Cards - 1 column each */}
+                <div className="col-span-1">
+                  <SortablePanel key="financial-impact" id="financial-impact">
+                    <Card className="h-[320px] hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-lg font-semibold text-gray-900">
+                            Financial Impact
+                          </CardTitle>
+                          <div className="flex items-center space-x-2">
+                            <AIInfoButton cardId="financial-impact" />
+                            <div className="cursor-grab active:cursor-grabbing">
+                              <GripVertical className="h-4 w-4 text-gray-400" />
+                            </div>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pt-0 h-full overflow-y-auto">
+                        <FinancialImpactCard />
+                      </CardContent>
+                    </Card>
+                  </SortablePanel>
+                </div>
+
+                <div className="col-span-1">
+                  <SortablePanel key="issuer-performance" id="issuer-performance">
+                    <Card className="h-[320px] hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-lg font-semibold text-gray-900">
+                            Issuer Performance & Risk Analysis
+                          </CardTitle>
+                          <div className="flex items-center space-x-2">
+                            <AIInfoButton cardId="issuer-performance" />
+                            <div className="cursor-grab active:cursor-grabbing">
+                              <GripVertical className="h-4 w-4 text-gray-400" />
+                            </div>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pt-0 h-full overflow-y-auto">
+                        <IssuerPerformanceCard />
+                      </CardContent>
+                    </Card>
+                  </SortablePanel>
+                </div>
+
+                <div className="col-span-1">
+                  <SortablePanel key="risk-analysis" id="risk-analysis">
+                    <Card className="h-[320px] hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-lg font-semibold text-gray-900">
+                            Risk Analysis
+                          </CardTitle>
+                          <div className="flex items-center space-x-2">
+                            <AIInfoButton cardId="risk-analysis" />
+                            <div className="cursor-grab active:cursor-grabbing">
+                              <GripVertical className="h-4 w-4 text-gray-400" />
+                            </div>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pt-0 h-full overflow-y-auto">
+                        <RiskAnalysisCard />
+                      </CardContent>
+                    </Card>
+                  </SortablePanel>
+                </div>
+
+                <div className="col-span-1">
+                  <SortablePanel key="distribution-overview" id="distribution-overview">
+                    <Card className="h-[320px] hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-lg font-semibold text-gray-900">
+                            Distribution Overview
+                          </CardTitle>
+                          <div className="flex items-center space-x-2">
+                            <AIInfoButton cardId="distribution-overview" />
+                            <div className="cursor-grab active:cursor-grabbing">
+                              <GripVertical className="h-4 w-4 text-gray-400" />
+                            </div>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pt-0 h-full overflow-y-auto">
+                        <DistributionOverviewCard />
+                      </CardContent>
+                    </Card>
+                  </SortablePanel>
+                </div>
+
+                {/* Standard Cards */}
+                <div className="col-span-1">
+                  <SortablePanel key="transaction-volume" id="transaction-volume">
+                    <Card className="h-[280px] hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-lg font-semibold text-gray-900">
+                            Transaction Volume
+                          </CardTitle>
+                          <div className="flex items-center space-x-2">
+                            <AIInfoButton cardId="transaction-volume" />
+                            <div className="cursor-grab active:cursor-grabbing">
+                              <GripVertical className="h-4 w-4 text-gray-400" />
+                            </div>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pt-0 h-full overflow-y-auto">
+                        <TransactionVolumeCard />
+                      </CardContent>
+                    </Card>
+                  </SortablePanel>
+                </div>
+
+                <div className="col-span-1">
+                  <SortablePanel key="acceptance-rates" id="acceptance-rates">
+                    <Card className="h-[280px] hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-lg font-semibold text-gray-900">
+                            Acceptance Rates
+                          </CardTitle>
+                          <div className="flex items-center space-x-2">
+                            <AIInfoButton cardId="acceptance-rates" />
+                            <div className="cursor-grab active:cursor-grabbing">
+                              <GripVertical className="h-4 w-4 text-gray-400" />
+                            </div>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pt-0 h-full overflow-y-auto">
+                        <AcceptanceRatesCard />
+                      </CardContent>
+                    </Card>
+                  </SortablePanel>
+                </div>
               </div>
               
               {/* AI Insights Section - Collapsible */}
