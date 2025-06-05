@@ -339,8 +339,8 @@ export default function KPIAnalyticsDraggable() {
 
     if (over && active.id !== over.id) {
       setDashboardCards((items) => {
-        const oldIndex = items.indexOf(active.id as string);
-        const newIndex = items.indexOf(over.id as string);
+        const oldIndex = items.findIndex(item => item.id === active.id);
+        const newIndex = items.findIndex(item => item.id === over.id);
         return arrayMove(items, oldIndex, newIndex);
       });
     }
@@ -390,13 +390,16 @@ export default function KPIAnalyticsDraggable() {
     );
   };
 
-  // Standard dashboard cards configuration
+  // Grid-based dashboard cards configuration with positions
   const [dashboardCards, setDashboardCards] = useState([
-    'transaction-volume',
-    'acceptance-rates',
-    'fraud-prevention', 
-    'decision-distribution',
-    'performance-metrics'
+    { id: 'transaction-volume', position: { row: 1, col: 1 } },
+    { id: 'acceptance-rates', position: { row: 1, col: 2 } },
+    { id: 'fraud-prevention', position: { row: 1, col: 3 } },
+    { id: 'decision-distribution', position: { row: 2, col: 1 } },
+    { id: 'performance-metrics', position: { row: 2, col: 2 } },
+    { id: 'risk-analysis', position: { row: 2, col: 3 } },
+    { id: 'velocity-monitoring', position: { row: 3, col: 1 } },
+    { id: 'geographic-insights', position: { row: 3, col: 2 } }
   ]);
 
   // AI Insights for each card
@@ -436,6 +439,24 @@ export default function KPIAnalyticsDraggable() {
         description: "Average response time 47ms. All systems optimal. Consider regional CDN for 15% latency improvement.",
         impact: "Low",
         recommendation: "Deploy regional CDN infrastructure"
+      },
+      'risk-analysis': {
+        title: "Risk Score Calibration",
+        description: "Model accuracy at 94.2%. False positive rate increased 12% this week. Recalibration needed for seasonal shopping patterns.",
+        impact: "High",
+        recommendation: "Update risk model with seasonal patterns"
+      },
+      'velocity-monitoring': {
+        title: "Velocity Pattern Alert",
+        description: "Card testing attacks up 156% in last 6 hours. Implementing dynamic velocity thresholds could reduce attack success by 78%.",
+        impact: "Critical",
+        recommendation: "Enable adaptive velocity controls"
+      },
+      'geographic-insights': {
+        title: "Regional Risk Anomaly",
+        description: "Southeast Asia showing 34% spike in chargebacks. Cross-border transaction monitoring suggests coordinated fraud campaign.",
+        impact: "High",
+        recommendation: "Enhance regional monitoring rules"
       }
     };
     return insights[cardId] || insights['performance-metrics'];
@@ -649,21 +670,142 @@ export default function KPIAnalyticsDraggable() {
     );
   };
 
+  const RiskAnalysisCard = () => {
+    const riskData = [
+      { score: '0-20', transactions: 8453, percentage: 78.2, color: '#10b981' },
+      { score: '21-50', transactions: 1245, percentage: 11.5, color: '#f59e0b' },
+      { score: '51-80', transactions: 890, percentage: 8.2, color: '#ef4444' },
+      { score: '81-100', transactions: 234, percentage: 2.1, color: '#dc2626' }
+    ];
+
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-2xl font-bold">94.2%</div>
+            <div className="text-sm text-gray-600">Model Accuracy</div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center text-orange-600">
+              <AlertTriangle className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">+12%</span>
+            </div>
+            <div className="text-xs text-gray-500">false positives</div>
+          </div>
+        </div>
+        <div className="space-y-3">
+          {riskData.map((item, index) => (
+            <div key={index} className="space-y-1">
+              <div className="flex justify-between text-sm">
+                <span>Risk Score {item.score}</span>
+                <span className="font-medium">{item.transactions.toLocaleString()}</span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div 
+                  className="h-2 rounded-full transition-all duration-300"
+                  style={{ 
+                    width: `${item.percentage}%`,
+                    backgroundColor: item.color
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const VelocityMonitoringCard = () => {
+    const velocityData = [
+      { time: '18:00', attempts: 23, blocked: 21 },
+      { time: '19:00', attempts: 45, blocked: 43 },
+      { time: '20:00', attempts: 78, blocked: 72 },
+      { time: '21:00', attempts: 156, blocked: 134 },
+      { time: '22:00', attempts: 203, blocked: 189 },
+      { time: '23:00', attempts: 89, blocked: 85 }
+    ];
+
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-2xl font-bold">643</div>
+            <div className="text-sm text-gray-600">Velocity Blocks</div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center text-red-600">
+              <TrendingUp className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">+156%</span>
+            </div>
+            <div className="text-xs text-gray-500">last 6 hours</div>
+          </div>
+        </div>
+        <ResponsiveContainer width="100%" height={180}>
+          <LineChart data={velocityData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="time" />
+            <YAxis />
+            <Tooltip />
+            <Line type="monotone" dataKey="attempts" stroke="#ef4444" strokeWidth={2} />
+            <Line type="monotone" dataKey="blocked" stroke="#10b981" strokeWidth={2} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  };
+
+  const GeographicInsightsCard = () => {
+    const geoData = [
+      { region: 'North America', transactions: 45234, risk: 2.1, color: '#10b981' },
+      { region: 'Europe', transactions: 32156, risk: 3.4, color: '#f59e0b' },
+      { region: 'Southeast Asia', transactions: 18923, risk: 8.7, color: '#ef4444' },
+      { region: 'Latin America', transactions: 12445, risk: 4.2, color: '#f59e0b' }
+    ];
+
+    return (
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-2xl font-bold">108.7K</div>
+            <div className="text-sm text-gray-600">Global Transactions</div>
+          </div>
+          <div className="text-right">
+            <div className="flex items-center text-red-600">
+              <MapPin className="h-4 w-4 mr-1" />
+              <span className="text-sm font-medium">SEA +34%</span>
+            </div>
+            <div className="text-xs text-gray-500">chargebacks</div>
+          </div>
+        </div>
+        <div className="space-y-3">
+          {geoData.map((item, index) => (
+            <div key={index} className="flex justify-between items-center">
+              <div className="flex items-center space-x-2">
+                <div className={`w-3 h-3 rounded-full`} style={{ backgroundColor: item.color }} />
+                <span className="text-sm">{item.region}</span>
+              </div>
+              <div className="text-right">
+                <div className="text-sm font-medium">{item.transactions.toLocaleString()}</div>
+                <div className="text-xs text-gray-500">{item.risk}% risk</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   const renderDashboardCard = (cardId: string) => {
     const cardComponents = {
       'transaction-volume': <TransactionVolumeCard />,
       'acceptance-rates': <AcceptanceRatesCard />,
       'fraud-prevention': <FraudPreventionCard />,
       'decision-distribution': <DecisionDistributionCard />,
-      'performance-metrics': <PerformanceMetricsCard />
-    };
-
-    const cardTitles = {
-      'transaction-volume': 'Transaction Volume',
-      'acceptance-rates': 'Acceptance Rates',
-      'fraud-prevention': 'Fraud Prevention',
-      'decision-distribution': 'Decision Distribution',
-      'performance-metrics': 'Performance Metrics'
+      'performance-metrics': <PerformanceMetricsCard />,
+      'risk-analysis': <RiskAnalysisCard />,
+      'velocity-monitoring': <VelocityMonitoringCard />,
+      'geographic-insights': <GeographicInsightsCard />
     };
 
     return cardComponents[cardId as keyof typeof cardComponents] || null;
@@ -675,7 +817,10 @@ export default function KPIAnalyticsDraggable() {
       'acceptance-rates': 'Acceptance Rates',
       'fraud-prevention': 'Fraud Prevention',
       'decision-distribution': 'Decision Distribution',
-      'performance-metrics': 'Performance Metrics'
+      'performance-metrics': 'Performance Metrics',
+      'risk-analysis': 'Risk Analysis',
+      'velocity-monitoring': 'Velocity Monitoring',
+      'geographic-insights': 'Geographic Insights'
     };
     return cardTitles[cardId as keyof typeof cardTitles] || 'Unknown Card';
   };
@@ -1034,24 +1179,24 @@ export default function KPIAnalyticsDraggable() {
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
-          <SortableContext items={dashboardCards} strategy={verticalListSortingStrategy}>
+          <SortableContext items={dashboardCards.map(card => card.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-6">
               <div className="text-sm text-gray-600 mb-4">
-                Drag cards to reorder • Real-time KPI analytics with AI insights
+                Drag cards to reposition in any grid area • Real-time KPI analytics with AI insights
               </div>
               
-              {/* Dashboard Cards Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                {dashboardCards.map((cardId) => (
-                  <SortablePanel key={cardId} id={cardId}>
-                    <Card className="h-full hover:shadow-lg transition-shadow duration-200">
+              {/* Dashboard Cards Grid - 3x3 flexible grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[600px]">
+                {dashboardCards.map((card) => (
+                  <SortablePanel key={card.id} id={card.id}>
+                    <Card className="h-full hover:shadow-lg transition-shadow duration-200 border-2 border-dashed border-transparent hover:border-blue-200">
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
                           <CardTitle className="text-lg font-semibold text-gray-900">
-                            {getCardTitle(cardId)}
+                            {getCardTitle(card.id)}
                           </CardTitle>
                           <div className="flex items-center space-x-2">
-                            <AIInfoButton cardId={cardId} />
+                            <AIInfoButton cardId={card.id} />
                             <div className="cursor-grab active:cursor-grabbing">
                               <GripVertical className="h-4 w-4 text-gray-400" />
                             </div>
@@ -1059,7 +1204,7 @@ export default function KPIAnalyticsDraggable() {
                         </div>
                       </CardHeader>
                       <CardContent className="pt-0">
-                        {renderDashboardCard(cardId)}
+                        {renderDashboardCard(card.id)}
                       </CardContent>
                     </Card>
                   </SortablePanel>
