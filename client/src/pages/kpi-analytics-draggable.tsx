@@ -359,7 +359,7 @@ export default function KPIAnalyticsDraggable() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Sticky Filter Bar */}
-      <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200 px-6 py-4 shadow-sm">
+      <div className="sticky top-0 z-50 bg-white border-b border-gray-200 px-6 py-3 shadow-sm">
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-gray-500" />
@@ -470,7 +470,7 @@ export default function KPIAnalyticsDraggable() {
         </div>
       </div>
 
-      <div className="p-6 space-y-6">
+      <div className="p-6 pt-8 space-y-6">
         {/* Header */}
         <div className="flex justify-between items-center">
           <div>
