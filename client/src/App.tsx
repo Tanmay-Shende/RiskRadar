@@ -21,7 +21,7 @@ import AutoRiskProtect from "@/pages/auto-risk";
 import KPIDashboard from "@/pages/kpi-dashboard";
 import KPIAnalytics from "@/pages/kpi-analytics";
 import KPIAnalyticsDraggable from "@/pages/kpi-analytics-draggable";
-import KPIDashboardRedesign from "@/pages/kpi-dashboard-redesign";
+import KPIDashboardEnhanced from "@/pages/kpi-dashboard-enhanced";
 
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";

@@ -2290,138 +2290,151 @@ export default function KPIAnalyticsDraggable() {
                         <p className="text-sm text-gray-600">Transaction breakdown across key dimensions</p>
                       </div>
                       
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <Card className="hover:shadow-md transition-shadow">
-                            <CardHeader className="pb-2">
-                              <CardTitle className="text-sm flex items-center">
-                                <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
-                                Transaction Type
+                      {/* Enhanced Distribution Overview */}
+                      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                        {/* Transaction Flow Visualization */}
+                        <div className="xl:col-span-2">
+                          <Card className="h-full bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
+                            <CardHeader className="pb-4">
+                              <CardTitle className="text-lg flex items-center">
+                                <Activity className="w-5 h-5 text-blue-600 mr-2" />
+                                Real-Time Transaction Flow
                               </CardTitle>
                             </CardHeader>
-                            <CardContent className="pt-0">
-                              <ResponsiveContainer width="100%" height={180}>
-                                <PieChart>
-                                  <Pie
-                                    data={[
-                                      { name: 'Purchase', value: 45, color: '#3b82f6' },
-                                      { name: 'Refund', value: 15, color: '#10b981' },
-                                      { name: 'Auth', value: 25, color: '#f59e0b' },
-                                      { name: 'Chargeback', value: 15, color: '#ef4444' }
-                                    ]}
-                                    cx="50%"
-                                    cy="50%"
-                                    innerRadius={25}
-                                    outerRadius={60}
-                                    dataKey="value"
-                                  >
-                                    {[
-                                      { name: 'Purchase', value: 45, color: '#3b82f6' },
-                                      { name: 'Refund', value: 15, color: '#10b981' },
-                                      { name: 'Auth', value: 25, color: '#f59e0b' },
-                                      { name: 'Chargeback', value: 15, color: '#ef4444' }
-                                    ].map((entry, index) => (
-                                      <Cell key={`cell-${index}`} fill={entry.color} />
-                                    ))}
-                                  </Pie>
-                                  <Tooltip formatter={(value) => `${value}%`} />
-                                </PieChart>
-                              </ResponsiveContainer>
-                            </CardContent>
-                          </Card>
-
-                          <Card className="hover:shadow-md transition-shadow">
-                            <CardHeader className="pb-2">
-                              <CardTitle className="text-sm flex items-center">
-                                <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                                Regions
-                              </CardTitle>
-                            </CardHeader>
-                            <CardContent className="pt-0">
-                              <ResponsiveContainer width="100%" height={180}>
-                                <BarChart data={[
-                                  { region: 'NA', transactions: 35000 },
-                                  { region: 'EU', transactions: 28000 },
-                                  { region: 'APAC', transactions: 15000 },
-                                  { region: 'LATAM', transactions: 5000 }
-                                ]}>
-                                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                                  <XAxis dataKey="region" tick={{ fontSize: 11 }} />
-                                  <YAxis 
-                                    tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
-                                    width={40}
-                                    tick={{ fontSize: 10 }}
-                                  />
-                                  <Tooltip formatter={(value) => [`${formatNumber(Number(value))}`, 'Transactions']} />
-                                  <Bar dataKey="transactions" fill="#10b981" radius={[2, 2, 0, 0]} />
-                                </BarChart>
-                              </ResponsiveContainer>
-                            </CardContent>
-                          </Card>
-                        </div>
-
-                        <div className="space-y-4">
-                          <Card>
-                            <CardHeader className="pb-2">
-                              <CardTitle className="text-sm">Key Metrics Distribution</CardTitle>
-                            </CardHeader>
-                            <CardContent className="pt-0">
-                              <div className="space-y-3">
-                                <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                                  <div className="flex items-center">
-                                    <CreditCard className="w-4 h-4 text-blue-600 mr-2" />
-                                    <span className="text-sm font-medium">Card Transactions</span>
-                                  </div>
-                                  <div className="text-right">
-                                    <div className="font-bold text-gray-900">{formatNumber(2456789)}</div>
-                                    <div className="text-xs text-green-600">+8.3%</div>
-                                  </div>
+                            <CardContent>
+                              <div className="grid grid-cols-2 gap-6">
+                                {/* Global Transaction Map */}
+                                <div className="space-y-4">
+                                  <h4 className="font-semibold text-gray-800">Global Volume Distribution</h4>
+                                  <ResponsiveContainer width="100%" height={200}>
+                                    <ComposedChart data={[
+                                      { region: 'North America', volume: 35000, growth: 8.3, risk: 2.1 },
+                                      { region: 'Europe', volume: 28000, growth: 5.7, risk: 3.4 },
+                                      { region: 'Asia Pacific', volume: 15000, growth: 12.8, risk: 4.2 },
+                                      { region: 'Latin America', volume: 5000, growth: -2.1, risk: 6.8 }
+                                    ]}>
+                                      <CartesianGrid strokeDasharray="3 3" />
+                                      <XAxis dataKey="region" tick={{ fontSize: 10 }} />
+                                      <YAxis yAxisId="left" tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`} />
+                                      <YAxis yAxisId="right" orientation="right" domain={[0, 10]} />
+                                      <Tooltip />
+                                      <Bar yAxisId="left" dataKey="volume" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                                      <Line yAxisId="right" type="monotone" dataKey="risk" stroke="#ef4444" strokeWidth={3} />
+                                    </ComposedChart>
+                                  </ResponsiveContainer>
                                 </div>
-                                <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                                  <div className="flex items-center">
-                                    <Globe className="w-4 h-4 text-green-600 mr-2" />
-                                    <span className="text-sm font-medium">International</span>
-                                  </div>
-                                  <div className="text-right">
-                                    <div className="font-bold text-gray-900">{formatNumber(789456)}</div>
-                                    <div className="text-xs text-red-600">-2.1%</div>
-                                  </div>
-                                </div>
-                                <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                                  <div className="flex items-center">
-                                    <MapPin className="w-4 h-4 text-purple-600 mr-2" />
-                                    <span className="text-sm font-medium">Domestic</span>
-                                  </div>
-                                  <div className="text-right">
-                                    <div className="font-bold text-gray-900">{formatNumber(1667333)}</div>
-                                    <div className="text-xs text-green-600">+12.7%</div>
-                                  </div>
+
+                                {/* Transaction Type Breakdown */}
+                                <div className="space-y-4">
+                                  <h4 className="font-semibold text-gray-800">Transaction Types</h4>
+                                  <ResponsiveContainer width="100%" height={200}>
+                                    <PieChart>
+                                      <Pie
+                                        data={[
+                                          { name: 'Purchase', value: 45, color: '#3b82f6', amount: 12450000 },
+                                          { name: 'Authorization', value: 25, color: '#f59e0b', amount: 6890000 },
+                                          { name: 'Refund', value: 15, color: '#10b981', amount: 4120000 },
+                                          { name: 'Chargeback', value: 15, color: '#ef4444', amount: 1230000 }
+                                        ]}
+                                        cx="50%"
+                                        cy="50%"
+                                        innerRadius={35}
+                                        outerRadius={80}
+                                        dataKey="value"
+                                        label={(entry) => `${entry.name}: ${entry.value}%`}
+                                        labelLine={false}
+                                      >
+                                        {[
+                                          { name: 'Purchase', value: 45, color: '#3b82f6' },
+                                          { name: 'Authorization', value: 25, color: '#f59e0b' },
+                                          { name: 'Refund', value: 15, color: '#10b981' },
+                                          { name: 'Chargeback', value: 15, color: '#ef4444' }
+                                        ].map((entry, index) => (
+                                          <Cell key={`cell-${index}`} fill={entry.color} />
+                                        ))}
+                                      </Pie>
+                                      <Tooltip formatter={(value, name, props) => [
+                                        `${value}% (${formatCurrency(props.payload.amount)})`, 
+                                        name
+                                      ]} />
+                                    </PieChart>
+                                  </ResponsiveContainer>
                                 </div>
                               </div>
                             </CardContent>
                           </Card>
+                        </div>
 
-                          <Card>
-                            <CardHeader className="pb-2">
-                              <CardTitle className="text-sm">Payment Methods</CardTitle>
+                        {/* Key Performance Indicators */}
+                        <div className="space-y-4">
+                          <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
+                            <CardHeader className="pb-3">
+                              <CardTitle className="text-sm flex items-center">
+                                <CheckCircle className="w-4 h-4 text-green-600 mr-2" />
+                                Channel Performance
+                              </CardTitle>
                             </CardHeader>
-                            <CardContent className="pt-0">
-                              <ResponsiveContainer width="100%" height={120}>
-                                <BarChart 
-                                  data={[
-                                    { method: 'Visa', count: 45 },
-                                    { method: 'MC', count: 35 },
-                                    { method: 'Amex', count: 12 },
-                                    { method: 'Other', count: 8 }
-                                  ]}
-                                  layout="horizontal"
-                                >
-                                  <XAxis type="number" tick={{ fontSize: 10 }} />
-                                  <YAxis type="category" dataKey="method" tick={{ fontSize: 10 }} width={40} />
-                                  <Tooltip formatter={(value) => [`${value}%`, 'Share']} />
-                                  <Bar dataKey="count" fill="#8884d8" radius={[0, 2, 2, 0]} />
-                                </BarChart>
-                              </ResponsiveContainer>
+                            <CardContent>
+                              <div className="space-y-3">
+                                {[
+                                  { channel: 'Mobile App', volume: 2456789, share: 42.3, trend: 8.3, icon: Smartphone, color: 'text-blue-600' },
+                                  { channel: 'Web Portal', volume: 1893456, share: 32.5, trend: 5.7, icon: Globe, color: 'text-green-600' },
+                                  { channel: 'API Direct', volume: 934567, share: 16.1, trend: 12.4, icon: Zap, color: 'text-purple-600' },
+                                  { channel: 'Point of Sale', volume: 523789, share: 9.1, trend: -2.1, icon: CreditCard, color: 'text-orange-600' }
+                                ].map((item, index) => {
+                                  const Icon = item.icon;
+                                  return (
+                                    <div key={index} className="flex items-center justify-between p-3 bg-white rounded-lg border">
+                                      <div className="flex items-center space-x-3">
+                                        <Icon className={`w-4 h-4 ${item.color}`} />
+                                        <div>
+                                          <div className="text-sm font-medium">{item.channel}</div>
+                                          <div className="text-xs text-gray-500">{item.share}% share</div>
+                                        </div>
+                                      </div>
+                                      <div className="text-right">
+                                        <div className="text-sm font-bold">{formatNumber(item.volume)}</div>
+                                        <div className={`text-xs ${item.trend > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                          {item.trend > 0 ? '+' : ''}{item.trend}%
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-purple-200">
+                            <CardHeader className="pb-3">
+                              <CardTitle className="text-sm flex items-center">
+                                <Target className="w-4 h-4 text-purple-600 mr-2" />
+                                Risk Distribution
+                              </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                              <div className="space-y-3">
+                                {[
+                                  { level: 'Low Risk', count: 8453, percentage: 78.2, color: 'bg-green-500' },
+                                  { level: 'Medium Risk', count: 1245, percentage: 11.5, color: 'bg-yellow-500' },
+                                  { level: 'High Risk', count: 890, percentage: 8.2, color: 'bg-orange-500' },
+                                  { level: 'Critical Risk', count: 234, percentage: 2.1, color: 'bg-red-500' }
+                                ].map((item, index) => (
+                                  <div key={index} className="space-y-2">
+                                    <div className="flex justify-between text-sm">
+                                      <span className="font-medium">{item.level}</span>
+                                      <span className="text-gray-600">{item.count.toLocaleString()}</span>
+                                    </div>
+                                    <div className="w-full bg-gray-200 rounded-full h-2">
+                                      <div 
+                                        className={`h-2 rounded-full transition-all duration-500 ${item.color}`}
+                                        style={{ width: `${item.percentage}%` }}
+                                      />
+                                    </div>
+                                    <div className="text-right text-xs text-gray-500">{item.percentage}%</div>
+                                  </div>
+                                ))}
+                              </div>
                             </CardContent>
                           </Card>
                         </div>
@@ -2433,270 +2446,316 @@ export default function KPIAnalyticsDraggable() {
                     <div className="space-y-6">
                       <div className="flex items-center justify-between">
                         <div>
-                          <h2 className="text-xl font-bold text-gray-900">Cross-Dimensional Analysis</h2>
-                          <p className="text-sm text-gray-600">Advanced multi-dimensional data exploration</p>
+                          <h2 className="text-xl font-bold text-gray-900">Cross-Dimensional Intelligence</h2>
+                          <p className="text-sm text-gray-600">AI-powered multi-dimensional risk correlation analysis</p>
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-3">
+                          <Badge variant="outline" className="text-green-700 border-green-300 bg-green-50">
+                            <Brain className="w-3 h-3 mr-1" />
+                            AI Enhanced
+                          </Badge>
                           <Select value={crossAnalysis.chartType} onValueChange={(value) => setCrossAnalysis(prev => ({ ...prev, chartType: value }))}>
-                            <SelectTrigger className="w-32">
+                            <SelectTrigger className="w-40">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="heatmap">Heatmap</SelectItem>
-                              <SelectItem value="treemap">Treemap</SelectItem>
-                              <SelectItem value="scatter">Scatter Plot</SelectItem>
-                              <SelectItem value="stacked-bar">Stacked Bar</SelectItem>
-                              <SelectItem value="grouped-bar">Grouped Bar</SelectItem>
+                              <SelectItem value="correlation-matrix">Correlation Matrix</SelectItem>
+                              <SelectItem value="risk-heatmap">Risk Heatmap</SelectItem>
+                              <SelectItem value="scatter-analysis">Scatter Analysis</SelectItem>
+                              <SelectItem value="treemap">Volume Treemap</SelectItem>
+                              <SelectItem value="network-graph">Network Graph</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
-                        <div>
-                          <Label className="text-xs font-medium text-gray-700">Primary Dimension</Label>
-                          <Select value={crossAnalysis.primaryDimension} onValueChange={(value) => setCrossAnalysis(prev => ({ ...prev, primaryDimension: value }))}>
-                            <SelectTrigger className="w-full mt-1">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="region">Region</SelectItem>
-                              <SelectItem value="cardBrand">Card Brand</SelectItem>
-                              <SelectItem value="paymentMethod">Payment Method</SelectItem>
-                              <SelectItem value="merchantCategory">Merchant Category</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div>
-                          <Label className="text-xs font-medium text-gray-700">Secondary Dimension</Label>
-                          <Select value={crossAnalysis.secondaryDimension} onValueChange={(value) => setCrossAnalysis(prev => ({ ...prev, secondaryDimension: value }))}>
-                            <SelectTrigger className="w-full mt-1">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="cardBrand">Card Brand</SelectItem>
-                              <SelectItem value="region">Region</SelectItem>
-                              <SelectItem value="paymentMethod">Payment Method</SelectItem>
-                              <SelectItem value="riskLevel">Risk Level</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div>
-                          <Label className="text-xs font-medium text-gray-700">Metric Type</Label>
-                          <Select value={crossAnalysis.metricType} onValueChange={(value) => setCrossAnalysis(prev => ({ ...prev, metricType: value }))}>
-                            <SelectTrigger className="w-full mt-1">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="count">Transaction Count</SelectItem>
-                              <SelectItem value="amount">Transaction Amount</SelectItem>
-                              <SelectItem value="fraudRate">Fraud Rate</SelectItem>
-                              <SelectItem value="approvalRate">Approval Rate</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="flex items-end">
-                          <Button className="w-full" size="sm">
-                            <BarChart3 className="w-4 h-4 mr-2" />
-                            Update Analysis
-                          </Button>
-                        </div>
-                      </div>
-
-                      <Card>
-                        <CardHeader>
-                          <CardTitle className="text-lg flex items-center justify-between">
-                            <span>{crossAnalysis.primaryDimension} vs {crossAnalysis.secondaryDimension} Analysis</span>
-                            <Badge variant="outline" className="text-xs">
-                              {crossAnalysis.chartType.replace('-', ' ')} view
-                            </Badge>
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          {crossAnalysis.chartType === 'heatmap' && (
-                            <div className="grid grid-cols-5 gap-2 p-4">
-                              {Array.from({ length: 25 }, (_, i) => (
-                                <div
-                                  key={i}
-                                  className={`h-12 rounded flex items-center justify-center text-xs font-bold text-white ${
-                                    Math.random() > 0.7 ? 'bg-red-500' : 
-                                    Math.random() > 0.4 ? 'bg-yellow-500' : 'bg-green-500'
-                                  }`}
-                                >
-                                  {Math.floor(Math.random() * 100)}
-                                </div>
-                              ))}
+                      {/* Enhanced Control Panel */}
+                      <Card className="bg-gradient-to-r from-gray-50 to-blue-50 border-blue-200">
+                        <CardContent className="pt-4">
+                          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+                            <div>
+                              <Label className="text-xs font-medium text-gray-700">Primary Dimension</Label>
+                              <Select value={crossAnalysis.primaryDimension} onValueChange={(value) => setCrossAnalysis(prev => ({ ...prev, primaryDimension: value }))}>
+                                <SelectTrigger className="w-full mt-1">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="region">Geographic Region</SelectItem>
+                                  <SelectItem value="cardBrand">Card Brand</SelectItem>
+                                  <SelectItem value="paymentMethod">Payment Method</SelectItem>
+                                  <SelectItem value="merchantCategory">Merchant Category</SelectItem>
+                                  <SelectItem value="deviceType">Device Type</SelectItem>
+                                </SelectContent>
+                              </Select>
                             </div>
-                          )}
-
-                          {crossAnalysis.chartType === 'treemap' && (
-                            <ResponsiveContainer width="100%" height={400}>
-                              <Treemap
-                                data={[
-                                  { name: 'North America', size: 2847, children: [
-                                    { name: 'Visa', size: 1423 },
-                                    { name: 'Mastercard', size: 987 },
-                                    { name: 'Amex', size: 437 }
-                                  ]},
-                                  { name: 'Europe', size: 1892, children: [
-                                    { name: 'Visa', size: 945 },
-                                    { name: 'Mastercard', size: 678 },
-                                    { name: 'Amex', size: 269 }
-                                  ]},
-                                  { name: 'APAC', size: 1234, children: [
-                                    { name: 'Visa', size: 617 },
-                                    { name: 'Mastercard', size: 432 },
-                                    { name: 'Amex', size: 185 }
-                                  ]}
-                                ]}
-                                dataKey="size"
-                                aspectRatio={4/3}
-                                stroke="#fff"
-                                fill="#8884d8"
-                              />
-                            </ResponsiveContainer>
-                          )}
-
-                          {crossAnalysis.chartType === 'scatter' && (
-                            <ResponsiveContainer width="100%" height={400}>
-                              <ScatterChart data={[
-                                { x: 100, y: 200, z: 200 },
-                                { x: 120, y: 100, z: 260 },
-                                { x: 170, y: 300, z: 400 },
-                                { x: 140, y: 250, z: 280 },
-                                { x: 150, y: 400, z: 500 },
-                                { x: 110, y: 280, z: 200 }
-                              ]}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="x" name="stature" unit="cm" />
-                                <YAxis dataKey="y" name="weight" unit="kg" />
-                                <Tooltip cursor={{ strokeDasharray: '3 3' }} />
-                                <Scatter name="Data Points" data={[
-                                  { x: 100, y: 200, z: 200 },
-                                  { x: 120, y: 100, z: 260 },
-                                  { x: 170, y: 300, z: 400 },
-                                  { x: 140, y: 250, z: 280 },
-                                  { x: 150, y: 400, z: 500 },
-                                  { x: 110, y: 280, z: 200 }
-                                ]} fill="#8884d8" />
-                              </ScatterChart>
-                            </ResponsiveContainer>
-                          )}
-
-                          {crossAnalysis.chartType === 'stacked-bar' && (
-                            <ResponsiveContainer width="100%" height={400}>
-                              <BarChart data={[
-                                { name: 'North America', Visa: 1423, Mastercard: 987, Amex: 437, Other: 234 },
-                                { name: 'Europe', Visa: 945, Mastercard: 678, Amex: 269, Other: 156 },
-                                { name: 'APAC', Visa: 617, Mastercard: 432, Amex: 185, Other: 98 },
-                                { name: 'Latin America', Visa: 234, Mastercard: 167, Amex: 89, Other: 45 }
-                              ]}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                                <YAxis tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`} />
-                                <Tooltip />
-                                <Legend />
-                                <Bar dataKey="Visa" stackId="a" fill="#1f77b4" />
-                                <Bar dataKey="Mastercard" stackId="a" fill="#ff7f0e" />
-                                <Bar dataKey="Amex" stackId="a" fill="#2ca02c" />
-                                <Bar dataKey="Other" stackId="a" fill="#d62728" />
-                              </BarChart>
-                            </ResponsiveContainer>
-                          )}
-
-                          {crossAnalysis.chartType === 'grouped-bar' && (
-                            <ResponsiveContainer width="100%" height={400}>
-                              <BarChart data={[
-                                { name: 'North America', Visa: 1423, Mastercard: 987, Amex: 437 },
-                                { name: 'Europe', Visa: 945, Mastercard: 678, Amex: 269 },
-                                { name: 'APAC', Visa: 617, Mastercard: 432, Amex: 185 },
-                                { name: 'Latin America', Visa: 234, Mastercard: 167, Amex: 89 }
-                              ]}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                                <YAxis tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`} />
-                                <Tooltip />
-                                <Legend />
-                                <Bar dataKey="Visa" fill="#1f77b4" />
-                                <Bar dataKey="Mastercard" fill="#ff7f0e" />
-                                <Bar dataKey="Amex" fill="#2ca02c" />
-                              </BarChart>
-                            </ResponsiveContainer>
-                          )}
+                            <div>
+                              <Label className="text-xs font-medium text-gray-700">Secondary Dimension</Label>
+                              <Select value={crossAnalysis.secondaryDimension} onValueChange={(value) => setCrossAnalysis(prev => ({ ...prev, secondaryDimension: value }))}>
+                                <SelectTrigger className="w-full mt-1">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="cardBrand">Card Brand</SelectItem>
+                                  <SelectItem value="region">Geographic Region</SelectItem>
+                                  <SelectItem value="paymentMethod">Payment Method</SelectItem>
+                                  <SelectItem value="riskLevel">Risk Level</SelectItem>
+                                  <SelectItem value="timeSegment">Time Segment</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div>
+                              <Label className="text-xs font-medium text-gray-700">Metric Focus</Label>
+                              <Select value={crossAnalysis.metricType} onValueChange={(value) => setCrossAnalysis(prev => ({ ...prev, metricType: value }))}>
+                                <SelectTrigger className="w-full mt-1">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="fraudRate">Fraud Rate (%)</SelectItem>
+                                  <SelectItem value="approvalRate">Approval Rate (%)</SelectItem>
+                                  <SelectItem value="amount">Transaction Volume</SelectItem>
+                                  <SelectItem value="riskScore">Risk Score</SelectItem>
+                                  <SelectItem value="velocity">Transaction Velocity</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div>
+                              <Label className="text-xs font-medium text-gray-700">Analysis Period</Label>
+                              <Select defaultValue="7d">
+                                <SelectTrigger className="w-full mt-1">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="1d">Last 24 Hours</SelectItem>
+                                  <SelectItem value="7d">Last 7 Days</SelectItem>
+                                  <SelectItem value="30d">Last 30 Days</SelectItem>
+                                  <SelectItem value="90d">Last 90 Days</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="flex items-end">
+                              <Button className="w-full" size="sm" variant="default">
+                                <Sparkles className="w-4 h-4 mr-2" />
+                                Generate Insights
+                              </Button>
+                            </div>
+                          </div>
                         </CardContent>
                       </Card>
 
-                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                        <Card>
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm">Top Combinations</CardTitle>
-                          </CardHeader>
-                          <CardContent className="pt-0">
-                            <div className="space-y-2">
-                              {[
-                                { combo: 'NA + Visa', value: '1,423', change: '+8.2%' },
-                                { combo: 'EU + Visa', value: '945', change: '+5.7%' },
-                                { combo: 'NA + MC', value: '987', change: '+12.3%' },
-                                { combo: 'APAC + Visa', value: '617', change: '-2.1%' }
-                              ].map((item, index) => (
-                                <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                                  <span className="text-xs font-medium">{item.combo}</span>
-                                  <div className="text-right">
-                                    <div className="text-sm font-bold">{item.value}</div>
-                                    <div className={`text-xs ${item.change.startsWith('+') ? 'text-green-600' : 'text-red-600'}`}>
-                                      {item.change}
+                      {/* Main Visualization Panel */}
+                      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                        <div className="xl:col-span-2">
+                          <Card className="h-full">
+                            <CardHeader>
+                              <CardTitle className="text-lg flex items-center justify-between">
+                                <span className="flex items-center">
+                                  <Brain className="w-5 h-5 text-blue-600 mr-2" />
+                                  {crossAnalysis.primaryDimension} vs {crossAnalysis.secondaryDimension} Intelligence
+                                </span>
+                                <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-300">
+                                  {crossAnalysis.chartType.replace('-', ' ')}
+                                </Badge>
+                              </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                              {crossAnalysis.chartType === 'risk-heatmap' && (
+                                <div className="space-y-4">
+                                  <div className="grid grid-cols-6 gap-3">
+                                    {/* Risk Heatmap with intelligent color coding */}
+                                    {[
+                                      { region: 'NA-Visa', risk: 2.1, volume: 1423, color: 'bg-green-500' },
+                                      { region: 'NA-MC', risk: 2.8, volume: 987, color: 'bg-green-400' },
+                                      { region: 'NA-Amex', risk: 3.2, volume: 437, color: 'bg-yellow-400' },
+                                      { region: 'EU-Visa', risk: 3.4, volume: 945, color: 'bg-yellow-400' },
+                                      { region: 'EU-MC', risk: 4.1, volume: 678, color: 'bg-yellow-500' },
+                                      { region: 'EU-Amex', risk: 4.8, volume: 269, color: 'bg-orange-400' },
+                                      { region: 'APAC-Visa', risk: 5.2, volume: 617, color: 'bg-orange-500' },
+                                      { region: 'APAC-MC', risk: 6.1, volume: 432, color: 'bg-red-400' },
+                                      { region: 'APAC-Amex', risk: 7.3, volume: 185, color: 'bg-red-500' },
+                                      { region: 'LATAM-Visa', risk: 6.8, volume: 234, color: 'bg-red-400' },
+                                      { region: 'LATAM-MC', risk: 7.9, volume: 167, color: 'bg-red-500' },
+                                      { region: 'LATAM-Amex', risk: 8.5, volume: 89, color: 'bg-red-600' }
+                                    ].map((item, index) => (
+                                      <div
+                                        key={index}
+                                        className={`h-20 rounded-lg flex flex-col items-center justify-center text-white font-bold text-xs transition-transform hover:scale-105 cursor-pointer ${item.color}`}
+                                        title={`${item.region}: ${item.risk}% risk, ${item.volume} transactions`}
+                                      >
+                                        <div className="text-base">{item.risk}%</div>
+                                        <div className="text-xs opacity-90">{item.region}</div>
+                                        <div className="text-xs opacity-75">{item.volume}</div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                  <div className="flex items-center justify-between text-xs text-gray-600 mt-4">
+                                    <span>Low Risk</span>
+                                    <div className="flex space-x-1">
+                                      <div className="w-4 h-4 bg-green-500 rounded"></div>
+                                      <div className="w-4 h-4 bg-yellow-500 rounded"></div>
+                                      <div className="w-4 h-4 bg-orange-500 rounded"></div>
+                                      <div className="w-4 h-4 bg-red-500 rounded"></div>
                                     </div>
+                                    <span>High Risk</span>
                                   </div>
                                 </div>
-                              ))}
-                            </div>
-                          </CardContent>
-                        </Card>
+                              )}
 
-                        <Card>
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm">Risk Patterns</CardTitle>
-                          </CardHeader>
-                          <CardContent className="pt-0">
-                            <div className="space-y-2">
-                              {[
-                                { pattern: 'High Risk Areas', count: '23', severity: 'bg-red-100 text-red-800' },
-                                { pattern: 'Medium Risk', count: '45', severity: 'bg-yellow-100 text-yellow-800' },
-                                { pattern: 'Low Risk', count: '89', severity: 'bg-green-100 text-green-800' },
-                                { pattern: 'No Risk Data', count: '12', severity: 'bg-gray-100 text-gray-800' }
-                              ].map((item, index) => (
-                                <div key={index} className="flex justify-between items-center">
-                                  <span className="text-xs">{item.pattern}</span>
-                                  <Badge variant="outline" className={`text-xs ${item.severity}`}>
-                                    {item.count}
-                                  </Badge>
+                              {crossAnalysis.chartType === 'correlation-matrix' && (
+                                <ResponsiveContainer width="100%" height={400}>
+                                  <ComposedChart data={[
+                                    { factor: 'Geography', fraud: 0.72, approval: -0.45, volume: 0.83 },
+                                    { factor: 'Card Brand', fraud: 0.34, approval: 0.67, volume: 0.52 },
+                                    { factor: 'Device Type', fraud: 0.58, approval: -0.23, volume: 0.41 },
+                                    { factor: 'Time of Day', fraud: 0.41, approval: -0.31, volume: 0.65 },
+                                    { factor: 'Transaction Size', fraud: 0.67, approval: -0.52, volume: 0.78 }
+                                  ]}>
+                                    <CartesianGrid strokeDasharray="3 3" />
+                                    <XAxis dataKey="factor" tick={{ fontSize: 11 }} />
+                                    <YAxis domain={[-1, 1]} />
+                                    <Tooltip />
+                                    <Legend />
+                                    <Bar dataKey="fraud" fill="#ef4444" name="Fraud Correlation" />
+                                    <Bar dataKey="approval" fill="#10b981" name="Approval Correlation" />
+                                    <Line type="monotone" dataKey="volume" stroke="#3b82f6" strokeWidth={3} name="Volume Correlation" />
+                                  </ComposedChart>
+                                </ResponsiveContainer>
+                              )}
+
+                              {crossAnalysis.chartType === 'treemap' && (
+                                <ResponsiveContainer width="100%" height={400}>
+                                  <Treemap
+                                    data={[
+                                      { name: 'North America', size: 2847, children: [
+                                        { name: 'Visa', size: 1423 },
+                                        { name: 'Mastercard', size: 987 },
+                                        { name: 'Amex', size: 437 }
+                                      ]},
+                                      { name: 'Europe', size: 1892, children: [
+                                        { name: 'Visa', size: 945 },
+                                        { name: 'Mastercard', size: 678 },
+                                        { name: 'Amex', size: 269 }
+                                      ]},
+                                      { name: 'APAC', size: 1234, children: [
+                                        { name: 'Visa', size: 617 },
+                                        { name: 'Mastercard', size: 432 },
+                                        { name: 'Amex', size: 185 }
+                                      ]}
+                                    ]}
+                                    dataKey="size"
+                                    aspectRatio={4/3}
+                                    stroke="#fff"
+                                    fill="#8884d8"
+                                  />
+                                </ResponsiveContainer>
+                              )}
+
+                              {crossAnalysis.chartType === 'scatter-analysis' && (
+                                <ResponsiveContainer width="100%" height={400}>
+                                  <ScatterChart data={[
+                                    { x: 100, y: 2.1, region: 'North America', volume: 2847 },
+                                    { x: 120, y: 3.4, region: 'Europe', volume: 1892 },
+                                    { x: 170, y: 5.2, region: 'APAC', volume: 1234 },
+                                    { x: 140, y: 6.8, region: 'Latin America', volume: 535 }
+                                  ]}>
+                                    <CartesianGrid strokeDasharray="3 3" />
+                                    <XAxis dataKey="x" name="Transaction Volume" unit="K" />
+                                    <YAxis dataKey="y" name="Risk Score" unit="%" />
+                                    <Tooltip cursor={{ strokeDasharray: '3 3' }} />
+                                    <Scatter name="Risk vs Volume" data={[
+                                      { x: 100, y: 2.1, region: 'North America', volume: 2847 },
+                                      { x: 120, y: 3.4, region: 'Europe', volume: 1892 },
+                                      { x: 170, y: 5.2, region: 'APAC', volume: 1234 },
+                                      { x: 140, y: 6.8, region: 'Latin America', volume: 535 }
+                                    ]} fill="#8884d8" />
+                                  </ScatterChart>
+                                </ResponsiveContainer>
+                              )}
+
+                              {crossAnalysis.chartType === 'network-graph' && (
+                                <div className="h-96 flex items-center justify-center bg-gray-50 rounded-lg">
+                                  <div className="text-center">
+                                    <Network className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                                    <p className="text-gray-600 text-sm">Network Graph Visualization</p>
+                                    <p className="text-gray-500 text-xs">Interactive network analysis coming soon</p>
+                                  </div>
                                 </div>
-                              ))}
-                            </div>
-                          </CardContent>
-                        </Card>
+                              )}
+                            </CardContent>
+                          </Card>
+                        </div>
 
-                        <Card>
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm">Analysis Summary</CardTitle>
-                          </CardHeader>
-                          <CardContent className="pt-0">
-                            <div className="space-y-3">
-                              <div className="text-center p-3 bg-blue-50 rounded-lg">
-                                <div className="text-lg font-bold text-blue-600">157</div>
-                                <div className="text-xs text-gray-600">Total Combinations</div>
+                        {/* AI Insights Panel */}
+                        <div className="space-y-4">
+                          <Card className="bg-gradient-to-br from-purple-50 to-indigo-50 border-purple-200">
+                            <CardHeader className="pb-3">
+                              <CardTitle className="text-sm flex items-center">
+                                <Sparkles className="w-4 h-4 text-purple-600 mr-2" />
+                                AI-Generated Insights
+                              </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                              <div className="space-y-3">
+                                {[
+                                  { 
+                                    title: 'High Risk Pattern Detected',
+                                    description: 'LATAM-Amex combination shows 8.5% fraud rate - 340% above average',
+                                    severity: 'high',
+                                    action: 'Increase monitoring for Latin America Amex transactions'
+                                  },
+                                  { 
+                                    title: 'Positive Trend Identified',
+                                    description: 'North America Visa shows declining risk trend (-12% this month)',
+                                    severity: 'low',
+                                    action: 'Consider reducing friction for NA-Visa transactions'
+                                  },
+                                  { 
+                                    title: 'Volume Anomaly',
+                                    description: 'APAC region volume increased 45% but approval rate maintained',
+                                    severity: 'medium',
+                                    action: 'Monitor capacity and performance metrics'
+                                  }
+                                ].map((insight, index) => (
+                                  <div key={index} className={`p-3 rounded-lg border-l-4 ${
+                                    insight.severity === 'high' ? 'bg-red-50 border-red-400' :
+                                    insight.severity === 'medium' ? 'bg-yellow-50 border-yellow-400' :
+                                    'bg-green-50 border-green-400'
+                                  }`}>
+                                    <div className="text-sm font-medium text-gray-900">{insight.title}</div>
+                                    <div className="text-xs text-gray-600 mt-1">{insight.description}</div>
+                                    <div className="text-xs text-blue-600 mt-2 font-medium">{insight.action}</div>
+                                  </div>
+                                ))}
                               </div>
-                              <div className="text-center p-3 bg-green-50 rounded-lg">
-                                <div className="text-lg font-bold text-green-600">94.2%</div>
-                                <div className="text-xs text-gray-600">Coverage Rate</div>
+                            </CardContent>
+                          </Card>
+
+                          <Card className="bg-gradient-to-br from-blue-50 to-cyan-50 border-blue-200">
+                            <CardHeader className="pb-3">
+                              <CardTitle className="text-sm flex items-center">
+                                <TrendingUp className="w-4 h-4 text-blue-600 mr-2" />
+                                Key Performance Indicators
+                              </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                              <div className="space-y-3">
+                                {[
+                                  { label: 'Correlation Strength', value: '0.74', trend: '+0.12', color: 'text-green-600' },
+                                  { label: 'Risk Coverage', value: '94.2%', trend: '+2.1%', color: 'text-green-600' },
+                                  { label: 'False Positive Rate', value: '2.8%', trend: '-0.4%', color: 'text-green-600' },
+                                  { label: 'Analysis Confidence', value: '89.7%', trend: '+5.3%', color: 'text-green-600' }
+                                ].map((kpi, index) => (
+                                  <div key={index} className="flex justify-between items-center p-2 bg-white rounded border">
+                                    <span className="text-xs font-medium">{kpi.label}</span>
+                                    <div className="text-right">
+                                      <div className="text-sm font-bold">{kpi.value}</div>
+                                      <div className={`text-xs ${kpi.color}`}>{kpi.trend}</div>
+                                    </div>
+                                  </div>
+                                ))}
                               </div>
-                              <div className="text-center p-3 bg-purple-50 rounded-lg">
-                                <div className="text-lg font-bold text-purple-600">12</div>
-                                <div className="text-xs text-gray-600">Key Insights</div>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
+                            </CardContent>
+                          </Card>
+                        </div>
                       </div>
                     </div>
                   )}
