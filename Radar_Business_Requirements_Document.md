@@ -93,7 +93,69 @@ Radar is a comprehensive AI-powered fraud detection and risk management platform
 
 ## 3. Core Platform Features
 
-### 3.1 Real-Time Fraud Detection Engine
+### 3.1 Main Dashboard Module
+
+#### **Executive Dashboard**
+- **Real-Time Risk Overview:** Live transaction monitoring with risk distribution visualization
+- **Key Performance Indicators:** Fraud detection rate, false positive rate, revenue protected
+- **Trend Analysis:** Historical performance tracking with predictive insights
+- **Alert Summary:** High-priority notifications and system status indicators
+- **Quick Actions:** Direct access to critical functions and emergency controls
+
+#### **Transaction Dashboard**
+- **Live Transaction Stream:** Real-time transaction processing visualization
+- **Transaction Details:** Comprehensive transaction information with risk factors
+- **Search & Filter:** Advanced filtering by amount, region, card type, risk score
+- **Bulk Operations:** Mass approve/decline capabilities for similar transactions
+- **Export Functionality:** Transaction data export for compliance and analysis
+
+### 3.2 Case & Alert Management
+
+#### **Alert Management System**
+- **Real-Time Alerts:** Instant notifications for high-risk transactions and system events
+- **Alert Prioritization:** AI-powered severity ranking with color-coded urgency levels
+- **Custom Alert Rules:** Configurable thresholds and notification preferences
+- **Alert Dashboard:** Centralized view of all active alerts with status tracking
+- **Integration Capabilities:** Email, SMS, Slack, and webhook notifications
+
+#### **Case Management Workflow**
+- **Case Creation:** Automatic case generation from flagged transactions
+- **Investigation Tools:** Comprehensive case details with customer history and risk factors
+- **Collaboration Features:** Team assignment, comments, and case sharing capabilities
+- **SLA Tracking:** Case aging and resolution time monitoring
+- **Case Analytics:** Performance metrics and resolution pattern analysis
+
+### 3.3 Risk Configuration Engine
+
+#### **Rules Engine Management**
+- **Visual Rule Builder:** Drag-and-drop rule creation interface
+- **Natural Language Rules:** AI-assisted rule creation from plain English descriptions
+- **Rule Testing:** Sandbox environment for testing rules before deployment
+- **A/B Testing Framework:** Split testing for rule effectiveness optimization
+- **Rule Performance Analytics:** Individual rule contribution and impact measurement
+
+#### **Risk Workflow Designer**
+- **Visual Workflow Builder:** Flowchart-based workflow creation and modification
+- **Decision Trees:** Complex decision logic with multiple branching paths
+- **Approval Chains:** Multi-level approval workflows for high-risk transactions
+- **Escalation Rules:** Automatic escalation based on time, amount, or risk factors
+- **Workflow Analytics:** Process efficiency and bottleneck identification
+
+#### **Risk Graph Visualization**
+- **Network Analysis:** Visual representation of fraud networks and connections
+- **Entity Relationships:** Mapping of customers, devices, and transaction patterns
+- **Pattern Recognition:** Visual identification of suspicious clustering and behaviors
+- **Interactive Exploration:** Drill-down capabilities for detailed investigation
+- **Export & Sharing:** Graph export for presentations and further analysis
+
+#### **Auto Risk Protect (Automated Response)**
+- **Intelligent Automation:** AI-driven automatic responses to fraud patterns
+- **Dynamic Thresholds:** Self-adjusting risk parameters based on fraud trends
+- **Behavioral Learning:** System adaptation to new fraud techniques
+- **Override Controls:** Manual intervention capabilities for automated decisions
+- **Performance Monitoring:** Automated system effectiveness tracking
+
+### 3.4 Real-Time Fraud Detection Engine
 
 #### **Machine Learning Core**
 - **AI-Powered Risk Scoring:** Neural network-based transaction risk assessment (0-100 scale)
@@ -107,48 +169,98 @@ Radar is a comprehensive AI-powered fraud detection and risk management platform
 - **Real-Time Processing:** Sub-500ms decision times for transaction authorization
 - **Fallback Mechanisms:** Graceful degradation when ML services are unavailable
 
-### 3.2 Comprehensive Analytics Dashboard
+### 3.5 Analytics & Reporting Suite
 
-#### **KPI Management & Monitoring**
-- **Fraud Prevention Metrics:**
-  - Total blocked transactions (count/amount)
-  - False positive rate tracking
-  - Fraud detection rate (sensitivity)
-  - Cost savings from prevented fraud
+#### **Advanced Analytics Dashboard**
+- **Interactive Data Exploration:** Drag-and-drop analytics with real-time data refresh
+- **Custom Widget Creation:** Personalized dashboards with configurable metrics
+- **Drill-Down Capabilities:** Multi-level data exploration from high-level to transaction details
+- **Comparative Analysis:** Side-by-side period comparisons and trend analysis
+- **Predictive Analytics:** Forecasting models for fraud trends and business impact
 
-- **Decision Analysis:**
-  - Accept/Decline/Review rate distributions
-  - Approval rate trends by dimension
-  - Average processing times
-  - Manual review queue metrics
+#### **KPI Dashboard Management**
+- **Real-Time KPI Monitoring:**
+  - Fraud Prevention Metrics: Total blocked transactions (count/amount), false positive rate tracking
+  - Decision Analysis: Accept/Decline/Review rate distributions, approval rate trends
+  - Financial Impact: Revenue protected, cost of false positives, ROI calculations
+  - Issuer Performance: Authorization rates by card brand, decline reason analysis
+  
+- **Customizable Dashboard Layout:**
+  - Drag-and-drop widget positioning with responsive grid system
+  - Widget sizing options (large, medium, standard) for optimal information display
+  - Personal and team dashboard sharing capabilities
+  - Role-based dashboard templates for different user types
 
-- **Financial Impact Tracking:**
-  - Revenue protected from fraud
-  - Cost of false positives
-  - ROI calculations and projections
-  - Chargeback rate reduction
+#### **KPI Analytics & Intelligence**
+- **Cross-Dimensional Analysis:**
+  - AI-powered correlation analysis between multiple fraud indicators
+  - Risk heatmaps showing geographic and attribute-based patterns
+  - Scatter analysis for risk vs volume optimization
+  - Network graphs for fraud ring identification
 
-- **Issuer Performance:**
-  - Authorization rates by card brand
-  - Decline reason analysis
-  - Cross-issuer performance comparison
-  - Geographic performance variations
-
-#### **Time-Series Analytics**
-- **Flexible Time Ranges:**
-  - Real-time (by minute for last 24 hours)
+- **Time-Series Analytics:**
+  - Real-time (by minute for last 24 hours) monitoring capabilities
   - Standard periods: Last hour, today, yesterday, week, month, quarter, year
-  - Custom date ranges (up to 24 months historical)
-  - Comparative period analysis
+  - Custom date ranges (up to 24 months historical) with comparative analysis
+  - Trend forecasting with confidence intervals
 
-#### **Multi-Dimensional Filtering**
-- **Geographic Dimensions:** Region, country, city-level analysis
-- **Payment Attributes:** Card brand, payment method, transaction type
-- **Merchant Segmentation:** MID, merchant name, MCC codes
-- **Transaction Characteristics:** Amount ranges, currency, channel (e-commerce, POS)
-- **Risk Attributes:** Model score ranges, fraud vs business rules, DM profiles
+- **Multi-Dimensional Filtering:**
+  - Geographic Dimensions: Region, country, city-level analysis
+  - Payment Attributes: Card brand, payment method, transaction type (ecommerce, POS)
+  - Merchant Segmentation: MID, merchant name, MCC codes
+  - Transaction Characteristics: Amount ranges, currency, channel
+  - Risk Attributes: Model score ranges, fraud vs business rules, DM profiles
 
-### 3.3 Cross-Dimensional Intelligence
+#### **Comprehensive Reporting Engine**
+- **Automated Report Generation:**
+  - Scheduled daily, weekly, monthly executive summaries
+  - Regulatory compliance reports with audit trail documentation
+  - Performance trend reports with actionable insights
+  - Custom report templates for specific business needs
+
+- **Interactive Report Builder:**
+  - Visual report designer with drag-and-drop elements
+  - Custom data source selection and filtering
+  - Multiple output formats: PDF, Excel, PowerPoint, interactive web
+  - Report sharing and collaboration features
+
+- **Executive Reporting:**
+  - C-level dashboard with high-level KPIs and trends
+  - Board-ready presentations with key performance highlights
+  - ROI and cost-benefit analysis reports
+  - Strategic planning reports with recommendations
+
+### 3.6 System Settings & Configuration
+
+#### **User Management & Access Control**
+- **Role-Based Access Control:** Granular permissions for different user types (Admin, Analyst, Viewer)
+- **Multi-Factor Authentication:** Enhanced security with SMS, email, and authenticator app support
+- **User Activity Monitoring:** Comprehensive audit trails for all user actions
+- **Session Management:** Automatic timeout and concurrent session controls
+- **API Key Management:** Secure generation and rotation of API access keys
+
+#### **System Configuration**
+- **Risk Threshold Management:** Global and merchant-specific risk score thresholds
+- **Notification Settings:** Email, SMS, and webhook notification preferences
+- **Integration Configuration:** Third-party service connections and API endpoints
+- **Data Retention Policies:** Configurable data archiving and deletion schedules
+- **System Monitoring:** Performance metrics, uptime tracking, and alert configurations
+
+#### **Merchant & Account Settings**
+- **Merchant Profile Management:** Business information, processing limits, and risk profiles
+- **Payment Method Configuration:** Supported card types, currencies, and processing rules
+- **Geographic Restrictions:** Country and region-based transaction controls
+- **Custom Field Configuration:** Additional transaction metadata and tracking fields
+- **Compliance Settings:** Regulatory requirements and reporting configurations
+
+#### **Platform Customization**
+- **White-Label Options:** Custom branding, logos, and color schemes
+- **Dashboard Themes:** Light/dark mode and accessibility options
+- **Language Localization:** Multi-language support for global operations
+- **Time Zone Settings:** Regional time display and reporting preferences
+- **Custom Widget Development:** SDK for building specialized dashboard components
+
+### 3.7 Cross-Dimensional Intelligence
 
 #### **AI-Powered Pattern Recognition**
 - **Risk Correlation Analysis:** Identify relationships between fraud indicators
@@ -189,6 +301,41 @@ Radar is a comprehensive AI-powered fraud detection and risk management platform
 - **Version Control:** Track rule changes with rollback capabilities
 - **Approval Workflows:** Multi-level approval for sensitive rule changes
 - **Audit Logging:** Complete history of configuration changes
+
+---
+
+## Navigation Coverage Mapping
+
+The Radar platform's Business Requirements Document comprehensively covers all navigation menu items:
+
+### **Main Category**
+- **Dashboard (/)** → Section 3.1: Main Dashboard Module - Executive Dashboard
+- **Transactions (/transactions)** → Section 3.1: Main Dashboard Module - Transaction Dashboard
+
+### **Manage Category**  
+- **Alerts (/alerts)** → Section 3.2: Case & Alert Management - Alert Management System
+- **Cases (/cases)** → Section 3.2: Case & Alert Management - Case Management Workflow
+
+### **Risk Configuration Category**
+- **Risk Workflow (/workflow)** → Section 3.3: Risk Configuration Engine - Risk Workflow Designer
+- **Rules Engine (/rules)** → Section 3.3: Risk Configuration Engine - Rules Engine Management
+- **Risk Graph (/risk-graph)** → Section 3.3: Risk Configuration Engine - Risk Graph Visualization
+- **Auto Risk Protect (/auto-risk)** → Section 3.3: Risk Configuration Engine - Auto Risk Protect
+
+### **Analytics Category**
+- **Analytics (/analytics)** → Section 3.5: Analytics & Reporting Suite - Advanced Analytics Dashboard
+- **KPI Dashboard (/kpi-dashboard)** → Section 3.5: Analytics & Reporting Suite - KPI Dashboard Management
+- **KPI Analytics (/kpi-analytics)** → Section 3.5: Analytics & Reporting Suite - KPI Analytics & Intelligence
+- **Reports (/reports)** → Section 3.5: Analytics & Reporting Suite - Comprehensive Reporting Engine
+
+### **Settings Category**
+- **Settings (/settings)** → Section 3.6: System Settings & Configuration
+
+### **Additional Features**
+- **Cross-Dimensional Intelligence** → Section 3.7: Cross-Dimensional Intelligence
+- **Real-Time Fraud Detection** → Section 3.4: Real-Time Fraud Detection Engine
+
+Each navigation item has detailed feature specifications, user requirements, technical specifications, and business justification within the corresponding BRD sections.
 
 ---
 
