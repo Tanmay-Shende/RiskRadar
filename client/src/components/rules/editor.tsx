@@ -57,16 +57,17 @@ interface RuleEditorProps {
 }
 
 export default function RuleEditor({ rule, onSave, loading = false }: RuleEditorProps) {
-  const [formState, setFormState] = useState(rule || {
-    id: 0,
-    ruleId: '#000',
-    name: '',
-    description: '',
-    category: 'device',
-    status: true,
-    action: 'add_risk_score',
-    conditions: { type: 'AND', conditions: [] }
-  });
+  const [formState, setFormState] = useState(() => ({
+    id: rule?.id || 0,
+    ruleId: rule?.ruleId || '#000',
+    name: rule?.name || '',
+    description: rule?.description || '',
+    category: rule?.category || 'device',
+    riskScoreImpact: rule?.riskScoreImpact || 10,
+    status: rule?.status !== undefined ? rule.status : true,
+    action: rule?.action || 'add_risk_score',
+    conditions: rule?.conditions || { type: 'AND', conditions: [] }
+  }));
   
   // Drag and drop state for visual rule builder
   const [droppedComponents, setDroppedComponents] = useState<Array<{
@@ -697,7 +698,7 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                     Rule Components
                   </h4>
                   
-                  <SortableContext items={[...ruleComponents.conditions, ...ruleComponents.operators, ...ruleComponents.actions]} strategy={verticalListSortingStrategy}>
+                  <SortableContext items={[...ruleComponents.conditions.map(c => c.id), ...ruleComponents.operators.map(c => c.id), ...ruleComponents.actions.map(c => c.id)]} strategy={verticalListSortingStrategy}>
                     <div className="space-y-3">
                       {/* Conditions Section */}
                       <div>
@@ -763,7 +764,7 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                         </div>
                       </div>
                     ) : (
-                      <SortableContext items={droppedComponents} strategy={verticalListSortingStrategy}>
+                      <SortableContext items={droppedComponents.map(c => c.id)} strategy={verticalListSortingStrategy}>
                         <div className="space-y-3">
                           {droppedComponents.map((component, index) => (
                             <DroppedComponent key={component.id} component={component} index={index} />
