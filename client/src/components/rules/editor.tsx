@@ -15,6 +15,30 @@ import NaturalLanguageRule from './natural-language-rule';
 import VoiceInput from './voice-input';
 import { convertDescriptionToRule } from '@/lib/mockNlpRuleConverter';
 import { Wand2, CheckCircle, AlertCircle } from 'lucide-react';
+import {
+  DndContext,
+  DragEndEvent,
+  DragOverlay,
+  DragStartEvent,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragOverEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import {
+  CSS,
+} from '@dnd-kit/utilities';
+import {
+  useSortable,
+} from '@dnd-kit/sortable';
 
 interface RuleEditorProps {
   rule?: {
@@ -43,6 +67,211 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
     action: 'add_risk_score',
     conditions: { type: 'AND', conditions: [] }
   });
+  
+  // Drag and drop state for visual rule builder
+  const [droppedComponents, setDroppedComponents] = useState<Array<{
+    id: string;
+    type: string;
+    label: string;
+    icon: string;
+    category?: string;
+    config?: any;
+  }>>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [selectedComponent, setSelectedComponent] = useState<string | null>(null);
+  
+  // DnD sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+  
+  // Rule component definitions
+  const ruleComponents = {
+    conditions: [
+      { id: 'transaction-amount', icon: "💰", label: "Transaction Amount", type: "condition", category: "financial" },
+      { id: 'location-check', icon: "🌍", label: "Location Check", type: "condition", category: "geographic" },
+      { id: 'card-brand', icon: "💳", label: "Card Brand", type: "condition", category: "payment" },
+      { id: 'time-window', icon: "🕒", label: "Time Window", type: "condition", category: "temporal" },
+      { id: 'user-profile', icon: "👤", label: "User Profile", type: "condition", category: "identity" },
+      { id: 'device-check', icon: "📱", label: "Device Check", type: "condition", category: "device" }
+    ],
+    operators: [
+      { id: 'and-operator', icon: "∧", label: "AND Operator", type: "operator" },
+      { id: 'or-operator', icon: "∨", label: "OR Operator", type: "operator" },
+      { id: 'not-operator', icon: "¬", label: "NOT Operator", type: "operator" }
+    ],
+    actions: [
+      { id: 'block-transaction', icon: "🚫", label: "Block Transaction", type: "action" },
+      { id: 'flag-review', icon: "🔍", label: "Flag for Review", type: "action" },
+      { id: 'add-risk-score', icon: "📊", label: "Add Risk Score", type: "action" },
+      { id: 'send-alert', icon: "🚨", label: "Send Alert", type: "action" }
+    ]
+  };
+  
+  // Handle drag start
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(event.active.id as string);
+  };
+  
+  // Handle drag end
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    
+    if (over && over.id === 'rule-canvas') {
+      // Find the component being dragged
+      const allComponents = [...ruleComponents.conditions, ...ruleComponents.operators, ...ruleComponents.actions];
+      const draggedComponent = allComponents.find(comp => comp.id === active.id);
+      
+      if (draggedComponent) {
+        // Add component to canvas
+        const newComponent = {
+          ...draggedComponent,
+          id: `${draggedComponent.id}-${Date.now()}`, // Make unique
+        };
+        
+        setDroppedComponents(prev => [...prev, newComponent]);
+      }
+    } else if (over && active.id !== over.id) {
+      // Reorder components in canvas
+      setDroppedComponents((items) => {
+        const oldIndex = items.findIndex(item => item.id === active.id);
+        const newIndex = items.findIndex(item => item.id === over.id);
+        
+        return arrayMove(items, oldIndex, newIndex);
+      });
+    }
+    
+    setActiveId(null);
+  };
+  
+  // Clear canvas
+  const clearCanvas = () => {
+    setDroppedComponents([]);
+    setSelectedComponent(null);
+  };
+  
+  // Remove component
+  const removeComponent = (id: string) => {
+    setDroppedComponents(prev => prev.filter(comp => comp.id !== id));
+    if (selectedComponent === id) {
+      setSelectedComponent(null);
+    }
+  };
+
+  // Draggable component for palette
+  const DraggableComponent = ({ component }: { component: any }) => {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      isDragging,
+    } = useSortable({ id: component.id });
+
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      opacity: isDragging ? 0.5 : 1,
+    };
+
+    const getColorClasses = (type: string) => {
+      switch (type) {
+        case 'condition':
+          return 'bg-gray-50 border-gray-200 hover:bg-gray-100';
+        case 'operator':
+          return 'bg-purple-50 border-purple-200 hover:bg-purple-100';
+        case 'action':
+          return 'bg-red-50 border-red-200 hover:bg-red-100';
+        default:
+          return 'bg-gray-50 border-gray-200 hover:bg-gray-100';
+      }
+    };
+
+    return (
+      <div
+        ref={setNodeRef}
+        style={style}
+        {...attributes}
+        {...listeners}
+        className={`flex items-center p-2 rounded border cursor-grab transition-colors ${getColorClasses(component.type)}`}
+      >
+        <span className="text-sm mr-2">{component.icon}</span>
+        <span className="text-xs font-medium text-gray-700">{component.label}</span>
+      </div>
+    );
+  };
+
+  // Dropped component in canvas
+  const DroppedComponent = ({ component, index }: { component: any; index: number }) => {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      transition,
+      isDragging,
+    } = useSortable({ id: component.id });
+
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+      opacity: isDragging ? 0.5 : 1,
+    };
+
+    const getColorClasses = (type: string) => {
+      switch (type) {
+        case 'condition':
+          return selectedComponent === component.id 
+            ? 'bg-green-100 border-green-400 text-green-800' 
+            : 'bg-green-50 border-green-200 text-green-700 hover:bg-green-100';
+        case 'operator':
+          return selectedComponent === component.id 
+            ? 'bg-purple-100 border-purple-400 text-purple-800' 
+            : 'bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100';
+        case 'action':
+          return selectedComponent === component.id 
+            ? 'bg-red-100 border-red-400 text-red-800' 
+            : 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100';
+        default:
+          return 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100';
+      }
+    };
+
+    return (
+      <div
+        ref={setNodeRef}
+        style={style}
+        {...attributes}
+        className={`flex items-center justify-between p-3 rounded-lg border-2 cursor-pointer transition-all ${getColorClasses(component.type)}`}
+        onClick={() => setSelectedComponent(component.id)}
+      >
+        <div className="flex items-center gap-2" {...listeners}>
+          <span className="text-base">{component.icon}</span>
+          <span className="text-sm font-medium">{component.label}</span>
+          {component.type === 'operator' && (
+            <span className="text-xs bg-white/50 px-1 py-0.5 rounded">Logic</span>
+          )}
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="text-xs text-gray-500">#{index + 1}</span>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              removeComponent(component.id);
+            }}
+            className="p-1 hover:bg-white/50 rounded transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
+              <path d="M18 6 6 18"/>
+              <path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    );
+  };
   
   // Make the form state updater available to the VoiceInput component
   React.useEffect(() => {
@@ -451,7 +680,13 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                 </div>
               </div>
 
-              <div className="grid grid-cols-12 gap-6 min-h-[500px]">
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragStart={handleDragStart}
+                onDragEnd={handleDragEnd}
+              >
+                <div className="grid grid-cols-12 gap-6 min-h-[500px]">
                 {/* Rule Components Palette */}
                 <div className="col-span-3 bg-white rounded-lg border border-gray-200 p-4">
                   <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
@@ -462,78 +697,46 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                     Rule Components
                   </h4>
                   
-                  <div className="space-y-3">
-                    {/* Conditions Section */}
-                    <div>
-                      <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Conditions</div>
-                      <div className="space-y-2">
-                        {[
-                          { icon: "💰", label: "Transaction Amount", type: "condition", category: "financial" },
-                          { icon: "🌍", label: "Location Check", type: "condition", category: "geographic" },
-                          { icon: "💳", label: "Card Brand", type: "condition", category: "payment" },
-                          { icon: "🕒", label: "Time Window", type: "condition", category: "temporal" },
-                          { icon: "👤", label: "User Profile", type: "condition", category: "identity" },
-                          { icon: "📱", label: "Device Check", type: "condition", category: "device" }
-                        ].map((component, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center p-2 bg-gray-50 rounded border border-gray-200 cursor-grab hover:bg-gray-100 transition-colors"
-                            draggable
-                          >
-                            <span className="text-sm mr-2">{component.icon}</span>
-                            <span className="text-xs font-medium text-gray-700">{component.label}</span>
-                          </div>
-                        ))}
+                  <SortableContext items={[...ruleComponents.conditions, ...ruleComponents.operators, ...ruleComponents.actions]} strategy={verticalListSortingStrategy}>
+                    <div className="space-y-3">
+                      {/* Conditions Section */}
+                      <div>
+                        <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Conditions</div>
+                        <div className="space-y-2">
+                          {ruleComponents.conditions.map((component) => (
+                            <DraggableComponent key={component.id} component={component} />
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Logic Operators */}
-                    <div>
-                      <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Logic</div>
-                      <div className="space-y-2">
-                        {[
-                          { icon: "∧", label: "AND Operator", type: "operator" },
-                          { icon: "∨", label: "OR Operator", type: "operator" },
-                          { icon: "¬", label: "NOT Operator", type: "operator" }
-                        ].map((component, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center p-2 bg-purple-50 rounded border border-purple-200 cursor-grab hover:bg-purple-100 transition-colors"
-                            draggable
-                          >
-                            <span className="text-sm mr-2 font-bold text-purple-600">{component.icon}</span>
-                            <span className="text-xs font-medium text-purple-700">{component.label}</span>
-                          </div>
-                        ))}
+                      {/* Logic Operators */}
+                      <div>
+                        <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Logic</div>
+                        <div className="space-y-2">
+                          {ruleComponents.operators.map((component) => (
+                            <DraggableComponent key={component.id} component={component} />
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Actions */}
-                    <div>
-                      <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Actions</div>
-                      <div className="space-y-2">
-                        {[
-                          { icon: "🚫", label: "Block Transaction", type: "action" },
-                          { icon: "🔍", label: "Flag for Review", type: "action" },
-                          { icon: "📊", label: "Add Risk Score", type: "action" },
-                          { icon: "🚨", label: "Send Alert", type: "action" }
-                        ].map((component, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center p-2 bg-red-50 rounded border border-red-200 cursor-grab hover:bg-red-100 transition-colors"
-                            draggable
-                          >
-                            <span className="text-sm mr-2">{component.icon}</span>
-                            <span className="text-xs font-medium text-red-700">{component.label}</span>
-                          </div>
-                        ))}
+                      {/* Actions */}
+                      <div>
+                        <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Actions</div>
+                        <div className="space-y-2">
+                          {ruleComponents.actions.map((component) => (
+                            <DraggableComponent key={component.id} component={component} />
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </SortableContext>
                 </div>
 
                 {/* Visual Rule Canvas */}
-                <div className="col-span-6 bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 relative">
+                <div 
+                  id="rule-canvas"
+                  className="col-span-6 bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 relative min-h-[400px]"
+                >
                   <div className="absolute top-4 left-4 flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-gray-400">
                       <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
@@ -544,25 +747,34 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                   </div>
 
                   <div className="mt-12 space-y-4">
-                    {/* Example rule flow */}
-                    <div className="flex items-center justify-center min-h-[300px]">
-                      <div className="text-center">
-                        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-gray-400">
-                            <path d="M12 2H2v10h10V2Z"/>
-                            <path d="M22 12h-10v10h10V12Z"/>
-                            <path d="M12 12H2v10h10V12Z"/>
-                            <path d="M22 2h-10v10h10V2Z"/>
-                          </svg>
+                    {droppedComponents.length === 0 ? (
+                      <div className="flex items-center justify-center min-h-[300px]">
+                        <div className="text-center">
+                          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-gray-400">
+                              <path d="M12 2H2v10h10V2Z"/>
+                              <path d="M22 12h-10v10h10V12Z"/>
+                              <path d="M12 12H2v10h10V12Z"/>
+                              <path d="M22 2h-10v10h10V2Z"/>
+                            </svg>
+                          </div>
+                          <p className="text-gray-500 text-sm">Drag components here to build your rule</p>
+                          <p className="text-gray-400 text-xs mt-1">Start with a condition from the left panel</p>
                         </div>
-                        <p className="text-gray-500 text-sm">Drag components here to build your rule</p>
-                        <p className="text-gray-400 text-xs mt-1">Start with a condition from the left panel</p>
                       </div>
-                    </div>
+                    ) : (
+                      <SortableContext items={droppedComponents} strategy={verticalListSortingStrategy}>
+                        <div className="space-y-3">
+                          {droppedComponents.map((component, index) => (
+                            <DroppedComponent key={component.id} component={component} index={index} />
+                          ))}
+                        </div>
+                      </SortableContext>
+                    )}
                   </div>
 
                   <div className="absolute bottom-4 right-4 flex gap-2">
-                    <Button variant="outline" size="sm">
+                    <Button variant="outline" size="sm" onClick={clearCanvas}>
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 mr-1">
                         <path d="M3 6h18"/>
                         <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
@@ -595,7 +807,10 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">Selected Component</label>
                       <div className="p-2 bg-gray-50 rounded border text-gray-500 text-xs">
-                        No component selected
+                        {selectedComponent ? 
+                          droppedComponents.find(c => c.id === selectedComponent)?.label || 'Unknown component'
+                          : 'No component selected'
+                        }
                       </div>
                     </div>
 
@@ -604,11 +819,11 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
                           <span>Conditions:</span>
-                          <span className="text-gray-500">0</span>
+                          <span className="text-gray-500">{droppedComponents.filter(c => c.type === 'condition').length}</span>
                         </div>
                         <div className="flex items-center justify-between text-xs">
                           <span>Actions:</span>
-                          <span className="text-gray-500">0</span>
+                          <span className="text-gray-500">{droppedComponents.filter(c => c.type === 'action').length}</span>
                         </div>
                       </div>
                     </div>
@@ -654,11 +869,11 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
               <div className="flex items-center justify-between mt-6 p-4 bg-white rounded-lg border border-gray-200">
                 <div className="flex items-center gap-4 text-sm">
                   <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                    <span className="text-gray-600">Rule Valid</span>
+                    <div className={`w-3 h-3 rounded-full ${droppedComponents.length > 0 ? 'bg-green-500' : 'bg-yellow-500'}`}></div>
+                    <span className="text-gray-600">{droppedComponents.length > 0 ? 'Rule Valid' : 'Add Components'}</span>
                   </div>
                   <div className="text-gray-400">|</div>
-                  <span className="text-gray-600">0 components added</span>
+                  <span className="text-gray-600">{droppedComponents.length} components added</span>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -694,6 +909,22 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                   </Button>
                 </div>
               </div>
+                
+                <DragOverlay>
+                  {activeId ? (
+                    <div className="flex items-center p-2 bg-white rounded border border-gray-300 shadow-lg cursor-grabbing">
+                      <span className="text-sm mr-2">
+                        {[...ruleComponents.conditions, ...ruleComponents.operators, ...ruleComponents.actions]
+                          .find(c => c.id === activeId)?.icon}
+                      </span>
+                      <span className="text-xs font-medium text-gray-700">
+                        {[...ruleComponents.conditions, ...ruleComponents.operators, ...ruleComponents.actions]
+                          .find(c => c.id === activeId)?.label}
+                      </span>
+                    </div>
+                  ) : null}
+                </DragOverlay>
+              </DndContext>
             </TabsContent>
             
             <TabsContent value="builder" className="bg-gray-50 p-4 rounded-md border border-gray-200">
