@@ -26,6 +26,7 @@ import {
   useSensor,
   useSensors,
   DragOverEvent,
+  useDroppable,
 } from '@dnd-kit/core';
 import {
   arrayMove,
@@ -57,6 +58,14 @@ interface RuleEditorProps {
 }
 
 export default function RuleEditor({ rule, onSave, loading = false }: RuleEditorProps) {
+  // Early return with loading state if component is not ready
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
   const [formState, setFormState] = useState(() => ({
     id: rule?.id || 0,
     ruleId: rule?.ruleId || '#000',
@@ -160,6 +169,24 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
     if (selectedComponent === id) {
       setSelectedComponent(null);
     }
+  };
+
+  // Droppable canvas component
+  const DroppableCanvas = ({ children }: { children: React.ReactNode }) => {
+    const { isOver, setNodeRef } = useDroppable({
+      id: 'rule-canvas',
+    });
+
+    return (
+      <div
+        ref={setNodeRef}
+        className={`col-span-6 bg-white rounded-lg border-2 border-dashed p-6 relative min-h-[400px] ${
+          isOver ? 'border-primary-400 bg-primary-50' : 'border-gray-300'
+        }`}
+      >
+        {children}
+      </div>
+    );
   };
 
   // Draggable component for palette
@@ -742,10 +769,7 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                 </div>
 
                 {/* Visual Rule Canvas */}
-                <div 
-                  id="rule-canvas"
-                  className="col-span-6 bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 relative min-h-[400px]"
-                >
+                <DroppableCanvas>
                   <div className="absolute top-4 left-4 flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-gray-400">
                       <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
@@ -800,7 +824,7 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
                       Save Template
                     </Button>
                   </div>
-                </div>
+                </DroppableCanvas>
 
                 {/* Rule Properties Panel */}
                 <div className="col-span-3 bg-white rounded-lg border border-gray-200 p-4">
