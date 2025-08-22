@@ -15,6 +15,8 @@ import NaturalLanguageRule from './natural-language-rule';
 import VoiceInput from './voice-input';
 import { convertDescriptionToRule } from '@/lib/mockNlpRuleConverter';
 import { Wand2, CheckCircle, AlertCircle } from 'lucide-react';
+import VisualRuleBuilder from './visual-rule-builder';
+import RuleGraphVisualizer from './rule-graph-visualizer';
 import {
   DndContext,
   DragEndEvent,
@@ -681,8 +683,9 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
         <div className="mb-6">
           <Label htmlFor="conditions" className="block text-sm font-medium text-gray-700 mb-1">Rule Conditions</Label>
           
-          <Tabs defaultValue="visual-builder" className="w-full">
+          <Tabs defaultValue="graph-view" className="w-full">
             <TabsList className="mb-2 w-full">
+              <TabsTrigger value="graph-view" className="flex-1">Graph View</TabsTrigger>
               <TabsTrigger value="visual-builder" className="flex-1">Rule Builder</TabsTrigger>
               <TabsTrigger value="builder" className="flex-1">Condition Builder</TabsTrigger>
               <TabsTrigger value="natural" className="flex-1">Natural Script</TabsTrigger>
@@ -691,6 +694,10 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
               <TabsTrigger value="json" className="flex-1">JSON View</TabsTrigger>
               <TabsTrigger value="python" className="flex-1">Python Rules</TabsTrigger>
             </TabsList>
+            
+            <TabsContent value="graph-view" className="bg-gradient-to-br from-purple-50 to-pink-50 p-6 rounded-md border border-purple-200">
+              <RuleGraphVisualizer rule={rule} />
+            </TabsContent>
             
             <TabsContent value="visual-builder" className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-md border border-blue-200">
               <div className="flex items-center justify-between mb-4">
