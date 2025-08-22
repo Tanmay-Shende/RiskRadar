@@ -164,6 +164,10 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
 
   // Draggable component for palette
   const DraggableComponent = ({ component }: { component: any }) => {
+    if (!component || !component.id) {
+      return null;
+    }
+    
     const {
       attributes,
       listeners,
@@ -206,6 +210,10 @@ export default function RuleEditor({ rule, onSave, loading = false }: RuleEditor
 
   // Dropped component in canvas
   const DroppedComponent = ({ component, index }: { component: any; index: number }) => {
+    if (!component || !component.id) {
+      return null;
+    }
+    
     const {
       attributes,
       listeners,
