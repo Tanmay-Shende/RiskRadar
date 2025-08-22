@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Command } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface NaturalLanguageRuleProps {
@@ -15,6 +15,214 @@ export default function NaturalLanguageRule({ onRuleChange, initialValue = '' }:
   const [parsedRules, setParsedRules] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isValid, setIsValid] = useState(false);
+  
+  // Autocompletion state
+  const [suggestions, setSuggestions] = useState<Array<{text: string, type: string, description?: string}>>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [selectedSuggestion, setSelectedSuggestion] = useState(-1);
+  const [cursorPosition, setCursorPosition] = useState(0);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  
+  // Suggestion data
+  const fieldSuggestions = [
+    { text: ':Transaction_Amount:', type: 'field', description: 'Transaction amount in USD' },
+    { text: ':IP_Address:', type: 'field', description: 'Client IP address' },
+    { text: ':Device_ID:', type: 'field', description: 'Unique device identifier' },
+    { text: ':User_Age:', type: 'field', description: 'User account age in days' },
+    { text: ':Login_Attempts:', type: 'field', description: 'Failed login attempts' },
+    { text: ':Country_Code:', type: 'field', description: 'ISO country code' },
+    { text: ':Card_Brand:', type: 'field', description: 'Credit card brand (Visa, MC, etc.)' },
+    { text: ':Merchant_Category:', type: 'field', description: 'Merchant category code' },
+    { text: ':Risk_Score:', type: 'field', description: 'Current risk score (0-100)' },
+    { text: ':Velocity_Count:', type: 'field', description: 'Transaction velocity count' }
+  ];
+  
+  const operatorSuggestions = [
+    { text: 'is greater than', type: 'operator', description: 'Numeric comparison >' },
+    { text: 'is less than', type: 'operator', description: 'Numeric comparison <' },
+    { text: 'is equal to', type: 'operator', description: 'Exact match =' },
+    { text: 'is not equal to', type: 'operator', description: 'Not equal !=' },
+    { text: 'is in', type: 'operator', description: 'Contains in list/set' },
+    { text: 'is not in', type: 'operator', description: 'Not in list/set' },
+    { text: 'contains', type: 'operator', description: 'String contains' },
+    { text: 'matches', type: 'operator', description: 'Regex pattern match' },
+    { text: 'within', type: 'operator', description: 'Time/range constraint' }
+  ];
+  
+  const actionSuggestions = [
+    { text: '::Decline::', type: 'action', description: 'Block transaction immediately' },
+    { text: '::Flag_For_Review::', type: 'action', description: 'Send to manual review queue' },
+    { text: '::Request_Verification::', type: 'action', description: 'Request additional verification' },
+    { text: '::Add_Risk_Score::', type: 'action', description: 'Increase risk score by amount' },
+    { text: '::Send_Alert::', type: 'action', description: 'Send notification alert' },
+    { text: '::Apply_Challenge::', type: 'action', description: 'Apply fraud challenge (CAPTCHA, 3DS)' }
+  ];
+  
+  const contextualSuggestions = [
+    { text: 'If ', type: 'keyword', description: 'Start condition statement' },
+    { text: ' and ', type: 'keyword', description: 'Logical AND operator' },
+    { text: ' or ', type: 'keyword', description: 'Logical OR operator' },
+    { text: ' then ', type: 'keyword', description: 'Action trigger' },
+    { text: ' within ', type: 'keyword', description: 'Time constraint' },
+    { text: ' minutes', type: 'unit', description: 'Time unit' },
+    { text: ' hours', type: 'unit', description: 'Time unit' },
+    { text: ' days', type: 'unit', description: 'Time unit' }
+  ];
+  
+  // Smart autocompletion function
+  const getSmartSuggestions = useCallback((text: string, position: number) => {
+    const beforeCursor = text.substring(0, position);
+    const currentWord = beforeCursor.split(/\s+/).pop() || '';
+    const lowerText = beforeCursor.toLowerCase();
+    
+    let suggestions: Array<{text: string, type: string, description?: string}> = [];
+    
+    // Check context and provide relevant suggestions
+    if (beforeCursor.length === 0 || lowerText.endsWith('\n') || /^\s*$/.test(beforeCursor)) {
+      // Start of line - suggest "If"
+      suggestions = [{ text: 'If ', type: 'keyword', description: 'Start condition statement' }];
+    } else if (currentWord.startsWith(':') && !currentWord.endsWith(':')) {
+      // User is typing a field name
+      suggestions = fieldSuggestions.filter(s => 
+        s.text.toLowerCase().includes(currentWord.toLowerCase())
+      );
+    } else if (lowerText.includes('if ') && !lowerText.includes(' then ')) {
+      // In condition part - suggest fields, operators, or logical connectors
+      if (currentWord === '' || /\s$/.test(beforeCursor)) {
+        if (beforeCursor.includes(':') && beforeCursor.includes(':')) {
+          // After field, suggest operators
+          suggestions = operatorSuggestions;
+        } else {
+          // Suggest fields
+          suggestions = fieldSuggestions;
+        }
+      } else if (currentWord.toLowerCase().includes('is') || 
+                 currentWord.toLowerCase().includes('greater') ||
+                 currentWord.toLowerCase().includes('less') ||
+                 currentWord.toLowerCase().includes('equal')) {
+        // User typing operator
+        suggestions = operatorSuggestions.filter(s => 
+          s.text.toLowerCase().includes(currentWord.toLowerCase())
+        );
+      } else if (/\b(and|or)\b/i.test(currentWord)) {
+        // Logical operators
+        suggestions = [
+          { text: ' and ', type: 'keyword', description: 'Logical AND operator' },
+          { text: ' or ', type: 'keyword', description: 'Logical OR operator' }
+        ].filter(s => s.text.trim().toLowerCase().includes(currentWord.toLowerCase()));
+      }
+    } else if (lowerText.includes(' then ')) {
+      // In action part - suggest actions
+      if (currentWord.startsWith('::') && !currentWord.endsWith('::')) {
+        suggestions = actionSuggestions.filter(s => 
+          s.text.toLowerCase().includes(currentWord.toLowerCase())
+        );
+      } else {
+        suggestions = actionSuggestions;
+      }
+    } else if (/\b(within|after|before)\b/i.test(lowerText)) {
+      // Time context - suggest time units
+      if (/\d+\s*$/.test(beforeCursor)) {
+        suggestions = [
+          { text: ' minutes', type: 'unit', description: 'Time unit: minutes' },
+          { text: ' hours', type: 'unit', description: 'Time unit: hours' },
+          { text: ' days', type: 'unit', description: 'Time unit: days' }
+        ];
+      }
+    }
+    
+    // Add contextual suggestions based on what's missing
+    if (lowerText.includes('if ') && !lowerText.includes(' then ')) {
+      suggestions.push({ text: ' then ', type: 'keyword', description: 'Action trigger' });
+    }
+    
+    return suggestions.slice(0, 8); // Limit to 8 suggestions
+  }, [fieldSuggestions, operatorSuggestions, actionSuggestions]);
+  
+  // Handle input changes and trigger suggestions
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newText = e.target.value;
+    const position = e.target.selectionStart;
+    
+    setRuleText(newText);
+    setCursorPosition(position);
+    
+    // Get smart suggestions
+    const newSuggestions = getSmartSuggestions(newText, position);
+    setSuggestions(newSuggestions);
+    setShowSuggestions(newSuggestions.length > 0);
+    setSelectedSuggestion(-1);
+    
+    // Parse rule for validation
+    parseRule(newText);
+  }, [getSmartSuggestions]);
+  
+  // Handle keyboard navigation in suggestions
+  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (!showSuggestions || suggestions.length === 0) return;
+    
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedSuggestion(prev => 
+        prev < suggestions.length - 1 ? prev + 1 : 0
+      );
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedSuggestion(prev => 
+        prev > 0 ? prev - 1 : suggestions.length - 1
+      );
+    } else if (e.key === 'Tab' || e.key === 'Enter') {
+      if (selectedSuggestion >= 0) {
+        e.preventDefault();
+        applySuggestion(suggestions[selectedSuggestion]);
+      }
+    } else if (e.key === 'Escape') {
+      setShowSuggestions(false);
+      setSelectedSuggestion(-1);
+    }
+  }, [showSuggestions, suggestions, selectedSuggestion]);
+  
+  // Apply selected suggestion
+  const applySuggestion = useCallback((suggestion: {text: string, type: string}) => {
+    if (!textareaRef.current) return;
+    
+    const textarea = textareaRef.current;
+    const text = ruleText;
+    const position = cursorPosition;
+    
+    // Find the current word being typed
+    const beforeCursor = text.substring(0, position);
+    const afterCursor = text.substring(position);
+    const words = beforeCursor.split(/\s+/);
+    const currentWord = words.pop() || '';
+    const beforeWord = words.join(' ') + (words.length > 0 ? ' ' : '');
+    
+    // Replace current word with suggestion
+    let newText = '';
+    if (suggestion.type === 'field' && currentWord.startsWith(':')) {
+      // Replace incomplete field
+      newText = beforeWord + suggestion.text + afterCursor;
+    } else if (suggestion.type === 'action' && currentWord.startsWith('::')) {
+      // Replace incomplete action
+      newText = beforeWord + suggestion.text + afterCursor;
+    } else {
+      // Add suggestion
+      newText = beforeCursor + suggestion.text + afterCursor;
+    }
+    
+    setRuleText(newText);
+    setShowSuggestions(false);
+    setSelectedSuggestion(-1);
+    
+    // Set cursor position after inserted text
+    const newPosition = beforeCursor.length + suggestion.text.length;
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(newPosition, newPosition);
+    }, 0);
+    
+    parseRule(newText);
+  }, [ruleText, cursorPosition]);
   
   // Add a global hook so the voice input can update this state
   useEffect(() => {
@@ -173,14 +381,67 @@ export default function NaturalLanguageRule({ onRuleChange, initialValue = '' }:
         <Label htmlFor="natural-rule" className="block text-sm font-medium mb-1">
           Enter Rule in Natural Script
         </Label>
-        <Textarea
-          id="natural-rule"
-          data-testid="natural-script-textarea"
-          value={ruleText}
-          onChange={(e) => setRuleText(e.target.value)}
-          placeholder="If :Field_Name: is operator value then ::Action::"
-          className="min-h-[150px] font-mono text-sm"
-        />
+        <div className="relative">
+          <Textarea
+            ref={textareaRef}
+            id="natural-rule"
+            data-testid="natural-script-textarea"
+            value={ruleText}
+            onChange={handleInputChange}
+            onKeyDown={handleKeyDown}
+            placeholder="Start typing 'If' to get intelligent suggestions..."
+            className="min-h-[150px] font-mono text-sm"
+          />
+          
+          {/* Autocompletion Dropdown */}
+          {showSuggestions && suggestions.length > 0 && (
+            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-64 overflow-y-auto">
+              <div className="p-2 border-b border-gray-100 bg-gray-50">
+                <div className="flex items-center gap-2 text-xs text-gray-600">
+                  <Command className="w-3 h-3" />
+                  <span>Smart suggestions • Use ↑↓ to navigate, Tab/Enter to select</span>
+                </div>
+              </div>
+              {suggestions.map((suggestion, index) => (
+                <div
+                  key={index}
+                  className={`px-3 py-2 cursor-pointer border-l-2 ${
+                    index === selectedSuggestion 
+                      ? 'bg-blue-50 border-blue-500' 
+                      : 'border-transparent hover:bg-gray-50'
+                  }`}
+                  onClick={() => applySuggestion(suggestion)}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <code className={`px-1.5 py-0.5 rounded text-xs font-mono ${
+                        suggestion.type === 'field' ? 'bg-green-100 text-green-800' :
+                        suggestion.type === 'operator' ? 'bg-blue-100 text-blue-800' :
+                        suggestion.type === 'action' ? 'bg-red-100 text-red-800' :
+                        suggestion.type === 'keyword' ? 'bg-purple-100 text-purple-800' :
+                        'bg-gray-100 text-gray-800'
+                      }`}>
+                        {suggestion.text}
+                      </code>
+                      <span className={`px-1.5 py-0.5 rounded-full text-xs font-medium ${
+                        suggestion.type === 'field' ? 'bg-green-200 text-green-800' :
+                        suggestion.type === 'operator' ? 'bg-blue-200 text-blue-800' :
+                        suggestion.type === 'action' ? 'bg-red-200 text-red-800' :
+                        suggestion.type === 'keyword' ? 'bg-purple-200 text-purple-800' :
+                        'bg-gray-200 text-gray-800'
+                      }`}>
+                        {suggestion.type}
+                      </span>
+                    </div>
+                  </div>
+                  {suggestion.description && (
+                    <div className="text-xs text-gray-500 mt-1">{suggestion.description}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       
       {error && (
@@ -203,23 +464,71 @@ export default function NaturalLanguageRule({ onRuleChange, initialValue = '' }:
         </Alert>
       )}
 
-      <div className="bg-blue-50 p-4 rounded-md border border-blue-100">
-        <h4 className="text-sm font-medium text-blue-800 mb-2">Example Scripts</h4>
-        <ul className="list-disc pl-5 space-y-1">
-          {examples.map((example, index) => (
-            <li key={index} className="text-sm text-blue-700">
-              <code className="font-mono bg-blue-100 px-1 py-0.5 rounded">{example}</code>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="ml-2 h-6 text-xs text-blue-800 hover:text-blue-900"
-                onClick={() => setRuleText(example)}
-              >
-                Use
-              </Button>
-            </li>
-          ))}
-        </ul>
+      {/* AI-Powered Contextual Help */}
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-md border border-blue-200">
+        <div className="flex items-center gap-2 mb-3">
+          <Command className="w-4 h-4 text-blue-600" />
+          <h4 className="text-sm font-medium text-blue-800">AI Writing Assistant</h4>
+          <span className="px-2 py-1 bg-blue-200 text-blue-800 text-xs rounded-full font-medium">Smart</span>
+        </div>
+        
+        <div className="space-y-3">
+          {/* Current Context Help */}
+          <div className="bg-white/60 p-3 rounded border border-blue-100">
+            <div className="text-xs font-medium text-blue-700 mb-1">💡 Next Steps</div>
+            <div className="text-xs text-blue-600">
+              {ruleText.length === 0 
+                ? "Start by typing 'If' to begin writing your rule. I'll suggest fields and operators as you type."
+                : ruleText.toLowerCase().includes('if ') && !ruleText.toLowerCase().includes(' then ')
+                ? "Add conditions using fields like :Transaction_Amount: or :IP_Address:, then type 'then' for actions."
+                : ruleText.toLowerCase().includes(' then ')
+                ? "Define what action to take. Try ::Decline::, ::Flag_For_Review::, or ::Add_Risk_Score::."
+                : "Continue building your rule. Type 'If' to start a new condition."
+              }
+            </div>
+          </div>
+          
+          {/* Smart Examples */}
+          <div>
+            <div className="text-xs font-medium text-blue-700 mb-2">🚀 Quick Start Templates</div>
+            <div className="grid grid-cols-1 gap-2">
+              {examples.map((example, index) => (
+                <div key={index} className="flex items-center justify-between bg-white/60 p-2 rounded border border-blue-100">
+                  <code className="font-mono text-xs text-blue-800 flex-1">{example}</code>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="ml-2 h-6 text-xs text-blue-800 hover:text-blue-900 px-2"
+                    onClick={() => {
+                      setRuleText(example);
+                      parseRule(example);
+                    }}
+                  >
+                    Use
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+          
+          {/* Live Typing Tips */}
+          {ruleText.length > 0 && (
+            <div className="bg-amber-50 p-2 rounded border border-amber-200">
+              <div className="flex items-center gap-1 text-xs text-amber-700">
+                <span>⚡</span>
+                <span className="font-medium">Tip:</span>
+                <span>
+                  {ruleText.includes(':') && !ruleText.includes('::')
+                    ? "Type ':' again to see field suggestions, or complete with operators like 'is greater than'."
+                    : ruleText.includes('::') && ruleText.split('::').length === 2
+                    ? "Complete your action by typing another '::' or select from suggestions."
+                    : "Use Tab or Enter to accept suggestions, Escape to dismiss."
+                  }
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="bg-gray-50 p-4 rounded-md border border-gray-200">
