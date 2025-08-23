@@ -1057,8 +1057,15 @@ export default function DecisionStrategies() {
                               <Badge variant="outline" className="text-xs">v1.0</Badge>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span>3 Rules</span>
-                              <span>•</span>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="text-xs h-6 px-2"
+                              >
+                                <Eye className="w-3 h-3 mr-1" />
+                                View 3 Rules
+                              </Button>
+                              <span className="text-gray-400">•</span>
                               <span>Owner: Risk Ops – Cards</span>
                             </div>
                           </div>
@@ -1126,8 +1133,15 @@ export default function DecisionStrategies() {
                               <Badge variant="outline" className="text-xs">v2.1</Badge>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span>5 Rules</span>
-                              <span>•</span>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="text-xs h-6 px-2"
+                              >
+                                <Eye className="w-3 h-3 mr-1" />
+                                View 5 Rules
+                              </Button>
+                              <span className="text-gray-400">•</span>
                               <span>Owner: Identity Team</span>
                             </div>
                           </div>
@@ -1195,8 +1209,15 @@ export default function DecisionStrategies() {
                               <Badge variant="outline" className="text-xs">v1.0</Badge>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span>2 Rules</span>
-                              <span>•</span>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="text-xs h-6 px-2"
+                              >
+                                <Eye className="w-3 h-3 mr-1" />
+                                View 2 Rules
+                              </Button>
+                              <span className="text-gray-400">•</span>
                               <span>Owner: EMEA Risk Team</span>
                             </div>
                           </div>
