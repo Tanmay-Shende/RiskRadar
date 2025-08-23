@@ -46,7 +46,9 @@ import {
   Calculator,
   History,
   List,
-  Lock
+  Lock,
+  X,
+  Trash2
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Progress } from '@/components/ui/progress';
@@ -1603,7 +1605,7 @@ export default function DecisionStrategies() {
                           <option>Case Routing</option>
                         </select>
                       </div>
-                      <Button>
+                      <Button onClick={() => setIsCreateRuleOpen(true)}>
                         <Plus className="w-4 h-4 mr-2" />
                         Create New Rule
                       </Button>
