@@ -34,10 +34,12 @@ import {
   Edit,
   Clock,
   Send,
-  Trash
+  Trash,
+  Search
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Progress } from '@/components/ui/progress';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Link } from 'wouter';
 
 export default function DecisionStrategies() {
@@ -45,6 +47,9 @@ export default function DecisionStrategies() {
   const [importStep, setImportStep] = useState<'vendor' | 'upload' | 'mapping' | 'validation' | 'review'>('vendor');
   const [selectedVendor, setSelectedVendor] = useState<string>('');
   const [importProgress, setImportProgress] = useState(0);
+  const [isCreatePlaybookOpen, setIsCreatePlaybookOpen] = useState(false);
+  const [newPlaybookTags, setNewPlaybookTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState('');
 
   const strategyTemplates = [
     {
@@ -983,16 +988,216 @@ export default function DecisionStrategies() {
                       </p>
                     </div>
                     
+                    {/* Search and Filters */}
+                    <div className="flex flex-col sm:flex-row gap-4 mb-6">
+                      <div className="flex-1">
+                        <div className="relative">
+                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                          <Input 
+                            placeholder="Search playbooks by name, domain, scenario, or tags..."
+                            className="pl-10"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <select className="p-2 border border-gray-300 rounded-md text-sm min-w-[120px]">
+                          <option>All Domains</option>
+                          <option>Channel</option>
+                          <option>Customer</option>
+                          <option>Product</option>
+                          <option>Market</option>
+                        </select>
+                        <select className="p-2 border border-gray-300 rounded-md text-sm min-w-[120px]">
+                          <option>All Statuses</option>
+                          <option>Active</option>
+                          <option>Draft</option>
+                          <option>Archived</option>
+                          <option>Review</option>
+                        </select>
+                      </div>
+                    </div>
+
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <Badge variant="outline">3 Active</Badge>
                         <Badge variant="secondary">1 Draft</Badge>
                         <span className="text-sm text-gray-600">4 total playbooks</span>
                       </div>
-                      <Button>
-                        <Plus className="w-4 h-4 mr-2" />
-                        Create New Playbook
-                      </Button>
+                      <Dialog open={isCreatePlaybookOpen} onOpenChange={setIsCreatePlaybookOpen}>
+                        <DialogTrigger asChild>
+                          <Button>
+                            <Plus className="w-4 h-4 mr-2" />
+                            Create New Playbook
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl">
+                          <DialogHeader>
+                            <DialogTitle>Create New Playbook</DialogTitle>
+                            <DialogDescription>
+                              Define a new playbook for specific fraud scenarios with targeted rules and objectives.
+                            </DialogDescription>
+                          </DialogHeader>
+                          
+                          <div className="grid gap-6 py-4">
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <Label htmlFor="playbook-name">Playbook Name *</Label>
+                                <Input 
+                                  id="playbook-name" 
+                                  placeholder="e.g., High-Risk MCC Controls"
+                                />
+                              </div>
+                              <div>
+                                <Label htmlFor="playbook-code">Playbook Code *</Label>
+                                <Input 
+                                  id="playbook-code" 
+                                  placeholder="e.g., PB-HRC-001"
+                                />
+                              </div>
+                            </div>
+                            
+                            <div>
+                              <Label htmlFor="playbook-description">Description</Label>
+                              <Textarea 
+                                id="playbook-description" 
+                                placeholder="Describe the purpose and scope of this playbook..."
+                                className="h-20"
+                              />
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <Label htmlFor="domain">Domain *</Label>
+                                <select id="domain" className="w-full p-2 border border-gray-300 rounded-md">
+                                  <option value="">Select Domain</option>
+                                  <option>Channel</option>
+                                  <option>Customer</option>
+                                  <option>Product</option>
+                                  <option>Market</option>
+                                  <option>Network</option>
+                                </select>
+                              </div>
+                              <div>
+                                <Label htmlFor="channel">Channel</Label>
+                                <select id="channel" className="w-full p-2 border border-gray-300 rounded-md">
+                                  <option value="">Select Channel</option>
+                                  <option>Card</option>
+                                  <option>Wallet</option>
+                                  <option>Bank Transfer</option>
+                                  <option>Mobile</option>
+                                  <option>Web</option>
+                                </select>
+                              </div>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <Label htmlFor="scenario">Scenario</Label>
+                                <select id="scenario" className="w-full p-2 border border-gray-300 rounded-md">
+                                  <option value="">Select Scenario</option>
+                                  <option>CNP</option>
+                                  <option>P2P</option>
+                                  <option>AuthN Step-Up</option>
+                                  <option>Account Takeover</option>
+                                  <option>Velocity</option>
+                                  <option>Device Risk</option>
+                                </select>
+                              </div>
+                              <div>
+                                <Label htmlFor="region">Region</Label>
+                                <select id="region" className="w-full p-2 border border-gray-300 rounded-md">
+                                  <option value="">Select Region</option>
+                                  <option>Global</option>
+                                  <option>NA</option>
+                                  <option>EMEA</option>
+                                  <option>APAC</option>
+                                  <option>LATAM</option>
+                                </select>
+                              </div>
+                            </div>
+                            
+                            <div>
+                              <Label htmlFor="objective">Objective</Label>
+                              <select id="objective" className="w-full p-2 border border-gray-300 rounded-md">
+                                <option value="">Select Objective</option>
+                                <option>Loss Prevention</option>
+                                <option>Customer Experience</option>
+                                <option>Compliance</option>
+                                <option>Operational Efficiency</option>
+                                <option>Risk Mitigation</option>
+                              </select>
+                            </div>
+                            
+                            <div>
+                              <Label htmlFor="tags">Tags</Label>
+                              <div className="space-y-2">
+                                <div className="flex gap-2">
+                                  <Input 
+                                    id="tag-input"
+                                    placeholder="Add tags (press Enter to add)"
+                                    value={tagInput}
+                                    onChange={(e) => setTagInput(e.target.value)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter' && tagInput.trim()) {
+                                        e.preventDefault();
+                                        if (!newPlaybookTags.includes(tagInput.trim())) {
+                                          setNewPlaybookTags([...newPlaybookTags, tagInput.trim()]);
+                                        }
+                                        setTagInput('');
+                                      }
+                                    }}
+                                  />
+                                  <Button 
+                                    type="button" 
+                                    variant="outline"
+                                    onClick={() => {
+                                      if (tagInput.trim() && !newPlaybookTags.includes(tagInput.trim())) {
+                                        setNewPlaybookTags([...newPlaybookTags, tagInput.trim()]);
+                                        setTagInput('');
+                                      }
+                                    }}
+                                  >
+                                    Add
+                                  </Button>
+                                </div>
+                                {newPlaybookTags.length > 0 && (
+                                  <div className="flex gap-1 flex-wrap">
+                                    {newPlaybookTags.map((tag, index) => (
+                                      <Badge 
+                                        key={index} 
+                                        variant="secondary" 
+                                        className="text-xs cursor-pointer"
+                                        onClick={() => {
+                                          setNewPlaybookTags(newPlaybookTags.filter((_, i) => i !== index));
+                                        }}
+                                      >
+                                        {tag} ×
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                )}
+                                <p className="text-xs text-gray-500">
+                                  Add tags to help categorize and search for this playbook (e.g., high-risk, velocity-controls, regional)
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <DialogFooter>
+                            <Button variant="outline" onClick={() => setIsCreatePlaybookOpen(false)}>
+                              Cancel
+                            </Button>
+                            <Button onClick={() => {
+                              // Handle playbook creation
+                              setIsCreatePlaybookOpen(false);
+                              setNewPlaybookTags([]);
+                              setTagInput('');
+                            }}>
+                              Create Playbook
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
                     </div>
                     
                     <div className="space-y-3">
@@ -1048,6 +1253,16 @@ export default function DecisionStrategies() {
                             <div>
                               <Label className="text-xs text-gray-500">REGION</Label>
                               <div className="font-medium">NA</div>
+                            </div>
+                          </div>
+                          
+                          {/* Tags */}
+                          <div className="mb-3">
+                            <div className="flex gap-1 flex-wrap">
+                              <Badge variant="secondary" className="text-xs">high-risk</Badge>
+                              <Badge variant="secondary" className="text-xs">e-commerce</Badge>
+                              <Badge variant="secondary" className="text-xs">mcc-filtering</Badge>
+                              <Badge variant="secondary" className="text-xs">loss-prevention</Badge>
                             </div>
                           </div>
                           
@@ -1127,6 +1342,16 @@ export default function DecisionStrategies() {
                             </div>
                           </div>
                           
+                          {/* Tags */}
+                          <div className="mb-3">
+                            <div className="flex gap-1 flex-wrap">
+                              <Badge variant="secondary" className="text-xs">account-takeover</Badge>
+                              <Badge variant="secondary" className="text-xs">behavioral-analytics</Badge>
+                              <Badge variant="secondary" className="text-xs">step-up-auth</Badge>
+                              <Badge variant="secondary" className="text-xs">customer-experience</Badge>
+                            </div>
+                          </div>
+                          
                           <div className="flex items-center justify-between text-xs text-gray-500">
                             <div className="flex items-center gap-4">
                               <span>Canonical: FS-Customer-Wallet-AuthN-Global-CX-v2.1-2025Q3</span>
@@ -1200,6 +1425,16 @@ export default function DecisionStrategies() {
                             <div>
                               <Label className="text-xs text-gray-500">REGION</Label>
                               <div className="font-medium">EMEA</div>
+                            </div>
+                          </div>
+                          
+                          {/* Tags */}
+                          <div className="mb-3">
+                            <div className="flex gap-1 flex-wrap">
+                              <Badge variant="secondary" className="text-xs">velocity-controls</Badge>
+                              <Badge variant="secondary" className="text-xs">p2p-monitoring</Badge>
+                              <Badge variant="secondary" className="text-xs">regional-rules</Badge>
+                              <Badge variant="secondary" className="text-xs">draft</Badge>
                             </div>
                           </div>
                           
