@@ -2619,33 +2619,125 @@ export default function DecisionStrategies() {
                                                   <option value="historic_comparison">Historic Analysis</option>
                                                 </select>
                                               </div>
-                                              <div className="col-span-3">
-                                                <Input 
-                                                  placeholder="Value or Expression" 
-                                                  className="text-xs"
-                                                  value={condition.value}
-                                                  onChange={(e) => {
-                                                    const newConditions = [...ruleConditions];
-                                                    newConditions[index].value = e.target.value;
-                                                    setRuleConditions(newConditions);
-                                                  }}
-                                                />
-                                              </div>
-                                              <div className="col-span-1">
-                                                <select 
-                                                  className="w-full text-xs border rounded p-1"
-                                                  value={condition.dataType}
-                                                  onChange={(e) => {
-                                                    const newConditions = [...ruleConditions];
-                                                    newConditions[index].dataType = e.target.value;
-                                                    setRuleConditions(newConditions);
-                                                  }}
-                                                >
-                                                  <option value="string">String</option>
-                                                  <option value="number">Number</option>
-                                                  <option value="boolean">Boolean</option>
-                                                  <option value="encrypted">Encrypted</option>
-                                                </select>
+                                              <div className="col-span-4">
+                                                {(() => {
+                                                  const getFieldType = (field: string) => {
+                                                    const numberFields = ['amount', 'device_score', 'customer_risk_score', 'account_age_days', 'avg_order_value', 'previous_max_amount', 'txn_count_1h', 'amount_sum_24h', 'unique_cards_24h', 'shipping_cost'];
+                                                    const listFields = ['ip_country', 'currency', 'merchant_category', 'billing_shipping_mismatch'];
+                                                    const booleanFields = ['billing_shipping_mismatch'];
+                                                    
+                                                    if (numberFields.includes(field)) return 'number';
+                                                    if (listFields.includes(field)) return 'select';
+                                                    if (booleanFields.includes(field)) return 'boolean';
+                                                    return 'text';
+                                                  };
+
+                                                  const fieldType = getFieldType(condition.field);
+                                                  
+                                                  if (fieldType === 'number') {
+                                                    return (
+                                                      <Input 
+                                                        type="number"
+                                                        placeholder="Enter number value" 
+                                                        className="text-xs"
+                                                        value={condition.value}
+                                                        onChange={(e) => {
+                                                          const newConditions = [...ruleConditions];
+                                                          newConditions[index].value = e.target.value;
+                                                          setRuleConditions(newConditions);
+                                                        }}
+                                                      />
+                                                    );
+                                                  } else if (fieldType === 'select' && condition.field === 'ip_country') {
+                                                    return (
+                                                      <select 
+                                                        className="w-full text-xs border rounded p-1"
+                                                        value={condition.value}
+                                                        onChange={(e) => {
+                                                          const newConditions = [...ruleConditions];
+                                                          newConditions[index].value = e.target.value;
+                                                          setRuleConditions(newConditions);
+                                                        }}
+                                                      >
+                                                        <option value="">Select Country</option>
+                                                        <option value="US">United States</option>
+                                                        <option value="CA">Canada</option>
+                                                        <option value="GB">United Kingdom</option>
+                                                        <option value="CN">China</option>
+                                                        <option value="RU">Russia</option>
+                                                        <option value="NG">Nigeria</option>
+                                                        <option value="IN">India</option>
+                                                      </select>
+                                                    );
+                                                  } else if (fieldType === 'select' && condition.field === 'currency') {
+                                                    return (
+                                                      <select 
+                                                        className="w-full text-xs border rounded p-1"
+                                                        value={condition.value}
+                                                        onChange={(e) => {
+                                                          const newConditions = [...ruleConditions];
+                                                          newConditions[index].value = e.target.value;
+                                                          setRuleConditions(newConditions);
+                                                        }}
+                                                      >
+                                                        <option value="">Select Currency</option>
+                                                        <option value="USD">USD</option>
+                                                        <option value="EUR">EUR</option>
+                                                        <option value="GBP">GBP</option>
+                                                        <option value="CAD">CAD</option>
+                                                        <option value="CNY">CNY</option>
+                                                      </select>
+                                                    );
+                                                  } else if (fieldType === 'select' && condition.field === 'merchant_category') {
+                                                    return (
+                                                      <select 
+                                                        className="w-full text-xs border rounded p-1"
+                                                        value={condition.value}
+                                                        onChange={(e) => {
+                                                          const newConditions = [...ruleConditions];
+                                                          newConditions[index].value = e.target.value;
+                                                          setRuleConditions(newConditions);
+                                                        }}
+                                                      >
+                                                        <option value="">Select MCC</option>
+                                                        <option value="5993">Cigar Stores (5993)</option>
+                                                        <option value="7995">Gambling/Gaming (7995)</option>
+                                                        <option value="4816">Computer Network Services (4816)</option>
+                                                        <option value="5411">Grocery Stores (5411)</option>
+                                                        <option value="5812">Eating/Restaurants (5812)</option>
+                                                      </select>
+                                                    );
+                                                  } else if (fieldType === 'boolean') {
+                                                    return (
+                                                      <select 
+                                                        className="w-full text-xs border rounded p-1"
+                                                        value={condition.value}
+                                                        onChange={(e) => {
+                                                          const newConditions = [...ruleConditions];
+                                                          newConditions[index].value = e.target.value;
+                                                          setRuleConditions(newConditions);
+                                                        }}
+                                                      >
+                                                        <option value="">Select Value</option>
+                                                        <option value="true">True</option>
+                                                        <option value="false">False</option>
+                                                      </select>
+                                                    );
+                                                  } else {
+                                                    return (
+                                                      <Input 
+                                                        placeholder="Enter text value" 
+                                                        className="text-xs"
+                                                        value={condition.value}
+                                                        onChange={(e) => {
+                                                          const newConditions = [...ruleConditions];
+                                                          newConditions[index].value = e.target.value;
+                                                          setRuleConditions(newConditions);
+                                                        }}
+                                                      />
+                                                    );
+                                                  }
+                                                })()}
                                               </div>
                                               <div className="col-span-1">
                                                 <Button 
