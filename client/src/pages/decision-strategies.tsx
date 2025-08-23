@@ -2470,11 +2470,20 @@ export default function DecisionStrategies() {
                           </DialogHeader>
                           
                           <div className="space-y-6">
-                            {/* Basic Info & Assignment */}
-                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                              <div>
+                            {/* Basic Info & Assignment - Top Row */}
+                            <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+                              <div className="md:col-span-2">
                                 <Label htmlFor="new-rule-name">Rule Name</Label>
-                                <Input id="new-rule-name" placeholder="Enter descriptive rule name" />
+                                <Input id="new-rule-name" placeholder="Enter descriptive rule name" className="font-medium" />
+                              </div>
+                              <div>
+                                <Label htmlFor="new-rule-type">Rule Type</Label>
+                                <select id="new-rule-type" className="w-full p-2 border border-gray-300 rounded-md bg-gradient-to-r from-blue-50 to-white">
+                                  <option>Deterministic</option>
+                                  <option>ML Threshold</option>
+                                  <option>Step-Up</option>
+                                  <option>Case Routing</option>
+                                </select>
                               </div>
                               <div>
                                 <Label htmlFor="new-rule-owner">Owner</Label>
@@ -2501,19 +2510,26 @@ export default function DecisionStrategies() {
                                   type="number" 
                                   placeholder="1-100" 
                                   defaultValue="50"
+                                  className="text-center font-medium"
                                 />
                               </div>
                             </div>
-
-                            {/* Description */}
-                            <div>
-                              <Label htmlFor="new-rule-description">Description</Label>
-                              <Textarea id="new-rule-description" placeholder="Describe the rule purpose and business context" />
+                            
+                            {/* Second Row - Description and Tags */}
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                              <div className="md:col-span-3">
+                                <Label htmlFor="new-rule-description">Description</Label>
+                                <Input id="new-rule-description" placeholder="Describe the rule purpose and business context" />
+                              </div>
+                              <div>
+                                <Label htmlFor="new-rule-tags">Tags</Label>
+                                <Input id="new-rule-tags" placeholder="high-risk, velocity, cards" />
+                              </div>
                             </div>
 
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                               {/* Rule Logic Builder - Left Column */}
-                              <div className="lg:col-span-2 space-y-6">
+                              <div className="lg:col-span-3 space-y-6">
                                 <div className="space-y-4">
                                   <div>
                                     <Label>Rule Logic Builder</Label>
@@ -2889,84 +2905,52 @@ Historic: customer.avg_order_value, customer.max_amount, txn_count_24h"
                                     </div>
                                   </div>
                                 </div>
-                                <div className="space-y-4">
-                                  <div>
-                                    <Label htmlFor="new-rule-type">Rule Type</Label>
-                                    <select id="new-rule-type" className="w-full p-2 border border-gray-300 rounded-md">
-                                      <option>Deterministic</option>
-                                      <option>ML Threshold</option>
-                                      <option>Step-Up</option>
-                                      <option>Case Routing</option>
-                                    </select>
-                                  </div>
-                                  <div>
-                                    <Label htmlFor="new-rule-tags">Tags</Label>
-                                    <Input id="new-rule-tags" placeholder="Enter tags separated by commas" />
-                                  </div>
-                                </div>
                               </div>
                             </div>
 
-                            {/* AI Assistant & Rule Templates - Right Column */}
-                            <div className="space-y-4">
-                              <Card className="border-orange-200">
-                                <CardHeader className="pb-3">
-                                  <CardTitle className="text-base flex items-center gap-2 text-orange-800">
-                                    <Brain className="w-4 h-4" />
-                                    Rule Templates
-                                  </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-3">
-                                  <div className="space-y-2">
-                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
-                                      <Shield className="w-3 h-3 mr-2" />
-                                      High Amount Transaction
-                                    </Button>
-                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
-                                      <Users className="w-3 h-3 mr-2" />
-                                      New Customer Risk
-                                    </Button>
-                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
-                                      <Target className="w-3 h-3 mr-2" />
-                                      Velocity Check
-                                    </Button>
-                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
-                                      <Settings className="w-3 h-3 mr-2" />
-                                      Device Mismatch
-                                    </Button>
-                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
-                                      <Brain className="w-3 h-3 mr-2" />
-                                      ML Risk Score
-                                    </Button>
-                                  </div>
-                                </CardContent>
-                              </Card>
+                            {/* Template & Impact - Right Column */}
+                            <div className="space-y-6">
+                              <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-4 border border-orange-200">
+                                <h3 className="font-medium text-sm text-orange-900 mb-3 flex items-center gap-2">
+                                  <Brain className="w-4 h-4" />
+                                  Quick Templates
+                                </h3>
+                                <div>
+                                  <Label htmlFor="rule-template" className="text-xs text-orange-800">Apply Template</Label>
+                                  <select id="rule-template" className="w-full mt-1 p-2 border border-orange-200 rounded-lg bg-white text-sm">
+                                    <option value="">Custom Rule</option>
+                                    <option value="high-amount">High Amount Transaction</option>
+                                    <option value="new-customer">New Customer Risk</option>
+                                    <option value="velocity">Velocity Check</option>
+                                    <option value="device-mismatch">Device Mismatch</option>
+                                    <option value="ml-score">ML Risk Score</option>
+                                    <option value="country-risk">Country Risk</option>
+                                    <option value="step-up">Step-Up Auth</option>
+                                  </select>
+                                </div>
+                              </div>
 
-                              <Card>
-                                <CardHeader className="pb-3">
-                                  <CardTitle className="text-base">Estimated Impact</CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-3">
-                                  <div className="grid grid-cols-2 gap-3 text-sm">
-                                    <div>
-                                      <Label className="text-xs text-gray-500">Expected Volume</Label>
-                                      <div className="font-medium">~25K/day</div>
-                                    </div>
-                                    <div>
-                                      <Label className="text-xs text-gray-500">Processing Time</Label>
-                                      <div className="font-medium">~3ms</div>
-                                    </div>
-                                    <div>
-                                      <Label className="text-xs text-gray-500">Est. False Positive</Label>
-                                      <div className="font-medium text-yellow-600">2.5%</div>
-                                    </div>
-                                    <div>
-                                      <Label className="text-xs text-gray-500">Risk Reduction</Label>
-                                      <div className="font-medium text-green-600">18%</div>
-                                    </div>
+                              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200">
+                                <h3 className="font-medium text-sm text-green-900 mb-3">Estimated Impact</h3>
+                                <div className="grid grid-cols-2 gap-3 text-sm">
+                                  <div>
+                                    <div className="text-xs text-green-700 font-medium">Volume/Day</div>
+                                    <div className="font-bold text-green-900">~25K</div>
                                   </div>
-                                </CardContent>
-                              </Card>
+                                  <div>
+                                    <div className="text-xs text-green-700 font-medium">Process Time</div>
+                                    <div className="font-bold text-green-900">~3ms</div>
+                                  </div>
+                                  <div>
+                                    <div className="text-xs text-yellow-700 font-medium">False Positive</div>
+                                    <div className="font-bold text-yellow-800">2.5%</div>
+                                  </div>
+                                  <div>
+                                    <div className="text-xs text-emerald-700 font-medium">Risk Reduction</div>
+                                    <div className="font-bold text-emerald-900">18%</div>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                           </div>
 
