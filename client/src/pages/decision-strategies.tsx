@@ -52,7 +52,7 @@ export default function DecisionStrategies() {
   const [newPlaybookTags, setNewPlaybookTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
   const [selectedPlaybookFilter, setSelectedPlaybookFilter] = useState<string>('All Playbooks');
-  const [activeTab, setActiveTab] = useState<string>('playbooks');
+  const [activeTab, setActiveTab] = useState<string>('strategy');
 
   const strategyTemplates = [
     {
@@ -864,7 +864,7 @@ export default function DecisionStrategies() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Tabs defaultValue="strategy" className="w-full">
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                   <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="strategy" className="flex items-center gap-2">
                       <Shield className="w-4 h-4" />
