@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
+import { Link } from 'wouter';
 
 // Mock data for existing fraud strategies
 const mockStrategies = [
@@ -537,6 +538,41 @@ export default function StrategyViewer() {
         <h1 className="text-2xl font-bold">Strategy Viewer</h1>
         <p className="text-gray-600">View and manage your existing fraud detection strategies</p>
       </div>
+
+      {/* Quick Navigation */}
+      <Card className="bg-gradient-to-r from-purple-50 to-indigo-50 border-purple-200">
+        <CardContent className="pt-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Eye className="w-8 h-8 text-purple-600" />
+              <div>
+                <h3 className="font-semibold text-gray-900">Decision as a Service Sub-Modules</h3>
+                <p className="text-sm text-gray-600">Navigate between strategy tools</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Link href="/decision-strategies">
+                <Button variant="outline" size="sm">
+                  <Shield className="w-4 h-4 mr-2" />
+                  Create Strategy
+                </Button>
+              </Link>
+              <Link href="/decision-analytics">
+                <Button variant="outline" size="sm">
+                  <BarChart3 className="w-4 h-4 mr-2" />
+                  Analytics
+                </Button>
+              </Link>
+              <Link href="/decision-service">
+                <Button variant="outline" size="sm">
+                  <Network className="w-4 h-4 mr-2" />
+                  Overview
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Filters and Search */}
       <Card>

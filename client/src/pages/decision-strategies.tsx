@@ -25,9 +25,12 @@ import {
   CheckCircle,
   Layers,
   Zap,
-  AlertTriangle
+  AlertTriangle,
+  ArrowRight,
+  BarChart3
 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { Link } from 'wouter';
 
 export default function DecisionStrategies() {
   const [activeMode, setActiveMode] = useState<'onboarding' | 'import' | 'templates' | 'manual' | 'ai'>('onboarding');
@@ -114,6 +117,41 @@ export default function DecisionStrategies() {
           </Badge>
         </div>
       </div>
+
+      {/* Quick Navigation */}
+      <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+        <CardContent className="pt-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Brain className="w-8 h-8 text-blue-600" />
+              <div>
+                <h3 className="font-semibold text-gray-900">Decision as a Service Sub-Modules</h3>
+                <p className="text-sm text-gray-600">Navigate between strategy tools</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Link href="/strategy-viewer">
+                <Button variant="outline" size="sm">
+                  <Eye className="w-4 h-4 mr-2" />
+                  View Strategies
+                </Button>
+              </Link>
+              <Link href="/decision-analytics">
+                <Button variant="outline" size="sm">
+                  <BarChart3 className="w-4 h-4 mr-2" />
+                  Analytics
+                </Button>
+              </Link>
+              <Link href="/decision-service">
+                <Button variant="outline" size="sm">
+                  <ArrowRight className="w-4 h-4 mr-2" />
+                  Overview
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Strategy Creation Methods */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">

@@ -25,6 +25,8 @@ import {
   RefreshCw
 } from 'lucide-react';
 
+import { Link } from 'wouter';
+
 export default function DecisionAnalytics() {
   const [timeRange, setTimeRange] = useState('7d');
   const [deploymentStatus, setDeploymentStatus] = useState<'idle' | 'deploying' | 'success' | 'error'>('idle');
@@ -204,6 +206,41 @@ export default function DecisionAnalytics() {
           </Button>
         </div>
       </div>
+
+      {/* Quick Navigation */}
+      <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+        <CardContent className="pt-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Brain className="w-8 h-8 text-green-600" />
+              <div>
+                <h3 className="font-semibold text-gray-900">Decision as a Service Sub-Modules</h3>
+                <p className="text-sm text-gray-600">Navigate between strategy tools</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Link href="/decision-strategies">
+                <Button variant="outline" size="sm">
+                  <Brain className="w-4 h-4 mr-2" />
+                  Create Strategy
+                </Button>
+              </Link>
+              <Link href="/strategy-viewer">
+                <Button variant="outline" size="sm">
+                  <Eye className="w-4 h-4 mr-2" />
+                  View Strategies
+                </Button>
+              </Link>
+              <Link href="/decision-service">
+                <Button variant="outline" size="sm">
+                  <Shield className="w-4 h-4 mr-2" />
+                  Overview
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Deployment Status Alert */}
       {deploymentStatus === 'success' && (
