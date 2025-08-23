@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import OnboardingWizard from '@/components/decision-service/onboarding-wizard';
+import ListManager from '@/components/decision-service/list-manager';
 import { 
   Shield, 
   Brain, 
@@ -335,7 +336,7 @@ export default function DecisionService() {
           />
         </TabsContent>
 
-        {/* Other tabs would be implemented similarly */}
+        {/* Alerts Tab */}
         <TabsContent value="alerts">
           <Card>
             <CardHeader>
@@ -350,18 +351,127 @@ export default function DecisionService() {
           </Card>
         </TabsContent>
 
+        {/* Strategies Tab */}
         <TabsContent value="strategies">
-          <Card>
-            <CardHeader>
-              <CardTitle>Strategy Management</CardTitle>
-              <CardDescription>
-                Create, test, and optimize fraud prevention strategies
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-600">Strategy management interface coming soon...</p>
-            </CardContent>
-          </Card>
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                  <Shield className="w-6 h-6 text-blue-600" />
+                  Create New Fraud Strategy
+                </h3>
+                <p className="text-gray-600 mt-1">
+                  Build comprehensive fraud prevention strategies using templates, wizards, or custom rules
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Import Strategy
+                </Button>
+                <Button>
+                  <Brain className="w-4 h-4 mr-2" />
+                  AI Strategy Builder
+                </Button>
+              </div>
+            </div>
+
+            {/* Strategy Templates */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[
+                {
+                  name: 'E-commerce Basic Protection',
+                  description: 'Fundamental fraud protection for online retail with velocity and location checks',
+                  rules: 8,
+                  accuracy: 92,
+                  complexity: 'Low',
+                  industries: ['E-commerce', 'Retail', 'Marketplace']
+                },
+                {
+                  name: 'Fintech Advanced Security',
+                  description: 'Comprehensive fraud detection for financial services with ML models',
+                  rules: 15,
+                  accuracy: 96,
+                  complexity: 'High',
+                  industries: ['Financial Services', 'Banking', 'Payments']
+                },
+                {
+                  name: 'Gaming Velocity Protection',
+                  description: 'Gaming-specific fraud detection focusing on account takeover and chargebacks',
+                  rules: 12,
+                  accuracy: 94,
+                  complexity: 'Medium',
+                  industries: ['Gaming', 'Entertainment', 'SaaS']
+                },
+                {
+                  name: 'Travel Geographic Analysis',
+                  description: 'Location-based fraud detection optimized for travel and booking platforms',
+                  rules: 10,
+                  accuracy: 89,
+                  complexity: 'Medium',
+                  industries: ['Travel', 'Hospitality', 'Events']
+                }
+              ].map((template, index) => (
+                <Card key={index} className="cursor-pointer hover:shadow-md transition-all hover:ring-2 hover:ring-blue-500">
+                  <CardHeader>
+                    <div className="flex items-center justify-between mb-2">
+                      <CardTitle className="text-base">{template.name}</CardTitle>
+                      <Badge variant={template.complexity === 'High' ? 'destructive' : 
+                                    template.complexity === 'Medium' ? 'default' : 'secondary'}>
+                        {template.complexity}
+                      </Badge>
+                    </div>
+                    <CardDescription>{template.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 gap-2 text-sm mb-3">
+                      <div>
+                        <span className="text-gray-500">Rules:</span>
+                        <span className="ml-1 font-medium">{template.rules}</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">Accuracy:</span>
+                        <span className="ml-1 font-medium text-green-600">{template.accuracy}%</span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-1 mb-3">
+                      {template.industries.slice(0, 2).map(industry => (
+                        <Badge key={industry} variant="outline" className="text-xs">
+                          {industry}
+                        </Badge>
+                      ))}
+                      {template.industries.length > 2 && (
+                        <Badge variant="outline" className="text-xs">
+                          +{template.industries.length - 2}
+                        </Badge>
+                      )}
+                    </div>
+                    
+                    <Button className="w-full">
+                      Use Template
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* List Management Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="w-5 h-5" />
+                  Cohort & List Management
+                </CardTitle>
+                <CardDescription>
+                  Manage transaction cohorts and fraud detection lists
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ListManager />
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="deployment">
