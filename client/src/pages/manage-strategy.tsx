@@ -36,7 +36,15 @@ import {
   AlertCircle,
   Users,
   Calendar,
-  FileText
+  FileText,
+  Network,
+  Share2,
+  TreePine,
+  Expand,
+  Layers,
+  Target,
+  ArrowRight,
+  Minimize2
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -454,10 +462,11 @@ export default function ManageStrategy() {
 
       {/* Main Content Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="strategy">Strategy Overview</TabsTrigger>
           <TabsTrigger value="playbooks">Playbooks ({playbooks.length})</TabsTrigger>
           <TabsTrigger value="rules">Rules ({rules.length})</TabsTrigger>
+          <TabsTrigger value="visualization">Strategy Visualization</TabsTrigger>
           <TabsTrigger value="versions">Version History</TabsTrigger>
         </TabsList>
 
@@ -1232,6 +1241,271 @@ export default function ManageStrategy() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="visualization" className="space-y-6">
+          <div className="grid gap-6">
+            {/* Visualization Header */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Network className="w-5 h-5 text-indigo-600" />
+                  Strategy Architecture Visualization
+                </CardTitle>
+                <CardDescription>
+                  Interactive tree view of your fraud detection strategy hierarchy: Strategy → Playbooks → Rules
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center gap-4 mb-6">
+                  <Button variant="outline" size="sm" className="bg-blue-50 border-blue-300 text-blue-800">
+                    <Expand className="w-4 h-4 mr-2" />
+                    Expand All
+                  </Button>
+                  <Button variant="outline" size="sm" className="bg-gray-50 border-gray-300 text-gray-800">
+                    <Minimize2 className="w-4 h-4 mr-2" />
+                    Collapse All
+                  </Button>
+                  <Button variant="outline" size="sm" className="bg-green-50 border-green-300 text-green-800">
+                    <Layers className="w-4 h-4 mr-2" />
+                    Show Details
+                  </Button>
+                  <Button variant="outline" size="sm" className="bg-purple-50 border-purple-300 text-purple-800">
+                    <Target className="w-4 h-4 mr-2" />
+                    Focus Mode
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Strategy Tree Visualization */}
+            <Card className="min-h-[800px]">
+              <CardContent className="p-0">
+                <div className="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 min-h-[800px] relative overflow-auto">
+                  {/* Strategy Root Node */}
+                  <div className="p-8">
+                    <div className="flex justify-center mb-8">
+                      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl p-6 shadow-lg border-4 border-blue-200 min-w-[300px] text-center">
+                        <div className="flex items-center justify-center gap-3 mb-2">
+                          <Shield className="w-6 h-6" />
+                          <h2 className="text-xl font-bold">{currentStrategy.name}</h2>
+                        </div>
+                        <p className="text-blue-100 text-sm mb-3">{currentStrategy.description}</p>
+                        <div className="flex items-center justify-center gap-4 text-sm">
+                          <Badge className="bg-white/20 text-white border-white/30">
+                            v{currentStrategy.version}
+                          </Badge>
+                          <Badge className="bg-green-500/80 text-white border-green-300">
+                            {currentStrategy.status}
+                          </Badge>
+                          <span className="text-blue-100">{currentStrategy.playbooks} Playbooks</span>
+                          <span className="text-blue-100">{currentStrategy.totalRules} Rules</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Connection Lines to Playbooks */}
+                    <div className="flex justify-center mb-4">
+                      <div className="w-px h-8 bg-gradient-to-b from-blue-400 to-purple-400"></div>
+                    </div>
+                    <div className="flex justify-center mb-4">
+                      <div className="h-px w-96 bg-gradient-to-r from-transparent via-purple-400 to-transparent"></div>
+                    </div>
+
+                    {/* Playbooks Level */}
+                    <div className="grid grid-cols-3 gap-8 mb-8">
+                      {playbooks.map((playbook, index) => (
+                        <div key={playbook.id} className="flex flex-col items-center">
+                          {/* Connection Line Down */}
+                          <div className="w-px h-8 bg-gradient-to-b from-purple-400 to-green-400 mb-4"></div>
+                          
+                          {/* Playbook Node */}
+                          <div className={`bg-gradient-to-r ${
+                            index === 0 ? 'from-purple-500 to-pink-500' : 
+                            index === 1 ? 'from-green-500 to-teal-500' : 
+                            'from-orange-500 to-red-500'
+                          } text-white rounded-lg p-4 shadow-lg border-2 border-white/20 min-w-[250px] text-center mb-4`}>
+                            <div className="flex items-center justify-center gap-2 mb-2">
+                              <Workflow className="w-5 h-5" />
+                              <h3 className="font-semibold">{playbook.name}</h3>
+                            </div>
+                            <p className="text-xs text-white/80 mb-3">{playbook.description}</p>
+                            <div className="flex items-center justify-center gap-3 text-xs">
+                              <Badge className="bg-white/20 text-white border-white/30">
+                                v{playbook.version}
+                              </Badge>
+                              <Badge className={`border-white/30 ${
+                                playbook.status === 'Active' ? 'bg-green-500/80 text-white' : 'bg-yellow-500/80 text-white'
+                              }`}>
+                                {playbook.status}
+                              </Badge>
+                              <span className="text-white/90">{playbook.rules} Rules</span>
+                            </div>
+                          </div>
+
+                          {/* Connection Line to Rules */}
+                          <div className="w-px h-6 bg-gradient-to-b from-green-400 to-blue-400 mb-4"></div>
+                          <div className="h-px w-32 bg-gradient-to-r from-transparent via-blue-400 to-transparent mb-4"></div>
+
+                          {/* Rules for this Playbook */}
+                          <div className="space-y-3">
+                            {rules
+                              .filter(rule => rule.playbook === playbook.name)
+                              .map((rule, ruleIndex) => (
+                              <div key={rule.id} className="flex flex-col items-center">
+                                {/* Connection Line */}
+                                <div className="w-px h-4 bg-gradient-to-b from-blue-400 to-gray-400 mb-2"></div>
+                                
+                                {/* Rule Node */}
+                                <div className={`bg-gradient-to-r ${
+                                  rule.action === 'Block' ? 'from-red-400 to-pink-400' :
+                                  rule.action === 'Review' ? 'from-yellow-400 to-orange-400' :
+                                  'from-green-400 to-teal-400'
+                                } text-white rounded-md p-3 shadow-md border border-white/20 min-w-[200px] text-center text-sm`}>
+                                  <div className="flex items-center justify-center gap-2 mb-1">
+                                    <Target className="w-4 h-4" />
+                                    <span className="font-medium">{rule.name}</span>
+                                  </div>
+                                  <p className="text-xs text-white/80 mb-2">{rule.description}</p>
+                                  <div className="flex items-center justify-center gap-2 text-xs">
+                                    <Badge className="bg-white/20 text-white border-white/30">
+                                      v{rule.version}
+                                    </Badge>
+                                    <Badge className={`border-white/30 ${
+                                      rule.action === 'Block' ? 'bg-red-600/80' :
+                                      rule.action === 'Review' ? 'bg-orange-600/80' :
+                                      'bg-green-600/80'
+                                    } text-white`}>
+                                      {rule.action}
+                                    </Badge>
+                                    <span className="text-white/90">P{rule.priority}</span>
+                                  </div>
+                                  
+                                  {/* Rule Performance Indicator */}
+                                  <div className="mt-2 pt-2 border-t border-white/20">
+                                    <div className="text-xs text-white/90">
+                                      <span>Triggered: {rule.performance.triggered}</span>
+                                      <span className="mx-2">•</span>
+                                      <span>Accuracy: {((rule.performance.triggered - rule.performance.falsePositive) / rule.performance.triggered * 100).toFixed(1)}%</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Strategy Performance Summary */}
+                    <div className="flex justify-center mt-12">
+                      <div className="bg-gradient-to-r from-gray-700 to-gray-800 text-white rounded-lg p-4 shadow-lg min-w-[400px] text-center">
+                        <h4 className="font-semibold mb-3 flex items-center justify-center gap-2">
+                          <BarChart3 className="w-5 h-5" />
+                          Overall Strategy Performance
+                        </h4>
+                        <div className="grid grid-cols-3 gap-4 text-sm">
+                          <div>
+                            <div className="text-green-400 font-bold text-lg">{currentStrategy.performance.accuracy}%</div>
+                            <div className="text-gray-300">Accuracy</div>
+                          </div>
+                          <div>
+                            <div className="text-orange-400 font-bold text-lg">{currentStrategy.performance.falsePositiveRate}%</div>
+                            <div className="text-gray-300">False Positive</div>
+                          </div>
+                          <div>
+                            <div className="text-blue-400 font-bold text-lg">{currentStrategy.performance.avgProcessingTime}</div>
+                            <div className="text-gray-300">Avg Processing</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Interactive Legend and Controls */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-gray-600" />
+                  Visualization Legend & Controls
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-8">
+                  {/* Legend */}
+                  <div>
+                    <h4 className="font-medium mb-4">Component Types</h4>
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-4 h-4 bg-gradient-to-r from-blue-600 to-indigo-600 rounded"></div>
+                        <span className="text-sm">Strategy (Root Level)</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-4 h-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded"></div>
+                        <span className="text-sm">High-Value Transactions Playbook</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-4 h-4 bg-gradient-to-r from-green-500 to-teal-500 rounded"></div>
+                        <span className="text-sm">New Customer Protection Playbook</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-4 h-4 bg-gradient-to-r from-orange-500 to-red-500 rounded"></div>
+                        <span className="text-sm">Velocity Monitoring Playbook</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Action Types */}
+                  <div>
+                    <h4 className="font-medium mb-4">Rule Actions</h4>
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-4 h-4 bg-gradient-to-r from-red-400 to-pink-400 rounded"></div>
+                        <span className="text-sm">Block Action Rules</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-4 h-4 bg-gradient-to-r from-yellow-400 to-orange-400 rounded"></div>
+                        <span className="text-sm">Review Action Rules</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-4 h-4 bg-gradient-to-r from-green-400 to-teal-400 rounded"></div>
+                        <span className="text-sm">Allow Action Rules</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-4 h-4 bg-gradient-to-r from-gray-700 to-gray-800 rounded"></div>
+                        <span className="text-sm">Performance Summary</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-6 border-t">
+                  <h4 className="font-medium mb-4">Quick Actions</h4>
+                  <div className="flex gap-3 flex-wrap">
+                    <Button variant="outline" size="sm" className="bg-blue-50 border-blue-300 text-blue-800">
+                      <Eye className="w-4 h-4 mr-2" />
+                      View Rule Details
+                    </Button>
+                    <Button variant="outline" size="sm" className="bg-green-50 border-green-300 text-green-800">
+                      <Edit className="w-4 h-4 mr-2" />
+                      Edit Strategy
+                    </Button>
+                    <Button variant="outline" size="sm" className="bg-purple-50 border-purple-300 text-purple-800">
+                      <Share2 className="w-4 h-4 mr-2" />
+                      Export Diagram
+                    </Button>
+                    <Button variant="outline" size="sm" className="bg-orange-50 border-orange-300 text-orange-800">
+                      <Copy className="w-4 h-4 mr-2" />
+                      Clone Strategy
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </TabsContent>
 
