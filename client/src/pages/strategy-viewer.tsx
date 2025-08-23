@@ -40,10 +40,152 @@ const mockStrategies = [
     tags: ['high-value', 'velocity', 'device-fingerprinting'],
     description: 'Comprehensive protection for high-value e-commerce transactions with advanced device analysis',
     rules: [
-      { id: 'rule-001', name: 'Transaction Amount Threshold', condition: 'amount > $5000', action: 'Challenge', priority: 1, status: 'active' },
-      { id: 'rule-002', name: 'Velocity Check - Daily', condition: 'daily_count > 10', action: 'Review', priority: 2, status: 'active' },
-      { id: 'rule-003', name: 'Device Risk Score', condition: 'device_risk > 75', action: 'Decline', priority: 1, status: 'active' },
-      { id: 'rule-004', name: 'Geo-location Mismatch', condition: 'billing_country != shipping_country', action: 'Flag', priority: 3, status: 'active' }
+      { 
+        id: 'rule-001', 
+        name: 'Transaction Amount Threshold', 
+        condition: 'amount > $5000', 
+        action: 'Challenge', 
+        priority: 1, 
+        status: 'active',
+        description: 'Triggers additional verification for high-value transactions',
+        lastModified: '2024-08-20T10:30:00Z',
+        modifiedBy: 'Sarah Johnson',
+        version: 3,
+        versionHistory: [
+          {
+            version: 1,
+            condition: 'amount > $3000',
+            action: 'Challenge',
+            priority: 1,
+            modifiedBy: 'John Smith',
+            modifiedAt: '2024-07-15T09:00:00Z',
+            reason: 'Initial rule creation'
+          },
+          {
+            version: 2,
+            condition: 'amount > $4000',
+            action: 'Challenge',
+            priority: 1,
+            modifiedBy: 'Sarah Johnson',
+            modifiedAt: '2024-08-01T14:30:00Z',
+            reason: 'Adjusted threshold based on fraud trends'
+          },
+          {
+            version: 3,
+            condition: 'amount > $5000',
+            action: 'Challenge',
+            priority: 1,
+            modifiedBy: 'Sarah Johnson',
+            modifiedAt: '2024-08-20T10:30:00Z',
+            reason: 'Further threshold increase to reduce false positives'
+          }
+        ]
+      },
+      { 
+        id: 'rule-002', 
+        name: 'Velocity Check - Daily', 
+        condition: 'daily_count > 10', 
+        action: 'Review', 
+        priority: 2, 
+        status: 'active',
+        description: 'Monitors transaction frequency within 24-hour windows',
+        lastModified: '2024-08-18T16:45:00Z',
+        modifiedBy: 'Mike Chen',
+        version: 2,
+        versionHistory: [
+          {
+            version: 1,
+            condition: 'daily_count > 15',
+            action: 'Review',
+            priority: 2,
+            modifiedBy: 'Mike Chen',
+            modifiedAt: '2024-07-20T11:15:00Z',
+            reason: 'Initial velocity rule setup'
+          },
+          {
+            version: 2,
+            condition: 'daily_count > 10',
+            action: 'Review',
+            priority: 2,
+            modifiedBy: 'Mike Chen',
+            modifiedAt: '2024-08-18T16:45:00Z',
+            reason: 'Lowered threshold to catch more suspicious patterns'
+          }
+        ]
+      },
+      { 
+        id: 'rule-003', 
+        name: 'Device Risk Score', 
+        condition: 'device_risk > 75', 
+        action: 'Decline', 
+        priority: 1, 
+        status: 'active',
+        description: 'Automatically declines transactions from high-risk devices',
+        lastModified: '2024-08-19T08:20:00Z',
+        modifiedBy: 'Alex Rivera',
+        version: 1,
+        versionHistory: [
+          {
+            version: 1,
+            condition: 'device_risk > 75',
+            action: 'Decline',
+            priority: 1,
+            modifiedBy: 'Alex Rivera',
+            modifiedAt: '2024-08-19T08:20:00Z',
+            reason: 'New device fingerprinting rule implementation'
+          }
+        ]
+      },
+      { 
+        id: 'rule-004', 
+        name: 'Geo-location Mismatch', 
+        condition: 'billing_country != shipping_country', 
+        action: 'Flag', 
+        priority: 3, 
+        status: 'active',
+        description: 'Flags transactions with geographic inconsistencies',
+        lastModified: '2024-08-17T13:10:00Z',
+        modifiedBy: 'Lisa Park',
+        version: 4,
+        versionHistory: [
+          {
+            version: 1,
+            condition: 'billing_country != shipping_country',
+            action: 'Decline',
+            priority: 1,
+            modifiedBy: 'Lisa Park',
+            modifiedAt: '2024-06-15T10:00:00Z',
+            reason: 'Initial geo-location rule'
+          },
+          {
+            version: 2,
+            condition: 'billing_country != shipping_country',
+            action: 'Challenge',
+            priority: 2,
+            modifiedBy: 'Lisa Park',
+            modifiedAt: '2024-07-01T15:30:00Z',
+            reason: 'Changed from decline to challenge for better UX'
+          },
+          {
+            version: 3,
+            condition: 'billing_country != shipping_country AND risk_score > 50',
+            action: 'Challenge',
+            priority: 2,
+            modifiedBy: 'John Smith',
+            modifiedAt: '2024-07-20T09:45:00Z',
+            reason: 'Added risk score condition to reduce false positives'
+          },
+          {
+            version: 4,
+            condition: 'billing_country != shipping_country',
+            action: 'Flag',
+            priority: 3,
+            modifiedBy: 'Lisa Park',
+            modifiedAt: '2024-08-17T13:10:00Z',
+            reason: 'Simplified condition and changed to flag for manual review'
+          }
+        ]
+      }
     ],
     performance: {
       blockedFraud: 15420,
@@ -69,9 +211,84 @@ const mockStrategies = [
     tags: ['account-security', 'behavioral-analysis', 'login-protection'],
     description: 'Advanced account takeover prevention with behavioral biometrics and login pattern analysis',
     rules: [
-      { id: 'rule-005', name: 'Failed Login Attempts', condition: 'failed_attempts >= 3', action: 'Lock Account', priority: 1, status: 'active' },
-      { id: 'rule-006', name: 'Unusual Login Time', condition: 'login_hour not in user_normal_hours', action: 'Challenge', priority: 2, status: 'active' },
-      { id: 'rule-007', name: 'New Device Detection', condition: 'device_fingerprint not in known_devices', action: 'SMS Verify', priority: 2, status: 'active' }
+      { 
+        id: 'rule-005', 
+        name: 'Failed Login Attempts', 
+        condition: 'failed_attempts >= 3', 
+        action: 'Lock Account', 
+        priority: 1, 
+        status: 'active',
+        description: 'Locks account after multiple failed login attempts',
+        lastModified: '2024-08-18T14:22:00Z',
+        modifiedBy: 'Security Team',
+        version: 1,
+        versionHistory: [
+          {
+            version: 1,
+            condition: 'failed_attempts >= 3',
+            action: 'Lock Account',
+            priority: 1,
+            modifiedBy: 'Security Team',
+            modifiedAt: '2024-08-18T14:22:00Z',
+            reason: 'Account security rule implementation'
+          }
+        ]
+      },
+      { 
+        id: 'rule-006', 
+        name: 'Unusual Login Time', 
+        condition: 'login_hour not in user_normal_hours', 
+        action: 'Challenge', 
+        priority: 2, 
+        status: 'active',
+        description: 'Challenges logins outside user\'s normal hours',
+        lastModified: '2024-08-16T11:30:00Z',
+        modifiedBy: 'AI Team',
+        version: 2,
+        versionHistory: [
+          {
+            version: 1,
+            condition: 'login_hour < 6 OR login_hour > 22',
+            action: 'Challenge',
+            priority: 2,
+            modifiedBy: 'AI Team',
+            modifiedAt: '2024-07-25T09:15:00Z',
+            reason: 'Basic time-based detection'
+          },
+          {
+            version: 2,
+            condition: 'login_hour not in user_normal_hours',
+            action: 'Challenge',
+            priority: 2,
+            modifiedBy: 'AI Team',
+            modifiedAt: '2024-08-16T11:30:00Z',
+            reason: 'Enhanced with personalized user behavior patterns'
+          }
+        ]
+      },
+      { 
+        id: 'rule-007', 
+        name: 'New Device Detection', 
+        condition: 'device_fingerprint not in known_devices', 
+        action: 'SMS Verify', 
+        priority: 2, 
+        status: 'active',
+        description: 'Requires SMS verification for unrecognized devices',
+        lastModified: '2024-08-15T16:00:00Z',
+        modifiedBy: 'Security Team',
+        version: 1,
+        versionHistory: [
+          {
+            version: 1,
+            condition: 'device_fingerprint not in known_devices',
+            action: 'SMS Verify',
+            priority: 2,
+            modifiedBy: 'Security Team',
+            modifiedAt: '2024-08-15T16:00:00Z',
+            reason: 'Device verification for account security'
+          }
+        ]
+      }
     ],
     performance: {
       blockedFraud: 8920,
@@ -171,6 +388,8 @@ export default function StrategyViewer() {
   const [selectedStrategy, setSelectedStrategy] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [expandedStrategies, setExpandedStrategies] = useState<Set<string>>(new Set());
+  const [editingRule, setEditingRule] = useState<{strategyId: string, ruleId: string} | null>(null);
+  const [showVersionHistory, setShowVersionHistory] = useState<{strategyId: string, ruleId: string} | null>(null);
 
   const toggleStrategyExpansion = (strategyId: string) => {
     const newExpanded = new Set(expandedStrategies);
@@ -854,38 +1073,58 @@ export default function StrategyViewer() {
                                         </Badge>
                                       </div>
                                       <div className="flex space-x-1">
-                                        <Button variant="outline" size="sm">
+                                        <Button 
+                                          variant="outline" 
+                                          size="sm"
+                                          onClick={() => setEditingRule({strategyId: strategy.id, ruleId: rule.id})}
+                                        >
                                           <Edit className="w-3 h-3" />
+                                        </Button>
+                                        <Button 
+                                          variant="outline" 
+                                          size="sm"
+                                          onClick={() => setShowVersionHistory({strategyId: strategy.id, ruleId: rule.id})}
+                                        >
+                                          <Clock className="w-3 h-3" />
                                         </Button>
                                         <Button variant="outline" size="sm">
                                           <Settings className="w-3 h-3" />
                                         </Button>
                                       </div>
                                     </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                                      <div>
-                                        <span className="text-gray-500">Condition:</span>
-                                        <div className="font-mono text-xs bg-gray-100 p-2 rounded mt-1">
-                                          {rule.condition}
+                                    <div className="space-y-3">
+                                      <div className="text-sm text-gray-600">
+                                        {rule.description}
+                                      </div>
+                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                          <span className="text-gray-500">Condition:</span>
+                                          <div className="font-mono text-xs bg-gray-100 p-2 rounded mt-1">
+                                            {rule.condition}
+                                          </div>
+                                        </div>
+                                        <div>
+                                          <span className="text-gray-500">Action:</span>
+                                          <div className="font-semibold mt-1">
+                                            <Badge 
+                                              className={
+                                                rule.action === 'Decline' 
+                                                  ? 'bg-red-100 text-red-800 border-red-300'
+                                                  : rule.action === 'Challenge'
+                                                  ? 'bg-yellow-100 text-yellow-800 border-yellow-300'
+                                                  : rule.action === 'Review'
+                                                  ? 'bg-blue-100 text-blue-800 border-blue-300'
+                                                  : 'bg-gray-100 text-gray-800 border-gray-300'
+                                              }
+                                            >
+                                              {rule.action}
+                                            </Badge>
+                                          </div>
                                         </div>
                                       </div>
-                                      <div>
-                                        <span className="text-gray-500">Action:</span>
-                                        <div className="font-semibold mt-1">
-                                          <Badge 
-                                            className={
-                                              rule.action === 'Decline' 
-                                                ? 'bg-red-100 text-red-800 border-red-300'
-                                                : rule.action === 'Challenge'
-                                                ? 'bg-yellow-100 text-yellow-800 border-yellow-300'
-                                                : rule.action === 'Review'
-                                                ? 'bg-blue-100 text-blue-800 border-blue-300'
-                                                : 'bg-gray-100 text-gray-800 border-gray-300'
-                                            }
-                                          >
-                                            {rule.action}
-                                          </Badge>
-                                        </div>
+                                      <div className="flex items-center justify-between text-xs text-gray-500 mt-2 pt-2 border-t border-gray-200">
+                                        <span>Version {rule.version} • Last modified by {rule.modifiedBy}</span>
+                                        <span>{new Date(rule.lastModified).toLocaleDateString()}</span>
                                       </div>
                                     </div>
                                   </div>
@@ -910,6 +1149,201 @@ export default function StrategyViewer() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredStrategies.map(renderStrategyCard)}
+        </div>
+      )}
+
+      {/* Rule Edit Modal */}
+      {editingRule && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold">Edit Rule</h3>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setEditingRule(null)}
+                >
+                  ×
+                </Button>
+              </div>
+              
+              {(() => {
+                const strategy = filteredStrategies.find(s => s.id === editingRule.strategyId);
+                const rule = strategy?.rules?.find(r => r.id === editingRule.ruleId);
+                if (!rule) return null;
+                
+                return (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Rule Name
+                      </label>
+                      <Input defaultValue={rule.name} />
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Description
+                      </label>
+                      <Input defaultValue={rule.description} />
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Priority
+                        </label>
+                        <select className="w-full p-2 border border-gray-300 rounded-md" defaultValue={rule.priority}>
+                          <option value={1}>High (1)</option>
+                          <option value={2}>Medium (2)</option>
+                          <option value={3}>Low (3)</option>
+                        </select>
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Status
+                        </label>
+                        <select className="w-full p-2 border border-gray-300 rounded-md" defaultValue={rule.status}>
+                          <option value="active">Active</option>
+                          <option value="inactive">Inactive</option>
+                          <option value="testing">Testing</option>
+                        </select>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Condition
+                      </label>
+                      <textarea 
+                        className="w-full p-3 border border-gray-300 rounded-md font-mono text-sm"
+                        rows={3}
+                        defaultValue={rule.condition}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Action
+                      </label>
+                      <select className="w-full p-2 border border-gray-300 rounded-md" defaultValue={rule.action}>
+                        <option value="Allow">Allow</option>
+                        <option value="Challenge">Challenge</option>
+                        <option value="Review">Review</option>
+                        <option value="Flag">Flag</option>
+                        <option value="Decline">Decline</option>
+                        <option value="Lock Account">Lock Account</option>
+                        <option value="SMS Verify">SMS Verify</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Change Reason
+                      </label>
+                      <Input placeholder="Describe the reason for this change..." />
+                    </div>
+                    
+                    <div className="flex justify-end space-x-3 pt-4 border-t">
+                      <Button 
+                        variant="outline"
+                        onClick={() => setEditingRule(null)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button>
+                        Save Changes
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Version History Modal */}
+      {showVersionHistory && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold">Rule Version History</h3>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShowVersionHistory(null)}
+                >
+                  ×
+                </Button>
+              </div>
+              
+              {(() => {
+                const strategy = filteredStrategies.find(s => s.id === showVersionHistory.strategyId);
+                const rule = strategy?.rules?.find(r => r.id === showVersionHistory.ruleId);
+                if (!rule || !rule.versionHistory) return null;
+                
+                return (
+                  <div className="space-y-4">
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                      <h4 className="font-medium text-blue-900 mb-2">Current Version ({rule.version})</h4>
+                      <div className="text-sm text-blue-800">
+                        <div className="mb-2">
+                          <strong>Condition:</strong> <code className="bg-blue-100 px-2 py-1 rounded">{rule.condition}</code>
+                        </div>
+                        <div className="mb-2">
+                          <strong>Action:</strong> <Badge className="bg-blue-100 text-blue-800">{rule.action}</Badge>
+                        </div>
+                        <div className="text-xs text-blue-600">
+                          Modified by {rule.modifiedBy} on {new Date(rule.lastModified).toLocaleDateString()}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <h4 className="font-medium text-gray-900">Previous Versions</h4>
+                      {rule.versionHistory.slice().reverse().map((version, index) => (
+                        <div key={version.version} className="border border-gray-200 rounded-lg p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-2">
+                              <Badge variant="outline">Version {version.version}</Badge>
+                              <span className="text-sm text-gray-600">
+                                {new Date(version.modifiedAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                            <span className="text-sm text-gray-500">by {version.modifiedBy}</span>
+                          </div>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
+                            <div>
+                              <strong className="text-sm text-gray-700">Condition:</strong>
+                              <div className="font-mono text-xs bg-gray-100 p-2 rounded mt-1">
+                                {version.condition}
+                              </div>
+                            </div>
+                            <div>
+                              <strong className="text-sm text-gray-700">Action:</strong>
+                              <div className="mt-1">
+                                <Badge className="bg-gray-100 text-gray-800">{version.action}</Badge>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <strong className="text-sm text-gray-700">Change Reason:</strong>
+                            <p className="text-sm text-gray-600 mt-1">{version.reason}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
         </div>
       )}
     </div>
