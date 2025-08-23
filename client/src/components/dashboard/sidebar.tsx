@@ -158,7 +158,10 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 py-4 overflow-y-auto">
+          <nav className="flex-1 py-4 overflow-y-auto" style={{ 
+            scrollbarWidth: 'thin',
+            scrollbarColor: '#9CA3AF #F3F4F6'
+          }}>
             {/* 1. Main Category */}
             {showLabels && (
               <div className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
