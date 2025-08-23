@@ -2548,236 +2548,255 @@ export default function DecisionStrategies() {
 
                                       {/* Classic Builder Mode */}
                                       {ruleBuilderMode === 'classic' && (
-                                        <div className="space-y-3">
+                                        <div className="space-y-4">
                                           {ruleConditions.map((condition, index) => (
-                                            <div key={index} className="grid grid-cols-12 gap-2 items-center bg-white border p-3 rounded">
+                                            <div key={index} className="relative">
+                                              {/* Connector Label */}
                                               {index > 0 && (
-                                                <div className="col-span-1">
-                                                  <select className="w-full text-xs border rounded p-1">
+                                                <div className="flex justify-center mb-2">
+                                                  <select className="bg-blue-50 border-0 text-blue-800 font-medium px-3 py-1 rounded-full text-xs focus:ring-2 focus:ring-blue-200">
                                                     <option value="AND">AND</option>
                                                     <option value="OR">OR</option>
                                                   </select>
                                                 </div>
                                               )}
-                                              <div className={`${index > 0 ? 'col-span-3' : 'col-span-4'}`}>
-                                                <select 
-                                                  className="w-full text-xs border rounded p-1"
-                                                  value={condition.field}
-                                                  onChange={(e) => {
-                                                    const newConditions = [...ruleConditions];
-                                                    newConditions[index].field = e.target.value;
-                                                    setRuleConditions(newConditions);
-                                                  }}
-                                                >
-                                                  <option value="">Select Field</option>
-                                                  <optgroup label="Transaction Fields">
-                                                    <option value="amount">Transaction Amount</option>
-                                                    <option value="currency">Currency</option>
-                                                    <option value="merchant_category">Merchant Category</option>
-                                                    <option value="shipping_cost">Shipping Cost</option>
-                                                  </optgroup>
-                                                  <optgroup label="Customer Fields">
-                                                    <option value="customer_risk_score">Customer Risk Score</option>
-                                                    <option value="account_age_days">Account Age (Days)</option>
-                                                    <option value="avg_order_value">Historic Avg Order Value</option>
-                                                    <option value="previous_max_amount">Previous Max Amount</option>
-                                                  </optgroup>
-                                                  <optgroup label="Device & Location">
-                                                    <option value="device_score">Device Risk Score</option>
-                                                    <option value="ip_country">IP Country</option>
-                                                    <option value="billing_shipping_mismatch">Billing/Shipping Mismatch</option>
-                                                  </optgroup>
-                                                  <optgroup label="Velocity Fields">
-                                                    <option value="txn_count_1h">Transactions Last Hour</option>
-                                                    <option value="amount_sum_24h">Amount Sum 24h</option>
-                                                    <option value="unique_cards_24h">Unique Cards 24h</option>
-                                                  </optgroup>
-                                                  <optgroup label="Custom Lists">
-                                                    <option value="whitelist_customers">Customer Whitelist</option>
-                                                    <option value="blacklist_ips">IP Blacklist</option>
-                                                    <option value="high_risk_countries">High Risk Countries</option>
-                                                  </optgroup>
-                                                </select>
-                                              </div>
-                                              <div className="col-span-2">
-                                                <select 
-                                                  className="w-full text-xs border rounded p-1"
-                                                  value={condition.operator}
-                                                  onChange={(e) => {
-                                                    const newConditions = [...ruleConditions];
-                                                    newConditions[index].operator = e.target.value;
-                                                    setRuleConditions(newConditions);
-                                                  }}
-                                                >
-                                                  <option value="equals">Equals</option>
-                                                  <option value="greater_than">Greater Than (&gt;)</option>
-                                                  <option value="less_than">Less Than (&lt;)</option>
-                                                  <option value="greater_equal">Greater Equal (≥)</option>
-                                                  <option value="in_list">In List</option>
-                                                  <option value="regex_match">Regex Match</option>
-                                                  <option value="math_expression">Math Expression</option>
-                                                  <option value="historic_comparison">Historic Analysis</option>
-                                                </select>
-                                              </div>
-                                              <div className="col-span-4">
-                                                {(() => {
-                                                  const getFieldType = (field: string) => {
-                                                    const numberFields = ['amount', 'device_score', 'customer_risk_score', 'account_age_days', 'avg_order_value', 'previous_max_amount', 'txn_count_1h', 'amount_sum_24h', 'unique_cards_24h', 'shipping_cost'];
-                                                    const listFields = ['ip_country', 'currency', 'merchant_category', 'billing_shipping_mismatch'];
-                                                    const booleanFields = ['billing_shipping_mismatch'];
-                                                    
-                                                    if (numberFields.includes(field)) return 'number';
-                                                    if (listFields.includes(field)) return 'select';
-                                                    if (booleanFields.includes(field)) return 'boolean';
-                                                    return 'text';
-                                                  };
+                                              
+                                              {/* Condition Card */}
+                                              <div className="bg-gradient-to-r from-gray-50 to-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                                                <div className="flex items-center gap-4">
+                                                  {/* Field Selection */}
+                                                  <div className="flex-1 min-w-0">
+                                                    <label className="block text-xs font-medium text-gray-600 mb-1">Field</label>
+                                                    <select 
+                                                      className="w-full text-sm border-0 bg-transparent focus:ring-2 focus:ring-blue-200 rounded-lg p-2 text-gray-800"
+                                                      value={condition.field}
+                                                      onChange={(e) => {
+                                                        const newConditions = [...ruleConditions];
+                                                        newConditions[index].field = e.target.value;
+                                                        setRuleConditions(newConditions);
+                                                      }}
+                                                    >
+                                                      <option value="">Select Field</option>
+                                                      <optgroup label="Transaction Fields">
+                                                        <option value="amount">Transaction Amount</option>
+                                                        <option value="currency">Currency</option>
+                                                        <option value="merchant_category">Merchant Category</option>
+                                                        <option value="shipping_cost">Shipping Cost</option>
+                                                      </optgroup>
+                                                      <optgroup label="Customer Fields">
+                                                        <option value="customer_risk_score">Customer Risk Score</option>
+                                                        <option value="account_age_days">Account Age (Days)</option>
+                                                        <option value="avg_order_value">Historic Avg Order Value</option>
+                                                        <option value="previous_max_amount">Previous Max Amount</option>
+                                                      </optgroup>
+                                                      <optgroup label="Device & Location">
+                                                        <option value="device_score">Device Risk Score</option>
+                                                        <option value="ip_country">IP Country</option>
+                                                        <option value="billing_shipping_mismatch">Billing/Shipping Mismatch</option>
+                                                      </optgroup>
+                                                      <optgroup label="Velocity Fields">
+                                                        <option value="txn_count_1h">Transactions Last Hour</option>
+                                                        <option value="amount_sum_24h">Amount Sum 24h</option>
+                                                        <option value="unique_cards_24h">Unique Cards 24h</option>
+                                                      </optgroup>
+                                                      <optgroup label="Custom Lists">
+                                                        <option value="whitelist_customers">Customer Whitelist</option>
+                                                        <option value="blacklist_ips">IP Blacklist</option>
+                                                        <option value="high_risk_countries">High Risk Countries</option>
+                                                      </optgroup>
+                                                    </select>
+                                                  </div>
 
-                                                  const fieldType = getFieldType(condition.field);
-                                                  
-                                                  if (fieldType === 'number') {
-                                                    return (
-                                                      <Input 
-                                                        type="number"
-                                                        placeholder="Enter number value" 
-                                                        className="text-xs"
-                                                        value={condition.value}
-                                                        onChange={(e) => {
-                                                          const newConditions = [...ruleConditions];
-                                                          newConditions[index].value = e.target.value;
-                                                          setRuleConditions(newConditions);
-                                                        }}
-                                                      />
-                                                    );
-                                                  } else if (fieldType === 'select' && condition.field === 'ip_country') {
-                                                    return (
-                                                      <select 
-                                                        className="w-full text-xs border rounded p-1"
-                                                        value={condition.value}
-                                                        onChange={(e) => {
-                                                          const newConditions = [...ruleConditions];
-                                                          newConditions[index].value = e.target.value;
-                                                          setRuleConditions(newConditions);
-                                                        }}
-                                                      >
-                                                        <option value="">Select Country</option>
-                                                        <option value="US">United States</option>
-                                                        <option value="CA">Canada</option>
-                                                        <option value="GB">United Kingdom</option>
-                                                        <option value="CN">China</option>
-                                                        <option value="RU">Russia</option>
-                                                        <option value="NG">Nigeria</option>
-                                                        <option value="IN">India</option>
-                                                      </select>
-                                                    );
-                                                  } else if (fieldType === 'select' && condition.field === 'currency') {
-                                                    return (
-                                                      <select 
-                                                        className="w-full text-xs border rounded p-1"
-                                                        value={condition.value}
-                                                        onChange={(e) => {
-                                                          const newConditions = [...ruleConditions];
-                                                          newConditions[index].value = e.target.value;
-                                                          setRuleConditions(newConditions);
-                                                        }}
-                                                      >
-                                                        <option value="">Select Currency</option>
-                                                        <option value="USD">USD</option>
-                                                        <option value="EUR">EUR</option>
-                                                        <option value="GBP">GBP</option>
-                                                        <option value="CAD">CAD</option>
-                                                        <option value="CNY">CNY</option>
-                                                      </select>
-                                                    );
-                                                  } else if (fieldType === 'select' && condition.field === 'merchant_category') {
-                                                    return (
-                                                      <select 
-                                                        className="w-full text-xs border rounded p-1"
-                                                        value={condition.value}
-                                                        onChange={(e) => {
-                                                          const newConditions = [...ruleConditions];
-                                                          newConditions[index].value = e.target.value;
-                                                          setRuleConditions(newConditions);
-                                                        }}
-                                                      >
-                                                        <option value="">Select MCC</option>
-                                                        <option value="5993">Cigar Stores (5993)</option>
-                                                        <option value="7995">Gambling/Gaming (7995)</option>
-                                                        <option value="4816">Computer Network Services (4816)</option>
-                                                        <option value="5411">Grocery Stores (5411)</option>
-                                                        <option value="5812">Eating/Restaurants (5812)</option>
-                                                      </select>
-                                                    );
-                                                  } else if (fieldType === 'boolean') {
-                                                    return (
-                                                      <select 
-                                                        className="w-full text-xs border rounded p-1"
-                                                        value={condition.value}
-                                                        onChange={(e) => {
-                                                          const newConditions = [...ruleConditions];
-                                                          newConditions[index].value = e.target.value;
-                                                          setRuleConditions(newConditions);
-                                                        }}
-                                                      >
-                                                        <option value="">Select Value</option>
-                                                        <option value="true">True</option>
-                                                        <option value="false">False</option>
-                                                      </select>
-                                                    );
-                                                  } else {
-                                                    return (
-                                                      <Input 
-                                                        placeholder="Enter text value" 
-                                                        className="text-xs"
-                                                        value={condition.value}
-                                                        onChange={(e) => {
-                                                          const newConditions = [...ruleConditions];
-                                                          newConditions[index].value = e.target.value;
-                                                          setRuleConditions(newConditions);
-                                                        }}
-                                                      />
-                                                    );
-                                                  }
-                                                })()}
-                                              </div>
-                                              <div className="col-span-1">
-                                                <Button 
-                                                  size="sm" 
-                                                  variant="ghost" 
-                                                  className="h-6 w-6 p-0"
-                                                  onClick={() => {
-                                                    const newConditions = [...ruleConditions];
-                                                    newConditions.splice(index, 1);
-                                                    setRuleConditions(newConditions);
-                                                  }}
-                                                >
-                                                  <X className="w-3 h-3" />
-                                                </Button>
+                                                  {/* Operator Selection */}
+                                                  <div className="w-32">
+                                                    <label className="block text-xs font-medium text-gray-600 mb-1">Operator</label>
+                                                    <select 
+                                                      className="w-full text-sm border-0 bg-transparent focus:ring-2 focus:ring-blue-200 rounded-lg p-2 text-gray-800"
+                                                      value={condition.operator}
+                                                      onChange={(e) => {
+                                                        const newConditions = [...ruleConditions];
+                                                        newConditions[index].operator = e.target.value;
+                                                        setRuleConditions(newConditions);
+                                                      }}
+                                                    >
+                                                      <option value="equals">=</option>
+                                                      <option value="greater_than">&gt;</option>
+                                                      <option value="less_than">&lt;</option>
+                                                      <option value="greater_equal">≥</option>
+                                                      <option value="in_list">in</option>
+                                                      <option value="regex_match">matches</option>
+                                                    </select>
+                                                  </div>
+
+                                                  {/* Value Input */}
+                                                  <div className="flex-1 min-w-0">
+                                                    <label className="block text-xs font-medium text-gray-600 mb-1">Value</label>
+                                                    {(() => {
+                                                      const getFieldType = (field: string) => {
+                                                        const numberFields = ['amount', 'device_score', 'customer_risk_score', 'account_age_days', 'avg_order_value', 'previous_max_amount', 'txn_count_1h', 'amount_sum_24h', 'unique_cards_24h', 'shipping_cost'];
+                                                        const listFields = ['ip_country', 'currency', 'merchant_category'];
+                                                        const booleanFields = ['billing_shipping_mismatch'];
+                                                        
+                                                        if (numberFields.includes(field)) return 'number';
+                                                        if (listFields.includes(field)) return 'select';
+                                                        if (booleanFields.includes(field)) return 'boolean';
+                                                        return 'text';
+                                                      };
+
+                                                      const fieldType = getFieldType(condition.field);
+                                                      
+                                                      if (fieldType === 'number') {
+                                                        return (
+                                                          <Input 
+                                                            type="number"
+                                                            placeholder="Enter amount" 
+                                                            className="border-0 bg-transparent focus:ring-2 focus:ring-blue-200 text-sm"
+                                                            value={condition.value}
+                                                            onChange={(e) => {
+                                                              const newConditions = [...ruleConditions];
+                                                              newConditions[index].value = e.target.value;
+                                                              setRuleConditions(newConditions);
+                                                            }}
+                                                          />
+                                                        );
+                                                      } else if (fieldType === 'select' && condition.field === 'ip_country') {
+                                                        return (
+                                                          <select 
+                                                            className="w-full text-sm border-0 bg-transparent focus:ring-2 focus:ring-blue-200 rounded-lg p-2"
+                                                            value={condition.value}
+                                                            onChange={(e) => {
+                                                              const newConditions = [...ruleConditions];
+                                                              newConditions[index].value = e.target.value;
+                                                              setRuleConditions(newConditions);
+                                                            }}
+                                                          >
+                                                            <option value="">Select Country</option>
+                                                            <option value="US">United States</option>
+                                                            <option value="CA">Canada</option>
+                                                            <option value="GB">United Kingdom</option>
+                                                            <option value="CN">China</option>
+                                                            <option value="RU">Russia</option>
+                                                            <option value="NG">Nigeria</option>
+                                                            <option value="IN">India</option>
+                                                          </select>
+                                                        );
+                                                      } else if (fieldType === 'select' && condition.field === 'currency') {
+                                                        return (
+                                                          <select 
+                                                            className="w-full text-sm border-0 bg-transparent focus:ring-2 focus:ring-blue-200 rounded-lg p-2"
+                                                            value={condition.value}
+                                                            onChange={(e) => {
+                                                              const newConditions = [...ruleConditions];
+                                                              newConditions[index].value = e.target.value;
+                                                              setRuleConditions(newConditions);
+                                                            }}
+                                                          >
+                                                            <option value="">Select Currency</option>
+                                                            <option value="USD">USD</option>
+                                                            <option value="EUR">EUR</option>
+                                                            <option value="GBP">GBP</option>
+                                                            <option value="CAD">CAD</option>
+                                                            <option value="CNY">CNY</option>
+                                                          </select>
+                                                        );
+                                                      } else if (fieldType === 'select' && condition.field === 'merchant_category') {
+                                                        return (
+                                                          <select 
+                                                            className="w-full text-sm border-0 bg-transparent focus:ring-2 focus:ring-blue-200 rounded-lg p-2"
+                                                            value={condition.value}
+                                                            onChange={(e) => {
+                                                              const newConditions = [...ruleConditions];
+                                                              newConditions[index].value = e.target.value;
+                                                              setRuleConditions(newConditions);
+                                                            }}
+                                                          >
+                                                            <option value="">Select MCC</option>
+                                                            <option value="5993">Cigar Stores (5993)</option>
+                                                            <option value="7995">Gambling/Gaming (7995)</option>
+                                                            <option value="4816">Computer Network Services (4816)</option>
+                                                            <option value="5411">Grocery Stores (5411)</option>
+                                                            <option value="5812">Eating/Restaurants (5812)</option>
+                                                          </select>
+                                                        );
+                                                      } else if (fieldType === 'boolean') {
+                                                        return (
+                                                          <select 
+                                                            className="w-full text-sm border-0 bg-transparent focus:ring-2 focus:ring-blue-200 rounded-lg p-2"
+                                                            value={condition.value}
+                                                            onChange={(e) => {
+                                                              const newConditions = [...ruleConditions];
+                                                              newConditions[index].value = e.target.value;
+                                                              setRuleConditions(newConditions);
+                                                            }}
+                                                          >
+                                                            <option value="">Select Value</option>
+                                                            <option value="true">True</option>
+                                                            <option value="false">False</option>
+                                                          </select>
+                                                        );
+                                                      } else {
+                                                        return (
+                                                          <Input 
+                                                            placeholder="Enter value" 
+                                                            className="border-0 bg-transparent focus:ring-2 focus:ring-blue-200 text-sm"
+                                                            value={condition.value}
+                                                            onChange={(e) => {
+                                                              const newConditions = [...ruleConditions];
+                                                              newConditions[index].value = e.target.value;
+                                                              setRuleConditions(newConditions);
+                                                            }}
+                                                          />
+                                                        );
+                                                      }
+                                                    })()}
+                                                  </div>
+
+                                                  {/* Remove Button */}
+                                                  <div className="flex-shrink-0">
+                                                    <Button 
+                                                      size="sm" 
+                                                      variant="ghost" 
+                                                      className="h-8 w-8 p-0 text-red-500 hover:bg-red-50 hover:text-red-700 rounded-full"
+                                                      onClick={() => {
+                                                        const newConditions = [...ruleConditions];
+                                                        newConditions.splice(index, 1);
+                                                        setRuleConditions(newConditions);
+                                                      }}
+                                                    >
+                                                      <X className="w-4 h-4" />
+                                                    </Button>
+                                                  </div>
+                                                </div>
                                               </div>
                                             </div>
                                           ))}
                                           
-                                          <div className="flex gap-2 flex-wrap">
+                                          <div className="flex justify-center">
                                             <Button
                                               size="sm"
                                               variant="outline"
+                                              className="bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
                                               onClick={() => setRuleConditions([...ruleConditions, { field: '', operator: '', value: '', dataType: 'string', connector: 'AND' }])}
                                             >
-                                              <Plus className="w-3 h-3 mr-1" />
-                                              Add Condition
+                                              <Plus className="w-4 h-4 mr-2" />
+                                              Add Another Condition
                                             </Button>
-                                            <Button size="sm" variant="outline">
+                                          </div>
+
+                                          <div className="flex gap-2 flex-wrap justify-center mt-6 pt-4 border-t border-gray-100">
+                                            <Button size="sm" variant="outline" className="text-xs">
                                               <Parentheses className="w-3 h-3 mr-1" />
                                               Group (AND/OR)
                                             </Button>
-                                            <Button size="sm" variant="outline">
+                                            <Button size="sm" variant="outline" className="text-xs">
                                               <Calculator className="w-3 h-3 mr-1" />
                                               Math Expression
                                             </Button>
-                                            <Button size="sm" variant="outline">
+                                            <Button size="sm" variant="outline" className="text-xs">
                                               <History className="w-3 h-3 mr-1" />
                                               Historic Compare
                                             </Button>
-                                            <Button size="sm" variant="outline">
+                                            <Button size="sm" variant="outline" className="text-xs">
                                               <List className="w-3 h-3 mr-1" />
                                               Custom List
                                             </Button>
