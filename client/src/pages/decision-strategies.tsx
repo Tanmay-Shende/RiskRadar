@@ -1322,88 +1322,73 @@ export default function DecisionStrategies() {
                       </Dialog>
                     </div>
                     
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       {/* Playbook 1 */}
                       <Card className="border-l-4 border-l-blue-500">
-                        <CardContent className="pt-4">
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-3">
-                              <div>
-                                <h4 className="font-medium">CNP High-Risk MCCs | NA | Loss &lt; 8 bps</h4>
-                                <p className="text-sm text-gray-600">Card not present transactions for high-risk merchant categories</p>
+                        <CardContent className="pt-3 pb-3">
+                          <div className="flex items-start justify-between mb-2">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                <h4 className="font-medium text-sm">CNP High-Risk MCCs | NA | Loss &lt; 8 bps</h4>
+                                <Badge className="bg-green-100 text-green-800 text-xs">Active</Badge>
+                                <Badge variant="outline" className="text-xs">v1.0</Badge>
+                              </div>
+                              <p className="text-xs text-gray-600 mb-2">Card not present transactions for high-risk merchant categories</p>
+                              
+                              {/* Inline metadata */}
+                              <div className="flex items-center gap-3 text-xs text-gray-500 mb-2">
+                                <span><strong>Domain:</strong> Channel</span>
+                                <span><strong>Channel:</strong> Card</span>
+                                <span><strong>Scenario:</strong> CNP</span>
+                                <span><strong>Region:</strong> NA</span>
+                              </div>
+                              
+                              {/* Tags inline */}
+                              <div className="flex gap-1 flex-wrap mb-2">
+                                <Badge variant="secondary" className="text-xs px-1 py-0">high-risk</Badge>
+                                <Badge variant="secondary" className="text-xs px-1 py-0">e-commerce</Badge>
+                                <Badge variant="secondary" className="text-xs px-1 py-0">mcc-filtering</Badge>
+                                <Badge variant="secondary" className="text-xs px-1 py-0">loss-prevention</Badge>
                               </div>
                             </div>
-                            <div className="flex items-center gap-2">
-                              <Badge className="bg-green-100 text-green-800">Active</Badge>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="sm">
-                                    <MoreHorizontal className="w-4 h-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                  <DropdownMenuItem>
-                                    <Edit className="w-4 h-4 mr-2" />
-                                    Edit Details
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem>
-                                    <Eye className="w-4 h-4 mr-2" />
-                                    View Rules
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem>
-                                    <Clock className="w-4 h-4 mr-2" />
-                                    History
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </div>
+                            
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                                  <MoreHorizontal className="w-3 h-3" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent>
+                                <DropdownMenuItem>
+                                  <Edit className="w-3 h-3 mr-2" />
+                                  Edit Details
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                  <Eye className="w-3 h-3 mr-2" />
+                                  View Rules
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                  <Clock className="w-3 h-3 mr-2" />
+                                  History
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                           
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-3">
-                            <div>
-                              <Label className="text-xs text-gray-500">DOMAIN</Label>
-                              <div className="font-medium">Channel</div>
-                            </div>
-                            <div>
-                              <Label className="text-xs text-gray-500">CHANNEL</Label>
-                              <div className="font-medium">Card</div>
-                            </div>
-                            <div>
-                              <Label className="text-xs text-gray-500">SCENARIO</Label>
-                              <div className="font-medium">CNP</div>
-                            </div>
-                            <div>
-                              <Label className="text-xs text-gray-500">REGION</Label>
-                              <div className="font-medium">NA</div>
-                            </div>
-                          </div>
-                          
-                          {/* Tags */}
-                          <div className="mb-3">
-                            <div className="flex gap-1 flex-wrap">
-                              <Badge variant="secondary" className="text-xs">high-risk</Badge>
-                              <Badge variant="secondary" className="text-xs">e-commerce</Badge>
-                              <Badge variant="secondary" className="text-xs">mcc-filtering</Badge>
-                              <Badge variant="secondary" className="text-xs">loss-prevention</Badge>
-                            </div>
-                          </div>
-                          
-                          <div className="flex items-center justify-between text-xs text-gray-500">
-                            <div className="flex items-center gap-4">
-                              <span>Canonical: FS-Channel-Card-CNP-NA-Loss-v1.0-2025Q3</span>
-                              <Badge variant="outline" className="text-xs">v1.0</Badge>
-                            </div>
-                            <div className="flex items-center gap-2">
+                          {/* Footer with actions */}
+                          <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
+                            <span className="truncate">FS-Channel-Card-CNP-NA-Loss-v1.0-2025Q3</span>
+                            <div className="flex items-center gap-2 flex-shrink-0">
                               <Button 
                                 variant="outline" 
                                 size="sm" 
-                                className="text-xs h-6 px-2"
+                                className="text-xs h-5 px-2"
                               >
                                 <Eye className="w-3 h-3 mr-1" />
-                                View 3 Rules
+                                3 Rules
                               </Button>
                               <span className="text-gray-400">•</span>
-                              <span>Owner: Risk Ops – Cards</span>
+                              <span className="text-xs">Risk Ops</span>
                             </div>
                           </div>
                         </CardContent>
@@ -1411,85 +1396,70 @@ export default function DecisionStrategies() {
 
                       {/* Playbook 2 */}
                       <Card className="border-l-4 border-l-orange-500">
-                        <CardContent className="pt-4">
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-3">
-                              <div>
-                                <h4 className="font-medium">Account Takeover Protection | Global</h4>
-                                <p className="text-sm text-gray-600">Multi-layered ATO prevention with behavioral analysis</p>
+                        <CardContent className="pt-3 pb-3">
+                          <div className="flex items-start justify-between mb-2">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                <h4 className="font-medium text-sm">Account Takeover Protection | Global</h4>
+                                <Badge className="bg-green-100 text-green-800 text-xs">Active</Badge>
+                                <Badge variant="outline" className="text-xs">v2.1</Badge>
+                              </div>
+                              <p className="text-xs text-gray-600 mb-2">Multi-layered ATO prevention with behavioral analysis</p>
+                              
+                              {/* Inline metadata */}
+                              <div className="flex items-center gap-3 text-xs text-gray-500 mb-2">
+                                <span><strong>Domain:</strong> Customer</span>
+                                <span><strong>Channel:</strong> Wallet</span>
+                                <span><strong>Scenario:</strong> AuthN Step-Up</span>
+                                <span><strong>Region:</strong> Global</span>
+                              </div>
+                              
+                              {/* Tags inline */}
+                              <div className="flex gap-1 flex-wrap mb-2">
+                                <Badge variant="secondary" className="text-xs px-1 py-0">account-takeover</Badge>
+                                <Badge variant="secondary" className="text-xs px-1 py-0">behavioral-analytics</Badge>
+                                <Badge variant="secondary" className="text-xs px-1 py-0">step-up-auth</Badge>
+                                <Badge variant="secondary" className="text-xs px-1 py-0">customer-experience</Badge>
                               </div>
                             </div>
-                            <div className="flex items-center gap-2">
-                              <Badge className="bg-green-100 text-green-800">Active</Badge>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="sm">
-                                    <MoreHorizontal className="w-4 h-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                  <DropdownMenuItem>
-                                    <Edit className="w-4 h-4 mr-2" />
-                                    Edit Details
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem>
-                                    <Eye className="w-4 h-4 mr-2" />
-                                    View Rules
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem>
-                                    <Clock className="w-4 h-4 mr-2" />
-                                    History
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </div>
+                            
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                                  <MoreHorizontal className="w-3 h-3" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent>
+                                <DropdownMenuItem>
+                                  <Edit className="w-3 h-3 mr-2" />
+                                  Edit Details
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                  <Eye className="w-3 h-3 mr-2" />
+                                  View Rules
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                  <Clock className="w-3 h-3 mr-2" />
+                                  History
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                           
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-3">
-                            <div>
-                              <Label className="text-xs text-gray-500">DOMAIN</Label>
-                              <div className="font-medium">Customer</div>
-                            </div>
-                            <div>
-                              <Label className="text-xs text-gray-500">CHANNEL</Label>
-                              <div className="font-medium">Wallet</div>
-                            </div>
-                            <div>
-                              <Label className="text-xs text-gray-500">SCENARIO</Label>
-                              <div className="font-medium">AuthN Step-Up</div>
-                            </div>
-                            <div>
-                              <Label className="text-xs text-gray-500">REGION</Label>
-                              <div className="font-medium">Global</div>
-                            </div>
-                          </div>
-                          
-                          {/* Tags */}
-                          <div className="mb-3">
-                            <div className="flex gap-1 flex-wrap">
-                              <Badge variant="secondary" className="text-xs">account-takeover</Badge>
-                              <Badge variant="secondary" className="text-xs">behavioral-analytics</Badge>
-                              <Badge variant="secondary" className="text-xs">step-up-auth</Badge>
-                              <Badge variant="secondary" className="text-xs">customer-experience</Badge>
-                            </div>
-                          </div>
-                          
-                          <div className="flex items-center justify-between text-xs text-gray-500">
-                            <div className="flex items-center gap-4">
-                              <span>Canonical: FS-Customer-Wallet-AuthN-Global-CX-v2.1-2025Q3</span>
-                              <Badge variant="outline" className="text-xs">v2.1</Badge>
-                            </div>
-                            <div className="flex items-center gap-2">
+                          {/* Footer with actions */}
+                          <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
+                            <span className="truncate">FS-Customer-Wallet-AuthN-Global-CX-v2.1-2025Q3</span>
+                            <div className="flex items-center gap-2 flex-shrink-0">
                               <Button 
                                 variant="outline" 
                                 size="sm" 
-                                className="text-xs h-6 px-2"
+                                className="text-xs h-5 px-2"
                               >
                                 <Eye className="w-3 h-3 mr-1" />
-                                View 5 Rules
+                                5 Rules
                               </Button>
                               <span className="text-gray-400">•</span>
-                              <span>Owner: Identity Team</span>
+                              <span className="text-xs">Identity Team</span>
                             </div>
                           </div>
                         </CardContent>
@@ -1497,85 +1467,70 @@ export default function DecisionStrategies() {
 
                       {/* Draft Playbook */}
                       <Card className="border-l-4 border-l-gray-300 opacity-75">
-                        <CardContent className="pt-4">
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-3">
-                              <div>
-                                <h4 className="font-medium">P2P Velocity Controls | EMEA</h4>
-                                <p className="text-sm text-gray-600">Peer-to-peer transaction monitoring for European markets</p>
+                        <CardContent className="pt-3 pb-3">
+                          <div className="flex items-start justify-between mb-2">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                <h4 className="font-medium text-sm">P2P Velocity Controls | EMEA</h4>
+                                <Badge variant="secondary" className="text-xs">Draft</Badge>
+                                <Badge variant="outline" className="text-xs">v1.0</Badge>
+                              </div>
+                              <p className="text-xs text-gray-600 mb-2">Peer-to-peer transaction monitoring for European markets</p>
+                              
+                              {/* Inline metadata */}
+                              <div className="flex items-center gap-3 text-xs text-gray-500 mb-2">
+                                <span><strong>Domain:</strong> Channel</span>
+                                <span><strong>Channel:</strong> Wallet</span>
+                                <span><strong>Scenario:</strong> P2P</span>
+                                <span><strong>Region:</strong> EMEA</span>
+                              </div>
+                              
+                              {/* Tags inline */}
+                              <div className="flex gap-1 flex-wrap mb-2">
+                                <Badge variant="secondary" className="text-xs px-1 py-0">velocity-controls</Badge>
+                                <Badge variant="secondary" className="text-xs px-1 py-0">p2p-monitoring</Badge>
+                                <Badge variant="secondary" className="text-xs px-1 py-0">regional-rules</Badge>
+                                <Badge variant="secondary" className="text-xs px-1 py-0">draft</Badge>
                               </div>
                             </div>
-                            <div className="flex items-center gap-2">
-                              <Badge variant="secondary">Draft</Badge>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="sm">
-                                    <MoreHorizontal className="w-4 h-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                  <DropdownMenuItem>
-                                    <Edit className="w-4 h-4 mr-2" />
-                                    Continue Editing
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem>
-                                    <Send className="w-4 h-4 mr-2" />
-                                    Submit for Review
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem className="text-red-600">
-                                    <Trash className="w-4 h-4 mr-2" />
-                                    Delete Draft
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </div>
+                            
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                                  <MoreHorizontal className="w-3 h-3" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent>
+                                <DropdownMenuItem>
+                                  <Edit className="w-3 h-3 mr-2" />
+                                  Continue Editing
+                                </DropdownMenuItem>
+                                <DropdownMenuItem>
+                                  <Send className="w-3 h-3 mr-2" />
+                                  Submit for Review
+                                </DropdownMenuItem>
+                                <DropdownMenuItem className="text-red-600">
+                                  <Trash className="w-3 h-3 mr-2" />
+                                  Delete Draft
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                           
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-3">
-                            <div>
-                              <Label className="text-xs text-gray-500">DOMAIN</Label>
-                              <div className="font-medium">Channel</div>
-                            </div>
-                            <div>
-                              <Label className="text-xs text-gray-500">CHANNEL</Label>
-                              <div className="font-medium">Wallet</div>
-                            </div>
-                            <div>
-                              <Label className="text-xs text-gray-500">SCENARIO</Label>
-                              <div className="font-medium">P2P</div>
-                            </div>
-                            <div>
-                              <Label className="text-xs text-gray-500">REGION</Label>
-                              <div className="font-medium">EMEA</div>
-                            </div>
-                          </div>
-                          
-                          {/* Tags */}
-                          <div className="mb-3">
-                            <div className="flex gap-1 flex-wrap">
-                              <Badge variant="secondary" className="text-xs">velocity-controls</Badge>
-                              <Badge variant="secondary" className="text-xs">p2p-monitoring</Badge>
-                              <Badge variant="secondary" className="text-xs">regional-rules</Badge>
-                              <Badge variant="secondary" className="text-xs">draft</Badge>
-                            </div>
-                          </div>
-                          
-                          <div className="flex items-center justify-between text-xs text-gray-500">
-                            <div className="flex items-center gap-4">
-                              <span>Canonical: FS-Channel-Wallet-P2P-EMEA-Loss-v1.0-2025Q4</span>
-                              <Badge variant="outline" className="text-xs">v1.0</Badge>
-                            </div>
-                            <div className="flex items-center gap-2">
+                          {/* Footer with actions */}
+                          <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
+                            <span className="truncate">FS-Channel-Wallet-P2P-EMEA-Loss-v1.0-2025Q4</span>
+                            <div className="flex items-center gap-2 flex-shrink-0">
                               <Button 
                                 variant="outline" 
                                 size="sm" 
-                                className="text-xs h-6 px-2"
+                                className="text-xs h-5 px-2"
                               >
                                 <Eye className="w-3 h-3 mr-1" />
-                                View 2 Rules
+                                2 Rules
                               </Button>
                               <span className="text-gray-400">•</span>
-                              <span>Owner: EMEA Risk Team</span>
+                              <span className="text-xs">EMEA Risk Team</span>
                             </div>
                           </div>
                         </CardContent>
