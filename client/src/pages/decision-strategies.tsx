@@ -36,7 +36,8 @@ import {
   Send,
   Trash,
   Search,
-  Filter
+  Filter,
+  Save
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Progress } from '@/components/ui/progress';
@@ -54,6 +55,7 @@ export default function DecisionStrategies() {
   const [selectedPlaybookFilter, setSelectedPlaybookFilter] = useState<string>('All Playbooks');
   const [activeTab, setActiveTab] = useState<string>('strategy');
   const [ruleSearchTerm, setRuleSearchTerm] = useState<string>('');
+  const [editingRule, setEditingRule] = useState<string | null>(null);
 
   const strategyTemplates = [
     {
@@ -1626,10 +1628,10 @@ export default function DecisionStrategies() {
                         <table className="w-full">
                           <thead className="bg-gray-50 border-b border-gray-200">
                             <tr>
-                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Rule ID</th>
+                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">ID</th>
                               <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Name & Description</th>
                               <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Logic</th>
-                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Type</th>
+                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Tags</th>
                               <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Status</th>
                               <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Playbook</th>
                               <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Owner</th>
@@ -1637,55 +1639,169 @@ export default function DecisionStrategies() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-200">
-                            {/* CNP High-Risk MCCs Rules */}
-                            {(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'CNP High-Risk MCCs') && [
-                              {
-                                id: 'CTRL-Card-CNP-DeviceRisk-012',
-                                name: 'Device Risk Score Check',
-                                description: 'High-risk device detection for card-not-present transactions',
-                                logic: 'if device_score ≥ 85 decline',
-                                type: 'Deterministic',
-                                status: 'Active',
-                                playbook: 'CNP High-Risk MCCs',
-                                owner: 'Risk Ops – Cards',
-                                version: 'v1.2',
-                                killswitch: 'ON'
-                              },
-                              {
-                                id: 'CTRL-Card-CNP-3DS-StepUp-027',
-                                name: '3DS Step-Up Challenge',
-                                description: 'Risk-based 3D Secure authentication',
-                                logic: 'if risk_score 60–84 → 3DS',
-                                type: 'Step-Up',
-                                status: 'Active',
-                                playbook: 'CNP High-Risk MCCs',
-                                owner: 'Risk Ops – Cards',
-                                version: 'v2.0',
-                                killswitch: 'A/B Testing'
-                              },
-                              {
-                                id: 'CTRL-Card-CNP-MCC-Threshold-041',
-                                name: 'High-Risk MCC Filter',
-                                description: 'Transaction blocking for elevated risk merchant categories',
-                                logic: 'if mcc in [5993, 7995, 4816] decline',
-                                type: 'Deterministic',
-                                status: 'Active',
-                                playbook: 'CNP High-Risk MCCs',
-                                owner: 'Risk Ops – Cards',
-                                version: 'v1.0',
-                                killswitch: 'ON'
-                              }
+                            {/* All Rules Combined and Filtered */}
+                            {[
+                              // CNP High-Risk MCCs Rules
+                              ...(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'CNP High-Risk MCCs' ? [
+                                {
+                                  id: 'DR-012',
+                                  fullId: 'CTRL-Card-CNP-DeviceRisk-012',
+                                  name: 'Device Risk Score Check',
+                                  description: 'High-risk device detection for card-not-present transactions',
+                                  logic: 'if device_score ≥ 85 decline',
+                                  type: 'Deterministic',
+                                  status: 'Active',
+                                  playbook: 'CNP High-Risk MCCs',
+                                  owner: 'Risk Ops – Cards',
+                                  version: 'v1.2',
+                                  killswitch: 'ON',
+                                  tags: ['device-risk', 'cnp', 'deterministic']
+                                },
+                                {
+                                  id: '3DS-027',
+                                  fullId: 'CTRL-Card-CNP-3DS-StepUp-027',
+                                  name: '3DS Step-Up Challenge',
+                                  description: 'Risk-based 3D Secure authentication',
+                                  logic: 'if risk_score 60–84 → 3DS',
+                                  type: 'Step-Up',
+                                  status: 'Active',
+                                  playbook: 'CNP High-Risk MCCs',
+                                  owner: 'Risk Ops – Cards',
+                                  version: 'v2.0',
+                                  killswitch: 'A/B Testing',
+                                  tags: ['3ds', 'step-up', 'authentication']
+                                },
+                                {
+                                  id: 'MCC-041',
+                                  fullId: 'CTRL-Card-CNP-MCC-Threshold-041',
+                                  name: 'High-Risk MCC Filter',
+                                  description: 'Transaction blocking for elevated risk merchant categories',
+                                  logic: 'if mcc in [5993, 7995, 4816] decline',
+                                  type: 'Deterministic',
+                                  status: 'Active',
+                                  playbook: 'CNP High-Risk MCCs',
+                                  owner: 'Risk Ops – Cards',
+                                  version: 'v1.0',
+                                  killswitch: 'ON',
+                                  tags: ['mcc', 'merchant', 'high-risk']
+                                }
+                              ] : []),
+                              // Account Takeover Protection Rules
+                              ...(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'Account Takeover Protection' ? [
+                                {
+                                  id: 'ATO-089',
+                                  fullId: 'CTRL-Customer-ATO-Behavioral-089',
+                                  name: 'Behavioral Anomaly Detection',
+                                  description: 'ML-based user behavior analysis for account takeover signals',
+                                  logic: 'if ato_ml_score ≥ 0.75 → stepup',
+                                  type: 'ML Threshold',
+                                  status: 'Active',
+                                  playbook: 'Account Takeover Protection',
+                                  owner: 'Identity Team',
+                                  version: 'v2.1',
+                                  killswitch: 'A/B Testing',
+                                  tags: ['behavioral', 'ml-score', 'ato']
+                                },
+                                {
+                                  id: 'LV-124',
+                                  fullId: 'CTRL-Customer-ATO-Login-Velocity-124',
+                                  name: 'Login Velocity Monitor',
+                                  description: 'Detect rapid login attempts across multiple accounts',
+                                  logic: 'if login_attempts_5min > 15 → block',
+                                  type: 'Deterministic',
+                                  status: 'Active',
+                                  playbook: 'Account Takeover Protection',
+                                  owner: 'Identity Team',
+                                  version: 'v1.3',
+                                  killswitch: 'ON',
+                                  tags: ['velocity', 'login', 'blocking']
+                                },
+                                {
+                                  id: 'ND-067',
+                                  fullId: 'CTRL-Customer-ATO-Device-New-067',
+                                  name: 'New Device Detection',
+                                  description: 'Flag transactions from unrecognized devices',
+                                  logic: 'if device_seen_before = false → challenge',
+                                  type: 'Step-Up',
+                                  status: 'Active',
+                                  playbook: 'Account Takeover Protection',
+                                  owner: 'Identity Team',
+                                  version: 'v2.0',
+                                  killswitch: 'ON',
+                                  tags: ['device', 'new-device', 'challenge']
+                                },
+                                {
+                                  id: 'LJ-203',
+                                  fullId: 'CTRL-Customer-ATO-Location-Jump-203',
+                                  name: 'Impossible Location Jump',
+                                  description: 'Detect geographically impossible login sequences',
+                                  logic: 'if location_jump_impossible = true → decline',
+                                  type: 'Deterministic',
+                                  status: 'Active',
+                                  playbook: 'Account Takeover Protection',
+                                  owner: 'Identity Team',
+                                  version: 'v1.1',
+                                  killswitch: 'ON',
+                                  tags: ['location', 'geographic', 'impossible']
+                                },
+                                {
+                                  id: 'CS-178',
+                                  fullId: 'CTRL-Customer-ATO-Credential-Stuff-178',
+                                  name: 'Credential Stuffing Detection',
+                                  description: 'Identify patterns of credential stuffing attacks',
+                                  logic: 'if failed_logins_pattern_match > 0.8 → block',
+                                  type: 'ML Threshold',
+                                  status: 'Active',
+                                  playbook: 'Account Takeover Protection',
+                                  owner: 'Identity Team',
+                                  version: 'v1.4',
+                                  killswitch: 'A/B Testing',
+                                  tags: ['credential-stuffing', 'pattern-match', 'blocking']
+                                }
+                              ] : []),
+                              // P2P Velocity Controls Rules
+                              ...(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'P2P Velocity Controls' ? [
+                                {
+                                  id: 'P2P-156',
+                                  fullId: 'CTRL-Wallet-P2P-Velocity-156',
+                                  name: 'P2P Transaction Velocity',
+                                  description: 'Peer-to-peer transaction frequency monitoring',
+                                  logic: 'if p2p_count_24h > 10 decline',
+                                  type: 'Deterministic',
+                                  status: 'Draft',
+                                  playbook: 'P2P Velocity Controls',
+                                  owner: 'EMEA Risk Team',
+                                  version: 'v1.0',
+                                  killswitch: 'Draft Mode',
+                                  tags: ['p2p', 'velocity', 'frequency']
+                                },
+                                {
+                                  id: 'P2P-287',
+                                  fullId: 'CTRL-Wallet-P2P-Amount-287',
+                                  name: 'P2P Amount Limits',
+                                  description: 'Daily and weekly P2P transaction amount controls',
+                                  logic: 'if p2p_amount_24h > 5000 → stepup',
+                                  type: 'Step-Up',
+                                  status: 'Draft',
+                                  playbook: 'P2P Velocity Controls',
+                                  owner: 'EMEA Risk Team',
+                                  version: 'v1.0',
+                                  killswitch: 'Draft Mode',
+                                  tags: ['p2p', 'amount-limits', 'daily-limits']
+                                }
+                              ] : [])
                             ].filter(rule => 
                               !ruleSearchTerm || 
                               rule.name.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
                               rule.description.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
                               rule.logic.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
                               rule.owner.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
-                              rule.id.toLowerCase().includes(ruleSearchTerm.toLowerCase())
+                              rule.id.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.tags?.some(tag => tag.toLowerCase().includes(ruleSearchTerm.toLowerCase()))
                             ).map((rule) => (
-                              <tr key={rule.id} className="hover:bg-gray-50">
+                              <tr key={rule.fullId} className="hover:bg-gray-50">
                                 <td className="p-3">
-                                  <Badge variant="outline" className="text-xs font-mono">{rule.id}</Badge>
+                                  <span className="text-sm font-mono text-blue-600">{rule.id}</span>
                                 </td>
                                 <td className="p-3">
                                   <div>
@@ -1694,242 +1810,56 @@ export default function DecisionStrategies() {
                                   </div>
                                 </td>
                                 <td className="p-3">
-                                  <div className="font-mono text-xs bg-gray-100 p-2 rounded max-w-xs">
+                                  <div className="font-mono text-xs text-gray-700 max-w-xs">
                                     {rule.logic}
                                   </div>
                                 </td>
                                 <td className="p-3">
-                                  <Badge variant="outline" className="text-xs">{rule.type}</Badge>
+                                  <div className="flex gap-1 flex-wrap">
+                                    {rule.tags?.map((tag) => (
+                                      <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>
+                                    ))}
+                                  </div>
                                 </td>
                                 <td className="p-3">
-                                  <Badge className="bg-green-100 text-green-800 text-xs">{rule.status}</Badge>
+                                  <Badge className={`text-xs ${rule.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'}`}>
+                                    {rule.status}
+                                  </Badge>
                                 </td>
                                 <td className="p-3 text-sm">{rule.playbook}</td>
                                 <td className="p-3 text-sm">{rule.owner}</td>
                                 <td className="p-3">
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                                        <MoreHorizontal className="w-3 h-3" />
-                                      </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
-                                      <DropdownMenuItem>
-                                        <Edit className="w-3 h-3 mr-2" />
-                                        Edit Rule
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem>
-                                        <Eye className="w-3 h-3 mr-2" />
-                                        View Details
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem>
-                                        <Clock className="w-3 h-3 mr-2" />
-                                        Version History
-                                      </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
-                                </td>
-                              </tr>
-                            ))}
-
-                            {/* Account Takeover Protection Rules */}
-                            {(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'Account Takeover Protection') && [
-                              {
-                                id: 'CTRL-Customer-ATO-Behavioral-089',
-                                name: 'Behavioral Anomaly Detection',
-                                description: 'ML-based user behavior analysis for account takeover signals',
-                                logic: 'if ato_ml_score ≥ 0.75 → stepup',
-                                type: 'ML Threshold',
-                                status: 'Active',
-                                playbook: 'Account Takeover Protection',
-                                owner: 'Identity Team',
-                                version: 'v2.1',
-                                killswitch: 'A/B Testing'
-                              },
-                              {
-                                id: 'CTRL-Customer-ATO-Login-Velocity-124',
-                                name: 'Login Velocity Monitor',
-                                description: 'Detect rapid login attempts across multiple accounts',
-                                logic: 'if login_attempts_5min > 15 → block',
-                                type: 'Deterministic',
-                                status: 'Active',
-                                playbook: 'Account Takeover Protection',
-                                owner: 'Identity Team',
-                                version: 'v1.3',
-                                killswitch: 'ON'
-                              },
-                              {
-                                id: 'CTRL-Customer-ATO-Device-New-067',
-                                name: 'New Device Detection',
-                                description: 'Flag transactions from unrecognized devices',
-                                logic: 'if device_seen_before = false → challenge',
-                                type: 'Step-Up',
-                                status: 'Active',
-                                playbook: 'Account Takeover Protection',
-                                owner: 'Identity Team',
-                                version: 'v2.0',
-                                killswitch: 'ON'
-                              },
-                              {
-                                id: 'CTRL-Customer-ATO-Location-Jump-203',
-                                name: 'Impossible Location Jump',
-                                description: 'Detect geographically impossible login sequences',
-                                logic: 'if location_jump_impossible = true → decline',
-                                type: 'Deterministic',
-                                status: 'Active',
-                                playbook: 'Account Takeover Protection',
-                                owner: 'Identity Team',
-                                version: 'v1.1',
-                                killswitch: 'ON'
-                              },
-                              {
-                                id: 'CTRL-Customer-ATO-Credential-Stuff-178',
-                                name: 'Credential Stuffing Detection',
-                                description: 'Identify patterns of credential stuffing attacks',
-                                logic: 'if failed_logins_pattern_match > 0.8 → block',
-                                type: 'ML Threshold',
-                                status: 'Active',
-                                playbook: 'Account Takeover Protection',
-                                owner: 'Identity Team',
-                                version: 'v1.4',
-                                killswitch: 'A/B Testing'
-                              }
-                            ].filter(rule => 
-                              !ruleSearchTerm || 
-                              rule.name.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
-                              rule.description.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
-                              rule.logic.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
-                              rule.owner.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
-                              rule.id.toLowerCase().includes(ruleSearchTerm.toLowerCase())
-                            ).map((rule) => (
-                              <tr key={rule.id} className="hover:bg-gray-50">
-                                <td className="p-3">
-                                  <Badge variant="outline" className="text-xs font-mono">{rule.id}</Badge>
-                                </td>
-                                <td className="p-3">
-                                  <div>
-                                    <div className="font-medium text-sm">{rule.name}</div>
-                                    <div className="text-xs text-gray-600">{rule.description}</div>
+                                  <div className="flex items-center gap-1">
+                                    <Button 
+                                      variant="ghost" 
+                                      size="sm" 
+                                      className="h-6 w-6 p-0"
+                                      onClick={() => setEditingRule(rule.fullId)}
+                                    >
+                                      <Edit className="w-3 h-3" />
+                                    </Button>
+                                    <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                                          <MoreHorizontal className="w-3 h-3" />
+                                        </Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent>
+                                        <DropdownMenuItem>
+                                          <Eye className="w-3 h-3 mr-2" />
+                                          View Details
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem>
+                                          <Clock className="w-3 h-3 mr-2" />
+                                          Version History
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem>
+                                          <Copy className="w-3 h-3 mr-2" />
+                                          Duplicate Rule
+                                        </DropdownMenuItem>
+                                      </DropdownMenuContent>
+                                    </DropdownMenu>
                                   </div>
-                                </td>
-                                <td className="p-3">
-                                  <div className="font-mono text-xs bg-gray-100 p-2 rounded max-w-xs">
-                                    {rule.logic}
-                                  </div>
-                                </td>
-                                <td className="p-3">
-                                  <Badge variant="outline" className="text-xs">{rule.type}</Badge>
-                                </td>
-                                <td className="p-3">
-                                  <Badge className="bg-green-100 text-green-800 text-xs">{rule.status}</Badge>
-                                </td>
-                                <td className="p-3 text-sm">{rule.playbook}</td>
-                                <td className="p-3 text-sm">{rule.owner}</td>
-                                <td className="p-3">
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                                        <MoreHorizontal className="w-3 h-3" />
-                                      </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
-                                      <DropdownMenuItem>
-                                        <Edit className="w-3 h-3 mr-2" />
-                                        Edit Rule
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem>
-                                        <Eye className="w-3 h-3 mr-2" />
-                                        View Details
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem>
-                                        <Clock className="w-3 h-3 mr-2" />
-                                        Version History
-                                      </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
-                                </td>
-                              </tr>
-                            ))}
-
-                            {/* P2P Velocity Controls Rules */}
-                            {(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'P2P Velocity Controls') && [
-                              {
-                                id: 'CTRL-Wallet-P2P-Velocity-156',
-                                name: 'P2P Transaction Velocity',
-                                description: 'Peer-to-peer transaction frequency monitoring',
-                                logic: 'if p2p_count_24h > 10 decline',
-                                type: 'Deterministic',
-                                status: 'Draft',
-                                playbook: 'P2P Velocity Controls',
-                                owner: 'EMEA Risk Team',
-                                version: 'v1.0',
-                                killswitch: 'Draft Mode'
-                              },
-                              {
-                                id: 'CTRL-Wallet-P2P-Amount-287',
-                                name: 'P2P Amount Limits',
-                                description: 'Daily and weekly P2P transaction amount controls',
-                                logic: 'if p2p_amount_24h > 5000 → stepup',
-                                type: 'Step-Up',
-                                status: 'Draft',
-                                playbook: 'P2P Velocity Controls',
-                                owner: 'EMEA Risk Team',
-                                version: 'v1.0',
-                                killswitch: 'Draft Mode'
-                              }
-                            ].filter(rule => 
-                              !ruleSearchTerm || 
-                              rule.name.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
-                              rule.description.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
-                              rule.logic.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
-                              rule.owner.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
-                              rule.id.toLowerCase().includes(ruleSearchTerm.toLowerCase())
-                            ).map((rule) => (
-                              <tr key={rule.id} className="hover:bg-gray-50">
-                                <td className="p-3">
-                                  <Badge variant="outline" className="text-xs font-mono">{rule.id}</Badge>
-                                </td>
-                                <td className="p-3">
-                                  <div>
-                                    <div className="font-medium text-sm">{rule.name}</div>
-                                    <div className="text-xs text-gray-600">{rule.description}</div>
-                                  </div>
-                                </td>
-                                <td className="p-3">
-                                  <div className="font-mono text-xs bg-gray-100 p-2 rounded max-w-xs">
-                                    {rule.logic}
-                                  </div>
-                                </td>
-                                <td className="p-3">
-                                  <Badge variant="outline" className="text-xs">{rule.type}</Badge>
-                                </td>
-                                <td className="p-3">
-                                  <Badge variant="secondary" className="text-xs">{rule.status}</Badge>
-                                </td>
-                                <td className="p-3 text-sm">{rule.playbook}</td>
-                                <td className="p-3 text-sm">{rule.owner}</td>
-                                <td className="p-3">
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                                        <MoreHorizontal className="w-3 h-3" />
-                                      </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
-                                      <DropdownMenuItem>
-                                        <Edit className="w-3 h-3 mr-2" />
-                                        Edit Rule
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem>
-                                        <Eye className="w-3 h-3 mr-2" />
-                                        View Details
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem>
-                                        <Clock className="w-3 h-3 mr-2" />
-                                        Version History
-                                      </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
                                 </td>
                               </tr>
                             ))}
@@ -1937,6 +1867,116 @@ export default function DecisionStrategies() {
                         </table>
                       </div>
                     </div>
+
+                    {/* Edit Rule Modal */}
+                    {editingRule && (
+                      <Dialog open={!!editingRule} onOpenChange={() => setEditingRule(null)}>
+                        <DialogContent className="max-w-4xl">
+                          <DialogHeader>
+                            <DialogTitle>Edit Rule</DialogTitle>
+                            <DialogDescription>
+                              Modify the rule configuration and logic.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-4">
+                              <div>
+                                <Label htmlFor="rule-name">Rule Name</Label>
+                                <Input id="rule-name" placeholder="Enter rule name" defaultValue="Device Risk Score Check" />
+                              </div>
+                              <div>
+                                <Label htmlFor="rule-description">Description</Label>
+                                <Textarea id="rule-description" placeholder="Describe the rule purpose" defaultValue="High-risk device detection for card-not-present transactions" />
+                              </div>
+                              <div>
+                                <Label htmlFor="rule-logic">Rule Logic</Label>
+                                <Textarea 
+                                  id="rule-logic" 
+                                  placeholder="Enter rule logic (e.g., if condition then action)" 
+                                  defaultValue="if device_score ≥ 85 decline"
+                                  className="font-mono text-sm"
+                                />
+                              </div>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <Label htmlFor="rule-type">Type</Label>
+                                  <select id="rule-type" className="w-full p-2 border border-gray-300 rounded-md">
+                                    <option>Deterministic</option>
+                                    <option>ML Threshold</option>
+                                    <option>Step-Up</option>
+                                    <option>Case Routing</option>
+                                  </select>
+                                </div>
+                                <div>
+                                  <Label htmlFor="rule-status">Status</Label>
+                                  <select id="rule-status" className="w-full p-2 border border-gray-300 rounded-md">
+                                    <option>Active</option>
+                                    <option>Draft</option>
+                                    <option>Disabled</option>
+                                    <option>Testing</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="space-y-4">
+                              <div>
+                                <Label htmlFor="rule-tags">Tags</Label>
+                                <Input id="rule-tags" placeholder="Enter tags separated by commas" defaultValue="device-risk, cnp, deterministic" />
+                                <p className="text-xs text-gray-500 mt-1">Separate multiple tags with commas</p>
+                              </div>
+                              <div>
+                                <Label htmlFor="rule-owner">Owner</Label>
+                                <select id="rule-owner" className="w-full p-2 border border-gray-300 rounded-md">
+                                  <option>Risk Ops – Cards</option>
+                                  <option>Identity Team</option>
+                                  <option>EMEA Risk Team</option>
+                                  <option>Risk Ops – Wallets</option>
+                                  <option>Fraud Analytics</option>
+                                </select>
+                              </div>
+                              <div>
+                                <Label htmlFor="rule-playbook">Playbook</Label>
+                                <select id="rule-playbook" className="w-full p-2 border border-gray-300 rounded-md">
+                                  <option>CNP High-Risk MCCs</option>
+                                  <option>Account Takeover Protection</option>
+                                  <option>P2P Velocity Controls</option>
+                                  <option>Device Risk Management</option>
+                                  <option>Geographic Risk Controls</option>
+                                </select>
+                              </div>
+                              <div className="bg-gray-50 rounded-lg p-4">
+                                <h4 className="font-medium text-sm mb-2">Performance Impact</h4>
+                                <div className="grid grid-cols-2 gap-4 text-sm">
+                                  <div>
+                                    <Label className="text-xs text-gray-500">Est. Processing Time</Label>
+                                    <div className="font-medium">~2ms</div>
+                                  </div>
+                                  <div>
+                                    <Label className="text-xs text-gray-500">Expected Volume</Label>
+                                    <div className="font-medium">15K/day</div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex justify-between pt-6">
+                            <Button variant="outline" onClick={() => setEditingRule(null)}>
+                              Cancel
+                            </Button>
+                            <div className="flex gap-2">
+                              <Button variant="outline">
+                                <Clock className="w-4 h-4 mr-2" />
+                                Save as Draft
+                              </Button>
+                              <Button>
+                                <Save className="w-4 h-4 mr-2" />
+                                Save Changes
+                              </Button>
+                            </div>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    )}
                   </TabsContent>
                 </Tabs>
               </CardContent>
