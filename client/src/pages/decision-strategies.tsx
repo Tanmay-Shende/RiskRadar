@@ -1030,7 +1030,7 @@ export default function DecisionStrategies() {
                             Create New Playbook
                           </Button>
                         </DialogTrigger>
-                        <DialogContent className="max-w-2xl">
+                        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                           <DialogHeader>
                             <DialogTitle>Create New Playbook</DialogTitle>
                             <DialogDescription>
@@ -1128,6 +1128,128 @@ export default function DecisionStrategies() {
                               </select>
                             </div>
                             
+                            {/* Transaction Fields Configuration */}
+                            <div>
+                              <Label className="text-sm font-medium">Transaction Fields & Attributes</Label>
+                              <p className="text-xs text-gray-500 mb-3">
+                                Select the transaction fields this playbook will analyze. This provides granular control for rule creation.
+                              </p>
+                              
+                              <div className="space-y-4">
+                                {/* Core Transaction Fields */}
+                                <div>
+                                  <Label className="text-xs font-medium text-gray-700 mb-2 block">CORE TRANSACTION DATA</Label>
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                    {[
+                                      'Transaction Amount', 'Currency Code', 'Transaction ID', 'Merchant ID', 
+                                      'MCC (Merchant Category)', 'Transaction Type', 'Authorization Code', 'Response Code'
+                                    ].map((field) => (
+                                      <label key={field} className="flex items-center space-x-2 text-xs">
+                                        <input type="checkbox" className="rounded" defaultChecked={['Transaction Amount', 'Currency Code', 'MCC (Merchant Category)'].includes(field)} />
+                                        <span>{field}</span>
+                                      </label>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Customer & Account Fields */}
+                                <div>
+                                  <Label className="text-xs font-medium text-gray-700 mb-2 block">CUSTOMER & ACCOUNT DATA</Label>
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                    {[
+                                      'Customer ID', 'Account Number', 'Card Number (Masked)', 'Account Age', 
+                                      'Customer Risk Score', 'Account Status', 'Customer Segment', 'KYC Status'
+                                    ].map((field) => (
+                                      <label key={field} className="flex items-center space-x-2 text-xs">
+                                        <input type="checkbox" className="rounded" defaultChecked={['Customer ID', 'Customer Risk Score'].includes(field)} />
+                                        <span>{field}</span>
+                                      </label>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Device & Channel Fields */}
+                                <div>
+                                  <Label className="text-xs font-medium text-gray-700 mb-2 block">DEVICE & CHANNEL DATA</Label>
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                    {[
+                                      'IP Address', 'Device ID', 'Device Type', 'Browser', 
+                                      'Operating System', 'Mobile App Version', 'Device Risk Score', 'Session ID'
+                                    ].map((field) => (
+                                      <label key={field} className="flex items-center space-x-2 text-xs">
+                                        <input type="checkbox" className="rounded" defaultChecked={['IP Address', 'Device Risk Score'].includes(field)} />
+                                        <span>{field}</span>
+                                      </label>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Location & Geographic Fields */}
+                                <div>
+                                  <Label className="text-xs font-medium text-gray-700 mb-2 block">LOCATION & GEOGRAPHIC DATA</Label>
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                    {[
+                                      'Country Code', 'City', 'State/Province', 'Postal Code', 
+                                      'Latitude/Longitude', 'Time Zone', 'IP Geolocation', 'Merchant Location'
+                                    ].map((field) => (
+                                      <label key={field} className="flex items-center space-x-2 text-xs">
+                                        <input type="checkbox" className="rounded" defaultChecked={['Country Code', 'IP Geolocation'].includes(field)} />
+                                        <span>{field}</span>
+                                      </label>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Velocity & Behavioral Fields */}
+                                <div>
+                                  <Label className="text-xs font-medium text-gray-700 mb-2 block">VELOCITY & BEHAVIORAL DATA</Label>
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                    {[
+                                      'Transaction Count (1hr)', 'Transaction Count (24hr)', 'Amount Velocity (1hr)', 'Amount Velocity (24hr)', 
+                                      'Unique Merchants (24hr)', 'Failed Attempts', 'Time Since Last Transaction', 'Average Transaction Amount'
+                                    ].map((field) => (
+                                      <label key={field} className="flex items-center space-x-2 text-xs">
+                                        <input type="checkbox" className="rounded" defaultChecked={['Transaction Count (24hr)', 'Amount Velocity (24hr)'].includes(field)} />
+                                        <span>{field}</span>
+                                      </label>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Authentication & Security Fields */}
+                                <div>
+                                  <Label className="text-xs font-medium text-gray-700 mb-2 block">AUTHENTICATION & SECURITY DATA</Label>
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                    {[
+                                      '3DS Status', 'CVV Result', 'AVS Result', 'Authentication Method', 
+                                      'Step-Up Challenge Result', 'Biometric Score', 'Token Type', 'Encryption Status'
+                                    ].map((field) => (
+                                      <label key={field} className="flex items-center space-x-2 text-xs">
+                                        <input type="checkbox" className="rounded" defaultChecked={['3DS Status', 'CVV Result'].includes(field)} />
+                                        <span>{field}</span>
+                                      </label>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Network & Processing Fields */}
+                                <div>
+                                  <Label className="text-xs font-medium text-gray-700 mb-2 block">NETWORK & PROCESSING DATA</Label>
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                    {[
+                                      'Network (Card Scheme)', 'BIN Range', 'Issuer Country', 'Acquirer ID', 
+                                      'Processing Time', 'Network Response', 'Interchange Category', 'Card Product Type'
+                                    ].map((field) => (
+                                      <label key={field} className="flex items-center space-x-2 text-xs">
+                                        <input type="checkbox" className="rounded" defaultChecked={['Network (Card Scheme)', 'BIN Range'].includes(field)} />
+                                        <span>{field}</span>
+                                      </label>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
                             <div>
                               <Label htmlFor="tags">Tags</Label>
                               <div className="space-y-2">
