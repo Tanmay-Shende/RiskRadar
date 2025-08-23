@@ -49,6 +49,7 @@ import {
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ContextualHelpTooltip } from '@/components/ui/tooltip-with-ai';
 
 export default function ManageStrategy() {
   const [activeTab, setActiveTab] = useState<string>('strategy');
@@ -339,9 +340,12 @@ export default function ManageStrategy() {
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Manage Strategy</h1>
-          <p className="text-gray-600 mt-1">Configure and manage your fraud detection strategy</p>
+        <div className="flex items-center gap-2">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Manage Strategy</h1>
+            <p className="text-gray-600 mt-1">Configure and manage your fraud detection strategy</p>
+          </div>
+          <ContextualHelpTooltip context="strategy-version" trigger="hover" />
         </div>
         <div className="flex gap-3">
           <Button variant="outline">
@@ -682,7 +686,7 @@ export default function ManageStrategy() {
                               <div className="flex items-center gap-3">
                                 {/* Connector */}
                                 {index > 0 && (
-                                  <div className="flex-shrink-0">
+                                  <div className="flex-shrink-0 flex items-center gap-1">
                                     <select 
                                       className="text-xs border-0 bg-gray-50 focus:ring-1 focus:ring-blue-200 rounded px-2 py-1"
                                       value={condition.connector}
@@ -695,6 +699,9 @@ export default function ManageStrategy() {
                                       <option value="AND">AND</option>
                                       <option value="OR">OR</option>
                                     </select>
+                                    {index === 1 && (
+                                      <ContextualHelpTooltip context="rule-conditions" trigger="hover" size="sm" />
+                                    )}
                                   </div>
                                 )}
 
@@ -1496,6 +1503,7 @@ export default function ManageStrategy() {
                 <CardTitle className="flex items-center gap-2">
                   <Network className="w-5 h-5 text-blue-600" />
                   Interactive Strategy Visualization
+                  <ContextualHelpTooltip context="playbook-performance" trigger="hover" size="sm" />
                 </CardTitle>
                 <CardDescription>
                   Click on playbooks to expand and view all rules. Use controls to customize your view.
@@ -1635,6 +1643,116 @@ export default function ManageStrategy() {
                       </div>
                     );
                   })}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* AI Smart Suggestions Panel */}
+            <Card className="border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-blue-800">
+                  <Brain className="w-5 h-5" />
+                  AI Smart Suggestions
+                  <ContextualHelpTooltip context="ai-assistance" trigger="hover" size="sm" />
+                </CardTitle>
+                <CardDescription className="text-blue-600">
+                  Intelligent recommendations based on your strategy performance and emerging fraud patterns
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* Performance-Based Suggestions */}
+                <div className="bg-white rounded-lg p-4 border border-blue-200">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Zap className="w-4 h-4 text-orange-500" />
+                    <span className="font-medium text-gray-800">Performance Optimization</span>
+                    <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200 text-xs">
+                      High Impact
+                    </Badge>
+                  </div>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-start gap-2">
+                      <div className="w-2 h-2 bg-orange-400 rounded-full mt-2"></div>
+                      <div>
+                        <span className="font-medium">Velocity Monitoring:</span> Consider lowering thresholds from 5 to 3 transactions per hour based on recent fraud patterns
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <div className="w-2 h-2 bg-orange-400 rounded-full mt-2"></div>
+                      <div>
+                        <span className="font-medium">Device Scoring:</span> Update algorithm to v3.2 for 15% accuracy improvement
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Auto-Generated Rules */}
+                <div className="bg-white rounded-lg p-4 border border-purple-200">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Brain className="w-4 h-4 text-purple-500" />
+                    <span className="font-medium text-gray-800">Auto-Generated Rule Proposals</span>
+                    <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200 text-xs">
+                      Ready to Review
+                    </Badge>
+                  </div>
+                  <div className="space-y-3">
+                    <div className="border rounded-lg p-3 bg-gray-50">
+                      <div className="font-medium text-sm mb-1">High-Risk Mobile Transactions</div>
+                      <div className="font-mono text-xs text-gray-600 mb-2">
+                        device_type = "mobile" AND amount &gt; $200 AND account_age &lt; 7 days
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="text-xs text-gray-600">Confidence: 92% • Impact: Medium</div>
+                        <div className="flex gap-1">
+                          <Button size="sm" variant="outline" className="text-xs px-2 py-1 h-auto">
+                            Review
+                          </Button>
+                          <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-xs px-2 py-1 h-auto">
+                            Add Rule
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="border rounded-lg p-3 bg-gray-50">
+                      <div className="font-medium text-sm mb-1">Suspicious Email Patterns</div>
+                      <div className="font-mono text-xs text-gray-600 mb-2">
+                        email_domain IN ["tempmail.com", "guerrillamail.com"] AND amount &gt; $50
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="text-xs text-gray-600">Confidence: 88% • Impact: High</div>
+                        <div className="flex gap-1">
+                          <Button size="sm" variant="outline" className="text-xs px-2 py-1 h-auto">
+                            Review
+                          </Button>
+                          <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-xs px-2 py-1 h-auto">
+                            Add Rule
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* AI Insights Summary */}
+                <div className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-lg p-4 border border-blue-300">
+                  <div className="flex items-center gap-2 mb-2">
+                    <BarChart3 className="w-4 h-4 text-blue-600" />
+                    <span className="font-medium text-blue-800">AI Analysis Summary</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                      <div className="text-lg font-bold text-blue-700">7</div>
+                      <div className="text-xs text-blue-600">Active Insights</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-bold text-green-700">2</div>
+                      <div className="text-xs text-green-600">Ready Rules</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-bold text-orange-700">3</div>
+                      <div className="text-xs text-orange-600">Optimizations</div>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
