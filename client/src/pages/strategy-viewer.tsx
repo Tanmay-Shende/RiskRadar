@@ -170,6 +170,17 @@ export default function StrategyViewer() {
   const [riskLevelFilter, setRiskLevelFilter] = useState('all');
   const [selectedStrategy, setSelectedStrategy] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [expandedStrategies, setExpandedStrategies] = useState<Set<string>>(new Set());
+
+  const toggleStrategyExpansion = (strategyId: string) => {
+    const newExpanded = new Set(expandedStrategies);
+    if (newExpanded.has(strategyId)) {
+      newExpanded.delete(strategyId);
+    } else {
+      newExpanded.add(strategyId);
+    }
+    setExpandedStrategies(newExpanded);
+  };
   const [expandedRules, setExpandedRules] = useState<{[key: string]: boolean}>({});
 
   // Filter strategies based on current filters
@@ -705,22 +716,33 @@ export default function StrategyViewer() {
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
                   {filteredStrategies.map((strategy) => (
-                    <tr key={strategy.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          <div className="flex-shrink-0">
-                            <Shield className="h-5 w-5 text-blue-600" />
-                          </div>
-                          <div className="ml-3">
-                            <div className="text-sm font-medium text-gray-900">
-                              {strategy.name}
+                    <React.Fragment key={strategy.id}>
+                      <tr className="hover:bg-gray-50">
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="flex items-center">
+                            <button
+                              onClick={() => toggleStrategyExpansion(strategy.id)}
+                              className="mr-2 p-1 hover:bg-gray-100 rounded"
+                            >
+                              {expandedStrategies.has(strategy.id) ? (
+                                <ChevronDown className="h-4 w-4 text-gray-500" />
+                              ) : (
+                                <ChevronRight className="h-4 w-4 text-gray-500" />
+                              )}
+                            </button>
+                            <div className="flex-shrink-0">
+                              <Shield className="h-5 w-5 text-blue-600" />
                             </div>
-                            <div className="text-sm text-gray-500">
-                              {strategy.description.substring(0, 50)}...
+                            <div className="ml-3">
+                              <div className="text-sm font-medium text-gray-900">
+                                {strategy.name}
+                              </div>
+                              <div className="text-sm text-gray-500">
+                                {strategy.description.substring(0, 50)}...
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-900">{strategy.type}</div>
                         <div className="text-sm text-gray-500">{strategy.category}</div>
@@ -800,6 +822,85 @@ export default function StrategyViewer() {
                         </div>
                       </td>
                     </tr>
+                    
+                    {/* Expanded Rules Section */}
+                    {expandedStrategies.has(strategy.id) && (
+                      <tr>
+                        <td colSpan={9} className="px-6 py-4 bg-gray-50">
+                          <div className="space-y-2">
+                            <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                              Rules ({strategy.rules?.length || 0})
+                            </h4>
+                            {strategy.rules && strategy.rules.length > 0 ? (
+                              <div className="space-y-2">
+                                {strategy.rules.map((rule) => (
+                                  <div key={rule.id} className="bg-white rounded-lg border p-4">
+                                    <div className="flex items-center justify-between mb-2">
+                                      <div className="flex items-center space-x-3">
+                                        <span className="text-sm font-medium text-gray-900">
+                                          {rule.name}
+                                        </span>
+                                        <Badge 
+                                          className={
+                                            rule.status === 'active' 
+                                              ? 'bg-green-100 text-green-800 border-green-300' 
+                                              : 'bg-gray-100 text-gray-800 border-gray-300'
+                                          }
+                                        >
+                                          {rule.status}
+                                        </Badge>
+                                        <Badge variant="outline" className="text-xs">
+                                          Priority {rule.priority}
+                                        </Badge>
+                                      </div>
+                                      <div className="flex space-x-1">
+                                        <Button variant="outline" size="sm">
+                                          <Edit className="w-3 h-3" />
+                                        </Button>
+                                        <Button variant="outline" size="sm">
+                                          <Settings className="w-3 h-3" />
+                                        </Button>
+                                      </div>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                      <div>
+                                        <span className="text-gray-500">Condition:</span>
+                                        <div className="font-mono text-xs bg-gray-100 p-2 rounded mt-1">
+                                          {rule.condition}
+                                        </div>
+                                      </div>
+                                      <div>
+                                        <span className="text-gray-500">Action:</span>
+                                        <div className="font-semibold mt-1">
+                                          <Badge 
+                                            className={
+                                              rule.action === 'Decline' 
+                                                ? 'bg-red-100 text-red-800 border-red-300'
+                                                : rule.action === 'Challenge'
+                                                ? 'bg-yellow-100 text-yellow-800 border-yellow-300'
+                                                : rule.action === 'Review'
+                                                ? 'bg-blue-100 text-blue-800 border-blue-300'
+                                                : 'bg-gray-100 text-gray-800 border-gray-300'
+                                            }
+                                          >
+                                            {rule.action}
+                                          </Badge>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="text-sm text-gray-500 italic">
+                                No rules configured for this strategy
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
                   ))}
                 </tbody>
               </table>
