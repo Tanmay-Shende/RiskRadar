@@ -69,7 +69,8 @@ export default function DecisionStrategies() {
   const [editingRule, setEditingRule] = useState<string | null>(null);
   const [ruleBuilderMode, setRuleBuilderMode] = useState<'classic' | 'radar' | 'visual'>('classic');
   const [ruleConditions, setRuleConditions] = useState<any[]>([
-    { field: '', operator: '', value: '', dataType: 'string', connector: 'AND' }
+    { field: 'device_score', operator: 'greater_equal', value: '85', dataType: 'number', connector: 'AND' },
+    { field: 'amount', operator: 'greater_than', value: '500', dataType: 'number', connector: 'AND' }
   ]);
   const [isCreateRuleOpen, setIsCreateRuleOpen] = useState(false);
 
@@ -2515,12 +2516,6 @@ export default function DecisionStrategies() {
                                       {/* Classic Builder Mode */}
                                       {ruleBuilderMode === 'classic' && (
                                         <div className="space-y-3">
-                                          <div className="bg-gray-50 p-3 rounded text-xs">
-                                            <strong>Mathematical Operations:</strong> amount &gt; (shipping_cost * 2), customer_orders &lt; 5<br/>
-                                            <strong>Historic Analysis:</strong> amount &gt; (avg_order_value * 100), txn_count_24h &gt; previous_max<br/>
-                                            <strong>Regex Patterns:</strong> email regex ".*@suspicious-domain\.com", phone regex "^\+1234.*"
-                                          </div>
-                                          
                                           {ruleConditions.map((condition, index) => (
                                             <div key={index} className="grid grid-cols-12 gap-2 items-center bg-white border p-3 rounded">
                                               {index > 0 && (
@@ -2532,8 +2527,16 @@ export default function DecisionStrategies() {
                                                 </div>
                                               )}
                                               <div className={`${index > 0 ? 'col-span-3' : 'col-span-4'}`}>
-                                                <select className="w-full text-xs border rounded p-1">
-                                                  <option>Select Field</option>
+                                                <select 
+                                                  className="w-full text-xs border rounded p-1"
+                                                  value={condition.field}
+                                                  onChange={(e) => {
+                                                    const newConditions = [...ruleConditions];
+                                                    newConditions[index].field = e.target.value;
+                                                    setRuleConditions(newConditions);
+                                                  }}
+                                                >
+                                                  <option value="">Select Field</option>
                                                   <optgroup label="Transaction Fields">
                                                     <option value="amount">Transaction Amount</option>
                                                     <option value="currency">Currency</option>
@@ -2564,7 +2567,15 @@ export default function DecisionStrategies() {
                                                 </select>
                                               </div>
                                               <div className="col-span-2">
-                                                <select className="w-full text-xs border rounded p-1">
+                                                <select 
+                                                  className="w-full text-xs border rounded p-1"
+                                                  value={condition.operator}
+                                                  onChange={(e) => {
+                                                    const newConditions = [...ruleConditions];
+                                                    newConditions[index].operator = e.target.value;
+                                                    setRuleConditions(newConditions);
+                                                  }}
+                                                >
                                                   <option value="equals">Equals</option>
                                                   <option value="greater_than">Greater Than (&gt;)</option>
                                                   <option value="less_than">Less Than (&lt;)</option>
@@ -2576,10 +2587,27 @@ export default function DecisionStrategies() {
                                                 </select>
                                               </div>
                                               <div className="col-span-3">
-                                                <Input placeholder="Value or Expression" className="text-xs" />
+                                                <Input 
+                                                  placeholder="Value or Expression" 
+                                                  className="text-xs"
+                                                  value={condition.value}
+                                                  onChange={(e) => {
+                                                    const newConditions = [...ruleConditions];
+                                                    newConditions[index].value = e.target.value;
+                                                    setRuleConditions(newConditions);
+                                                  }}
+                                                />
                                               </div>
                                               <div className="col-span-1">
-                                                <select className="w-full text-xs border rounded p-1">
+                                                <select 
+                                                  className="w-full text-xs border rounded p-1"
+                                                  value={condition.dataType}
+                                                  onChange={(e) => {
+                                                    const newConditions = [...ruleConditions];
+                                                    newConditions[index].dataType = e.target.value;
+                                                    setRuleConditions(newConditions);
+                                                  }}
+                                                >
                                                   <option value="string">String</option>
                                                   <option value="number">Number</option>
                                                   <option value="boolean">Boolean</option>
