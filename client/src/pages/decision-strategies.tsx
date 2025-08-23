@@ -37,7 +37,16 @@ import {
   Trash,
   Search,
   Filter,
-  Save
+  Save,
+  Workflow,
+  Calendar,
+  ChevronRight,
+  ChevronDown,
+  Parentheses,
+  Calculator,
+  History,
+  List,
+  Lock
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Progress } from '@/components/ui/progress';
@@ -56,6 +65,11 @@ export default function DecisionStrategies() {
   const [activeTab, setActiveTab] = useState<string>('strategy');
   const [ruleSearchTerm, setRuleSearchTerm] = useState<string>('');
   const [editingRule, setEditingRule] = useState<string | null>(null);
+  const [ruleBuilderMode, setRuleBuilderMode] = useState<'classic' | 'radar' | 'visual'>('classic');
+  const [ruleConditions, setRuleConditions] = useState<any[]>([
+    { field: '', operator: '', value: '', dataType: 'string', connector: 'AND' }
+  ]);
+  const [isCreateRuleOpen, setIsCreateRuleOpen] = useState(false);
 
   const strategyTemplates = [
     {
@@ -1893,22 +1907,223 @@ export default function DecisionStrategies() {
                                     <Textarea id="rule-description" placeholder="Describe the rule purpose" defaultValue="High-risk device detection for card-not-present transactions" />
                                   </div>
                                   <div>
-                                    <Label htmlFor="rule-logic">Rule Logic</Label>
-                                    <div className="relative">
-                                      <Textarea 
-                                        id="rule-logic" 
-                                        placeholder="Enter rule logic (e.g., if condition then action)" 
-                                        defaultValue="if device_score ≥ 85 decline"
-                                        className="font-mono text-sm pr-10"
-                                      />
-                                      <Button 
-                                        size="sm" 
-                                        variant="ghost" 
-                                        className="absolute top-2 right-2 h-6 w-6 p-0"
-                                        title="Get AI suggestions for rule logic"
-                                      >
-                                        <Brain className="w-3 h-3" />
-                                      </Button>
+                                    <Label>Rule Logic Builder</Label>
+                                    <div className="border rounded-lg p-4 space-y-4">
+                                      {/* Builder Mode Tabs */}
+                                      <div className="flex gap-2 mb-4">
+                                        <Button
+                                          size="sm"
+                                          variant={ruleBuilderMode === 'classic' ? 'default' : 'outline'}
+                                          onClick={() => setRuleBuilderMode('classic')}
+                                        >
+                                          <Settings className="w-3 h-3 mr-1" />
+                                          Classic Builder
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          variant={ruleBuilderMode === 'radar' ? 'default' : 'outline'}
+                                          onClick={() => setRuleBuilderMode('radar')}
+                                        >
+                                          <Shield className="w-3 h-3 mr-1" />
+                                          Radar Style
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          variant={ruleBuilderMode === 'visual' ? 'default' : 'outline'}
+                                          onClick={() => setRuleBuilderMode('visual')}
+                                        >
+                                          <Workflow className="w-3 h-3 mr-1" />
+                                          Visual Builder
+                                        </Button>
+                                      </div>
+
+                                      {/* Classic Builder Mode */}
+                                      {ruleBuilderMode === 'classic' && (
+                                        <div className="space-y-3">
+                                          {ruleConditions.map((condition, index) => (
+                                            <div key={index} className="grid grid-cols-12 gap-2 items-center bg-gray-50 p-3 rounded">
+                                              {index > 0 && (
+                                                <div className="col-span-1">
+                                                  <select className="w-full text-xs border rounded p-1">
+                                                    <option value="AND">AND</option>
+                                                    <option value="OR">OR</option>
+                                                  </select>
+                                                </div>
+                                              )}
+                                              <div className={`${index > 0 ? 'col-span-3' : 'col-span-4'}`}>
+                                                <select className="w-full text-xs border rounded p-1">
+                                                  <option>Select Field</option>
+                                                  <optgroup label="Transaction Fields">
+                                                    <option value="amount">Transaction Amount</option>
+                                                    <option value="currency">Currency</option>
+                                                    <option value="merchant_category">Merchant Category</option>
+                                                    <option value="payment_method">Payment Method</option>
+                                                  </optgroup>
+                                                  <optgroup label="Customer Fields">
+                                                    <option value="customer_risk_score">Customer Risk Score</option>
+                                                    <option value="account_age_days">Account Age (Days)</option>
+                                                    <option value="previous_orders">Previous Orders</option>
+                                                    <option value="avg_order_value">Avg Order Value</option>
+                                                  </optgroup>
+                                                  <optgroup label="Device & Location">
+                                                    <option value="device_score">Device Risk Score</option>
+                                                    <option value="ip_country">IP Country</option>
+                                                    <option value="shipping_country">Shipping Country</option>
+                                                    <option value="billing_country">Billing Country</option>
+                                                  </optgroup>
+                                                  <optgroup label="Velocity Fields">
+                                                    <option value="txn_count_1h">Transactions Last Hour</option>
+                                                    <option value="txn_count_24h">Transactions Last 24h</option>
+                                                    <option value="amount_sum_24h">Amount Sum 24h</option>
+                                                  </optgroup>
+                                                  <optgroup label="Custom Fields">
+                                                    <option value="custom_field_1">Custom Field 1</option>
+                                                    <option value="custom_field_2">Custom Field 2 (Encrypted)</option>
+                                                  </optgroup>
+                                                </select>
+                                              </div>
+                                              <div className="col-span-2">
+                                                <select className="w-full text-xs border rounded p-1">
+                                                  <option value="equals">Equals</option>
+                                                  <option value="not_equals">Not Equals</option>
+                                                  <option value="greater_than">Greater Than</option>
+                                                  <option value="less_than">Less Than</option>
+                                                  <option value="greater_equal">Greater Equal</option>
+                                                  <option value="less_equal">Less Equal</option>
+                                                  <option value="contains">Contains</option>
+                                                  <option value="not_contains">Not Contains</option>
+                                                  <option value="in_list">In List</option>
+                                                  <option value="not_in_list">Not In List</option>
+                                                  <option value="regex_match">Regex Match</option>
+                                                  <option value="is_null">Is Null</option>
+                                                  <option value="is_not_null">Is Not Null</option>
+                                                </select>
+                                              </div>
+                                              <div className="col-span-3">
+                                                <Input placeholder="Value" className="text-xs" />
+                                              </div>
+                                              <div className="col-span-1">
+                                                <select className="w-full text-xs border rounded p-1">
+                                                  <option value="string">String</option>
+                                                  <option value="number">Number</option>
+                                                  <option value="boolean">Boolean</option>
+                                                  <option value="date">Date</option>
+                                                  <option value="list">List</option>
+                                                </select>
+                                              </div>
+                                              <div className="col-span-1">
+                                                <Button 
+                                                  size="sm" 
+                                                  variant="ghost" 
+                                                  className="h-6 w-6 p-0"
+                                                  onClick={() => {
+                                                    const newConditions = [...ruleConditions];
+                                                    newConditions.splice(index, 1);
+                                                    setRuleConditions(newConditions);
+                                                  }}
+                                                >
+                                                  <X className="w-3 h-3" />
+                                                </Button>
+                                              </div>
+                                            </div>
+                                          ))}
+                                          
+                                          <div className="flex gap-2">
+                                            <Button
+                                              size="sm"
+                                              variant="outline"
+                                              onClick={() => setRuleConditions([...ruleConditions, { field: '', operator: '', value: '', dataType: 'string', connector: 'AND' }])}
+                                            >
+                                              <Plus className="w-3 h-3 mr-1" />
+                                              Add Condition
+                                            </Button>
+                                            <Button size="sm" variant="outline">
+                                              <Parentheses className="w-3 h-3 mr-1" />
+                                              Add Group
+                                            </Button>
+                                            <Button size="sm" variant="outline">
+                                              <List className="w-3 h-3 mr-1" />
+                                              Use Custom List
+                                            </Button>
+                                            <Button size="sm" variant="outline">
+                                              <History className="w-3 h-3 mr-1" />
+                                              Historic Analysis
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      {/* Radar Style Mode */}
+                                      {ruleBuilderMode === 'radar' && (
+                                        <div className="space-y-4">
+                                          <div className="bg-blue-50 rounded-lg p-4">
+                                            <h4 className="font-medium text-sm mb-2">Stripe Radar Style</h4>
+                                            <Textarea
+                                              placeholder="Write rules using natural language syntax like:
+::block if amount > $100 and country not in ['US', 'CA', 'GB']
+::review if customer.orders_count < 3 and amount > customer.avg_order_value * 2
+::allow if customer.risk_score < 30"
+                                              className="font-mono text-sm"
+                                              rows={4}
+                                            />
+                                          </div>
+                                          <div className="grid grid-cols-3 gap-2 text-xs">
+                                            <Button size="sm" variant="outline">
+                                              <Shield className="w-3 h-3 mr-1" />
+                                              ::block
+                                            </Button>
+                                            <Button size="sm" variant="outline">
+                                              <Eye className="w-3 h-3 mr-1" />
+                                              ::review
+                                            </Button>
+                                            <Button size="sm" variant="outline">
+                                              <CheckCircle className="w-3 h-3 mr-1" />
+                                              ::allow
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      {/* Visual Builder Mode */}
+                                      {ruleBuilderMode === 'visual' && (
+                                        <div className="space-y-4">
+                                          <div className="bg-green-50 rounded-lg p-4">
+                                            <h4 className="font-medium text-sm mb-3">Visual Flow Builder</h4>
+                                            <div className="space-y-3">
+                                              <div className="flex items-center gap-2">
+                                                <div className="bg-blue-100 px-3 py-1 rounded text-xs font-medium">IF</div>
+                                                <ChevronRight className="w-3 h-3" />
+                                                <div className="bg-white border rounded px-2 py-1 text-xs">Device Score ≥ 85</div>
+                                                <ChevronRight className="w-3 h-3" />
+                                                <div className="bg-red-100 px-3 py-1 rounded text-xs font-medium">DECLINE</div>
+                                              </div>
+                                              <div className="flex items-center gap-2">
+                                                <div className="bg-orange-100 px-3 py-1 rounded text-xs font-medium">AND</div>
+                                                <ChevronRight className="w-3 h-3" />
+                                                <div className="bg-white border rounded px-2 py-1 text-xs">Amount &gt; $500</div>
+                                              </div>
+                                            </div>
+                                            <div className="mt-3 flex gap-2">
+                                              <Button size="sm" variant="outline">
+                                                <Plus className="w-3 h-3 mr-1" />
+                                                Add Condition
+                                              </Button>
+                                              <Button size="sm" variant="outline">
+                                                <Workflow className="w-3 h-3 mr-1" />
+                                                Add Action
+                                              </Button>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      {/* Generated Logic Preview */}
+                                      <div className="border-t pt-3">
+                                        <Label className="text-xs text-gray-500">Generated Logic Preview</Label>
+                                        <div className="bg-gray-100 rounded p-2 font-mono text-xs mt-1">
+                                          if device_score ≥ 85 and amount &gt; 500 then decline
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
                                   <div className="grid grid-cols-2 gap-4">
@@ -1958,6 +2173,109 @@ export default function DecisionStrategies() {
                                       <option>Geographic Risk Controls</option>
                                     </select>
                                   </div>
+                                  
+                                  {/* Rule Execution & Metadata */}
+                                  <Card className="mt-4">
+                                    <CardHeader className="pb-3">
+                                      <CardTitle className="text-sm">Rule Execution & Metadata</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                      <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                          <Label htmlFor="rule-precedence">Execution Precedence</Label>
+                                          <Input 
+                                            id="rule-precedence" 
+                                            type="number" 
+                                            placeholder="1-100 (1=highest)" 
+                                            defaultValue="50"
+                                            className="text-sm"
+                                          />
+                                          <p className="text-xs text-gray-500 mt-1">Lower numbers execute first</p>
+                                        </div>
+                                        <div>
+                                          <Label htmlFor="rule-category">Business Category</Label>
+                                          <select id="rule-category" className="w-full p-2 border border-gray-300 rounded-md text-sm">
+                                            <option>Fraud Prevention</option>
+                                            <option>Business Rules</option>
+                                            <option>Compliance</option>
+                                            <option>Customer Experience</option>
+                                            <option>Risk Management</option>
+                                          </select>
+                                        </div>
+                                      </div>
+                                      
+                                      <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                          <Label htmlFor="rule-start-date">Implementation Date</Label>
+                                          <Input 
+                                            id="rule-start-date" 
+                                            type="datetime-local" 
+                                            className="text-sm"
+                                          />
+                                          <p className="text-xs text-gray-500 mt-1">When rule becomes active</p>
+                                        </div>
+                                        <div>
+                                          <Label htmlFor="rule-end-date">Expiration Date (Optional)</Label>
+                                          <Input 
+                                            id="rule-end-date" 
+                                            type="datetime-local" 
+                                            className="text-sm"
+                                          />
+                                          <p className="text-xs text-gray-500 mt-1">Auto-disable after date</p>
+                                        </div>
+                                      </div>
+
+                                      <div>
+                                        <Label className="flex items-center gap-2">
+                                          <Lock className="w-3 h-3" />
+                                          Encrypted Fields
+                                        </Label>
+                                        <div className="grid grid-cols-2 gap-2 mt-2 text-xs">
+                                          <label className="flex items-center gap-2">
+                                            <input type="checkbox" className="rounded" />
+                                            <span>Customer Email</span>
+                                          </label>
+                                          <label className="flex items-center gap-2">
+                                            <input type="checkbox" className="rounded" />
+                                            <span>Phone Number</span>
+                                          </label>
+                                          <label className="flex items-center gap-2">
+                                            <input type="checkbox" className="rounded" />
+                                            <span>Custom Field 2</span>
+                                          </label>
+                                          <label className="flex items-center gap-2">
+                                            <input type="checkbox" className="rounded" />
+                                            <span>Device ID</span>
+                                          </label>
+                                        </div>
+                                      </div>
+
+                                      <div>
+                                        <Label>Rule Nesting & Combinations</Label>
+                                        <div className="bg-gray-50 rounded p-3 mt-2">
+                                          <div className="text-xs font-medium mb-2">Combine with other rules:</div>
+                                          <div className="space-y-2">
+                                            <label className="flex items-center gap-2 text-xs">
+                                              <input type="checkbox" className="rounded" />
+                                              <span>High Risk Order Rule (AND)</span>
+                                            </label>
+                                            <label className="flex items-center gap-2 text-xs">
+                                              <input type="checkbox" className="rounded" />
+                                              <span>Shipping Overnight Rule (AND)</span>
+                                            </label>
+                                            <label className="flex items-center gap-2 text-xs">
+                                              <input type="checkbox" className="rounded" />
+                                              <span>Customer Not Favorite List (AND)</span>
+                                            </label>
+                                          </div>
+                                          <Button size="sm" variant="outline" className="mt-2 h-6 text-xs">
+                                            <Plus className="w-3 h-3 mr-1" />
+                                            Add Rule Reference
+                                          </Button>
+                                        </div>
+                                      </div>
+                                    </CardContent>
+                                  </Card>
                                 </div>
                               </div>
 
@@ -2130,6 +2448,401 @@ export default function DecisionStrategies() {
                               <Button>
                                 <Save className="w-4 h-4 mr-2" />
                                 Save & Deploy
+                              </Button>
+                            </div>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    )}
+
+                    {/* Create New Rule Modal */}
+                    {isCreateRuleOpen && (
+                      <Dialog open={isCreateRuleOpen} onOpenChange={setIsCreateRuleOpen}>
+                        <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto">
+                          <DialogHeader>
+                            <DialogTitle>Create New Rule</DialogTitle>
+                            <DialogDescription>
+                              Build a new fraud detection rule using advanced logic builders.
+                            </DialogDescription>
+                          </DialogHeader>
+                          
+                          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            {/* Rule Configuration - Left Column */}
+                            <div className="lg:col-span-2 space-y-6">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-4">
+                                  <div>
+                                    <Label htmlFor="new-rule-name">Rule Name</Label>
+                                    <Input id="new-rule-name" placeholder="Enter descriptive rule name" />
+                                  </div>
+                                  <div>
+                                    <Label htmlFor="new-rule-description">Description</Label>
+                                    <Textarea id="new-rule-description" placeholder="Describe the rule purpose and business context" />
+                                  </div>
+                                  <div>
+                                    <Label>Rule Logic Builder</Label>
+                                    <div className="border rounded-lg p-4 space-y-4">
+                                      {/* Builder Mode Tabs */}
+                                      <div className="flex gap-2 mb-4">
+                                        <Button
+                                          size="sm"
+                                          variant={ruleBuilderMode === 'classic' ? 'default' : 'outline'}
+                                          onClick={() => setRuleBuilderMode('classic')}
+                                        >
+                                          <Settings className="w-3 h-3 mr-1" />
+                                          Classic Builder
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          variant={ruleBuilderMode === 'radar' ? 'default' : 'outline'}
+                                          onClick={() => setRuleBuilderMode('radar')}
+                                        >
+                                          <Shield className="w-3 h-3 mr-1" />
+                                          Radar Style
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          variant={ruleBuilderMode === 'visual' ? 'default' : 'outline'}
+                                          onClick={() => setRuleBuilderMode('visual')}
+                                        >
+                                          <Workflow className="w-3 h-3 mr-1" />
+                                          Visual Builder
+                                        </Button>
+                                      </div>
+
+                                      {/* Classic Builder Mode */}
+                                      {ruleBuilderMode === 'classic' && (
+                                        <div className="space-y-3">
+                                          <div className="bg-gray-50 p-3 rounded text-xs">
+                                            <strong>Mathematical Operations:</strong> amount &gt; (shipping_cost * 2), customer_orders &lt; 5<br/>
+                                            <strong>Historic Analysis:</strong> amount &gt; (avg_order_value * 100), txn_count_24h &gt; previous_max<br/>
+                                            <strong>Regex Patterns:</strong> email regex ".*@suspicious-domain\.com", phone regex "^\+1234.*"
+                                          </div>
+                                          
+                                          {ruleConditions.map((condition, index) => (
+                                            <div key={index} className="grid grid-cols-12 gap-2 items-center bg-white border p-3 rounded">
+                                              {index > 0 && (
+                                                <div className="col-span-1">
+                                                  <select className="w-full text-xs border rounded p-1">
+                                                    <option value="AND">AND</option>
+                                                    <option value="OR">OR</option>
+                                                  </select>
+                                                </div>
+                                              )}
+                                              <div className={`${index > 0 ? 'col-span-3' : 'col-span-4'}`}>
+                                                <select className="w-full text-xs border rounded p-1">
+                                                  <option>Select Field</option>
+                                                  <optgroup label="Transaction Fields">
+                                                    <option value="amount">Transaction Amount</option>
+                                                    <option value="currency">Currency</option>
+                                                    <option value="merchant_category">Merchant Category</option>
+                                                    <option value="shipping_cost">Shipping Cost</option>
+                                                  </optgroup>
+                                                  <optgroup label="Customer Fields">
+                                                    <option value="customer_risk_score">Customer Risk Score</option>
+                                                    <option value="account_age_days">Account Age (Days)</option>
+                                                    <option value="avg_order_value">Historic Avg Order Value</option>
+                                                    <option value="previous_max_amount">Previous Max Amount</option>
+                                                  </optgroup>
+                                                  <optgroup label="Device & Location">
+                                                    <option value="device_score">Device Risk Score</option>
+                                                    <option value="ip_country">IP Country</option>
+                                                    <option value="billing_shipping_mismatch">Billing/Shipping Mismatch</option>
+                                                  </optgroup>
+                                                  <optgroup label="Velocity Fields">
+                                                    <option value="txn_count_1h">Transactions Last Hour</option>
+                                                    <option value="amount_sum_24h">Amount Sum 24h</option>
+                                                    <option value="unique_cards_24h">Unique Cards 24h</option>
+                                                  </optgroup>
+                                                  <optgroup label="Custom Lists">
+                                                    <option value="whitelist_customers">Customer Whitelist</option>
+                                                    <option value="blacklist_ips">IP Blacklist</option>
+                                                    <option value="high_risk_countries">High Risk Countries</option>
+                                                  </optgroup>
+                                                </select>
+                                              </div>
+                                              <div className="col-span-2">
+                                                <select className="w-full text-xs border rounded p-1">
+                                                  <option value="equals">Equals</option>
+                                                  <option value="greater_than">Greater Than (&gt;)</option>
+                                                  <option value="less_than">Less Than (&lt;)</option>
+                                                  <option value="greater_equal">Greater Equal (≥)</option>
+                                                  <option value="in_list">In List</option>
+                                                  <option value="regex_match">Regex Match</option>
+                                                  <option value="math_expression">Math Expression</option>
+                                                  <option value="historic_comparison">Historic Analysis</option>
+                                                </select>
+                                              </div>
+                                              <div className="col-span-3">
+                                                <Input placeholder="Value or Expression" className="text-xs" />
+                                              </div>
+                                              <div className="col-span-1">
+                                                <select className="w-full text-xs border rounded p-1">
+                                                  <option value="string">String</option>
+                                                  <option value="number">Number</option>
+                                                  <option value="boolean">Boolean</option>
+                                                  <option value="encrypted">Encrypted</option>
+                                                </select>
+                                              </div>
+                                              <div className="col-span-1">
+                                                <Button 
+                                                  size="sm" 
+                                                  variant="ghost" 
+                                                  className="h-6 w-6 p-0"
+                                                  onClick={() => {
+                                                    const newConditions = [...ruleConditions];
+                                                    newConditions.splice(index, 1);
+                                                    setRuleConditions(newConditions);
+                                                  }}
+                                                >
+                                                  <X className="w-3 h-3" />
+                                                </Button>
+                                              </div>
+                                            </div>
+                                          ))}
+                                          
+                                          <div className="flex gap-2 flex-wrap">
+                                            <Button
+                                              size="sm"
+                                              variant="outline"
+                                              onClick={() => setRuleConditions([...ruleConditions, { field: '', operator: '', value: '', dataType: 'string', connector: 'AND' }])}
+                                            >
+                                              <Plus className="w-3 h-3 mr-1" />
+                                              Add Condition
+                                            </Button>
+                                            <Button size="sm" variant="outline">
+                                              <Parentheses className="w-3 h-3 mr-1" />
+                                              Group (AND/OR)
+                                            </Button>
+                                            <Button size="sm" variant="outline">
+                                              <Calculator className="w-3 h-3 mr-1" />
+                                              Math Expression
+                                            </Button>
+                                            <Button size="sm" variant="outline">
+                                              <History className="w-3 h-3 mr-1" />
+                                              Historic Compare
+                                            </Button>
+                                            <Button size="sm" variant="outline">
+                                              <List className="w-3 h-3 mr-1" />
+                                              Custom List
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      {/* Radar Style Mode */}
+                                      {ruleBuilderMode === 'radar' && (
+                                        <div className="space-y-4">
+                                          <div className="bg-blue-50 rounded-lg p-4">
+                                            <h4 className="font-medium text-sm mb-2">Stripe Radar Style Syntax</h4>
+                                            <Textarea
+                                              placeholder="Examples:
+::block if amount > $100 and country not in ['US', 'CA', 'GB']
+::review if customer.orders_count < 3 and amount > customer.avg_order_value * 2
+::allow if customer.risk_score < 30 and customer in :whitelist
+::review if billing.country != shipping.country and amount > $500
+
+Available operators: >, <, >=, <=, ==, !=, in, not in, matches, and, or, not
+Math: +, -, *, /, () for grouping
+Historic: customer.avg_order_value, customer.max_amount, txn_count_24h"
+                                              className="font-mono text-sm"
+                                              rows={6}
+                                            />
+                                          </div>
+                                          <div className="grid grid-cols-3 gap-2 text-xs">
+                                            <Button size="sm" variant="outline">
+                                              <Shield className="w-3 h-3 mr-1" />
+                                              ::block
+                                            </Button>
+                                            <Button size="sm" variant="outline">
+                                              <Eye className="w-3 h-3 mr-1" />
+                                              ::review
+                                            </Button>
+                                            <Button size="sm" variant="outline">
+                                              <CheckCircle className="w-3 h-3 mr-1" />
+                                              ::allow
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      {/* Visual Builder Mode */}
+                                      {ruleBuilderMode === 'visual' && (
+                                        <div className="space-y-4">
+                                          <div className="bg-green-50 rounded-lg p-4">
+                                            <h4 className="font-medium text-sm mb-3">Visual Flow Builder</h4>
+                                            <div className="space-y-3">
+                                              <div className="flex items-center gap-2">
+                                                <div className="bg-blue-100 px-3 py-1 rounded text-xs font-medium">IF</div>
+                                                <ChevronRight className="w-3 h-3" />
+                                                <select className="border rounded px-2 py-1 text-xs">
+                                                  <option>Select Condition</option>
+                                                  <option>Amount &gt; Value</option>
+                                                  <option>Country Risk Check</option>
+                                                  <option>Device Score Check</option>
+                                                  <option>Velocity Check</option>
+                                                </select>
+                                                <ChevronRight className="w-3 h-3" />
+                                                <select className="border rounded px-2 py-1 text-xs">
+                                                  <option>DECLINE</option>
+                                                  <option>REVIEW</option>
+                                                  <option>ALLOW</option>
+                                                  <option>STEP-UP</option>
+                                                </select>
+                                              </div>
+                                            </div>
+                                            <div className="mt-3 flex gap-2">
+                                              <Button size="sm" variant="outline">
+                                                <Plus className="w-3 h-3 mr-1" />
+                                                Add Condition
+                                              </Button>
+                                              <Button size="sm" variant="outline">
+                                                <Workflow className="w-3 h-3 mr-1" />
+                                                Add Logic Gate
+                                              </Button>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      {/* Generated Logic Preview */}
+                                      <div className="border-t pt-3">
+                                        <Label className="text-xs text-gray-500">Generated Logic Preview</Label>
+                                        <div className="bg-gray-100 rounded p-2 font-mono text-xs mt-1">
+                                          if amount &gt; 500 and device_score ≥ 85 then decline
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="space-y-4">
+                                  <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                      <Label htmlFor="new-rule-type">Type</Label>
+                                      <select id="new-rule-type" className="w-full p-2 border border-gray-300 rounded-md">
+                                        <option>Deterministic</option>
+                                        <option>ML Threshold</option>
+                                        <option>Step-Up</option>
+                                        <option>Case Routing</option>
+                                      </select>
+                                    </div>
+                                    <div>
+                                      <Label htmlFor="new-rule-precedence">Precedence</Label>
+                                      <Input 
+                                        id="new-rule-precedence" 
+                                        type="number" 
+                                        placeholder="1-100" 
+                                        defaultValue="50"
+                                      />
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <Label htmlFor="new-rule-tags">Tags</Label>
+                                    <Input id="new-rule-tags" placeholder="Enter tags separated by commas" />
+                                  </div>
+                                  <div>
+                                    <Label htmlFor="new-rule-owner">Owner</Label>
+                                    <select id="new-rule-owner" className="w-full p-2 border border-gray-300 rounded-md">
+                                      <option>Risk Ops – Cards</option>
+                                      <option>Identity Team</option>
+                                      <option>EMEA Risk Team</option>
+                                      <option>Risk Ops – Wallets</option>
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <Label htmlFor="new-rule-playbook">Playbook</Label>
+                                    <select id="new-rule-playbook" className="w-full p-2 border border-gray-300 rounded-md">
+                                      <option>CNP High-Risk MCCs</option>
+                                      <option>Account Takeover Protection</option>
+                                      <option>P2P Velocity Controls</option>
+                                      <option>Create New Playbook...</option>
+                                    </select>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* AI Assistant & Rule Templates - Right Column */}
+                            <div className="space-y-4">
+                              <Card className="border-orange-200">
+                                <CardHeader className="pb-3">
+                                  <CardTitle className="text-base flex items-center gap-2 text-orange-800">
+                                    <Brain className="w-4 h-4" />
+                                    Rule Templates
+                                  </CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                  <div className="space-y-2">
+                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
+                                      <Shield className="w-3 h-3 mr-2" />
+                                      High Amount Transaction
+                                    </Button>
+                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
+                                      <Users className="w-3 h-3 mr-2" />
+                                      New Customer Risk
+                                    </Button>
+                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
+                                      <Target className="w-3 h-3 mr-2" />
+                                      Velocity Check
+                                    </Button>
+                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
+                                      <Settings className="w-3 h-3 mr-2" />
+                                      Device Mismatch
+                                    </Button>
+                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
+                                      <Brain className="w-3 h-3 mr-2" />
+                                      ML Risk Score
+                                    </Button>
+                                  </div>
+                                </CardContent>
+                              </Card>
+
+                              <Card>
+                                <CardHeader className="pb-3">
+                                  <CardTitle className="text-base">Estimated Impact</CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                  <div className="grid grid-cols-2 gap-3 text-sm">
+                                    <div>
+                                      <Label className="text-xs text-gray-500">Expected Volume</Label>
+                                      <div className="font-medium">~25K/day</div>
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs text-gray-500">Processing Time</Label>
+                                      <div className="font-medium">~3ms</div>
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs text-gray-500">Est. False Positive</Label>
+                                      <div className="font-medium text-yellow-600">2.5%</div>
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs text-gray-500">Risk Reduction</Label>
+                                      <div className="font-medium text-green-600">18%</div>
+                                    </div>
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            </div>
+                          </div>
+
+                          <div className="flex justify-between pt-6 border-t">
+                            <div className="flex items-center gap-2">
+                              <Button variant="outline" onClick={() => setIsCreateRuleOpen(false)}>
+                                Cancel
+                              </Button>
+                              <Button variant="outline" size="sm">
+                                <Eye className="w-4 h-4 mr-2" />
+                                Test Rule
+                              </Button>
+                            </div>
+                            <div className="flex gap-2">
+                              <Button variant="outline">
+                                <Clock className="w-4 h-4 mr-2" />
+                                Save as Draft
+                              </Button>
+                              <Button className="bg-green-600 hover:bg-green-700">
+                                <Plus className="w-4 h-4 mr-2" />
+                                Create Rule
                               </Button>
                             </div>
                           </div>
