@@ -2956,34 +2956,109 @@ export default function DecisionStrategies() {
                                       {/* Code Builder Mode */}
                                       {ruleBuilderMode === 'radar' && (
                                         <div className="space-y-4">
-                                          <div className="bg-blue-50 rounded-lg p-4">
-                                            <h4 className="font-medium text-sm mb-2">Stripe Code Builder Syntax</h4>
-                                            <Textarea
-                                              placeholder="Examples:
-::block if amount > $100 and country not in ['US', 'CA', 'GB']
-::review if customer.orders_count < 3 and amount > customer.avg_order_value * 2
-::allow if customer.risk_score < 30 and customer in :whitelist
-::review if billing.country != shipping.country and amount > $500
-
-Available operators: >, <, >=, <=, ==, !=, in, not in, matches, and, or, not
-Math: +, -, *, /, () for grouping
-Historic: customer.avg_order_value, customer.max_amount, txn_count_24h"
-                                              className="font-mono text-sm"
-                                              rows={6}
-                                            />
+                                          <div className="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg p-4 border border-indigo-200">
+                                            <h4 className="font-medium text-sm mb-3 text-indigo-900 flex items-center gap-2">
+                                              <Code className="w-4 h-4" />
+                                              Smart Code Builder
+                                            </h4>
+                                            <div className="relative">
+                                              <Textarea
+                                                id="code-input-2"
+                                                value={codeInput}
+                                                onChange={handleCodeInput}
+                                                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                                                placeholder="Start typing... e.g. ::block if amount"
+                                                className="font-mono text-sm bg-white border-indigo-200 focus:border-indigo-400 min-h-[120px] pr-4"
+                                                style={{
+                                                  background: `linear-gradient(90deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 50%, rgba(59, 130, 246, 0.05) 100%)`
+                                                }}
+                                              />
+                                              
+                                              {/* Syntax highlighting for fields in quotes */}
+                                              <div className="absolute inset-2 pointer-events-none font-mono text-sm whitespace-pre-wrap break-words">
+                                                {codeInput.split(/(\[[^\]]*\]|'[^']*'|"[^"]*")/).map((part, index) => {
+                                                  if (part.match(/\[[^\]]*\]/) || part.match(/'[^']*'/) || part.match(/"[^"]*"/)) {
+                                                    return <span key={index} className="text-emerald-600 font-bold bg-emerald-50 px-1 rounded">{part}</span>;
+                                                  }
+                                                  return <span key={index} className="text-transparent">{part}</span>;
+                                                })}
+                                              </div>
+                                              
+                                              {/* Autocomplete Suggestions */}
+                                              {showSuggestions && suggestions.length > 0 && (
+                                                <div className="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg z-10 max-h-48 overflow-y-auto">
+                                                  {suggestions.map((suggestion, index) => (
+                                                    <div
+                                                      key={index}
+                                                      className="px-3 py-2 hover:bg-indigo-50 cursor-pointer text-sm font-mono flex items-center gap-2"
+                                                      onClick={() => insertSuggestion(suggestion)}
+                                                    >
+                                                      <span className={`
+                                                        ${actions.includes(suggestion) ? 'text-red-600 font-bold' : ''}
+                                                        ${fields.includes(suggestion) ? 'text-blue-600 font-medium' : ''}
+                                                        ${operators.includes(suggestion) ? 'text-purple-600' : ''}
+                                                        ${keywords.includes(suggestion) ? 'text-orange-600' : ''}
+                                                      `}>
+                                                        {suggestion}
+                                                      </span>
+                                                      <span className="text-xs text-gray-500 ml-auto">
+                                                        {actions.includes(suggestion) && '(action)'}
+                                                        {fields.includes(suggestion) && '(field)'}
+                                                        {operators.includes(suggestion) && '(operator)'}
+                                                        {keywords.includes(suggestion) && '(keyword)'}
+                                                      </span>
+                                                    </div>
+                                                  ))}
+                                                </div>
+                                              )}
+                                            </div>
+                                            
+                                            <div className="mt-3 text-xs text-indigo-800 space-y-1">
+                                              <div className="flex flex-wrap gap-4">
+                                                <span><span className="text-red-600 font-bold">::actions</span> - block, review, allow</span>
+                                                <span><span className="text-blue-600 font-medium">fields</span> - amount, device_score, country</span>
+                                                <span><span className="text-purple-600">operators</span> - &gt;, &lt;, &gt;=, in, and, or</span>
+                                                <span><span className="text-emerald-600 font-bold">quotes/arrays</span> - highlighted in green</span>
+                                              </div>
+                                            </div>
                                           </div>
-                                          <div className="grid grid-cols-3 gap-2 text-xs">
-                                            <Button size="sm" variant="outline">
+                                          
+                                          <div className="grid grid-cols-4 gap-2 text-xs">
+                                            <Button 
+                                              size="sm" 
+                                              variant="outline" 
+                                              className="bg-red-50 border-red-200 text-red-700 hover:bg-red-100"
+                                              onClick={() => setCodeInput(codeInput + '::block ')}
+                                            >
                                               <Code className="w-3 h-3 mr-1" />
                                               ::block
                                             </Button>
-                                            <Button size="sm" variant="outline">
+                                            <Button 
+                                              size="sm" 
+                                              variant="outline"
+                                              className="bg-yellow-50 border-yellow-200 text-yellow-700 hover:bg-yellow-100"
+                                              onClick={() => setCodeInput(codeInput + '::review ')}
+                                            >
                                               <Eye className="w-3 h-3 mr-1" />
                                               ::review
                                             </Button>
-                                            <Button size="sm" variant="outline">
+                                            <Button 
+                                              size="sm" 
+                                              variant="outline"
+                                              className="bg-green-50 border-green-200 text-green-700 hover:bg-green-100"
+                                              onClick={() => setCodeInput(codeInput + '::allow ')}
+                                            >
                                               <CheckCircle className="w-3 h-3 mr-1" />
                                               ::allow
+                                            </Button>
+                                            <Button 
+                                              size="sm" 
+                                              variant="outline"
+                                              className="bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
+                                              onClick={() => setCodeInput(codeInput + '::step_up ')}
+                                            >
+                                              <Shield className="w-3 h-3 mr-1" />
+                                              ::step_up
                                             </Button>
                                           </div>
                                         </div>
