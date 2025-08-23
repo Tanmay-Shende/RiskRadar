@@ -13,7 +13,10 @@ import {
   Plus,
   AlertTriangle,
   TrendingUp,
-  Activity
+  Activity,
+  Eye,
+  Filter,
+  Search
 } from 'lucide-react';
 
 export default function DecisionService() {
@@ -44,7 +47,7 @@ export default function DecisionService() {
       </div>
 
       {/* Navigation Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
         <Link href="/decision-strategies">
           <Card className="cursor-pointer hover:shadow-xl transition-all duration-300 hover:scale-105 border-2 hover:border-blue-500">
             <CardHeader className="text-center pb-4">
@@ -119,6 +122,46 @@ export default function DecisionService() {
                 <Button className="w-full" variant="outline">
                   <BarChart3 className="w-4 h-4 mr-2" />
                   View Dashboard
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
+
+        <Link href="/strategy-viewer">
+          <Card className="cursor-pointer hover:shadow-xl transition-all duration-300 hover:scale-105 border-2 hover:border-purple-500">
+            <CardHeader className="text-center pb-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Eye className="w-8 h-8 text-white" />
+              </div>
+              <CardTitle className="text-2xl">Strategy Viewer</CardTitle>
+              <CardDescription className="text-base">
+                View, filter, and analyze your existing fraud detection strategies and rules
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="bg-purple-50 rounded-lg p-3 text-center">
+                  <Eye className="w-5 h-5 text-purple-600 mx-auto mb-1" />
+                  <div className="font-medium text-purple-900">Rule Viewer</div>
+                </div>
+                <div className="bg-indigo-50 rounded-lg p-3 text-center">
+                  <Filter className="w-5 h-5 text-indigo-600 mx-auto mb-1" />
+                  <div className="font-medium text-indigo-900">Advanced Filters</div>
+                </div>
+                <div className="bg-pink-50 rounded-lg p-3 text-center">
+                  <BarChart3 className="w-5 h-5 text-pink-600 mx-auto mb-1" />
+                  <div className="font-medium text-pink-900">Visualizations</div>
+                </div>
+                <div className="bg-cyan-50 rounded-lg p-3 text-center">
+                  <Search className="w-5 h-5 text-cyan-600 mx-auto mb-1" />
+                  <div className="font-medium text-cyan-900">Smart Search</div>
+                </div>
+              </div>
+              <div className="text-center pt-2">
+                <Button className="w-full" variant="outline">
+                  <Eye className="w-4 h-4 mr-2" />
+                  View Strategies
                 </Button>
               </div>
             </CardContent>

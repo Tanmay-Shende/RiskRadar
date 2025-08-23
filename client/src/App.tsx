@@ -25,6 +25,7 @@ import KPIDashboardEnhanced from "@/pages/kpi-dashboard-enhanced";
 import DecisionService from "@/pages/decision-service";
 import DecisionStrategies from "@/pages/decision-strategies";
 import DecisionAnalytics from "@/pages/decision-analytics";
+import StrategyViewer from "@/pages/strategy-viewer";
 
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
@@ -92,6 +93,7 @@ function Router() {
         <Route path="/decision-service" component={DecisionService} />
         <Route path="/decision-strategies" component={DecisionStrategies} />
         <Route path="/decision-analytics" component={DecisionAnalytics} />
+        <Route path="/strategy-viewer" component={StrategyViewer} />
 
         <Route component={NotFound} />
       </Switch>
