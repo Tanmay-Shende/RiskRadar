@@ -6,22 +6,34 @@
 @tailwind utilities;
 
 /* Custom scrollbar styles for webkit browsers */
-nav::-webkit-scrollbar {
-  width: 6px;
+.sidebar-nav::-webkit-scrollbar {
+  width: 10px;
 }
 
-nav::-webkit-scrollbar-track {
-  background: #f3f4f6;
-  border-radius: 3px;
+.sidebar-nav::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 5px;
+  margin: 2px;
 }
 
-nav::-webkit-scrollbar-thumb {
-  background: #9ca3af;
-  border-radius: 3px;
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border-radius: 5px;
+  border: 2px solid #e2e8f0;
 }
 
-nav::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+.sidebar-nav::-webkit-scrollbar-corner {
+  background: #f1f5f9;
+}
+
+/* Force scrollbar to always be visible */
+.sidebar-nav {
+  scrollbar-width: thin;
+  scrollbar-color: #64748b #e2e8f0;
 }
 
 /* Custom styles for workflow nodes and connections */
