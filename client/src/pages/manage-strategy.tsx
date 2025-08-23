@@ -1565,9 +1565,9 @@ export default function ManageStrategy() {
                         key={playbook.id} 
                         className={`p-4 rounded-lg cursor-pointer transition-all duration-200 border-2 ${
                           isExpanded 
-                            ? 'bg-blue-100 border-blue-400 shadow-md' 
+                            ? 'bg-blue-50 border-blue-300 shadow-sm' 
                             : 'bg-white border-gray-200 hover:bg-gray-50 hover:border-gray-300'
-                        } ${isFocused ? 'ring-2 ring-blue-500 ring-opacity-50' : ''}`}
+                        } ${isFocused ? 'ring-2 ring-blue-400' : ''}`}
                         onClick={() => {
                           if (expandAllPlaybooks) {
                             setExpandAllPlaybooks(false);
@@ -1591,8 +1591,8 @@ export default function ManageStrategy() {
                         </div>
                         
                         <div className="space-y-1">
-                          <div className={`text-sm font-bold ${indicator.color}`}>
-                            {indicator.label} ({perf.score.toFixed(1)}%)
+                          <div className="text-sm font-bold text-gray-900">
+                            {indicator.icon} {indicator.label} ({perf.score.toFixed(1)}%)
                           </div>
                           <div className="text-xs text-gray-600">
                             {playbook.rules} rules • {perf.totalTriggered} triggers
@@ -1607,23 +1607,23 @@ export default function ManageStrategy() {
                               {rules
                                 .filter(rule => rule.playbook === playbook.name)
                                 .map((rule) => (
-                                  <div key={rule.id} className="flex items-center justify-between text-xs bg-white rounded p-2 border">
+                                  <div key={rule.id} className="flex items-center justify-between text-xs bg-gray-50 rounded p-2 border border-gray-200">
                                     <div className="flex-1">
-                                      <div className="font-medium text-gray-800">{rule.name}</div>
-                                      <div className="text-gray-500 truncate">{rule.description}</div>
+                                      <div className="font-medium text-gray-900">{rule.name}</div>
+                                      <div className="text-gray-600 truncate">{rule.description}</div>
                                     </div>
-                                    <div className="flex items-center gap-1 ml-2">
+                                    <div className="flex items-center gap-2 ml-2">
                                       <Badge 
                                         variant="outline" 
-                                        className={`text-xs ${
-                                          rule.action === 'Block' ? 'bg-red-50 text-red-700 border-red-200' :
-                                          rule.action === 'Review' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
-                                          'bg-green-50 text-green-700 border-green-200'
+                                        className={`text-xs font-medium ${
+                                          rule.action === 'Block' ? 'bg-red-100 text-red-800 border-red-300' :
+                                          rule.action === 'Review' ? 'bg-yellow-100 text-yellow-800 border-yellow-300' :
+                                          'bg-green-100 text-green-800 border-green-300'
                                         }`}
                                       >
                                         {rule.action}
                                       </Badge>
-                                      <div className="text-gray-500 text-xs">
+                                      <div className="text-gray-700 text-xs font-medium">
                                         {rule.performance.triggered}
                                       </div>
                                     </div>
