@@ -1,0 +1,184 @@
+/* Modern Risk Platform Theme Styles */
+
+/* Import custom styles for the risk platform */
+.modern-theme {
+  /* Risk Platform Color Palette - professional colors for risk management */
+  --platform-blue-primary: #1a1f71;
+  --platform-blue-secondary: #0055a0;
+  --platform-blue-light: #0070cc;
+  --platform-yellow: #F7B600;
+  --platform-orange: #F7901E;
+  --platform-red: #BC1E2D;
+  --platform-green: #2C9949;
+  --platform-black: #222222;
+  --platform-gray-dark: #767676;
+  --platform-gray-medium: #D9D9D9;
+  --platform-gray-light: #F2F2F2;
+  --platform-white: #FFFFFF;
+
+  /* Apply platform colors to our theme */
+  --primary: var(--platform-blue-primary);
+  --primary-foreground: var(--platform-white);
+  
+  --secondary: var(--platform-blue-secondary);
+  --secondary-foreground: var(--platform-white);
+  
+  --accent: var(--platform-yellow);
+  --accent-foreground: var(--platform-black);
+  
+  --destructive: var(--platform-red);
+  --destructive-foreground: var(--platform-white);
+  
+  --success: var(--platform-green);
+  --success-foreground: var(--platform-white);
+  
+  --warning: var(--platform-orange);
+  --warning-foreground: var(--platform-white);
+  
+  --background: var(--platform-white);
+  --foreground: var(--platform-black);
+  
+  --muted: var(--platform-gray-light);
+  --muted-foreground: var(--platform-gray-dark);
+  
+  --card: var(--platform-white);
+  --card-foreground: var(--platform-black);
+  
+  --border: var(--platform-gray-medium);
+  --input: var(--platform-gray-medium);
+  
+  /* Platform Typography */
+  --font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --headline-font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  
+  /* Platform Radius & Elements */
+  --radius: 4px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Platform Card styling */
+.modern-theme .card {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--platform-gray-medium);
+}
+
+/* Platform Button styling */
+.modern-theme .button {
+  font-weight: 600;
+  border-radius: var(--radius);
+  transition: all 0.2s ease;
+}
+
+.modern-theme .button-primary {
+  background-color: var(--platform-blue-primary);
+  color: var(--platform-white);
+}
+
+.modern-theme .button-primary:hover {
+  background-color: var(--platform-blue-secondary);
+}
+
+/* Nova Input styling */
+.modern-theme input, 
+.modern-theme select, 
+.modern-theme textarea {
+  border-radius: var(--radius);
+  border: 1px solid var(--platform-gray-medium);
+}
+
+/* Nova Dashboard elements */
+.modern-theme .dashboard-stat-card {
+  background: linear-gradient(to right, var(--platform-blue-primary), var(--platform-blue-light));
+  color: var(--platform-white);
+}
+
+/* Nova Alert styling */
+.modern-theme .alert-high {
+  background-color: var(--platform-red);
+  color: var(--platform-white);
+}
+
+.modern-theme .alert-medium {
+  background-color: var(--platform-orange);
+  color: var(--platform-white);
+}
+
+.modern-theme .alert-low {
+  background-color: var(--platform-yellow);
+  color: var(--platform-black);
+}
+
+/* Nova Header and Navigation */
+.modern-theme header {
+  background-color: var(--platform-white);
+  border-bottom: 1px solid var(--platform-gray-medium);
+}
+
+.modern-theme .sidebar {
+  background-color: var(--platform-blue-primary);
+  color: var(--platform-white);
+}
+
+.modern-theme .sidebar-item {
+  color: var(--platform-white);
+}
+
+.modern-theme .sidebar-item:hover,
+.modern-theme .sidebar-item.active {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Nova Tables */
+.modern-theme table th {
+  background-color: var(--platform-gray-light);
+  color: var(--platform-black);
+  font-weight: 600;
+}
+
+.modern-theme table tr:nth-child(even) {
+  background-color: var(--platform-gray-light);
+}
+
+/* Nova Switch */
+.modern-theme [data-state="unchecked"] {
+  background-color: var(--platform-gray-medium) !important;
+}
+
+.modern-theme [data-state="checked"] {
+  background-color: var(--platform-blue-primary) !important;
+}
+
+.modern-theme [role="switch"] > * {
+  background-color: var(--platform-white) !important;
+}
+
+/* Nova Badges */
+.modern-theme .badge {
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.modern-theme .badge-primary {
+  background-color: var(--platform-blue-light);
+  color: var(--platform-white);
+}
+
+.modern-theme .badge-success {
+  background-color: var(--platform-green);
+  color: var(--platform-white);
+}
+
+.modern-theme .badge-warning {
+  background-color: var(--platform-yellow);
+  color: var(--platform-black);
+}
+
+.modern-theme .badge-error {
+  background-color: var(--platform-red);
+  color: var(--platform-white);
+}

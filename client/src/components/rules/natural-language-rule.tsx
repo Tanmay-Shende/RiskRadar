@@ -31,7 +31,7 @@ export default function NaturalLanguageRule({ onRuleChange, initialValue = '' }:
     { text: ':User_Age:', type: 'field', description: 'User account age in days' },
     { text: ':Login_Attempts:', type: 'field', description: 'Failed login attempts' },
     { text: ':Country_Code:', type: 'field', description: 'ISO country code' },
-    { text: ':Card_Brand:', type: 'field', description: 'Credit card brand (Visa, MC, etc.)' },
+    { text: ':Card_Brand:', type: 'field', description: 'Credit card brand (Network 1, Network 2, etc.)' },
     { text: ':Merchant_Category:', type: 'field', description: 'Merchant category code' },
     { text: ':Risk_Score:', type: 'field', description: 'Current risk score (0-100)' },
     { text: ':Velocity_Count:', type: 'field', description: 'Transaction velocity count' }

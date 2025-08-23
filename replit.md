@@ -4,6 +4,24 @@
 
 RiskShield is a comprehensive AI-powered risk management and fraud detection platform built with React and Express. The platform provides real-time transaction monitoring, rule-based fraud detection, automated workflows, and advanced analytics for financial institutions and payment processors. It features an interactive dashboard, customizable risk rules engine, case management system, and AI-powered insights to help organizations detect and prevent fraudulent activities while minimizing false positives.
 
+## Recent Changes
+
+### Branding Updates (August 2025)
+- **Complete Visa Branding Removal**: Removed all Visa-specific branding, logos, and references throughout the platform
+- **Theme System Modernization**: 
+  - Renamed "Nova Theme" to "Modern Theme" with updated CSS variables
+  - Replaced @visa/nova-styles package references with generic platform styling
+  - Updated theme toggle component to use "Modern" instead of "Visa Nova"
+  - Converted nova-theme.css to modern-theme.css with platform-neutral naming
+- **Generic Payment Network References**: Updated payment network references from specific brands to generic "Network A", "Network B", etc.
+- **Documentation Updates**: Removed payment processor specific references in favor of generic "major payment networks"
+
+### Decision as a Service Module 
+- **Restructured Architecture**: Split into focused sub-pages for strategy creation vs dashboard/analytics
+- **Enhanced Strategy Management**: Added templates, AI assistance, visual builders, and vendor import capabilities
+- **Vendor Migration Support**: Implemented 9-vendor strategy import wizard with automated mapping and validation
+- **Generic Platform Branding**: Maintained vendor-neutral branding throughout the Decision Service module
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -82,7 +100,7 @@ Preferred communication style: Simple, everyday language.
 - **esbuild**: Fast JavaScript bundler for server-side builds
 
 ### Future Integrations
-- **Payment Processors**: Designed to integrate with Visa, Mastercard, American Express APIs
+- **Payment Processors**: Designed to integrate with major payment networks and processors
 - **External Risk APIs**: Architecture supports third-party risk scoring services
 - **Compliance Systems**: Structured for PCI DSS and regulatory compliance integrations
 - **Machine Learning**: Foundation for real-time ML model deployment and inference

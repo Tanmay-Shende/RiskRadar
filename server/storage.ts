@@ -185,7 +185,7 @@ export class MemStorage implements IStorage {
         ipAddress: "185.43.56.12",
         location: "Lagos, Nigeria",
         device: "Chrome 106 - macOS",
-        paymentMethod: "Visa ending in 4821",
+        paymentMethod: "Card ending in 4821",
         notes: "Transaction was flagged due to suspicious IP address, unusual location, and multiple risk factors. Attempted verification with user but no response received. Transaction automatically blocked per security policy #2483."
       },
       {
@@ -237,7 +237,7 @@ export class MemStorage implements IStorage {
         ipAddress: "104.28.42.6",
         location: "San Francisco, CA, USA",
         device: "Chrome 106 - macOS",
-        paymentMethod: "Visa ending in 4821",
+        paymentMethod: "Card ending in 4821",
         notes: ""
       },
       {
@@ -250,7 +250,7 @@ export class MemStorage implements IStorage {
         ipAddress: "104.28.42.6",
         location: "San Francisco, CA, USA",
         device: "Chrome 106 - macOS",
-        paymentMethod: "Visa ending in 4821",
+        paymentMethod: "Card ending in 4821",
         notes: ""
       },
       {
@@ -263,7 +263,7 @@ export class MemStorage implements IStorage {
         ipAddress: "104.28.42.6",
         location: "San Francisco, CA, USA",
         device: "Chrome 106 - macOS",
-        paymentMethod: "Visa ending in 4821",
+        paymentMethod: "Card ending in 4821",
         notes: "Transaction amount exceeds typical pattern."
       }
     ];

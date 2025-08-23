@@ -248,10 +248,10 @@ function IssuerPerformanceContent() {
   return (
     <div className="space-y-3">
       {[
-        { issuer: 'Visa', rate: 96.2, trend: '+2.1%', color: 'text-blue-600' },
-        { issuer: 'Mastercard', rate: 94.8, trend: '+1.8%', color: 'text-orange-600' },
-        { issuer: 'Amex', rate: 98.1, trend: '+0.9%', color: 'text-green-600' },
-        { issuer: 'Discover', rate: 92.3, trend: '-0.5%', color: 'text-purple-600' }
+        { issuer: 'Network A', rate: 96.2, trend: '+2.1%', color: 'text-blue-600' },
+        { issuer: 'Network B', rate: 94.8, trend: '+1.8%', color: 'text-orange-600' },
+        { issuer: 'Network C', rate: 98.1, trend: '+0.9%', color: 'text-green-600' },
+        { issuer: 'Network D', rate: 92.3, trend: '-0.5%', color: 'text-purple-600' }
       ].map((item, index) => (
         <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
           <span className="text-sm font-medium">{item.issuer}</span>
@@ -520,16 +520,16 @@ function CrossDimensionalIntelligence() {
                 <div className="space-y-4">
                   <div className="grid grid-cols-6 gap-3">
                     {[
-                      { region: 'NA-Visa', risk: 2.1, volume: 1423, color: 'bg-green-500' },
+                      { region: 'NA-Net1', risk: 2.1, volume: 1423, color: 'bg-green-500' },
                       { region: 'NA-MC', risk: 2.8, volume: 987, color: 'bg-green-400' },
                       { region: 'NA-Amex', risk: 3.2, volume: 437, color: 'bg-yellow-400' },
-                      { region: 'EU-Visa', risk: 3.4, volume: 945, color: 'bg-yellow-400' },
+                      { region: 'EU-Net1', risk: 3.4, volume: 945, color: 'bg-yellow-400' },
                       { region: 'EU-MC', risk: 4.1, volume: 678, color: 'bg-yellow-500' },
                       { region: 'EU-Amex', risk: 4.8, volume: 269, color: 'bg-orange-400' },
-                      { region: 'APAC-Visa', risk: 5.2, volume: 617, color: 'bg-orange-500' },
+                      { region: 'APAC-Net1', risk: 5.2, volume: 617, color: 'bg-orange-500' },
                       { region: 'APAC-MC', risk: 6.1, volume: 432, color: 'bg-red-400' },
                       { region: 'APAC-Amex', risk: 7.3, volume: 185, color: 'bg-red-500' },
-                      { region: 'LATAM-Visa', risk: 6.8, volume: 234, color: 'bg-red-400' },
+                      { region: 'LATAM-Net1', risk: 6.8, volume: 234, color: 'bg-red-400' },
                       { region: 'LATAM-MC', risk: 7.9, volume: 167, color: 'bg-red-500' },
                       { region: 'LATAM-Amex', risk: 8.5, volume: 89, color: 'bg-red-600' }
                     ].map((item, index) => (
@@ -601,9 +601,9 @@ function CrossDimensionalIntelligence() {
                   },
                   { 
                     title: 'Positive Trend Identified',
-                    description: 'North America Visa shows declining risk trend (-12% this month)',
+                    description: 'North America Network 1 shows declining risk trend (-12% this month)',
                     severity: 'low',
-                    action: 'Consider reducing friction for NA-Visa transactions'
+                    action: 'Consider reducing friction for NA-Net1 transactions'
                   },
                   { 
                     title: 'Volume Anomaly',

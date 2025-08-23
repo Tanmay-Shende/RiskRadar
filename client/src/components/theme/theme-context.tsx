@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-type ThemeType = 'default' | 'nova';
+type ThemeType = 'default' | 'modern';
 
 interface ThemeContextProps {
   theme: ThemeType;
@@ -19,10 +19,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('risk-theme', theme);
     
     // Apply theme-specific class to document body
-    if (theme === 'nova') {
-      document.body.classList.add('nova-theme');
+    if (theme === 'modern') {
+      document.body.classList.add('modern-theme');
     } else {
-      document.body.classList.remove('nova-theme');
+      document.body.classList.remove('modern-theme');
     }
   }, [theme]);
 

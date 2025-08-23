@@ -1,5 +1,5 @@
-/* Import Nova Theme */
-@import "./components/theme/nova-theme.css";
+/* Import Modern Risk Platform Theme */
+@import "./components/theme/modern-theme.css";
 
 @tailwind base;
 @tailwind components;

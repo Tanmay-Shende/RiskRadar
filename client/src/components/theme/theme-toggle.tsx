@@ -32,13 +32,13 @@ export function ThemeToggle() {
           </span>
         </DropdownMenuItem>
         <DropdownMenuItem 
-          onClick={() => setTheme('nova')}
-          className={theme === 'nova' ? 'bg-muted' : ''}
+          onClick={() => setTheme('modern')}
+          className={theme === 'modern' ? 'bg-muted' : ''}
         >
           <span className="flex items-center">
             <span className="h-3 w-3 rounded-full bg-[#1a1f71] mr-2"></span>
-            Visa Nova
-            {theme === 'nova' && <span className="ml-1 text-xs text-green-600"> ✓</span>}
+            Modern
+            {theme === 'modern' && <span className="ml-1 text-xs text-green-600"> ✓</span>}
           </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
