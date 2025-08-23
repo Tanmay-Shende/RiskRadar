@@ -73,6 +73,70 @@ export default function DecisionStrategies() {
     { field: 'amount', operator: 'greater_than', value: '500', dataType: 'number', connector: 'AND' }
   ]);
   const [isCreateRuleOpen, setIsCreateRuleOpen] = useState(false);
+  const [codeInput, setCodeInput] = useState('::block if amount > $500 and device_score >= 85');
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+
+  // Autocomplete data
+  const fields = [
+    'amount', 'currency', 'merchant_category', 'shipping_cost',
+    'customer_risk_score', 'account_age_days', 'avg_order_value', 'previous_max_amount',
+    'device_score', 'ip_country', 'billing_shipping_mismatch',
+    'txn_count_1h', 'amount_sum_24h', 'unique_cards_24h'
+  ];
+  
+  const operators = ['>', '<', '>=', '<=', '==', '!=', 'in', 'not in', 'matches', 'and', 'or', 'not'];
+  const actions = ['::block', '::review', '::allow', '::step_up'];
+  const keywords = ['if', 'then', 'and', 'or', 'not', 'in', 'customer', 'billing', 'shipping'];
+
+  const handleCodeInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    const cursorPos = e.target.selectionStart;
+    setCodeInput(value);
+    
+    // Extract the current word being typed
+    const words = value.substring(0, cursorPos).split(/\s+/);
+    const currentWord = words[words.length - 1];
+    
+    if (currentWord.length > 0) {
+      const allSuggestions = [...fields, ...operators, ...actions, ...keywords];
+      const filtered = allSuggestions.filter(item => 
+        item.toLowerCase().includes(currentWord.toLowerCase())
+      ).slice(0, 6);
+      
+      if (filtered.length > 0) {
+        setSuggestions(filtered);
+        setShowSuggestions(true);
+      } else {
+        setShowSuggestions(false);
+      }
+    } else {
+      setShowSuggestions(false);
+    }
+  };
+
+  const insertSuggestion = (suggestion: string) => {
+    const textarea = document.getElementById('code-input') as HTMLTextAreaElement;
+    const cursorPos = textarea.selectionStart;
+    const words = codeInput.substring(0, cursorPos).split(/\s+/);
+    const currentWord = words[words.length - 1];
+    
+    const beforeCursor = codeInput.substring(0, cursorPos - currentWord.length);
+    const afterCursor = codeInput.substring(cursorPos);
+    const newValue = beforeCursor + suggestion + afterCursor;
+    
+    setCodeInput(newValue);
+    setShowSuggestions(false);
+    
+    // Focus back to textarea
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(
+        beforeCursor.length + suggestion.length,
+        beforeCursor.length + suggestion.length
+      );
+    }, 0);
+  };
 
   const strategyTemplates = [
     {
@@ -1927,8 +1991,8 @@ export default function DecisionStrategies() {
                                           variant={ruleBuilderMode === 'radar' ? 'default' : 'outline'}
                                           onClick={() => setRuleBuilderMode('radar')}
                                         >
-                                          <Shield className="w-3 h-3 mr-1" />
-                                          Radar Style
+                                          <Code className="w-3 h-3 mr-1" />
+                                          Code Builder
                                         </Button>
                                         <Button
                                           size="sm"
@@ -2056,32 +2120,101 @@ export default function DecisionStrategies() {
                                         </div>
                                       )}
 
-                                      {/* Radar Style Mode */}
+                                      {/* Code Builder Mode */}
                                       {ruleBuilderMode === 'radar' && (
                                         <div className="space-y-4">
-                                          <div className="bg-blue-50 rounded-lg p-4">
-                                            <h4 className="font-medium text-sm mb-2">Stripe Radar Style</h4>
-                                            <Textarea
-                                              placeholder="Write rules using natural language syntax like:
-::block if amount > $100 and country not in ['US', 'CA', 'GB']
-::review if customer.orders_count < 3 and amount > customer.avg_order_value * 2
-::allow if customer.risk_score < 30"
-                                              className="font-mono text-sm"
-                                              rows={4}
-                                            />
+                                          <div className="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg p-4 border border-indigo-200">
+                                            <h4 className="font-medium text-sm mb-3 text-indigo-900 flex items-center gap-2">
+                                              <Code className="w-4 h-4" />
+                                              Smart Code Builder
+                                            </h4>
+                                            <div className="relative">
+                                              <Textarea
+                                                id="code-input"
+                                                value={codeInput}
+                                                onChange={handleCodeInput}
+                                                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                                                placeholder="Start typing... e.g. ::block if amount"
+                                                className="font-mono text-sm bg-white border-indigo-200 focus:border-indigo-400 min-h-[120px] pr-4"
+                                                style={{
+                                                  background: `linear-gradient(90deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 50%, rgba(59, 130, 246, 0.05) 100%)`
+                                                }}
+                                              />
+                                              
+                                              {/* Autocomplete Suggestions */}
+                                              {showSuggestions && suggestions.length > 0 && (
+                                                <div className="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg z-10 max-h-48 overflow-y-auto">
+                                                  {suggestions.map((suggestion, index) => (
+                                                    <div
+                                                      key={index}
+                                                      className="px-3 py-2 hover:bg-indigo-50 cursor-pointer text-sm font-mono flex items-center gap-2"
+                                                      onClick={() => insertSuggestion(suggestion)}
+                                                    >
+                                                      <span className={`
+                                                        ${actions.includes(suggestion) ? 'text-red-600 font-bold' : ''}
+                                                        ${fields.includes(suggestion) ? 'text-blue-600 font-medium' : ''}
+                                                        ${operators.includes(suggestion) ? 'text-purple-600' : ''}
+                                                        ${keywords.includes(suggestion) ? 'text-orange-600' : ''}
+                                                      `}>
+                                                        {suggestion}
+                                                      </span>
+                                                      <span className="text-xs text-gray-500 ml-auto">
+                                                        {actions.includes(suggestion) && '(action)'}
+                                                        {fields.includes(suggestion) && '(field)'}
+                                                        {operators.includes(suggestion) && '(operator)'}
+                                                        {keywords.includes(suggestion) && '(keyword)'}
+                                                      </span>
+                                                    </div>
+                                                  ))}
+                                                </div>
+                                              )}
+                                            </div>
+                                            
+                                            <div className="mt-3 text-xs text-indigo-800 space-y-1">
+                                              <div className="flex flex-wrap gap-4">
+                                                <span><span className="text-red-600 font-bold">::actions</span> - block, review, allow</span>
+                                                <span><span className="text-blue-600 font-medium">fields</span> - amount, device_score, country</span>
+                                                <span><span className="text-purple-600">operators</span> - &gt;, &lt;, &gt;=, in, and, or</span>
+                                              </div>
+                                            </div>
                                           </div>
-                                          <div className="grid grid-cols-3 gap-2 text-xs">
-                                            <Button size="sm" variant="outline">
-                                              <Shield className="w-3 h-3 mr-1" />
+                                          
+                                          <div className="grid grid-cols-4 gap-2 text-xs">
+                                            <Button 
+                                              size="sm" 
+                                              variant="outline" 
+                                              className="bg-red-50 border-red-200 text-red-700 hover:bg-red-100"
+                                              onClick={() => setCodeInput(codeInput + '::block ')}
+                                            >
+                                              <Code className="w-3 h-3 mr-1" />
                                               ::block
                                             </Button>
-                                            <Button size="sm" variant="outline">
+                                            <Button 
+                                              size="sm" 
+                                              variant="outline"
+                                              className="bg-yellow-50 border-yellow-200 text-yellow-700 hover:bg-yellow-100"
+                                              onClick={() => setCodeInput(codeInput + '::review ')}
+                                            >
                                               <Eye className="w-3 h-3 mr-1" />
                                               ::review
                                             </Button>
-                                            <Button size="sm" variant="outline">
+                                            <Button 
+                                              size="sm" 
+                                              variant="outline"
+                                              className="bg-green-50 border-green-200 text-green-700 hover:bg-green-100"
+                                              onClick={() => setCodeInput(codeInput + '::allow ')}
+                                            >
                                               <CheckCircle className="w-3 h-3 mr-1" />
                                               ::allow
+                                            </Button>
+                                            <Button 
+                                              size="sm" 
+                                              variant="outline"
+                                              className="bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
+                                              onClick={() => setCodeInput(codeInput + '::step_up ')}
+                                            >
+                                              <Shield className="w-3 h-3 mr-1" />
+                                              ::step_up
                                             </Button>
                                           </div>
                                         </div>
@@ -2549,8 +2682,8 @@ export default function DecisionStrategies() {
                                           variant={ruleBuilderMode === 'radar' ? 'default' : 'outline'}
                                           onClick={() => setRuleBuilderMode('radar')}
                                         >
-                                          <Shield className="w-3 h-3 mr-1" />
-                                          Radar Style
+                                          <Code className="w-3 h-3 mr-1" />
+                                          Code Builder
                                         </Button>
                                         <Button
                                           size="sm"
@@ -2820,11 +2953,11 @@ export default function DecisionStrategies() {
                                         </div>
                                       )}
 
-                                      {/* Radar Style Mode */}
+                                      {/* Code Builder Mode */}
                                       {ruleBuilderMode === 'radar' && (
                                         <div className="space-y-4">
                                           <div className="bg-blue-50 rounded-lg p-4">
-                                            <h4 className="font-medium text-sm mb-2">Stripe Radar Style Syntax</h4>
+                                            <h4 className="font-medium text-sm mb-2">Stripe Code Builder Syntax</h4>
                                             <Textarea
                                               placeholder="Examples:
 ::block if amount > $100 and country not in ['US', 'CA', 'GB']
@@ -2841,7 +2974,7 @@ Historic: customer.avg_order_value, customer.max_amount, txn_count_24h"
                                           </div>
                                           <div className="grid grid-cols-3 gap-2 text-xs">
                                             <Button size="sm" variant="outline">
-                                              <Shield className="w-3 h-3 mr-1" />
+                                              <Code className="w-3 h-3 mr-1" />
                                               ::block
                                             </Button>
                                             <Button size="sm" variant="outline">
