@@ -53,6 +53,7 @@ export default function DecisionStrategies() {
   const [tagInput, setTagInput] = useState('');
   const [selectedPlaybookFilter, setSelectedPlaybookFilter] = useState<string>('All Playbooks');
   const [activeTab, setActiveTab] = useState<string>('strategy');
+  const [ruleSearchTerm, setRuleSearchTerm] = useState<string>('');
 
   const strategyTemplates = [
     {
@@ -1566,7 +1567,7 @@ export default function DecisionStrategies() {
                       </p>
                     </div>
                     
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-4">
                         <select 
                           className="p-2 border border-gray-300 rounded-md text-sm"
@@ -1591,390 +1592,350 @@ export default function DecisionStrategies() {
                         Create New Rule
                       </Button>
                     </div>
+
+                    {/* Search Bar */}
+                    <div className="mb-4">
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <Input
+                          placeholder="Search rules by name, logic, inputs, or owner..."
+                          value={ruleSearchTerm}
+                          onChange={(e) => setRuleSearchTerm(e.target.value)}
+                          className="pl-10"
+                        />
+                      </div>
+                    </div>
                     
-                    <div className="space-y-3">
-                      {/* Filtered notice */}
-                      {selectedPlaybookFilter !== 'All Playbooks' && (
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                          <div className="flex items-center gap-2">
-                            <Filter className="w-4 h-4 text-blue-600" />
-                            <span className="text-sm font-medium text-blue-900">
-                              Showing rules for: {selectedPlaybookFilter}
-                            </span>
-                          </div>
+                    {/* Filtered notice */}
+                    {(selectedPlaybookFilter !== 'All Playbooks' || ruleSearchTerm) && (
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                        <div className="flex items-center gap-2">
+                          <Filter className="w-4 h-4 text-blue-600" />
+                          <span className="text-sm font-medium text-blue-900">
+                            {selectedPlaybookFilter !== 'All Playbooks' && !ruleSearchTerm && `Showing rules for: ${selectedPlaybookFilter}`}
+                            {selectedPlaybookFilter !== 'All Playbooks' && ruleSearchTerm && `Filtering ${selectedPlaybookFilter} rules by: "${ruleSearchTerm}"`}
+                            {selectedPlaybookFilter === 'All Playbooks' && ruleSearchTerm && `Searching all rules for: "${ruleSearchTerm}"`}
+                          </span>
                         </div>
-                      )}
+                      </div>
+                    )}
 
-                      {/* Rules filtered by selected playbook */}
-                      {(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'CNP High-Risk MCCs') && (
-                        <>
-                          {/* Rule 1 - CNP High-Risk MCCs */}
-                          <Card>
-                            <CardContent className="pt-4">
-                              <div className="flex items-center justify-between mb-3">
-                                <div className="flex items-center gap-3">
-                                  <Badge variant="outline" className="text-xs font-mono">CTRL-Card-CNP-DeviceRisk-012</Badge>
+                    {/* Rules Table */}
+                    <div className="border border-gray-200 rounded-lg overflow-hidden">
+                      <div className="overflow-x-auto">
+                        <table className="w-full">
+                          <thead className="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Rule ID</th>
+                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Name & Description</th>
+                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Logic</th>
+                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Type</th>
+                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Status</th>
+                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Playbook</th>
+                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Owner</th>
+                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-200">
+                            {/* CNP High-Risk MCCs Rules */}
+                            {(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'CNP High-Risk MCCs') && [
+                              {
+                                id: 'CTRL-Card-CNP-DeviceRisk-012',
+                                name: 'Device Risk Score Check',
+                                description: 'High-risk device detection for card-not-present transactions',
+                                logic: 'if device_score ≥ 85 decline',
+                                type: 'Deterministic',
+                                status: 'Active',
+                                playbook: 'CNP High-Risk MCCs',
+                                owner: 'Risk Ops – Cards',
+                                version: 'v1.2',
+                                killswitch: 'ON'
+                              },
+                              {
+                                id: 'CTRL-Card-CNP-3DS-StepUp-027',
+                                name: '3DS Step-Up Challenge',
+                                description: 'Risk-based 3D Secure authentication',
+                                logic: 'if risk_score 60–84 → 3DS',
+                                type: 'Step-Up',
+                                status: 'Active',
+                                playbook: 'CNP High-Risk MCCs',
+                                owner: 'Risk Ops – Cards',
+                                version: 'v2.0',
+                                killswitch: 'A/B Testing'
+                              },
+                              {
+                                id: 'CTRL-Card-CNP-MCC-Threshold-041',
+                                name: 'High-Risk MCC Filter',
+                                description: 'Transaction blocking for elevated risk merchant categories',
+                                logic: 'if mcc in [5993, 7995, 4816] decline',
+                                type: 'Deterministic',
+                                status: 'Active',
+                                playbook: 'CNP High-Risk MCCs',
+                                owner: 'Risk Ops – Cards',
+                                version: 'v1.0',
+                                killswitch: 'ON'
+                              }
+                            ].filter(rule => 
+                              !ruleSearchTerm || 
+                              rule.name.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.description.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.logic.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.owner.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.id.toLowerCase().includes(ruleSearchTerm.toLowerCase())
+                            ).map((rule) => (
+                              <tr key={rule.id} className="hover:bg-gray-50">
+                                <td className="p-3">
+                                  <Badge variant="outline" className="text-xs font-mono">{rule.id}</Badge>
+                                </td>
+                                <td className="p-3">
                                   <div>
-                                    <h4 className="font-medium">Device Risk Score Check</h4>
-                                    <p className="text-sm text-gray-600">High-risk device detection for card-not-present transactions</p>
+                                    <div className="font-medium text-sm">{rule.name}</div>
+                                    <div className="text-xs text-gray-600">{rule.description}</div>
                                   </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Badge className="bg-green-100 text-green-800">Active</Badge>
-                                  <Badge variant="outline" className="text-xs">Deterministic</Badge>
+                                </td>
+                                <td className="p-3">
+                                  <div className="font-mono text-xs bg-gray-100 p-2 rounded max-w-xs">
+                                    {rule.logic}
+                                  </div>
+                                </td>
+                                <td className="p-3">
+                                  <Badge variant="outline" className="text-xs">{rule.type}</Badge>
+                                </td>
+                                <td className="p-3">
+                                  <Badge className="bg-green-100 text-green-800 text-xs">{rule.status}</Badge>
+                                </td>
+                                <td className="p-3 text-sm">{rule.playbook}</td>
+                                <td className="p-3 text-sm">{rule.owner}</td>
+                                <td className="p-3">
                                   <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                      <Button variant="ghost" size="sm">
-                                        <MoreHorizontal className="w-4 h-4" />
+                                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                                        <MoreHorizontal className="w-3 h-3" />
                                       </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent>
                                       <DropdownMenuItem>
-                                        <Edit className="w-4 h-4 mr-2" />
+                                        <Edit className="w-3 h-3 mr-2" />
                                         Edit Rule
                                       </DropdownMenuItem>
                                       <DropdownMenuItem>
-                                        <Eye className="w-4 h-4 mr-2" />
+                                        <Eye className="w-3 h-3 mr-2" />
                                         View Details
                                       </DropdownMenuItem>
                                       <DropdownMenuItem>
-                                        <Clock className="w-4 h-4 mr-2" />
+                                        <Clock className="w-3 h-3 mr-2" />
                                         Version History
                                       </DropdownMenuItem>
                                     </DropdownMenuContent>
                                   </DropdownMenu>
-                                </div>
-                              </div>
-                              
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mb-3">
-                                <div>
-                                  <Label className="text-xs text-gray-500">LOGIC</Label>
-                                  <div className="font-mono text-xs bg-gray-100 p-2 rounded">
-                                    if device_score ≥ 85 decline
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label className="text-xs text-gray-500">INPUTS</Label>
-                                  <div className="flex gap-1 flex-wrap">
-                                    <Badge variant="outline" className="text-xs">device_score</Badge>
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label className="text-xs text-gray-500">MONITORING</Label>
-                                  <div className="font-medium">fraud_rate</div>
-                                </div>
-                              </div>
-                              
-                              <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
-                                <div className="flex items-center gap-4">
-                                  <span>Used in: CNP High-Risk MCCs</span>
-                                  <span>Owner: Risk Ops – Cards</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span>v1.2</span>
-                                  <span>•</span>
-                                  <span>Killswitch: ON</span>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
+                                </td>
+                              </tr>
+                            ))}
 
-                          {/* Rule 2 - CNP High-Risk MCCs */}
-                          <Card>
-                            <CardContent className="pt-4">
-                              <div className="flex items-center justify-between mb-3">
-                                <div className="flex items-center gap-3">
-                                  <Badge variant="outline" className="text-xs font-mono">CTRL-Card-CNP-3DS-StepUp-027</Badge>
+                            {/* Account Takeover Protection Rules */}
+                            {(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'Account Takeover Protection') && [
+                              {
+                                id: 'CTRL-Customer-ATO-Behavioral-089',
+                                name: 'Behavioral Anomaly Detection',
+                                description: 'ML-based user behavior analysis for account takeover signals',
+                                logic: 'if ato_ml_score ≥ 0.75 → stepup',
+                                type: 'ML Threshold',
+                                status: 'Active',
+                                playbook: 'Account Takeover Protection',
+                                owner: 'Identity Team',
+                                version: 'v2.1',
+                                killswitch: 'A/B Testing'
+                              },
+                              {
+                                id: 'CTRL-Customer-ATO-Login-Velocity-124',
+                                name: 'Login Velocity Monitor',
+                                description: 'Detect rapid login attempts across multiple accounts',
+                                logic: 'if login_attempts_5min > 15 → block',
+                                type: 'Deterministic',
+                                status: 'Active',
+                                playbook: 'Account Takeover Protection',
+                                owner: 'Identity Team',
+                                version: 'v1.3',
+                                killswitch: 'ON'
+                              },
+                              {
+                                id: 'CTRL-Customer-ATO-Device-New-067',
+                                name: 'New Device Detection',
+                                description: 'Flag transactions from unrecognized devices',
+                                logic: 'if device_seen_before = false → challenge',
+                                type: 'Step-Up',
+                                status: 'Active',
+                                playbook: 'Account Takeover Protection',
+                                owner: 'Identity Team',
+                                version: 'v2.0',
+                                killswitch: 'ON'
+                              },
+                              {
+                                id: 'CTRL-Customer-ATO-Location-Jump-203',
+                                name: 'Impossible Location Jump',
+                                description: 'Detect geographically impossible login sequences',
+                                logic: 'if location_jump_impossible = true → decline',
+                                type: 'Deterministic',
+                                status: 'Active',
+                                playbook: 'Account Takeover Protection',
+                                owner: 'Identity Team',
+                                version: 'v1.1',
+                                killswitch: 'ON'
+                              },
+                              {
+                                id: 'CTRL-Customer-ATO-Credential-Stuff-178',
+                                name: 'Credential Stuffing Detection',
+                                description: 'Identify patterns of credential stuffing attacks',
+                                logic: 'if failed_logins_pattern_match > 0.8 → block',
+                                type: 'ML Threshold',
+                                status: 'Active',
+                                playbook: 'Account Takeover Protection',
+                                owner: 'Identity Team',
+                                version: 'v1.4',
+                                killswitch: 'A/B Testing'
+                              }
+                            ].filter(rule => 
+                              !ruleSearchTerm || 
+                              rule.name.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.description.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.logic.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.owner.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.id.toLowerCase().includes(ruleSearchTerm.toLowerCase())
+                            ).map((rule) => (
+                              <tr key={rule.id} className="hover:bg-gray-50">
+                                <td className="p-3">
+                                  <Badge variant="outline" className="text-xs font-mono">{rule.id}</Badge>
+                                </td>
+                                <td className="p-3">
                                   <div>
-                                    <h4 className="font-medium">3DS Step-Up Challenge</h4>
-                                    <p className="text-sm text-gray-600">Risk-based 3D Secure authentication</p>
+                                    <div className="font-medium text-sm">{rule.name}</div>
+                                    <div className="text-xs text-gray-600">{rule.description}</div>
                                   </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Badge className="bg-green-100 text-green-800">Active</Badge>
-                                  <Badge variant="outline" className="text-xs">Step-Up</Badge>
+                                </td>
+                                <td className="p-3">
+                                  <div className="font-mono text-xs bg-gray-100 p-2 rounded max-w-xs">
+                                    {rule.logic}
+                                  </div>
+                                </td>
+                                <td className="p-3">
+                                  <Badge variant="outline" className="text-xs">{rule.type}</Badge>
+                                </td>
+                                <td className="p-3">
+                                  <Badge className="bg-green-100 text-green-800 text-xs">{rule.status}</Badge>
+                                </td>
+                                <td className="p-3 text-sm">{rule.playbook}</td>
+                                <td className="p-3 text-sm">{rule.owner}</td>
+                                <td className="p-3">
                                   <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                      <Button variant="ghost" size="sm">
-                                        <MoreHorizontal className="w-4 h-4" />
+                                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                                        <MoreHorizontal className="w-3 h-3" />
                                       </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent>
                                       <DropdownMenuItem>
-                                        <Edit className="w-4 h-4 mr-2" />
+                                        <Edit className="w-3 h-3 mr-2" />
                                         Edit Rule
                                       </DropdownMenuItem>
                                       <DropdownMenuItem>
-                                        <Eye className="w-4 h-4 mr-2" />
+                                        <Eye className="w-3 h-3 mr-2" />
                                         View Details
                                       </DropdownMenuItem>
                                       <DropdownMenuItem>
-                                        <Clock className="w-4 h-4 mr-2" />
+                                        <Clock className="w-3 h-3 mr-2" />
                                         Version History
                                       </DropdownMenuItem>
                                     </DropdownMenuContent>
                                   </DropdownMenu>
-                                </div>
-                              </div>
-                              
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mb-3">
-                                <div>
-                                  <Label className="text-xs text-gray-500">LOGIC</Label>
-                                  <div className="font-mono text-xs bg-gray-100 p-2 rounded">
-                                    if risk_score 60–84 → 3DS
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label className="text-xs text-gray-500">INPUTS</Label>
-                                  <div className="flex gap-1 flex-wrap">
-                                    <Badge variant="outline" className="text-xs">risk_score</Badge>
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label className="text-xs text-gray-500">MONITORING</Label>
-                                  <div className="font-medium">stepup_rate</div>
-                                </div>
-                              </div>
-                              
-                              <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
-                                <div className="flex items-center gap-4">
-                                  <span>Used in: CNP High-Risk MCCs, ATO Protection</span>
-                                  <span>Owner: Risk Ops – Cards</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span>v2.0</span>
-                                  <span>•</span>
-                                  <span>A/B Testing: ON</span>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
+                                </td>
+                              </tr>
+                            ))}
 
-                          {/* Rule 3 - CNP High-Risk MCCs */}
-                          <Card>
-                            <CardContent className="pt-4">
-                              <div className="flex items-center justify-between mb-3">
-                                <div className="flex items-center gap-3">
-                                  <Badge variant="outline" className="text-xs font-mono">CTRL-Card-CNP-MCC-Threshold-041</Badge>
+                            {/* P2P Velocity Controls Rules */}
+                            {(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'P2P Velocity Controls') && [
+                              {
+                                id: 'CTRL-Wallet-P2P-Velocity-156',
+                                name: 'P2P Transaction Velocity',
+                                description: 'Peer-to-peer transaction frequency monitoring',
+                                logic: 'if p2p_count_24h > 10 decline',
+                                type: 'Deterministic',
+                                status: 'Draft',
+                                playbook: 'P2P Velocity Controls',
+                                owner: 'EMEA Risk Team',
+                                version: 'v1.0',
+                                killswitch: 'Draft Mode'
+                              },
+                              {
+                                id: 'CTRL-Wallet-P2P-Amount-287',
+                                name: 'P2P Amount Limits',
+                                description: 'Daily and weekly P2P transaction amount controls',
+                                logic: 'if p2p_amount_24h > 5000 → stepup',
+                                type: 'Step-Up',
+                                status: 'Draft',
+                                playbook: 'P2P Velocity Controls',
+                                owner: 'EMEA Risk Team',
+                                version: 'v1.0',
+                                killswitch: 'Draft Mode'
+                              }
+                            ].filter(rule => 
+                              !ruleSearchTerm || 
+                              rule.name.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.description.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.logic.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.owner.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                              rule.id.toLowerCase().includes(ruleSearchTerm.toLowerCase())
+                            ).map((rule) => (
+                              <tr key={rule.id} className="hover:bg-gray-50">
+                                <td className="p-3">
+                                  <Badge variant="outline" className="text-xs font-mono">{rule.id}</Badge>
+                                </td>
+                                <td className="p-3">
                                   <div>
-                                    <h4 className="font-medium">High-Risk MCC Filter</h4>
-                                    <p className="text-sm text-gray-600">Transaction blocking for elevated risk merchant categories</p>
+                                    <div className="font-medium text-sm">{rule.name}</div>
+                                    <div className="text-xs text-gray-600">{rule.description}</div>
                                   </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Badge className="bg-green-100 text-green-800">Active</Badge>
-                                  <Badge variant="outline" className="text-xs">Deterministic</Badge>
+                                </td>
+                                <td className="p-3">
+                                  <div className="font-mono text-xs bg-gray-100 p-2 rounded max-w-xs">
+                                    {rule.logic}
+                                  </div>
+                                </td>
+                                <td className="p-3">
+                                  <Badge variant="outline" className="text-xs">{rule.type}</Badge>
+                                </td>
+                                <td className="p-3">
+                                  <Badge variant="secondary" className="text-xs">{rule.status}</Badge>
+                                </td>
+                                <td className="p-3 text-sm">{rule.playbook}</td>
+                                <td className="p-3 text-sm">{rule.owner}</td>
+                                <td className="p-3">
                                   <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                      <Button variant="ghost" size="sm">
-                                        <MoreHorizontal className="w-4 h-4" />
+                                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                                        <MoreHorizontal className="w-3 h-3" />
                                       </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent>
                                       <DropdownMenuItem>
-                                        <Edit className="w-4 h-4 mr-2" />
+                                        <Edit className="w-3 h-3 mr-2" />
                                         Edit Rule
                                       </DropdownMenuItem>
                                       <DropdownMenuItem>
-                                        <Eye className="w-4 h-4 mr-2" />
+                                        <Eye className="w-3 h-3 mr-2" />
                                         View Details
                                       </DropdownMenuItem>
                                       <DropdownMenuItem>
-                                        <Clock className="w-4 h-4 mr-2" />
+                                        <Clock className="w-3 h-3 mr-2" />
                                         Version History
                                       </DropdownMenuItem>
                                     </DropdownMenuContent>
                                   </DropdownMenu>
-                                </div>
-                              </div>
-                              
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mb-3">
-                                <div>
-                                  <Label className="text-xs text-gray-500">LOGIC</Label>
-                                  <div className="font-mono text-xs bg-gray-100 p-2 rounded">
-                                    if mcc in [5993, 7995, 4816] decline
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label className="text-xs text-gray-500">INPUTS</Label>
-                                  <div className="flex gap-1 flex-wrap">
-                                    <Badge variant="outline" className="text-xs">mcc</Badge>
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label className="text-xs text-gray-500">MONITORING</Label>
-                                  <div className="font-medium">decline_rate</div>
-                                </div>
-                              </div>
-                              
-                              <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
-                                <div className="flex items-center gap-4">
-                                  <span>Used in: CNP High-Risk MCCs</span>
-                                  <span>Owner: Risk Ops – Cards</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span>v1.0</span>
-                                  <span>•</span>
-                                  <span>Killswitch: ON</span>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        </>
-                      )}
-
-                      {/* Account Takeover Protection Rules */}
-                      {(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'Account Takeover Protection') && (
-                        <>
-                          {/* ATO Rule 1 */}
-                          <Card>
-                            <CardContent className="pt-4">
-                              <div className="flex items-center justify-between mb-3">
-                                <div className="flex items-center gap-3">
-                                  <Badge variant="outline" className="text-xs font-mono">CTRL-Customer-ATO-Behavioral-089</Badge>
-                                  <div>
-                                    <h4 className="font-medium">Behavioral Anomaly Detection</h4>
-                                    <p className="text-sm text-gray-600">ML-based user behavior analysis for account takeover signals</p>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Badge className="bg-green-100 text-green-800">Active</Badge>
-                                  <Badge variant="outline" className="text-xs">ML Threshold</Badge>
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                      <Button variant="ghost" size="sm">
-                                        <MoreHorizontal className="w-4 h-4" />
-                                      </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
-                                      <DropdownMenuItem>
-                                        <Edit className="w-4 h-4 mr-2" />
-                                        Edit Rule
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem>
-                                        <Eye className="w-4 h-4 mr-2" />
-                                        View Details
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem>
-                                        <Clock className="w-4 h-4 mr-2" />
-                                        Version History
-                                      </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
-                                </div>
-                              </div>
-                              
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mb-3">
-                                <div>
-                                  <Label className="text-xs text-gray-500">LOGIC</Label>
-                                  <div className="font-mono text-xs bg-gray-100 p-2 rounded">
-                                    if ato_ml_score ≥ 0.75 → stepup
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label className="text-xs text-gray-500">INPUTS</Label>
-                                  <div className="flex gap-1 flex-wrap">
-                                    <Badge variant="outline" className="text-xs">ato_ml_score</Badge>
-                                    <Badge variant="outline" className="text-xs">login_velocity</Badge>
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label className="text-xs text-gray-500">MONITORING</Label>
-                                  <div className="font-medium">ato_prevention_rate</div>
-                                </div>
-                              </div>
-                              
-                              <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
-                                <div className="flex items-center gap-4">
-                                  <span>Used in: Account Takeover Protection</span>
-                                  <span>Owner: Identity Team</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span>v2.1</span>
-                                  <span>•</span>
-                                  <span>A/B Testing: ON</span>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        </>
-                      )}
-
-                      {/* P2P Velocity Controls Rules */}
-                      {(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'P2P Velocity Controls') && (
-                        <>
-                          {/* P2P Rule 1 */}
-                          <Card>
-                            <CardContent className="pt-4">
-                              <div className="flex items-center justify-between mb-3">
-                                <div className="flex items-center gap-3">
-                                  <Badge variant="outline" className="text-xs font-mono">CTRL-Wallet-P2P-Velocity-156</Badge>
-                                  <div>
-                                    <h4 className="font-medium">P2P Transaction Velocity</h4>
-                                    <p className="text-sm text-gray-600">Peer-to-peer transaction frequency monitoring</p>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Badge variant="secondary">Draft</Badge>
-                                  <Badge variant="outline" className="text-xs">Deterministic</Badge>
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                      <Button variant="ghost" size="sm">
-                                        <MoreHorizontal className="w-4 h-4" />
-                                      </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
-                                      <DropdownMenuItem>
-                                        <Edit className="w-4 h-4 mr-2" />
-                                        Edit Rule
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem>
-                                        <Eye className="w-4 h-4 mr-2" />
-                                        View Details
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem>
-                                        <Clock className="w-4 h-4 mr-2" />
-                                        Version History
-                                      </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
-                                </div>
-                              </div>
-                              
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mb-3">
-                                <div>
-                                  <Label className="text-xs text-gray-500">LOGIC</Label>
-                                  <div className="font-mono text-xs bg-gray-100 p-2 rounded">
-                                    if p2p_count_24h &gt; 10 decline
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label className="text-xs text-gray-500">INPUTS</Label>
-                                  <div className="flex gap-1 flex-wrap">
-                                    <Badge variant="outline" className="text-xs">p2p_count_24h</Badge>
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label className="text-xs text-gray-500">MONITORING</Label>
-                                  <div className="font-medium">velocity_block_rate</div>
-                                </div>
-                              </div>
-                              
-                              <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
-                                <div className="flex items-center gap-4">
-                                  <span>Used in: P2P Velocity Controls</span>
-                                  <span>Owner: EMEA Risk Team</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span>v1.0</span>
-                                  <span>•</span>
-                                  <span>Draft Mode</span>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        </>
-                      )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   </TabsContent>
                 </Tabs>
