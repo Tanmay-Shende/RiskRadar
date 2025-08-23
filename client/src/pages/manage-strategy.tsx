@@ -65,6 +65,8 @@ export default function ManageStrategy() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [selectedPlaybook, setSelectedPlaybook] = useState<string | null>(null);
   const [showPlaybookDetails, setShowPlaybookDetails] = useState(false);
+  const [expandAllPlaybooks, setExpandAllPlaybooks] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
 
   // Autocomplete data
   const fields = [
@@ -242,7 +244,7 @@ export default function ManageStrategy() {
       id: 'pb002', 
       name: 'New Customer Protection',
       description: 'Enhanced screening for first-time customers',
-      rules: 12,
+      rules: 9,
       status: 'Active',
       lastUpdated: '3 hours ago',
       priority: 'Medium',
@@ -273,7 +275,7 @@ export default function ManageStrategy() {
       id: 'pb003',
       name: 'Velocity Monitoring',
       description: 'Transaction frequency and pattern analysis',
-      rules: 4,
+      rules: 7,
       status: 'Testing',
       lastUpdated: '1 day ago',
       priority: 'High',
@@ -294,121 +296,35 @@ export default function ManageStrategy() {
   ];
 
   const rules = [
-    {
-      id: 'rule001',
-      name: 'High Amount Block',
-      description: 'Block transactions over $2500 from new accounts',
-      playbook: 'High-Value Transactions',
-      status: 'Active',
-      action: 'Block',
-      priority: 1,
-      conditions: 'amount > $2500 AND account_age < 30 days',
-      performance: { triggered: 1240, blocked: 1180, falsePositive: 60 },
-      version: '1.3',
-      author: 'Sarah Johnson',
-      versions: [
-        {
-          version: '1.3',
-          status: 'Active',
-          createdAt: '2024-01-15T15:20:00Z',
-          author: 'Sarah Johnson',
-          changes: 'Lowered threshold from $3000 to $2500 based on fraud pattern analysis',
-          changeType: 'minor',
-          approvedBy: 'Mike Chen',
-          conditions: 'amount > $2500 AND account_age < 30 days'
-        },
-        {
-          version: '1.2',
-          status: 'Previous',
-          createdAt: '2024-01-12T09:30:00Z',
-          author: 'David Kim',
-          changes: 'Added account age condition to reduce false positives',
-          changeType: 'minor',
-          approvedBy: 'Sarah Johnson',
-          conditions: 'amount > $3000 AND account_age < 30 days'
-        },
-        {
-          version: '1.1',
-          status: 'Previous',
-          createdAt: '2024-01-08T14:15:00Z',
-          author: 'Sarah Johnson',
-          changes: 'Initial rule creation',
-          changeType: 'major',
-          approvedBy: 'Lisa Rodriguez',
-          conditions: 'amount > $3000'
-        }
-      ]
-    },
-    {
-      id: 'rule002',
-      name: 'Device Mismatch Review',
-      description: 'Review when device fingerprint differs significantly',
-      playbook: 'New Customer Protection',
-      status: 'Active',
-      action: 'Review',
-      priority: 2,
-      conditions: 'device_score < 75 AND previous_devices > 0',
-      performance: { triggered: 890, blocked: 45, falsePositive: 12 },
-      version: '2.1',
-      author: 'Lisa Rodriguez',
-      versions: [
-        {
-          version: '2.1',
-          status: 'Active',
-          createdAt: '2024-01-14T11:45:00Z',
-          author: 'Lisa Rodriguez',
-          changes: 'Improved device scoring algorithm integration',
-          changeType: 'minor',
-          approvedBy: 'Sarah Johnson',
-          conditions: 'device_score < 75 AND previous_devices > 0'
-        },
-        {
-          version: '2.0',
-          status: 'Previous',
-          createdAt: '2024-01-10T16:20:00Z',
-          author: 'Lisa Rodriguez',
-          changes: 'Major rewrite: switched from simple device mismatch to ML-based device scoring',
-          changeType: 'major',
-          approvedBy: 'Mike Chen',
-          conditions: 'device_score < 70 AND previous_devices > 0'
-        }
-      ]
-    },
-    {
-      id: 'rule003',
-      name: 'Velocity Check',
-      description: 'Block multiple high-value transactions in short time',
-      playbook: 'Velocity Monitoring',
-      status: 'Testing',
-      action: 'Block',
-      priority: 1,
-      conditions: 'txn_count_1h > 5 AND amount_sum_1h > $5000',
-      performance: { triggered: 450, blocked: 435, falsePositive: 15 },
-      version: '1.0-beta.2',
-      author: 'David Kim',
-      versions: [
-        {
-          version: '1.0-beta.2',
-          status: 'Testing',
-          createdAt: '2024-01-14T10:30:00Z',
-          author: 'David Kim',
-          changes: 'Fine-tuned velocity thresholds based on initial testing feedback',
-          changeType: 'patch',
-          approvedBy: 'Sarah Johnson',
-          conditions: 'txn_count_1h > 5 AND amount_sum_1h > $5000'
-        },
-        {
-          version: '1.0-beta.1',
-          status: 'Previous',
-          createdAt: '2024-01-13T14:00:00Z',
-          author: 'David Kim',
-          changes: 'Initial beta implementation of velocity monitoring',
-          changeType: 'major',
-          approvedBy: 'Lisa Rodriguez',
-          conditions: 'txn_count_1h > 3 AND amount_sum_1h > $3000'
-        }
-      ]
-    }
+    // High-Value Transactions (8 rules)
+    { id: 'rule001', name: 'High Amount Block', description: 'Block transactions over $2500 from new accounts', playbook: 'High-Value Transactions', status: 'Active', action: 'Block', priority: 1, conditions: 'amount > $2500 AND account_age < 30 days', performance: { triggered: 1240, blocked: 1205, falsePositive: 35 }, version: '1.3', author: 'Sarah Johnson' },
+    { id: 'rule002', name: 'Luxury Merchant Review', description: 'Review high-value purchases at luxury retailers', playbook: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 2, conditions: 'amount > $1000 AND merchant_category = "luxury"', performance: { triggered: 890, blocked: 320, falsePositive: 45 }, version: '1.1', author: 'Mike Chen' },
+    { id: 'rule003', name: 'International High Value', description: 'Flag high-value international transactions', playbook: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 2, conditions: 'amount > $1500 AND ip_country != billing_country', performance: { triggered: 670, blocked: 201, falsePositive: 67 }, version: '2.0', author: 'Lisa Rodriguez' },
+    { id: 'rule004', name: 'Weekend High Amount', description: 'Extra scrutiny for weekend high-value transactions', playbook: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 3, conditions: 'amount > $2000 AND day_of_week IN ["saturday", "sunday"]', performance: { triggered: 520, blocked: 156, falsePositive: 31 }, version: '1.0', author: 'David Kim' },
+    { id: 'rule005', name: 'Multiple High Value', description: 'Block customers with multiple high-value attempts', playbook: 'High-Value Transactions', status: 'Active', action: 'Block', priority: 1, conditions: 'amount > $1000 AND high_value_attempts_24h >= 3', performance: { triggered: 340, blocked: 330, falsePositive: 10 }, version: '1.2', author: 'Sarah Johnson' },
+    { id: 'rule006', name: 'New Card High Value', description: 'Review first transaction on new payment methods over $500', playbook: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 2, conditions: 'amount > $500 AND card_first_use = true', performance: { triggered: 780, blocked: 234, falsePositive: 78 }, version: '1.0', author: 'Alex Turner' },
+    { id: 'rule007', name: 'Off-Hours High Value', description: 'Flag high-value transactions outside business hours', playbook: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 3, conditions: 'amount > $1500 AND (hour < 6 OR hour > 22)', performance: { triggered: 290, blocked: 87, falsePositive: 29 }, version: '1.1', author: 'Mike Chen' },
+    { id: 'rule008', name: 'Cash Advance Block', description: 'Block high-value cash advances from new accounts', playbook: 'High-Value Transactions', status: 'Active', action: 'Block', priority: 1, conditions: 'transaction_type = "cash_advance" AND amount > $1000 AND account_age < 60 days', performance: { triggered: 180, blocked: 175, falsePositive: 5 }, version: '1.0', author: 'Lisa Rodriguez' },
+
+    // New Customer Protection (9 rules)
+    { id: 'rule009', name: 'Device Mismatch Review', description: 'Review when device fingerprint differs significantly', playbook: 'New Customer Protection', status: 'Active', action: 'Review', priority: 2, conditions: 'device_score < 75 AND previous_devices > 0', performance: { triggered: 890, blocked: 425, falsePositive: 68 }, version: '2.1', author: 'Lisa Rodriguez' },
+    { id: 'rule010', name: 'New Account Limit', description: 'Limit transaction amounts for accounts under 7 days', playbook: 'New Customer Protection', status: 'Active', action: 'Block', priority: 1, conditions: 'account_age < 7 days AND amount > $300', performance: { triggered: 1200, blocked: 1140, falsePositive: 60 }, version: '1.0', author: 'Sarah Johnson' },
+    { id: 'rule011', name: 'Email Domain Check', description: 'Review transactions from suspicious email domains', playbook: 'New Customer Protection', status: 'Active', action: 'Review', priority: 2, conditions: 'email_domain IN ["temp-mail.org", "10minutemail.com"] OR email_age < 1 day', performance: { triggered: 450, blocked: 315, falsePositive: 45 }, version: '1.3', author: 'David Kim' },
+    { id: 'rule012', name: 'Address Verification', description: 'Block new customers with unverified billing addresses', playbook: 'New Customer Protection', status: 'Active', action: 'Block', priority: 1, conditions: 'account_age < 14 days AND address_verified = false AND amount > $100', performance: { triggered: 780, blocked: 720, falsePositive: 60 }, version: '1.1', author: 'Mike Chen' },
+    { id: 'rule013', name: 'Phone Verification', description: 'Review new accounts without phone verification', playbook: 'New Customer Protection', status: 'Active', action: 'Review', priority: 2, conditions: 'account_age < 30 days AND phone_verified = false', performance: { triggered: 920, blocked: 276, falsePositive: 92 }, version: '1.0', author: 'Lisa Rodriguez' },
+    { id: 'rule014', name: 'IP Reputation Check', description: 'Block transactions from known bad IP ranges', playbook: 'New Customer Protection', status: 'Active', action: 'Block', priority: 1, conditions: 'ip_reputation_score < 30 AND account_age < 90 days', performance: { triggered: 340, blocked: 325, falsePositive: 15 }, version: '2.0', author: 'Alex Turner' },
+    { id: 'rule015', name: 'Identity Verification', description: 'Require additional verification for new high-risk profiles', playbook: 'New Customer Protection', status: 'Active', action: 'Review', priority: 1, conditions: 'account_age < 21 days AND customer_risk_score > 75', performance: { triggered: 560, blocked: 420, falsePositive: 56 }, version: '1.2', author: 'Sarah Johnson' },
+    { id: 'rule016', name: 'Social Security Check', description: 'Verify SSN for new accounts with suspicious patterns', playbook: 'New Customer Protection', status: 'Active', action: 'Review', priority: 2, conditions: 'account_age < 30 days AND ssn_validation_score < 60', performance: { triggered: 420, blocked: 294, falsePositive: 42 }, version: '1.0', author: 'David Kim' },
+    { id: 'rule017', name: 'Rapid Registration Block', description: 'Block rapid account creation from same device/IP', playbook: 'New Customer Protection', status: 'Active', action: 'Block', priority: 1, conditions: 'accounts_created_24h > 3 AND (same_device = true OR same_ip = true)', performance: { triggered: 180, blocked: 172, falsePositive: 8 }, version: '1.1', author: 'Mike Chen' },
+
+    // Velocity Monitoring (7 rules)
+    { id: 'rule018', name: 'Velocity Check', description: 'Block multiple high-value transactions in short time', playbook: 'Velocity Monitoring', status: 'Testing', action: 'Block', priority: 1, conditions: 'txn_count_1h > 5 AND amount_sum_1h > $5000', performance: { triggered: 450, blocked: 435, falsePositive: 15 }, version: '1.0-beta.2', author: 'David Kim' },
+    { id: 'rule019', name: 'Card Testing Prevention', description: 'Block rapid small transactions (card testing)', playbook: 'Velocity Monitoring', status: 'Active', action: 'Block', priority: 1, conditions: 'txn_count_10min > 10 AND amount < $5', performance: { triggered: 890, blocked: 867, falsePositive: 23 }, version: '2.1', author: 'Alex Turner' },
+    { id: 'rule020', name: 'Daily Limit Exceeded', description: 'Review when daily transaction limits are exceeded', playbook: 'Velocity Monitoring', status: 'Active', action: 'Review', priority: 2, conditions: 'txn_count_24h > 20 OR amount_sum_24h > $10000', performance: { triggered: 320, blocked: 96, falsePositive: 32 }, version: '1.3', author: 'Sarah Johnson' },
+    { id: 'rule021', name: 'Geographic Velocity', description: 'Flag transactions from multiple countries in short time', playbook: 'Velocity Monitoring', status: 'Active', action: 'Block', priority: 1, conditions: 'unique_countries_2h > 2 AND physical_card = true', performance: { triggered: 240, blocked: 228, falsePositive: 12 }, version: '1.0', author: 'Lisa Rodriguez' },
+    { id: 'rule022', name: 'Merchant Category Velocity', description: 'Review rapid transactions across different merchant types', playbook: 'Velocity Monitoring', status: 'Active', action: 'Review', priority: 2, conditions: 'unique_merchant_categories_1h > 5', performance: { triggered: 380, blocked: 114, falsePositive: 38 }, version: '1.1', author: 'Mike Chen' },
+    { id: 'rule023', name: 'Failed Attempt Velocity', description: 'Block after multiple failed transaction attempts', playbook: 'Velocity Monitoring', status: 'Active', action: 'Block', priority: 1, conditions: 'failed_attempts_5min > 3', performance: { triggered: 670, blocked: 650, falsePositive: 20 }, version: '1.2', author: 'David Kim' },
+    { id: 'rule024', name: 'Weekend Velocity', description: 'Enhanced monitoring for weekend transaction spikes', playbook: 'Velocity Monitoring', status: 'Active', action: 'Review', priority: 3, conditions: 'day_of_week IN ["saturday", "sunday"] AND txn_count_2h > 8', performance: { triggered: 190, blocked: 57, falsePositive: 19 }, version: '1.0', author: 'Alex Turner' }
   ];
 
   const getFieldType = (fieldName: string) => {
@@ -1574,149 +1490,151 @@ export default function ManageStrategy() {
               </CardContent>
             </Card>
 
-            {/* Interactive Legend and Controls */}
+            {/* Interactive Strategy Visualization with Controls */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-gray-600" />
-                  Visualization Legend & Controls
+                  <Network className="w-5 h-5 text-blue-600" />
+                  Interactive Strategy Visualization
                 </CardTitle>
+                <CardDescription>
+                  Click on playbooks to expand and view all rules. Use controls to customize your view.
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 gap-8">
-                  {/* Legend */}
-                  <div>
-                    <h4 className="font-medium mb-4">Component Types</h4>
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 bg-gradient-to-r from-blue-600 to-indigo-600 rounded"></div>
-                        <span className="text-sm">Strategy (Root Level)</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded"></div>
-                        <span className="text-sm">High-Value Transactions Playbook</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 bg-gradient-to-r from-green-500 to-teal-500 rounded"></div>
-                        <span className="text-sm">New Customer Protection Playbook</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 bg-gradient-to-r from-orange-500 to-red-500 rounded"></div>
-                        <span className="text-sm">Velocity Monitoring Playbook</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Action Types */}
-                  <div>
-                    <h4 className="font-medium mb-4">Rule Actions</h4>
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 bg-gradient-to-r from-red-400 to-pink-400 rounded"></div>
-                        <span className="text-sm">Block Action Rules</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 bg-gradient-to-r from-yellow-400 to-orange-400 rounded"></div>
-                        <span className="text-sm">Review Action Rules</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 bg-gradient-to-r from-green-400 to-teal-400 rounded"></div>
-                        <span className="text-sm">Allow Action Rules</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 bg-gradient-to-r from-gray-700 to-gray-800 rounded"></div>
-                        <span className="text-sm">Performance Summary</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-6 border-t">
-                  <h4 className="font-medium mb-4">Interactive Controls</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    {/* Visualization Controls */}
-                    <div>
-                      <h5 className="text-sm font-medium mb-2 text-gray-700">View Controls</h5>
-                      <div className="flex gap-2 flex-wrap">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="bg-blue-50 border-blue-300 text-blue-800 hover:bg-blue-100"
-                          onClick={() => {
-                            setSelectedPlaybook(null);
-                            setShowPlaybookDetails(false);
-                          }}
-                        >
-                          <ArrowRight className="w-4 h-4 mr-2 rotate-180" />
-                          Reset View
-                        </Button>
-                        {selectedPlaybook && (
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="bg-purple-50 border-purple-300 text-purple-800"
-                          >
-                            <Eye className="w-4 h-4 mr-2" />
-                            Viewing: {selectedPlaybook}
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                    
-                    {/* Strategy Actions */}
-                    <div>
-                      <h5 className="text-sm font-medium mb-2 text-gray-700">Strategy Actions</h5>
-                      <div className="flex gap-2 flex-wrap">
-                        <Button variant="outline" size="sm" className="bg-green-50 border-green-300 text-green-800 hover:bg-green-100">
-                          <Edit className="w-4 h-4 mr-2" />
-                          Edit Strategy
-                        </Button>
-                        <Button variant="outline" size="sm" className="bg-orange-50 border-orange-300 text-orange-800 hover:bg-orange-100">
-                          <Copy className="w-4 h-4 mr-2" />
-                          Clone Strategy
-                        </Button>
-                      </div>
-                    </div>
+                {/* Visualization Controls */}
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => {
+                        if (expandAllPlaybooks) {
+                          setExpandAllPlaybooks(false);
+                          setSelectedPlaybook(null);
+                        } else {
+                          setExpandAllPlaybooks(true);
+                          setSelectedPlaybook('all');
+                        }
+                      }}
+                    >
+                      <Expand className="w-3 h-3 mr-1" />
+                      {expandAllPlaybooks ? 'Collapse All' : 'Expand All'}
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setFocusMode(!focusMode)}
+                    >
+                      <Target className="w-3 h-3 mr-1" />
+                      {focusMode ? 'Exit Focus' : 'Focus Mode'}
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => {
+                        setSelectedPlaybook(null);
+                        setShowPlaybookDetails(false);
+                        setExpandAllPlaybooks(false);
+                        setFocusMode(false);
+                      }}
+                    >
+                      <ArrowRight className="w-3 h-3 mr-1 rotate-180" />
+                      Reset View
+                    </Button>
                   </div>
                   
-                  {/* Performance Summary */}
-                  <div className="mt-4 p-4 bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg border border-gray-200">
-                    <h5 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                      <BarChart3 className="w-4 h-4 text-blue-600" />
-                      Quick Performance Overview
-                    </h5>
-                    <div className="grid grid-cols-3 gap-4 text-sm">
-                      {playbooks.map((playbook, index) => {
-                        const perf = calculatePlaybookPerformance(playbook.name);
-                        const indicator = getPerformanceIndicator(perf.score);
-                        return (
-                          <div 
-                            key={playbook.id} 
-                            className={`p-2 rounded cursor-pointer transition-all duration-200 ${
-                              selectedPlaybook === playbook.name 
-                                ? 'bg-blue-100 border-2 border-blue-400' 
-                                : 'bg-white border border-gray-200 hover:bg-gray-50'
-                            }`}
-                            onClick={() => {
-                              setSelectedPlaybook(selectedPlaybook === playbook.name ? null : playbook.name);
-                              setShowPlaybookDetails(selectedPlaybook !== playbook.name);
-                            }}
-                          >
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className="text-xs">{indicator.icon}</span>
-                              <span className="font-medium text-xs">{playbook.name}</span>
-                            </div>
-                            <div className={`text-xs font-bold ${indicator.color}`}>
-                              {perf.score.toFixed(1)}% Score
-                            </div>
-                            <div className="text-xs text-gray-500">
-                              {perf.totalTriggered} triggers
+                  {selectedPlaybook && selectedPlaybook !== 'all' && (
+                    <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-300">
+                      <Eye className="w-3 h-3 mr-1" />
+                      Viewing: {selectedPlaybook}
+                    </Badge>
+                  )}
+                </div>
+
+                {/* Simplified Performance Overview */}
+                <div className="grid grid-cols-3 gap-4 mb-6">
+                  {playbooks.map((playbook) => {
+                    const perf = calculatePlaybookPerformance(playbook.name);
+                    const indicator = getPerformanceIndicator(perf.score);
+                    const isExpanded = expandAllPlaybooks || selectedPlaybook === playbook.name;
+                    const isFocused = focusMode && selectedPlaybook === playbook.name;
+                    
+                    return (
+                      <div 
+                        key={playbook.id} 
+                        className={`p-4 rounded-lg cursor-pointer transition-all duration-200 border-2 ${
+                          isExpanded 
+                            ? 'bg-blue-100 border-blue-400 shadow-md' 
+                            : 'bg-white border-gray-200 hover:bg-gray-50 hover:border-gray-300'
+                        } ${isFocused ? 'ring-2 ring-blue-500 ring-opacity-50' : ''}`}
+                        onClick={() => {
+                          if (expandAllPlaybooks) {
+                            setExpandAllPlaybooks(false);
+                            setSelectedPlaybook(playbook.name);
+                          } else {
+                            setSelectedPlaybook(selectedPlaybook === playbook.name ? null : playbook.name);
+                          }
+                          setShowPlaybookDetails(selectedPlaybook !== playbook.name);
+                        }}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm">{indicator.icon}</span>
+                            <span className="font-medium text-sm">{playbook.name}</span>
+                          </div>
+                          {isExpanded ? (
+                            <ChevronDown className="w-4 h-4 text-blue-600" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4 text-gray-400" />
+                          )}
+                        </div>
+                        
+                        <div className="space-y-1">
+                          <div className={`text-sm font-bold ${indicator.color}`}>
+                            {indicator.label} ({perf.score.toFixed(1)}%)
+                          </div>
+                          <div className="text-xs text-gray-600">
+                            {playbook.rules} rules • {perf.totalTriggered} triggers
+                          </div>
+                        </div>
+
+                        {/* Show all rules when expanded */}
+                        {isExpanded && (
+                          <div className="mt-3 pt-3 border-t border-gray-200">
+                            <div className="text-xs font-medium text-gray-700 mb-2">All Rules ({playbook.rules}):</div>
+                            <div className="space-y-1 max-h-40 overflow-y-auto">
+                              {rules
+                                .filter(rule => rule.playbook === playbook.name)
+                                .map((rule) => (
+                                  <div key={rule.id} className="flex items-center justify-between text-xs bg-white rounded p-2 border">
+                                    <div className="flex-1">
+                                      <div className="font-medium text-gray-800">{rule.name}</div>
+                                      <div className="text-gray-500 truncate">{rule.description}</div>
+                                    </div>
+                                    <div className="flex items-center gap-1 ml-2">
+                                      <Badge 
+                                        variant="outline" 
+                                        className={`text-xs ${
+                                          rule.action === 'Block' ? 'bg-red-50 text-red-700 border-red-200' :
+                                          rule.action === 'Review' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                                          'bg-green-50 text-green-700 border-green-200'
+                                        }`}
+                                      >
+                                        {rule.action}
+                                      </Badge>
+                                      <div className="text-gray-500 text-xs">
+                                        {rule.performance.triggered}
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
                             </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
@@ -1850,11 +1768,9 @@ export default function ManageStrategy() {
                           </Button>
                         </div>
                       </div>
-                      {playbook.versions && playbook.versions[0] && (
-                        <p className="text-xs text-gray-600 mt-2 bg-white rounded p-2 border border-purple-200">
-                          Latest: {playbook.versions[0].changes}
-                        </p>
-                      )}
+                      <p className="text-xs text-gray-600 mt-2 bg-white rounded p-2 border border-purple-200">
+                        Latest: Active version {playbook.version}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -1911,12 +1827,10 @@ export default function ManageStrategy() {
                         <div className="font-mono text-xs text-gray-800">{rule.conditions}</div>
                       </div>
                       
-                      {rule.versions && rule.versions[0] && (
-                        <div className="bg-white rounded p-2 border border-orange-200">
-                          <div className="text-xs text-gray-600 mb-1">Latest Change:</div>
-                          <div className="text-xs text-gray-700">{rule.versions[0].changes}</div>
-                        </div>
-                      )}
+                      <div className="bg-white rounded p-2 border border-orange-200">
+                        <div className="text-xs text-gray-600 mb-1">Current Version:</div>
+                        <div className="text-xs text-gray-700">v{rule.version} - {rule.status}</div>
+                      </div>
                       
                       <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
                         <span>Triggered: {rule.performance.triggered}</span>
