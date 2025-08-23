@@ -22,6 +22,13 @@ import {
   Mail
 } from 'lucide-react';
 
+interface ListItem {
+  value: string;
+  category: string;
+  risk: 'Low' | 'Medium' | 'High';
+  dateAdded: string;
+}
+
 interface FraudList {
   id: string;
   name: string;
@@ -31,6 +38,7 @@ interface FraudList {
   lastUpdated: string;
   status: 'active' | 'inactive' | 'pending';
   description: string;
+  items: ListItem[];
 }
 
 export default function ListManager() {
@@ -43,7 +51,15 @@ export default function ListManager() {
       entries: 1247,
       lastUpdated: '2024-01-20',
       status: 'active',
-      description: 'Verified corporate and trusted email domains'
+      description: 'Verified corporate and trusted email domains',
+      items: [
+        { value: 'gmail.com', category: 'Consumer', risk: 'Low', dateAdded: '2024-01-15' },
+        { value: 'microsoft.com', category: 'Corporate', risk: 'Low', dateAdded: '2024-01-16' },
+        { value: 'apple.com', category: 'Corporate', risk: 'Low', dateAdded: '2024-01-17' },
+        { value: 'amazon.com', category: 'Corporate', risk: 'Low', dateAdded: '2024-01-18' },
+        { value: 'google.com', category: 'Corporate', risk: 'Low', dateAdded: '2024-01-19' },
+        { value: 'salesforce.com', category: 'Corporate', risk: 'Low', dateAdded: '2024-01-20' }
+      ]
     },
     {
       id: 'blocked-ips',
@@ -53,7 +69,14 @@ export default function ListManager() {
       entries: 5892,
       lastUpdated: '2024-01-20',
       status: 'active',
-      description: 'Known malicious IP addresses and proxy servers'
+      description: 'Known malicious IP addresses and proxy servers',
+      items: [
+        { value: '192.168.1.100', category: 'Malicious', risk: 'High', dateAdded: '2024-01-18' },
+        { value: '10.0.0.50', category: 'Suspicious', risk: 'Medium', dateAdded: '2024-01-19' },
+        { value: '172.16.0.25', category: 'Bot Network', risk: 'High', dateAdded: '2024-01-20' },
+        { value: '203.45.67.89', category: 'Proxy Server', risk: 'High', dateAdded: '2024-01-20' },
+        { value: '198.51.100.42', category: 'VPN Exit', risk: 'Medium', dateAdded: '2024-01-19' }
+      ]
     },
     {
       id: 'high-risk-countries',
@@ -63,7 +86,14 @@ export default function ListManager() {
       entries: 23,
       lastUpdated: '2024-01-19',
       status: 'active',
-      description: 'Countries with elevated fraud risk levels'
+      description: 'Countries with elevated fraud risk levels',
+      items: [
+        { value: 'Country Alpha', category: 'High Risk', risk: 'High', dateAdded: '2024-01-15' },
+        { value: 'Country Beta', category: 'Medium Risk', risk: 'Medium', dateAdded: '2024-01-16' },
+        { value: 'Region Gamma', category: 'Sanctions', risk: 'High', dateAdded: '2024-01-17' },
+        { value: 'Territory Delta', category: 'High Risk', risk: 'High', dateAdded: '2024-01-18' },
+        { value: 'State Epsilon', category: 'Monitoring', risk: 'Medium', dateAdded: '2024-01-19' }
+      ]
     },
     {
       id: 'encrypted-pci',
@@ -73,12 +103,67 @@ export default function ListManager() {
       entries: 892,
       lastUpdated: '2024-01-18',
       status: 'active',
-      description: 'Encrypted payment card data for compliance'
+      description: 'Encrypted payment card data for compliance',
+      items: [
+        { value: '****-****-****-1234', category: 'Credit Card', risk: 'High', dateAdded: '2024-01-15' },
+        { value: '****-****-****-5678', category: 'Debit Card', risk: 'High', dateAdded: '2024-01-16' },
+        { value: '****-****-****-9012', category: 'Prepaid', risk: 'High', dateAdded: '2024-01-17' },
+        { value: '****-****-****-3456', category: 'Business Card', risk: 'High', dateAdded: '2024-01-18' }
+      ]
+    },
+    {
+      id: 'verified-merchants',
+      name: 'Verified Merchant IDs',
+      type: 'positive',
+      category: 'Merchant',
+      entries: 3456,
+      lastUpdated: '2024-01-18',
+      status: 'active',
+      description: 'Pre-approved and verified merchant identifiers',
+      items: [
+        { value: 'MERCH001', category: 'E-commerce', risk: 'Low', dateAdded: '2024-01-15' },
+        { value: 'MERCH002', category: 'Retail', risk: 'Low', dateAdded: '2024-01-16' },
+        { value: 'MERCH003', category: 'Services', risk: 'Low', dateAdded: '2024-01-17' },
+        { value: 'MERCH004', category: 'Digital Goods', risk: 'Low', dateAdded: '2024-01-18' }
+      ]
+    },
+    {
+      id: 'suspicious-devices',
+      name: 'Suspicious Device IDs',
+      type: 'negative',
+      category: 'Device',
+      entries: 12456,
+      lastUpdated: '2024-01-21',
+      status: 'active',
+      description: 'Device fingerprints associated with fraudulent activity',
+      items: [
+        { value: 'DEV-ABC123', category: 'Mobile', risk: 'High', dateAdded: '2024-01-18' },
+        { value: 'DEV-XYZ789', category: 'Desktop', risk: 'Medium', dateAdded: '2024-01-19' },
+        { value: 'DEV-QWE456', category: 'Tablet', risk: 'High', dateAdded: '2024-01-20' },
+        { value: 'DEV-RTY321', category: 'Mobile', risk: 'High', dateAdded: '2024-01-21' }
+      ]
+    },
+    {
+      id: 'velocity-rules',
+      name: 'Custom Velocity Rules',
+      type: 'custom',
+      category: 'Velocity',
+      entries: 89,
+      lastUpdated: '2024-01-20',
+      status: 'active',
+      description: 'Custom velocity-based risk detection patterns',
+      items: [
+        { value: 'VEL-RULE-001', category: 'Transaction Count', risk: 'Medium', dateAdded: '2024-01-18' },
+        { value: 'VEL-RULE-002', category: 'Amount Threshold', risk: 'High', dateAdded: '2024-01-19' },
+        { value: 'VEL-RULE-003', category: 'Time Window', risk: 'Medium', dateAdded: '2024-01-20' }
+      ]
     }
   ]);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState<string>('all');
+  const [selectedList, setSelectedList] = useState<FraudList | null>(null);
+  const [itemSearchTerm, setItemSearchTerm] = useState('');
 
   const filteredLists = lists.filter(list => {
     const matchesSearch = list.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -114,6 +199,22 @@ export default function ListManager() {
     }
   };
 
+  const filteredItems = selectedList 
+    ? selectedList.items.filter(item => 
+        item.value.toLowerCase().includes(itemSearchTerm.toLowerCase()) ||
+        item.category.toLowerCase().includes(itemSearchTerm.toLowerCase())
+      )
+    : [];
+
+  const getRiskColor = (risk: string) => {
+    switch (risk) {
+      case 'High': return 'bg-red-100 text-red-800 border-red-300';
+      case 'Medium': return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+      case 'Low': return 'bg-green-100 text-green-800 border-green-300';
+      default: return 'bg-gray-100 text-gray-800 border-gray-300';
+    }
+  };
+
   const addNewList = () => {
     const newList: FraudList = {
       id: `list-${Date.now()}`,
@@ -123,7 +224,8 @@ export default function ListManager() {
       entries: 0,
       lastUpdated: new Date().toISOString().split('T')[0],
       status: 'pending',
-      description: 'Enter description for new list'
+      description: 'Enter description for new list',
+      items: []
     };
     setLists([...lists, newList]);
   };
@@ -189,8 +291,110 @@ export default function ListManager() {
         </CardContent>
       </Card>
 
+      {/* Detailed List View */}
+      {selectedList && (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {getListIcon(selectedList.category)}
+                <CardTitle className="text-lg">{selectedList.name}</CardTitle>
+                <Badge className={`text-xs ${getTypeColor(selectedList.type)}`}>
+                  {selectedList.type.toUpperCase()}
+                </Badge>
+              </div>
+              <Button variant="outline" onClick={() => setSelectedList(null)}>
+                Back to Lists
+              </Button>
+            </div>
+            <CardDescription>{selectedList.description}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {/* Search for items */}
+            <div className="mb-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Input
+                  placeholder="Search list items..."
+                  value={itemSearchTerm}
+                  onChange={(e) => setItemSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+            
+            {/* Items Table */}
+            <div className="border rounded-lg overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Value
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Category
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Risk Level
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Date Added
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {filteredItems.map((item, index) => (
+                      <tr key={index} className="hover:bg-gray-50">
+                        <td className="px-4 py-3 text-sm font-medium text-gray-900">
+                          {item.value}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-600">
+                          {item.category}
+                        </td>
+                        <td className="px-4 py-3 text-sm">
+                          <Badge className={`text-xs ${getRiskColor(item.risk)}`}>
+                            {item.risk}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-600">
+                          {item.dateAdded}
+                        </td>
+                        <td className="px-4 py-3 text-sm">
+                          <div className="flex gap-1">
+                            <Button variant="outline" size="sm">
+                              Edit
+                            </Button>
+                            <Button variant="outline" size="sm">
+                              <Trash2 className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {filteredItems.length === 0 && (
+                  <div className="text-center py-8 text-gray-500">
+                    {itemSearchTerm ? 'No items match your search.' : 'No items in this list.'}
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            <div className="mt-4 text-sm text-gray-600">
+              Showing {filteredItems.length} of {selectedList.items.length} items
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Lists Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {!selectedList && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredLists.map((list) => (
           <Card key={list.id} className="hover:shadow-md transition-shadow">
             <CardHeader className="pb-3">
@@ -234,7 +438,15 @@ export default function ListManager() {
               </div>
               
               <div className="flex gap-2 mt-4 pt-3 border-t border-gray-100">
-                <Button variant="outline" size="sm" className="flex-1">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="flex-1"
+                  onClick={() => setSelectedList(list)}
+                >
+                  View Details
+                </Button>
+                <Button variant="outline" size="sm">
                   Edit
                 </Button>
                 <Button variant="outline" size="sm">
@@ -247,7 +459,8 @@ export default function ListManager() {
             </CardContent>
           </Card>
         ))}
-      </div>
+        </div>
+      )}
 
       {/* Quick Actions */}
       <Card>
