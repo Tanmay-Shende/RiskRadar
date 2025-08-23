@@ -24,6 +24,7 @@ import {
   Clock,
   ChevronRight,
   ChevronDown,
+  ChevronUp,
   Parentheses,
   Calculator,
   History,
@@ -70,6 +71,7 @@ export default function ManageStrategy() {
   const [showPlaybookDetails, setShowPlaybookDetails] = useState(false);
   const [expandAllPlaybooks, setExpandAllPlaybooks] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
+  const [aiAssistantExpanded, setAiAssistantExpanded] = useState(false);
 
   // Autocomplete data
   const fields = [
@@ -438,145 +440,136 @@ export default function ManageStrategy() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
-                  {/* AI Workflow Assistant */}
+                  {/* AI Workflow Assistant - Compact */}
                   <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2 text-blue-800">
-                        <Brain className="w-5 h-5" />
-                        AI Workflow Assistant
-                      </CardTitle>
-                      <CardDescription className="text-blue-700">
-                        Describe your fraud detection needs in plain English and let AI create, test, and optimize workflows for you
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="space-y-3">
-                        <Label className="text-sm font-medium text-blue-800">Describe Your Workflow Requirements</Label>
-                        <Textarea 
-                          placeholder="Example: 'Create a workflow for high-risk e-commerce transactions that checks device fingerprinting with ThreatMatrix, verifies identity using Jumio, and runs velocity checks. Block transactions over $500 from new devices in high-risk countries.'"
-                          className="min-h-[100px] border-blue-200 focus:border-blue-400"
-                        />
-                      </div>
-                      
-                      <div className="grid grid-cols-3 gap-3">
-                        <div>
-                          <Label className="text-xs text-blue-700">Transaction Type</Label>
-                          <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
-                            <option>E-commerce</option>
-                            <option>Banking Transfer</option>
-                            <option>Mobile Payment</option>
-                            <option>Crypto Exchange</option>
-                            <option>P2P Transfer</option>
-                          </select>
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-3 mb-3">
+                        <Brain className="w-5 h-5 text-blue-600" />
+                        <div className="flex-1">
+                          <Textarea 
+                            placeholder="Describe your workflow in plain English (e.g., 'Create a high-risk e-commerce workflow with ThreatMatrix device checks, Jumio identity verification, and velocity rules for transactions over $500')"
+                            className="min-h-[60px] border-blue-200 focus:border-blue-400 text-sm"
+                          />
                         </div>
-                        <div>
-                          <Label className="text-xs text-blue-700">Risk Level</Label>
-                          <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
-                            <option>High Risk</option>
-                            <option>Medium Risk</option>
-                            <option>Low Risk</option>
-                            <option>All Levels</option>
-                          </select>
-                        </div>
-                        <div>
-                          <Label className="text-xs text-blue-700">Performance Priority</Label>
-                          <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
-                            <option>Speed First</option>
-                            <option>Accuracy First</option>
-                            <option>Balanced</option>
-                          </select>
+                        <div className="flex gap-2">
+                          <Button className="bg-blue-600 hover:bg-blue-700">
+                            <Brain className="w-4 h-4 mr-2" />
+                            Generate
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => setAiAssistantExpanded(!aiAssistantExpanded)}
+                            className="border-blue-300 text-blue-700 hover:bg-blue-50 px-2"
+                          >
+                            {aiAssistantExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                          </Button>
                         </div>
                       </div>
 
-                      <div className="flex gap-3">
-                        <Button className="bg-blue-600 hover:bg-blue-700 flex-1">
-                          <Brain className="w-4 h-4 mr-2" />
-                          Generate Workflow
-                        </Button>
-                        <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50">
-                          <Eye className="w-4 h-4 mr-2" />
-                          Test Strategy
-                        </Button>
-                        <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50">
-                          <Search className="w-4 h-4 mr-2" />
-                          Find Similar
-                        </Button>
-                      </div>
+                      {aiAssistantExpanded && (
+                        <div className="space-y-4 border-t border-blue-200 pt-4">
+                          <div className="grid grid-cols-3 gap-3">
+                            <div>
+                              <Label className="text-xs text-blue-700">Transaction Type</Label>
+                              <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
+                                <option>E-commerce</option>
+                                <option>Banking Transfer</option>
+                                <option>Mobile Payment</option>
+                                <option>Crypto Exchange</option>
+                                <option>P2P Transfer</option>
+                              </select>
+                            </div>
+                            <div>
+                              <Label className="text-xs text-blue-700">Risk Level</Label>
+                              <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
+                                <option>High Risk</option>
+                                <option>Medium Risk</option>
+                                <option>Low Risk</option>
+                                <option>All Levels</option>
+                              </select>
+                            </div>
+                            <div>
+                              <Label className="text-xs text-blue-700">Performance Priority</Label>
+                              <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
+                                <option>Speed First</option>
+                                <option>Accuracy First</option>
+                                <option>Balanced</option>
+                              </select>
+                            </div>
+                          </div>
 
-                      {/* AI Suggestions & Results */}
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-white rounded-lg border border-blue-200 p-4">
-                          <h4 className="text-sm font-medium text-blue-800 mb-3">AI Suggestions</h4>
-                          <div className="space-y-2 text-sm">
-                            <div className="flex items-center gap-2 text-blue-700">
-                              <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                              Based on your description, I recommend adding device fingerprinting first
+                          <div className="flex gap-3">
+                            <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50 flex-1">
+                              <Eye className="w-4 h-4 mr-2" />
+                              Test Strategy
+                            </Button>
+                            <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50 flex-1">
+                              <Search className="w-4 h-4 mr-2" />
+                              Find Similar
+                            </Button>
+                          </div>
+
+                          {/* AI Suggestions & Results */}
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="bg-white rounded-lg border border-blue-200 p-3">
+                              <h4 className="text-sm font-medium text-blue-800 mb-2">AI Suggestions</h4>
+                              <div className="space-y-1 text-xs">
+                                <div className="flex items-center gap-2 text-blue-700">
+                                  <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
+                                  Add device fingerprinting first
+                                </div>
+                                <div className="flex items-center gap-2 text-blue-700">
+                                  <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
+                                  Use parallel execution for identity checks
+                                </div>
+                                <div className="flex items-center gap-2 text-blue-700">
+                                  <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
+                                  Include velocity rules for repeat detection
+                                </div>
+                              </div>
                             </div>
-                            <div className="flex items-center gap-2 text-blue-700">
-                              <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                              Consider parallel execution for identity and geolocation checks
+
+                            <div className="bg-white rounded-lg border border-green-200 p-3">
+                              <h4 className="text-sm font-medium text-green-800 mb-2">Generated Preview</h4>
+                              <div className="space-y-1 text-xs">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-green-500 rounded text-white flex items-center justify-center text-xs font-bold">1</div>
+                                  <span className="text-green-700">ThreatMatrix Check</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-blue-500 rounded text-white flex items-center justify-center text-xs font-bold">2</div>
+                                  <span className="text-blue-700">Identity + Geo</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-purple-500 rounded text-white flex items-center justify-center text-xs font-bold">3</div>
+                                  <span className="text-purple-700">Velocity Rules</span>
+                                </div>
+                                <div className="flex items-center gap-1 mt-2 p-1 bg-green-50 rounded">
+                                  <CheckCircle className="w-3 h-3 text-green-600" />
+                                  <span className="text-green-700 font-medium text-xs">Est. 94.2% accuracy</span>
+                                </div>
+                              </div>
                             </div>
-                            <div className="flex items-center gap-2 text-blue-700">
-                              <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                              Add velocity rules to catch repeat offenders within 24 hours
+                          </div>
+
+                          {/* Quick Start Templates */}
+                          <div className="border-t border-blue-200 pt-3">
+                            <h4 className="text-xs font-medium text-blue-800 mb-2">Quick Templates</h4>
+                            <div className="grid grid-cols-3 gap-2">
+                              <Button variant="outline" size="sm" className="text-xs p-1.5 h-auto border-blue-200 text-blue-700 hover:bg-blue-50">
+                                High-Risk E-commerce
+                              </Button>
+                              <Button variant="outline" size="sm" className="text-xs p-1.5 h-auto border-blue-200 text-blue-700 hover:bg-blue-50">
+                                Banking KYC Flow
+                              </Button>
+                              <Button variant="outline" size="sm" className="text-xs p-1.5 h-auto border-blue-200 text-blue-700 hover:bg-blue-50">
+                                Mobile P2P Transfer
+                              </Button>
                             </div>
                           </div>
                         </div>
-
-                        <div className="bg-white rounded-lg border border-green-200 p-4">
-                          <h4 className="text-sm font-medium text-green-800 mb-3">Generated Workflow Preview</h4>
-                          <div className="space-y-2 text-xs">
-                            <div className="flex items-center gap-2">
-                              <div className="w-3 h-3 bg-green-500 rounded text-white flex items-center justify-center text-xs font-bold">1</div>
-                              <span className="text-green-700">ThreatMatrix Device Check</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <div className="w-3 h-3 bg-blue-500 rounded text-white flex items-center justify-center text-xs font-bold">2</div>
-                              <span className="text-blue-700">Parallel: Identity + Geo Verification</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <div className="w-3 h-3 bg-purple-500 rounded text-white flex items-center justify-center text-xs font-bold">3</div>
-                              <span className="text-purple-700">Velocity Rules Engine</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <div className="w-3 h-3 bg-orange-500 rounded text-white flex items-center justify-center text-xs font-bold">4</div>
-                              <span className="text-orange-700">Risk Decision Point</span>
-                            </div>
-                            <div className="flex items-center gap-2 mt-3 p-2 bg-green-50 rounded">
-                              <CheckCircle className="w-4 h-4 text-green-600" />
-                              <span className="text-green-700 font-medium">Estimated 94.2% accuracy</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Quick Start Templates */}
-                      <div className="border-t border-blue-200 pt-4">
-                        <h4 className="text-sm font-medium text-blue-800 mb-3">Quick Start Templates</h4>
-                        <div className="grid grid-cols-3 gap-2">
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="text-xs p-2 h-auto border-blue-200 text-blue-700 hover:bg-blue-50"
-                          >
-                            High-Risk E-commerce
-                          </Button>
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="text-xs p-2 h-auto border-blue-200 text-blue-700 hover:bg-blue-50"
-                          >
-                            Banking KYC Flow
-                          </Button>
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="text-xs p-2 h-auto border-blue-200 text-blue-700 hover:bg-blue-50"
-                          >
-                            Mobile P2P Transfer
-                          </Button>
-                        </div>
-                      </div>
+                      )}
                     </CardContent>
                   </Card>
 
