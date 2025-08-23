@@ -438,6 +438,148 @@ export default function ManageStrategy() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
+                  {/* AI Workflow Assistant */}
+                  <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2 text-blue-800">
+                        <Brain className="w-5 h-5" />
+                        AI Workflow Assistant
+                      </CardTitle>
+                      <CardDescription className="text-blue-700">
+                        Describe your fraud detection needs in plain English and let AI create, test, and optimize workflows for you
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="space-y-3">
+                        <Label className="text-sm font-medium text-blue-800">Describe Your Workflow Requirements</Label>
+                        <Textarea 
+                          placeholder="Example: 'Create a workflow for high-risk e-commerce transactions that checks device fingerprinting with ThreatMatrix, verifies identity using Jumio, and runs velocity checks. Block transactions over $500 from new devices in high-risk countries.'"
+                          className="min-h-[100px] border-blue-200 focus:border-blue-400"
+                        />
+                      </div>
+                      
+                      <div className="grid grid-cols-3 gap-3">
+                        <div>
+                          <Label className="text-xs text-blue-700">Transaction Type</Label>
+                          <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
+                            <option>E-commerce</option>
+                            <option>Banking Transfer</option>
+                            <option>Mobile Payment</option>
+                            <option>Crypto Exchange</option>
+                            <option>P2P Transfer</option>
+                          </select>
+                        </div>
+                        <div>
+                          <Label className="text-xs text-blue-700">Risk Level</Label>
+                          <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
+                            <option>High Risk</option>
+                            <option>Medium Risk</option>
+                            <option>Low Risk</option>
+                            <option>All Levels</option>
+                          </select>
+                        </div>
+                        <div>
+                          <Label className="text-xs text-blue-700">Performance Priority</Label>
+                          <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
+                            <option>Speed First</option>
+                            <option>Accuracy First</option>
+                            <option>Balanced</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-3">
+                        <Button className="bg-blue-600 hover:bg-blue-700 flex-1">
+                          <Brain className="w-4 h-4 mr-2" />
+                          Generate Workflow
+                        </Button>
+                        <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50">
+                          <Eye className="w-4 h-4 mr-2" />
+                          Test Strategy
+                        </Button>
+                        <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50">
+                          <Search className="w-4 h-4 mr-2" />
+                          Find Similar
+                        </Button>
+                      </div>
+
+                      {/* AI Suggestions & Results */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-white rounded-lg border border-blue-200 p-4">
+                          <h4 className="text-sm font-medium text-blue-800 mb-3">AI Suggestions</h4>
+                          <div className="space-y-2 text-sm">
+                            <div className="flex items-center gap-2 text-blue-700">
+                              <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                              Based on your description, I recommend adding device fingerprinting first
+                            </div>
+                            <div className="flex items-center gap-2 text-blue-700">
+                              <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                              Consider parallel execution for identity and geolocation checks
+                            </div>
+                            <div className="flex items-center gap-2 text-blue-700">
+                              <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                              Add velocity rules to catch repeat offenders within 24 hours
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="bg-white rounded-lg border border-green-200 p-4">
+                          <h4 className="text-sm font-medium text-green-800 mb-3">Generated Workflow Preview</h4>
+                          <div className="space-y-2 text-xs">
+                            <div className="flex items-center gap-2">
+                              <div className="w-3 h-3 bg-green-500 rounded text-white flex items-center justify-center text-xs font-bold">1</div>
+                              <span className="text-green-700">ThreatMatrix Device Check</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-3 h-3 bg-blue-500 rounded text-white flex items-center justify-center text-xs font-bold">2</div>
+                              <span className="text-blue-700">Parallel: Identity + Geo Verification</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-3 h-3 bg-purple-500 rounded text-white flex items-center justify-center text-xs font-bold">3</div>
+                              <span className="text-purple-700">Velocity Rules Engine</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-3 h-3 bg-orange-500 rounded text-white flex items-center justify-center text-xs font-bold">4</div>
+                              <span className="text-orange-700">Risk Decision Point</span>
+                            </div>
+                            <div className="flex items-center gap-2 mt-3 p-2 bg-green-50 rounded">
+                              <CheckCircle className="w-4 h-4 text-green-600" />
+                              <span className="text-green-700 font-medium">Estimated 94.2% accuracy</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Quick Start Templates */}
+                      <div className="border-t border-blue-200 pt-4">
+                        <h4 className="text-sm font-medium text-blue-800 mb-3">Quick Start Templates</h4>
+                        <div className="grid grid-cols-3 gap-2">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="text-xs p-2 h-auto border-blue-200 text-blue-700 hover:bg-blue-50"
+                          >
+                            High-Risk E-commerce
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="text-xs p-2 h-auto border-blue-200 text-blue-700 hover:bg-blue-50"
+                          >
+                            Banking KYC Flow
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="text-xs p-2 h-auto border-blue-200 text-blue-700 hover:bg-blue-50"
+                          >
+                            Mobile P2P Transfer
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
                   {/* Interactive Workflow Canvas */}
                   <WorkflowCanvas />
 
