@@ -1871,98 +1871,257 @@ export default function DecisionStrategies() {
                     {/* Edit Rule Modal */}
                     {editingRule && (
                       <Dialog open={!!editingRule} onOpenChange={() => setEditingRule(null)}>
-                        <DialogContent className="max-w-4xl">
+                        <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto">
                           <DialogHeader>
-                            <DialogTitle>Edit Rule</DialogTitle>
+                            <DialogTitle>Edit Rule - Device Risk Score Check</DialogTitle>
                             <DialogDescription>
-                              Modify the rule configuration and logic.
+                              Modify the rule configuration and logic with AI assistance.
                             </DialogDescription>
                           </DialogHeader>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="space-y-4">
-                              <div>
-                                <Label htmlFor="rule-name">Rule Name</Label>
-                                <Input id="rule-name" placeholder="Enter rule name" defaultValue="Device Risk Score Check" />
-                              </div>
-                              <div>
-                                <Label htmlFor="rule-description">Description</Label>
-                                <Textarea id="rule-description" placeholder="Describe the rule purpose" defaultValue="High-risk device detection for card-not-present transactions" />
-                              </div>
-                              <div>
-                                <Label htmlFor="rule-logic">Rule Logic</Label>
-                                <Textarea 
-                                  id="rule-logic" 
-                                  placeholder="Enter rule logic (e.g., if condition then action)" 
-                                  defaultValue="if device_score ≥ 85 decline"
-                                  className="font-mono text-sm"
-                                />
-                              </div>
-                              <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                  <Label htmlFor="rule-type">Type</Label>
-                                  <select id="rule-type" className="w-full p-2 border border-gray-300 rounded-md">
-                                    <option>Deterministic</option>
-                                    <option>ML Threshold</option>
-                                    <option>Step-Up</option>
-                                    <option>Case Routing</option>
-                                  </select>
+                          
+                          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            {/* Rule Configuration - Left Column */}
+                            <div className="lg:col-span-2 space-y-6">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-4">
+                                  <div>
+                                    <Label htmlFor="rule-name">Rule Name</Label>
+                                    <Input id="rule-name" placeholder="Enter rule name" defaultValue="Device Risk Score Check" />
+                                  </div>
+                                  <div>
+                                    <Label htmlFor="rule-description">Description</Label>
+                                    <Textarea id="rule-description" placeholder="Describe the rule purpose" defaultValue="High-risk device detection for card-not-present transactions" />
+                                  </div>
+                                  <div>
+                                    <Label htmlFor="rule-logic">Rule Logic</Label>
+                                    <div className="relative">
+                                      <Textarea 
+                                        id="rule-logic" 
+                                        placeholder="Enter rule logic (e.g., if condition then action)" 
+                                        defaultValue="if device_score ≥ 85 decline"
+                                        className="font-mono text-sm pr-10"
+                                      />
+                                      <Button 
+                                        size="sm" 
+                                        variant="ghost" 
+                                        className="absolute top-2 right-2 h-6 w-6 p-0"
+                                        title="Get AI suggestions for rule logic"
+                                      >
+                                        <Brain className="w-3 h-3" />
+                                      </Button>
+                                    </div>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                      <Label htmlFor="rule-type">Type</Label>
+                                      <select id="rule-type" className="w-full p-2 border border-gray-300 rounded-md">
+                                        <option>Deterministic</option>
+                                        <option>ML Threshold</option>
+                                        <option>Step-Up</option>
+                                        <option>Case Routing</option>
+                                      </select>
+                                    </div>
+                                    <div>
+                                      <Label htmlFor="rule-status">Status</Label>
+                                      <select id="rule-status" className="w-full p-2 border border-gray-300 rounded-md">
+                                        <option>Active</option>
+                                        <option>Draft</option>
+                                        <option>Disabled</option>
+                                        <option>Testing</option>
+                                      </select>
+                                    </div>
+                                  </div>
                                 </div>
-                                <div>
-                                  <Label htmlFor="rule-status">Status</Label>
-                                  <select id="rule-status" className="w-full p-2 border border-gray-300 rounded-md">
-                                    <option>Active</option>
-                                    <option>Draft</option>
-                                    <option>Disabled</option>
-                                    <option>Testing</option>
-                                  </select>
+                                <div className="space-y-4">
+                                  <div>
+                                    <Label htmlFor="rule-tags">Tags</Label>
+                                    <Input id="rule-tags" placeholder="Enter tags separated by commas" defaultValue="device-risk, cnp, deterministic" />
+                                    <p className="text-xs text-gray-500 mt-1">Separate multiple tags with commas</p>
+                                  </div>
+                                  <div>
+                                    <Label htmlFor="rule-owner">Owner</Label>
+                                    <select id="rule-owner" className="w-full p-2 border border-gray-300 rounded-md">
+                                      <option>Risk Ops – Cards</option>
+                                      <option>Identity Team</option>
+                                      <option>EMEA Risk Team</option>
+                                      <option>Risk Ops – Wallets</option>
+                                      <option>Fraud Analytics</option>
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <Label htmlFor="rule-playbook">Playbook</Label>
+                                    <select id="rule-playbook" className="w-full p-2 border border-gray-300 rounded-md">
+                                      <option>CNP High-Risk MCCs</option>
+                                      <option>Account Takeover Protection</option>
+                                      <option>P2P Velocity Controls</option>
+                                      <option>Device Risk Management</option>
+                                      <option>Geographic Risk Controls</option>
+                                    </select>
+                                  </div>
                                 </div>
                               </div>
+
+                              {/* Performance Metrics */}
+                              <Card>
+                                <CardHeader className="pb-3">
+                                  <CardTitle className="text-base flex items-center gap-2">
+                                    <BarChart3 className="w-4 h-4" />
+                                    Performance Insights (Last 30 Days)
+                                  </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    <div className="text-center p-3 bg-blue-50 rounded-lg">
+                                      <div className="text-2xl font-bold text-blue-600">847K</div>
+                                      <div className="text-xs text-blue-600">Total Evaluations</div>
+                                    </div>
+                                    <div className="text-center p-3 bg-red-50 rounded-lg">
+                                      <div className="text-2xl font-bold text-red-600">12.3K</div>
+                                      <div className="text-xs text-red-600">Declined Transactions</div>
+                                    </div>
+                                    <div className="text-center p-3 bg-green-50 rounded-lg">
+                                      <div className="text-2xl font-bold text-green-600">98.7%</div>
+                                      <div className="text-xs text-green-600">Accuracy Rate</div>
+                                    </div>
+                                    <div className="text-center p-3 bg-yellow-50 rounded-lg">
+                                      <div className="text-2xl font-bold text-yellow-600">1.8ms</div>
+                                      <div className="text-xs text-yellow-600">Avg Response Time</div>
+                                    </div>
+                                  </div>
+                                  <div className="mt-4 space-y-2">
+                                    <div className="flex justify-between text-sm">
+                                      <span>False Positive Rate</span>
+                                      <span className="font-medium">2.1%</span>
+                                    </div>
+                                    <Progress value={2.1} className="h-2" />
+                                    <div className="flex justify-between text-sm">
+                                      <span>False Negative Rate</span>
+                                      <span className="font-medium">1.2%</span>
+                                    </div>
+                                    <Progress value={1.2} className="h-2" />
+                                  </div>
+                                </CardContent>
+                              </Card>
                             </div>
+
+                            {/* AI Assistant Panel - Right Column */}
                             <div className="space-y-4">
-                              <div>
-                                <Label htmlFor="rule-tags">Tags</Label>
-                                <Input id="rule-tags" placeholder="Enter tags separated by commas" defaultValue="device-risk, cnp, deterministic" />
-                                <p className="text-xs text-gray-500 mt-1">Separate multiple tags with commas</p>
-                              </div>
-                              <div>
-                                <Label htmlFor="rule-owner">Owner</Label>
-                                <select id="rule-owner" className="w-full p-2 border border-gray-300 rounded-md">
-                                  <option>Risk Ops – Cards</option>
-                                  <option>Identity Team</option>
-                                  <option>EMEA Risk Team</option>
-                                  <option>Risk Ops – Wallets</option>
-                                  <option>Fraud Analytics</option>
-                                </select>
-                              </div>
-                              <div>
-                                <Label htmlFor="rule-playbook">Playbook</Label>
-                                <select id="rule-playbook" className="w-full p-2 border border-gray-300 rounded-md">
-                                  <option>CNP High-Risk MCCs</option>
-                                  <option>Account Takeover Protection</option>
-                                  <option>P2P Velocity Controls</option>
-                                  <option>Device Risk Management</option>
-                                  <option>Geographic Risk Controls</option>
-                                </select>
-                              </div>
-                              <div className="bg-gray-50 rounded-lg p-4">
-                                <h4 className="font-medium text-sm mb-2">Performance Impact</h4>
-                                <div className="grid grid-cols-2 gap-4 text-sm">
-                                  <div>
-                                    <Label className="text-xs text-gray-500">Est. Processing Time</Label>
-                                    <div className="font-medium">~2ms</div>
+                              <Card className="border-orange-200 bg-gradient-to-b from-orange-50 to-orange-25">
+                                <CardHeader className="pb-3">
+                                  <CardTitle className="text-base flex items-center gap-2 text-orange-800">
+                                    <Brain className="w-4 h-4" />
+                                    AI Rule Assistant
+                                  </CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                  <div className="space-y-3">
+                                    <div className="bg-white rounded-lg p-3 border border-orange-200">
+                                      <div className="flex items-start gap-2">
+                                        <div className="w-2 h-2 rounded-full bg-orange-500 mt-2 flex-shrink-0"></div>
+                                        <div>
+                                          <div className="font-medium text-sm text-orange-900">Optimization Suggestion</div>
+                                          <p className="text-xs text-orange-700 mt-1">
+                                            Consider lowering threshold to 80 to reduce false negatives by ~0.4% while maintaining accuracy.
+                                          </p>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    
+                                    <div className="bg-white rounded-lg p-3 border border-orange-200">
+                                      <div className="flex items-start gap-2">
+                                        <div className="w-2 h-2 rounded-full bg-blue-500 mt-2 flex-shrink-0"></div>
+                                        <div>
+                                          <div className="font-medium text-sm text-blue-900">Pattern Insight</div>
+                                          <p className="text-xs text-blue-700 mt-1">
+                                            94% of declined transactions show concurrent velocity spikes. Consider adding velocity checks.
+                                          </p>
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    <div className="bg-white rounded-lg p-3 border border-orange-200">
+                                      <div className="flex items-start gap-2">
+                                        <div className="w-2 h-2 rounded-full bg-green-500 mt-2 flex-shrink-0"></div>
+                                        <div>
+                                          <div className="font-medium text-sm text-green-900">Best Practice</div>
+                                          <p className="text-xs text-green-700 mt-1">
+                                            Rule performs 15% better when combined with geo-location checks in similar implementations.
+                                          </p>
+                                        </div>
+                                      </div>
+                                    </div>
                                   </div>
-                                  <div>
-                                    <Label className="text-xs text-gray-500">Expected Volume</Label>
-                                    <div className="font-medium">15K/day</div>
+
+                                  <div className="space-y-2">
+                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
+                                      <Zap className="w-3 h-3 mr-2" />
+                                      Generate Logic Variations
+                                    </Button>
+                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
+                                      <Target className="w-3 h-3 mr-2" />
+                                      Optimize Thresholds
+                                    </Button>
+                                    <Button size="sm" variant="outline" className="w-full justify-start text-xs h-8">
+                                      <BarChart3 className="w-3 h-3 mr-2" />
+                                      Performance Forecast
+                                    </Button>
                                   </div>
-                                </div>
-                              </div>
+                                </CardContent>
+                              </Card>
+
+                              {/* Quick Rule Metrics */}
+                              <Card>
+                                <CardHeader className="pb-3">
+                                  <CardTitle className="text-base">Quick Metrics</CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                  <div className="grid grid-cols-2 gap-3 text-sm">
+                                    <div>
+                                      <Label className="text-xs text-gray-500">Rule Impact</Label>
+                                      <div className="font-medium text-green-600">High Positive</div>
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs text-gray-500">Risk Reduction</Label>
+                                      <div className="font-medium">23.4%</div>
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs text-gray-500">Processing Load</Label>
+                                      <div className="font-medium text-yellow-600">Medium</div>
+                                    </div>
+                                    <div>
+                                      <Label className="text-xs text-gray-500">Maintenance</Label>
+                                      <div className="font-medium text-green-600">Low</div>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="pt-2 border-t">
+                                    <div className="text-xs text-gray-500 mb-2">Related Rules Impact</div>
+                                    <div className="space-y-1 text-xs">
+                                      <div className="flex justify-between">
+                                        <span>3DS Step-Up (3DS-027)</span>
+                                        <span className="text-green-600">+2.1%</span>
+                                      </div>
+                                      <div className="flex justify-between">
+                                        <span>MCC Filter (MCC-041)</span>
+                                        <span className="text-green-600">+1.8%</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </CardContent>
+                              </Card>
                             </div>
                           </div>
-                          <div className="flex justify-between pt-6">
-                            <Button variant="outline" onClick={() => setEditingRule(null)}>
-                              Cancel
-                            </Button>
+
+                          <div className="flex justify-between pt-6 border-t">
+                            <div className="flex items-center gap-2">
+                              <Button variant="outline" onClick={() => setEditingRule(null)}>
+                                Cancel
+                              </Button>
+                              <Button variant="outline" size="sm">
+                                <Eye className="w-4 h-4 mr-2" />
+                                Preview Changes
+                              </Button>
+                            </div>
                             <div className="flex gap-2">
                               <Button variant="outline">
                                 <Clock className="w-4 h-4 mr-2" />
@@ -1970,7 +2129,7 @@ export default function DecisionStrategies() {
                               </Button>
                               <Button>
                                 <Save className="w-4 h-4 mr-2" />
-                                Save Changes
+                                Save & Deploy
                               </Button>
                             </div>
                           </div>
