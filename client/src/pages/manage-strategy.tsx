@@ -45,7 +45,8 @@ import {
   Target,
   ArrowRight,
   Minimize2,
-  BarChart3
+  BarChart3,
+  Download
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -1265,148 +1266,209 @@ export default function ManageStrategy() {
                       <div className="h-px w-96 bg-gradient-to-r from-transparent via-purple-400 to-transparent"></div>
                     </div>
 
-                    {/* Playbooks Level */}
-                    <div className="grid grid-cols-3 gap-8 mb-8">
-                      {playbooks.map((playbook, index) => {
-                        const performance = calculatePlaybookPerformance(playbook.name);
-                        const indicator = getPerformanceIndicator(performance.score);
-                        
-                        return (
-                        <div key={playbook.id} className="flex flex-col items-center">
-                          {/* Connection Line Down */}
-                          <div className="w-px h-8 bg-gradient-to-b from-purple-400 to-green-400 mb-4"></div>
-                          
-                          {/* Playbook Node - Now Clickable */}
-                          <div 
-                            className={`bg-gradient-to-r ${
-                              index === 0 ? 'from-purple-500 to-pink-500' : 
-                              index === 1 ? 'from-green-500 to-teal-500' : 
-                              'from-orange-500 to-red-500'
-                            } text-white rounded-lg p-4 shadow-lg border-2 border-white/20 min-w-[280px] text-center mb-4 cursor-pointer hover:scale-105 transform transition-all duration-200 hover:shadow-xl`}
-                            onClick={() => {
-                              setSelectedPlaybook(selectedPlaybook === playbook.name ? null : playbook.name);
-                              setShowPlaybookDetails(!showPlaybookDetails);
-                            }}
-                          >
-                            <div className="flex items-center justify-center gap-2 mb-2">
-                              <Workflow className="w-5 h-5" />
-                              <h3 className="font-semibold">{playbook.name}</h3>
-                              {selectedPlaybook === playbook.name ? (
-                                <Minimize2 className="w-4 h-4 ml-2" />
-                              ) : (
-                                <Expand className="w-4 h-4 ml-2" />
-                              )}
-                            </div>
-                            <p className="text-xs text-white/80 mb-3">{playbook.description}</p>
+                    {/* Scalable Playbooks Tabbed Layout */}
+                    <div className="space-y-6">
+                      {/* Playbook Navigation Tabs */}
+                      <div className="border-b border-gray-200">
+                        <div className="flex flex-wrap gap-2 overflow-x-auto pb-3">
+                          {playbooks.map((playbook, index) => {
+                            const performance = calculatePlaybookPerformance(playbook.name);
+                            const indicator = getPerformanceIndicator(performance.score);
+                            const isSelected = selectedPlaybook === playbook.name;
                             
-                            {/* Performance Score Banner */}
-                            <div className={`mb-3 p-2 rounded-lg ${indicator.bg} bg-opacity-20 border border-white/30`}>
-                              <div className="flex items-center justify-center gap-2 text-white text-sm font-bold">
-                                <span>{indicator.icon}</span>
-                                <span>Performance Score: {performance.score.toFixed(1)}%</span>
-                                <span>({indicator.label})</span>
-                              </div>
-                              <div className="text-xs text-white/90 mt-1">
-                                Accuracy: {performance.accuracy.toFixed(1)}% • Triggered: {performance.totalTriggered}
-                              </div>
-                            </div>
-                            
-                            <div className="flex items-center justify-center gap-3 text-xs">
-                              <Badge className="bg-white/20 text-white border-white/30">
-                                v{playbook.version}
-                              </Badge>
-                              <Badge className={`border-white/30 ${
-                                playbook.status === 'Active' ? 'bg-green-500/80 text-white' : 'bg-yellow-500/80 text-white'
-                              }`}>
-                                {playbook.status}
-                              </Badge>
-                              <span className="text-white/90">{playbook.rules} Rules</span>
-                            </div>
-                            
-                            {/* Click to expand indicator */}
-                            <div className="mt-2 text-xs text-white/70">
-                              Click to {selectedPlaybook === playbook.name ? 'collapse' : 'view'} rules
-                            </div>
-                          </div>
+                            return (
+                              <button
+                                key={playbook.id}
+                                onClick={() => {
+                                  setSelectedPlaybook(isSelected ? null : playbook.name);
+                                  setShowPlaybookDetails(!isSelected);
+                                }}
+                                className={`flex items-center gap-3 px-4 py-3 rounded-lg border transition-all duration-200 min-w-[200px] ${
+                                  isSelected 
+                                    ? 'border-blue-300 bg-blue-50 shadow-sm' 
+                                    : 'border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300'
+                                }`}
+                              >
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm">{indicator.icon}</span>
+                                  <div className="text-left">
+                                    <div className="font-medium text-sm">{playbook.name}</div>
+                                    <div className="text-xs text-gray-500">{playbook.rules} rules • {performance.score.toFixed(1)}%</div>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2 ml-auto">
+                                  <Badge variant="outline" className={`text-xs ${
+                                    playbook.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' : 
+                                    'bg-yellow-50 text-yellow-700 border-yellow-200'
+                                  }`}>
+                                    {playbook.status}
+                                  </Badge>
+                                  {isSelected ? (
+                                    <ChevronDown className="w-4 h-4 text-blue-600" />
+                                  ) : (
+                                    <ChevronRight className="w-4 h-4 text-gray-400" />
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
 
-                          {/* Conditional Rules Display - Only show if playbook is selected */}
-                          {selectedPlaybook === playbook.name && (
-                            <>
-                              {/* Connection Line to Rules */}
-                              <div className="w-px h-6 bg-gradient-to-b from-green-400 to-blue-400 mb-4"></div>
-                              <div className="h-px w-32 bg-gradient-to-r from-transparent via-blue-400 to-transparent mb-4"></div>
+                      {/* Selected Playbook Details */}
+                      {selectedPlaybook && (
+                        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200 animate-in slide-in-from-top-2 duration-300">
+                          {(() => {
+                            const selectedPlaybookData = playbooks.find(pb => pb.name === selectedPlaybook);
+                            const performance = calculatePlaybookPerformance(selectedPlaybook);
+                            const indicator = getPerformanceIndicator(performance.score);
+                            
+                            if (!selectedPlaybookData) return null;
+                            
+                            return (
+                              <>
+                                {/* Playbook Header */}
+                                <div className="flex items-center justify-between mb-6">
+                                  <div className="flex items-center gap-3">
+                                    <div className={`p-3 rounded-lg bg-gradient-to-r ${
+                                      indicator.color === 'text-green-600' ? 'from-green-500 to-teal-500' :
+                                      indicator.color === 'text-yellow-600' ? 'from-yellow-500 to-orange-500' :
+                                      'from-red-500 to-pink-500'
+                                    } text-white`}>
+                                      <Workflow className="w-6 h-6" />
+                                    </div>
+                                    <div>
+                                      <h3 className="text-xl font-bold text-gray-900">{selectedPlaybookData.name}</h3>
+                                      <p className="text-gray-600">{selectedPlaybookData.description}</p>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="flex items-center gap-4">
+                                    <div className="text-center">
+                                      <div className={`text-2xl font-bold ${indicator.color}`}>
+                                        {indicator.icon} {performance.score.toFixed(1)}%
+                                      </div>
+                                      <div className="text-xs text-gray-500">Performance Score</div>
+                                    </div>
+                                    <Button 
+                                      variant="outline" 
+                                      size="sm"
+                                      onClick={() => {
+                                        setSelectedPlaybook(null);
+                                        setShowPlaybookDetails(false);
+                                      }}
+                                    >
+                                      <X className="w-4 h-4" />
+                                    </Button>
+                                  </div>
+                                </div>
 
-                              {/* Rules for this Playbook */}
-                              <div className="space-y-3 animate-in slide-in-from-top-2 duration-300">
-                                {rules
-                                  .filter(rule => rule.playbook === playbook.name)
-                                  .map((rule, ruleIndex) => {
-                                    const ruleAccuracy = rule.performance.triggered > 0 
-                                      ? ((rule.performance.triggered - rule.performance.falsePositive) / rule.performance.triggered * 100)
-                                      : 0;
-                                    const ruleIndicator = getPerformanceIndicator(ruleAccuracy);
-                                    
-                                    return (
-                                    <div key={rule.id} className="flex flex-col items-center">
-                                      {/* Connection Line */}
-                                      <div className="w-px h-4 bg-gradient-to-b from-blue-400 to-gray-400 mb-2"></div>
-                                      
-                                      {/* Enhanced Rule Node with Performance */}
-                                      <div className={`bg-gradient-to-r ${
-                                        rule.action === 'Block' ? 'from-red-400 to-pink-400' :
-                                        rule.action === 'Review' ? 'from-yellow-400 to-orange-400' :
-                                        'from-green-400 to-teal-400'
-                                      } text-white rounded-md p-3 shadow-md border border-white/20 min-w-[250px] text-center text-sm hover:scale-105 transition-transform duration-200 cursor-pointer`}>
-                                        <div className="flex items-center justify-center gap-2 mb-1">
-                                          <Target className="w-4 h-4" />
-                                          <span className="font-medium">{rule.name}</span>
-                                          <span className="text-xs">{ruleIndicator.icon}</span>
-                                        </div>
-                                        <p className="text-xs text-white/80 mb-2">{rule.description}</p>
+                                {/* Performance Metrics */}
+                                <div className="grid grid-cols-4 gap-4 mb-6">
+                                  <div className="bg-white rounded-lg p-4 text-center border border-blue-200">
+                                    <div className="text-lg font-bold text-blue-700">{selectedPlaybookData.rules}</div>
+                                    <div className="text-xs text-blue-600">Total Rules</div>
+                                  </div>
+                                  <div className="bg-white rounded-lg p-4 text-center border border-green-200">
+                                    <div className="text-lg font-bold text-green-700">{performance.totalTriggered}</div>
+                                    <div className="text-xs text-green-600">Triggers</div>
+                                  </div>
+                                  <div className="bg-white rounded-lg p-4 text-center border border-orange-200">
+                                    <div className="text-lg font-bold text-orange-700">{performance.accuracy.toFixed(1)}%</div>
+                                    <div className="text-xs text-orange-600">Accuracy</div>
+                                  </div>
+                                  <div className="bg-white rounded-lg p-4 text-center border border-purple-200">
+                                    <div className="text-lg font-bold text-purple-700">v{selectedPlaybookData.version}</div>
+                                    <div className="text-xs text-purple-600">Version</div>
+                                  </div>
+                                </div>
+
+                                {/* Rules Grid */}
+                                <div className="bg-white rounded-lg p-4 border border-blue-200">
+                                  <div className="flex items-center justify-between mb-4">
+                                    <h4 className="font-semibold text-gray-900">Rules in {selectedPlaybook}</h4>
+                                    <div className="flex gap-2">
+                                      <Button size="sm" variant="outline">
+                                        <Plus className="w-4 h-4 mr-1" />
+                                        Add Rule
+                                      </Button>
+                                      <Button size="sm" variant="outline">
+                                        <Download className="w-4 h-4 mr-1" />
+                                        Export
+                                      </Button>
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                                    {rules
+                                      .filter(rule => rule.playbook === selectedPlaybook)
+                                      .map((rule) => {
+                                        const ruleAccuracy = rule.performance.triggered > 0 
+                                          ? ((rule.performance.triggered - rule.performance.falsePositive) / rule.performance.triggered * 100)
+                                          : 0;
+                                        const ruleIndicator = getPerformanceIndicator(ruleAccuracy);
                                         
-                                        {/* Rule Performance Summary */}
-                                        <div className="mb-2 p-2 bg-white/10 rounded border border-white/20">
-                                          <div className="text-xs font-bold text-white mb-1">Performance</div>
-                                          <div className="grid grid-cols-2 gap-2 text-xs">
-                                            <div>
-                                              <div className="text-white/90">Triggered</div>
-                                              <div className="font-bold">{rule.performance.triggered}</div>
+                                        return (
+                                          <div key={rule.id} className="border rounded-lg p-4 bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer">
+                                            <div className="flex items-start justify-between mb-2">
+                                              <div className="flex items-center gap-2">
+                                                <Target className="w-4 h-4 text-gray-600" />
+                                                <span className="font-medium text-sm">{rule.name}</span>
+                                                <span className="text-xs">{ruleIndicator.icon}</span>
+                                              </div>
+                                              <Badge 
+                                                variant="outline" 
+                                                className={`text-xs ${
+                                                  rule.action === 'Block' ? 'bg-red-50 text-red-700 border-red-200' :
+                                                  rule.action === 'Review' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                                                  'bg-green-50 text-green-700 border-green-200'
+                                                }`}
+                                              >
+                                                {rule.action}
+                                              </Badge>
                                             </div>
-                                            <div>
-                                              <div className="text-white/90">Accuracy</div>
-                                              <div className={`font-bold ${ruleIndicator.color}`}>
-                                                {ruleAccuracy.toFixed(1)}%
+                                            
+                                            <p className="text-xs text-gray-600 mb-3">{rule.description}</p>
+                                            
+                                            <div className="grid grid-cols-2 gap-2 text-xs">
+                                              <div>
+                                                <div className="text-gray-500">Triggered</div>
+                                                <div className="font-medium">{rule.performance.triggered}</div>
+                                              </div>
+                                              <div>
+                                                <div className="text-gray-500">Accuracy</div>
+                                                <div className={`font-medium ${ruleIndicator.color}`}>
+                                                  {ruleAccuracy.toFixed(1)}%
+                                                </div>
+                                              </div>
+                                              <div>
+                                                <div className="text-gray-500">False Positives</div>
+                                                <div className="font-medium">{rule.performance.falsePositive}</div>
+                                              </div>
+                                              <div>
+                                                <div className="text-gray-500">Priority</div>
+                                                <div className="font-medium">P{rule.priority}</div>
                                               </div>
                                             </div>
                                           </div>
-                                          <div className="text-xs text-white/80 mt-1">
-                                            False+: {rule.performance.falsePositive} | Blocked: {rule.performance.blocked}
-                                          </div>
-                                        </div>
-                                        
-                                        <div className="flex items-center justify-center gap-2 text-xs">
-                                          <Badge className="bg-white/20 text-white border-white/30">
-                                            v{rule.version}
-                                          </Badge>
-                                          <Badge className={`border-white/30 ${
-                                            rule.action === 'Block' ? 'bg-red-600/80' :
-                                            rule.action === 'Review' ? 'bg-orange-600/80' :
-                                            'bg-green-600/80'
-                                          } text-white`}>
-                                            {rule.action}
-                                          </Badge>
-                                          <span className="text-white/90">P{rule.priority}</span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    );
-                                  })}
-                              </div>
-                            </>
-                          )}
+                                        );
+                                      })}
+                                  </div>
+                                </div>
+                              </>
+                            );
+                          })()}
                         </div>
-                        );
-                      })}
+                      )}
+
+                      {/* Guidance for No Selection */}
+                      {!selectedPlaybook && (
+                        <div className="text-center py-12 text-gray-500">
+                          <Workflow className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                          <p className="text-lg font-medium mb-2">Select a Playbook to View Details</p>
+                          <p className="text-sm">Click on any playbook tab above to see its rules and performance metrics</p>
+                        </div>
+                      )}
                     </div>
 
                     {/* Enhanced Strategy Performance Summary */}
@@ -1560,89 +1622,207 @@ export default function ManageStrategy() {
                   )}
                 </div>
 
-                {/* Simplified Performance Overview */}
-                <div className="grid grid-cols-3 gap-4 mb-6">
-                  {playbooks.map((playbook) => {
-                    const perf = calculatePlaybookPerformance(playbook.name);
-                    const indicator = getPerformanceIndicator(perf.score);
-                    const isExpanded = expandAllPlaybooks || selectedPlaybook === playbook.name;
-                    const isFocused = focusMode && selectedPlaybook === playbook.name;
-                    
-                    return (
-                      <div 
-                        key={playbook.id} 
-                        className={`p-4 rounded-lg cursor-pointer transition-all duration-200 border-2 ${
-                          isExpanded 
-                            ? 'bg-blue-50 border-blue-300 shadow-sm' 
-                            : 'bg-white border-gray-200 hover:bg-gray-50 hover:border-gray-300'
-                        } ${isFocused ? 'ring-2 ring-blue-400' : ''}`}
-                        onClick={() => {
-                          if (expandAllPlaybooks) {
-                            setExpandAllPlaybooks(false);
-                            setSelectedPlaybook(playbook.name);
-                          } else {
-                            setSelectedPlaybook(selectedPlaybook === playbook.name ? null : playbook.name);
-                          }
-                          setShowPlaybookDetails(selectedPlaybook !== playbook.name);
-                        }}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm">{indicator.icon}</span>
-                            <span className="font-medium text-sm">{playbook.name}</span>
-                          </div>
-                          {isExpanded ? (
-                            <ChevronDown className="w-4 h-4 text-blue-600" />
-                          ) : (
-                            <ChevronRight className="w-4 h-4 text-gray-400" />
-                          )}
-                        </div>
-                        
-                        <div className="space-y-1">
-                          <div className="text-sm font-bold text-gray-900">
-                            {indicator.icon} {indicator.label} ({perf.score.toFixed(1)}%)
-                          </div>
-                          <div className="text-xs text-gray-600">
-                            {playbook.rules} rules • {perf.totalTriggered} triggers
-                          </div>
-                        </div>
+                {/* Scalable Playbook Overview - Adapts to any number of playbooks */}
+                <div className="space-y-4 mb-6">
+                  {/* Search and Filter Bar */}
+                  <div className="flex items-center gap-4 mb-4">
+                    <div className="flex-1 relative">
+                      <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
+                      <Input
+                        placeholder="Search playbooks..."
+                        className="pl-10"
+                        value={ruleSearchTerm}
+                        onChange={(e) => setRuleSearchTerm(e.target.value)}
+                      />
+                    </div>
+                    <Button variant="outline" size="sm">
+                      <Filter className="w-4 h-4 mr-1" />
+                      Filter
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      Sort by Performance
+                    </Button>
+                  </div>
 
-                        {/* Show all rules when expanded */}
-                        {isExpanded && (
-                          <div className="mt-3 pt-3 border-t border-gray-200">
-                            <div className="text-xs font-medium text-gray-700 mb-2">All Rules ({playbook.rules}):</div>
-                            <div className="space-y-1 max-h-40 overflow-y-auto">
-                              {rules
-                                .filter(rule => rule.playbook === playbook.name)
-                                .map((rule) => (
-                                  <div key={rule.id} className="flex items-center justify-between text-xs bg-gray-50 rounded p-2 border border-gray-200">
-                                    <div className="flex-1">
-                                      <div className="font-medium text-gray-900">{rule.name}</div>
-                                      <div className="text-gray-600 truncate">{rule.description}</div>
+                  {/* Compact List View for Many Playbooks */}
+                  <div className="space-y-2">
+                    {playbooks
+                      .filter(playbook => 
+                        ruleSearchTerm === '' || 
+                        playbook.name.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                        playbook.description.toLowerCase().includes(ruleSearchTerm.toLowerCase())
+                      )
+                      .map((playbook) => {
+                        const perf = calculatePlaybookPerformance(playbook.name);
+                        const indicator = getPerformanceIndicator(perf.score);
+                        const isExpanded = expandAllPlaybooks || selectedPlaybook === playbook.name;
+                        const isFocused = focusMode && selectedPlaybook === playbook.name;
+                        
+                        return (
+                          <div 
+                            key={playbook.id} 
+                            className={`border rounded-lg transition-all duration-200 ${
+                              isExpanded 
+                                ? 'bg-blue-50 border-blue-300 shadow-sm' 
+                                : 'bg-white border-gray-200 hover:bg-gray-50 hover:border-gray-300'
+                            } ${isFocused ? 'ring-2 ring-blue-400' : ''}`}
+                          >
+                            {/* Compact Playbook Header */}
+                            <div 
+                              className="p-4 cursor-pointer"
+                              onClick={() => {
+                                if (expandAllPlaybooks) {
+                                  setExpandAllPlaybooks(false);
+                                  setSelectedPlaybook(playbook.name);
+                                } else {
+                                  setSelectedPlaybook(selectedPlaybook === playbook.name ? null : playbook.name);
+                                }
+                                setShowPlaybookDetails(selectedPlaybook !== playbook.name);
+                              }}
+                            >
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                  <div className="flex items-center gap-2">
+                                    {isExpanded ? (
+                                      <ChevronDown className="w-4 h-4 text-blue-600" />
+                                    ) : (
+                                      <ChevronRight className="w-4 h-4 text-gray-400" />
+                                    )}
+                                    <span className="text-sm">{indicator.icon}</span>
+                                    <span className="font-medium text-base">{playbook.name}</span>
+                                  </div>
+                                  <Badge variant="outline" className={`text-xs ${
+                                    playbook.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' : 
+                                    playbook.status === 'Testing' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                                    'bg-gray-50 text-gray-700 border-gray-200'
+                                  }`}>
+                                    {playbook.status}
+                                  </Badge>
+                                </div>
+                                
+                                <div className="flex items-center gap-4 text-sm">
+                                  <div className="text-center">
+                                    <div className={`font-bold ${indicator.color}`}>
+                                      {perf.score.toFixed(1)}%
                                     </div>
-                                    <div className="flex items-center gap-2 ml-2">
-                                      <Badge 
-                                        variant="outline" 
-                                        className={`text-xs font-medium ${
-                                          rule.action === 'Block' ? 'bg-red-100 text-red-800 border-red-300' :
-                                          rule.action === 'Review' ? 'bg-yellow-100 text-yellow-800 border-yellow-300' :
-                                          'bg-green-100 text-green-800 border-green-300'
-                                        }`}
-                                      >
-                                        {rule.action}
-                                      </Badge>
-                                      <div className="text-gray-700 text-xs font-medium">
-                                        {rule.performance.triggered}
-                                      </div>
+                                    <div className="text-xs text-gray-500">Score</div>
+                                  </div>
+                                  <div className="text-center">
+                                    <div className="font-medium text-gray-800">{playbook.rules}</div>
+                                    <div className="text-xs text-gray-500">Rules</div>
+                                  </div>
+                                  <div className="text-center">
+                                    <div className="font-medium text-gray-800">{perf.totalTriggered}</div>
+                                    <div className="text-xs text-gray-500">Triggers</div>
+                                  </div>
+                                  <div className="text-center">
+                                    <div className="font-medium text-gray-800">{perf.accuracy.toFixed(1)}%</div>
+                                    <div className="text-xs text-gray-500">Accuracy</div>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <div className="text-sm text-gray-600 mt-1">{playbook.description}</div>
+                            </div>
+
+                            {/* Expandable Rules Section */}
+                            {isExpanded && (
+                              <div className="border-t border-gray-200 bg-gray-50">
+                                <div className="p-4">
+                                  <div className="flex items-center justify-between mb-3">
+                                    <h4 className="font-medium text-gray-800">Rules in {playbook.name} ({playbook.rules})</h4>
+                                    <div className="flex gap-2">
+                                      <Button size="sm" variant="outline" className="text-xs">
+                                        Add Rule
+                                      </Button>
+                                      <Button size="sm" variant="outline" className="text-xs">
+                                        Export
+                                      </Button>
                                     </div>
                                   </div>
-                                ))}
-                            </div>
+                                  
+                                  {/* Rules Grid for Better Space Utilization */}
+                                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                                    {rules
+                                      .filter(rule => rule.playbook === playbook.name)
+                                      .map((rule) => (
+                                        <div key={rule.id} className="bg-white rounded-lg p-3 border border-gray-200 hover:border-gray-300 transition-colors">
+                                          <div className="flex items-start justify-between mb-2">
+                                            <div className="flex-1">
+                                              <div className="font-medium text-sm text-gray-900">{rule.name}</div>
+                                              <div className="text-xs text-gray-600 mt-1">{rule.description}</div>
+                                            </div>
+                                            <div className="flex items-center gap-2 ml-3">
+                                              <Badge 
+                                                variant="outline" 
+                                                className={`text-xs ${
+                                                  rule.action === 'Block' ? 'bg-red-50 text-red-700 border-red-200' :
+                                                  rule.action === 'Review' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                                                  'bg-green-50 text-green-700 border-green-200'
+                                                }`}
+                                              >
+                                                {rule.action}
+                                              </Badge>
+                                            </div>
+                                          </div>
+                                          
+                                          <div className="flex items-center justify-between text-xs text-gray-500">
+                                            <div>v{rule.version} • Priority {rule.priority}</div>
+                                            <div className="flex items-center gap-3">
+                                              <span>Triggers: {rule.performance.triggered}</span>
+                                              <span>FP: {rule.performance.falsePositive}</span>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      ))}
+                                  </div>
+                                </div>
+                              </div>
+                            )}
                           </div>
-                        )}
+                        );
+                      })}
+                  </div>
+
+                  {/* Summary Stats for All Playbooks */}
+                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200 mt-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <BarChart3 className="w-5 h-5 text-blue-600" />
+                        <span className="font-medium text-blue-800">Strategy Overview</span>
                       </div>
-                    );
-                  })}
+                      <div className="text-xs text-blue-600">
+                        {playbooks.filter(pb => ruleSearchTerm === '' || pb.name.toLowerCase().includes(ruleSearchTerm.toLowerCase())).length} of {playbooks.length} playbooks shown
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-4 gap-4 mt-4">
+                      <div className="text-center">
+                        <div className="text-lg font-bold text-blue-700">
+                          {playbooks.reduce((sum, pb) => sum + pb.rules, 0)}
+                        </div>
+                        <div className="text-xs text-blue-600">Total Rules</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-lg font-bold text-green-700">
+                          {playbooks.filter(pb => pb.status === 'Active').length}
+                        </div>
+                        <div className="text-xs text-green-600">Active Playbooks</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-lg font-bold text-orange-700">
+                          {(playbooks.reduce((sum, pb) => sum + calculatePlaybookPerformance(pb.name).score, 0) / playbooks.length).toFixed(1)}%
+                        </div>
+                        <div className="text-xs text-orange-600">Avg Performance</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-lg font-bold text-purple-700">
+                          {playbooks.reduce((sum, pb) => sum + calculatePlaybookPerformance(pb.name).totalTriggered, 0)}
+                        </div>
+                        <div className="text-xs text-purple-600">Total Triggers</div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
