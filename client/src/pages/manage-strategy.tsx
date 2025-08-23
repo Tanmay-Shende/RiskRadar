@@ -29,7 +29,14 @@ import {
   History,
   List,
   Lock,
-  X
+  X,
+  GitBranch,
+  RotateCcw,
+  CheckCircle2,
+  AlertCircle,
+  Users,
+  Calendar,
+  FileText
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -113,7 +120,7 @@ export default function ManageStrategy() {
     }, 0);
   };
 
-  // Sample strategy data
+  // Sample strategy data with version control
   const currentStrategy = {
     name: "E-commerce Fraud Protection v2.1",
     description: "Comprehensive fraud detection strategy for high-volume e-commerce transactions with advanced risk scoring",
@@ -127,7 +134,39 @@ export default function ManageStrategy() {
       accuracy: 94.2,
       falsePositiveRate: 2.1,
       avgProcessingTime: "12ms"
-    }
+    },
+    versions: [
+      {
+        version: "2.1",
+        status: "Active",
+        createdAt: "2024-01-15T14:30:00Z",
+        author: "Sarah Johnson",
+        changes: "Added velocity monitoring rules, improved device fingerprinting",
+        changeType: "minor",
+        approvedBy: "Mike Chen",
+        deployedAt: "2024-01-15T16:45:00Z"
+      },
+      {
+        version: "2.0",
+        status: "Previous",
+        createdAt: "2024-01-10T09:15:00Z",
+        author: "Sarah Johnson", 
+        changes: "Major update: ML risk scoring integration, new customer protection playbook",
+        changeType: "major",
+        approvedBy: "Lisa Rodriguez",
+        deployedAt: "2024-01-10T11:30:00Z"
+      },
+      {
+        version: "1.9",
+        status: "Previous",
+        createdAt: "2024-01-05T16:20:00Z",
+        author: "David Kim",
+        changes: "Bug fixes and performance improvements",
+        changeType: "patch",
+        approvedBy: "Sarah Johnson",
+        deployedAt: "2024-01-05T17:00:00Z"
+      }
+    ]
   };
 
   const playbooks = [
@@ -138,7 +177,29 @@ export default function ManageStrategy() {
       rules: 8,
       status: 'Active',
       lastUpdated: '1 hour ago',
-      priority: 'High'
+      priority: 'High',
+      version: '1.2',
+      author: 'Sarah Johnson',
+      versions: [
+        {
+          version: '1.2',
+          status: 'Active',
+          createdAt: '2024-01-15T13:30:00Z',
+          author: 'Sarah Johnson',
+          changes: 'Added currency validation rules, updated thresholds for international transactions',
+          changeType: 'minor',
+          approvedBy: 'Mike Chen'
+        },
+        {
+          version: '1.1',
+          status: 'Previous',
+          createdAt: '2024-01-12T10:15:00Z',
+          author: 'David Kim',
+          changes: 'Fixed edge case with zero-amount transactions',
+          changeType: 'patch',
+          approvedBy: 'Sarah Johnson'
+        }
+      ]
     },
     {
       id: 'pb002', 
@@ -147,7 +208,29 @@ export default function ManageStrategy() {
       rules: 12,
       status: 'Active',
       lastUpdated: '3 hours ago',
-      priority: 'Medium'
+      priority: 'Medium',
+      version: '2.0',
+      author: 'Lisa Rodriguez',
+      versions: [
+        {
+          version: '2.0',
+          status: 'Active',
+          createdAt: '2024-01-15T11:00:00Z',
+          author: 'Lisa Rodriguez',
+          changes: 'Major overhaul: ML-based customer risk scoring, behavioral analysis integration',
+          changeType: 'major',
+          approvedBy: 'Sarah Johnson'
+        },
+        {
+          version: '1.5',
+          status: 'Previous',
+          createdAt: '2024-01-08T14:20:00Z',
+          author: 'Lisa Rodriguez',
+          changes: 'Added device fingerprinting checks',
+          changeType: 'minor',
+          approvedBy: 'Mike Chen'
+        }
+      ]
     },
     {
       id: 'pb003',
@@ -156,7 +239,20 @@ export default function ManageStrategy() {
       rules: 4,
       status: 'Testing',
       lastUpdated: '1 day ago',
-      priority: 'High'
+      priority: 'High',
+      version: '1.0-beta',
+      author: 'David Kim',
+      versions: [
+        {
+          version: '1.0-beta',
+          status: 'Testing',
+          createdAt: '2024-01-14T09:45:00Z',
+          author: 'David Kim',
+          changes: 'Initial implementation of velocity monitoring with time window analysis',
+          changeType: 'major',
+          approvedBy: 'Sarah Johnson'
+        }
+      ]
     }
   ];
 
@@ -170,7 +266,41 @@ export default function ManageStrategy() {
       action: 'Block',
       priority: 1,
       conditions: 'amount > $2500 AND account_age < 30 days',
-      performance: { triggered: 1240, blocked: 1180, falsePositive: 60 }
+      performance: { triggered: 1240, blocked: 1180, falsePositive: 60 },
+      version: '1.3',
+      author: 'Sarah Johnson',
+      versions: [
+        {
+          version: '1.3',
+          status: 'Active',
+          createdAt: '2024-01-15T15:20:00Z',
+          author: 'Sarah Johnson',
+          changes: 'Lowered threshold from $3000 to $2500 based on fraud pattern analysis',
+          changeType: 'minor',
+          approvedBy: 'Mike Chen',
+          conditions: 'amount > $2500 AND account_age < 30 days'
+        },
+        {
+          version: '1.2',
+          status: 'Previous',
+          createdAt: '2024-01-12T09:30:00Z',
+          author: 'David Kim',
+          changes: 'Added account age condition to reduce false positives',
+          changeType: 'minor',
+          approvedBy: 'Sarah Johnson',
+          conditions: 'amount > $3000 AND account_age < 30 days'
+        },
+        {
+          version: '1.1',
+          status: 'Previous',
+          createdAt: '2024-01-08T14:15:00Z',
+          author: 'Sarah Johnson',
+          changes: 'Initial rule creation',
+          changeType: 'major',
+          approvedBy: 'Lisa Rodriguez',
+          conditions: 'amount > $3000'
+        }
+      ]
     },
     {
       id: 'rule002',
@@ -181,7 +311,31 @@ export default function ManageStrategy() {
       action: 'Review',
       priority: 2,
       conditions: 'device_score < 75 AND previous_devices > 0',
-      performance: { triggered: 890, blocked: 45, falsePositive: 12 }
+      performance: { triggered: 890, blocked: 45, falsePositive: 12 },
+      version: '2.1',
+      author: 'Lisa Rodriguez',
+      versions: [
+        {
+          version: '2.1',
+          status: 'Active',
+          createdAt: '2024-01-14T11:45:00Z',
+          author: 'Lisa Rodriguez',
+          changes: 'Improved device scoring algorithm integration',
+          changeType: 'minor',
+          approvedBy: 'Sarah Johnson',
+          conditions: 'device_score < 75 AND previous_devices > 0'
+        },
+        {
+          version: '2.0',
+          status: 'Previous',
+          createdAt: '2024-01-10T16:20:00Z',
+          author: 'Lisa Rodriguez',
+          changes: 'Major rewrite: switched from simple device mismatch to ML-based device scoring',
+          changeType: 'major',
+          approvedBy: 'Mike Chen',
+          conditions: 'device_score < 70 AND previous_devices > 0'
+        }
+      ]
     },
     {
       id: 'rule003',
@@ -192,7 +346,31 @@ export default function ManageStrategy() {
       action: 'Block',
       priority: 1,
       conditions: 'txn_count_1h > 5 AND amount_sum_1h > $5000',
-      performance: { triggered: 450, blocked: 435, falsePositive: 15 }
+      performance: { triggered: 450, blocked: 435, falsePositive: 15 },
+      version: '1.0-beta.2',
+      author: 'David Kim',
+      versions: [
+        {
+          version: '1.0-beta.2',
+          status: 'Testing',
+          createdAt: '2024-01-14T10:30:00Z',
+          author: 'David Kim',
+          changes: 'Fine-tuned velocity thresholds based on initial testing feedback',
+          changeType: 'patch',
+          approvedBy: 'Sarah Johnson',
+          conditions: 'txn_count_1h > 5 AND amount_sum_1h > $5000'
+        },
+        {
+          version: '1.0-beta.1',
+          status: 'Previous',
+          createdAt: '2024-01-13T14:00:00Z',
+          author: 'David Kim',
+          changes: 'Initial beta implementation of velocity monitoring',
+          changeType: 'major',
+          approvedBy: 'Lisa Rodriguez',
+          conditions: 'txn_count_1h > 3 AND amount_sum_1h > $3000'
+        }
+      ]
     }
   ];
 
@@ -276,10 +454,11 @@ export default function ManageStrategy() {
 
       {/* Main Content Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="strategy">Strategy Overview</TabsTrigger>
           <TabsTrigger value="playbooks">Playbooks ({playbooks.length})</TabsTrigger>
           <TabsTrigger value="rules">Rules ({rules.length})</TabsTrigger>
+          <TabsTrigger value="versions">Version History</TabsTrigger>
         </TabsList>
 
         <TabsContent value="strategy" className="space-y-6">
@@ -391,11 +570,15 @@ export default function ManageStrategy() {
                         >
                           {playbook.priority} Priority
                         </Badge>
+                        <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                          v{playbook.version}
+                        </Badge>
                       </div>
                       <p className="text-gray-600 mb-3">{playbook.description}</p>
                       <div className="flex items-center gap-6 text-sm text-gray-500">
                         <span>{playbook.rules} rules</span>
                         <span>Updated {playbook.lastUpdated}</span>
+                        <span>by {playbook.author}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -999,6 +1182,9 @@ export default function ManageStrategy() {
                         >
                           {rule.action}
                         </Badge>
+                        <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
+                          v{rule.version}
+                        </Badge>
                         <span className="text-xs text-gray-500">Priority {rule.priority}</span>
                       </div>
                       <p className="text-gray-600 mb-2">{rule.description}</p>
@@ -1008,6 +1194,7 @@ export default function ManageStrategy() {
                         <span>Triggered: {rule.performance.triggered}</span>
                         <span>Blocked: {rule.performance.blocked}</span>
                         <span>False +: {rule.performance.falsePositive}</span>
+                        <span>by {rule.author}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1045,6 +1232,263 @@ export default function ManageStrategy() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="versions" className="space-y-6">
+          <div className="grid gap-6">
+            {/* Strategy Version History */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <GitBranch className="w-5 h-5 text-blue-600" />
+                  Strategy Version History
+                </CardTitle>
+                <CardDescription>
+                  Track changes and manage versions of your fraud detection strategy
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {currentStrategy.versions.map((version, index) => (
+                    <div key={version.version} className="border rounded-lg p-4 bg-gradient-to-r from-blue-50 to-indigo-50">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <Badge 
+                            variant="outline" 
+                            className={`font-bold ${
+                              version.status === 'Active' ? 'bg-green-100 text-green-800 border-green-300' : 'bg-gray-100 text-gray-700 border-gray-300'
+                            }`}
+                          >
+                            v{version.version}
+                          </Badge>
+                          <Badge 
+                            variant="outline"
+                            className={`
+                              ${version.changeType === 'major' ? 'bg-red-100 text-red-800 border-red-300' : ''}
+                              ${version.changeType === 'minor' ? 'bg-orange-100 text-orange-800 border-orange-300' : ''}
+                              ${version.changeType === 'patch' ? 'bg-blue-100 text-blue-800 border-blue-300' : ''}
+                            `}
+                          >
+                            {version.changeType}
+                          </Badge>
+                          {version.status === 'Active' && (
+                            <CheckCircle2 className="w-4 h-4 text-green-600" />
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {version.status !== 'Active' && (
+                            <Button variant="outline" size="sm" className="bg-yellow-50 border-yellow-300 text-yellow-800 hover:bg-yellow-100">
+                              <RotateCcw className="w-4 h-4 mr-2" />
+                              Rollback
+                            </Button>
+                          )}
+                          <Button variant="outline" size="sm">
+                            <Eye className="w-4 h-4 mr-2" />
+                            Compare
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-3">
+                        <div className="flex items-center gap-2 text-sm">
+                          <Users className="w-4 h-4 text-gray-500" />
+                          <span className="text-gray-600">Author:</span>
+                          <span className="font-medium">{version.author}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm">
+                          <CheckCircle2 className="w-4 h-4 text-gray-500" />
+                          <span className="text-gray-600">Approved by:</span>
+                          <span className="font-medium">{version.approvedBy}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm">
+                          <Calendar className="w-4 h-4 text-gray-500" />
+                          <span className="text-gray-600">Created:</span>
+                          <span className="font-medium">{new Date(version.createdAt).toLocaleDateString()}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm">
+                          <Clock className="w-4 h-4 text-gray-500" />
+                          <span className="text-gray-600">Deployed:</span>
+                          <span className="font-medium">{version.deployedAt ? new Date(version.deployedAt).toLocaleDateString() : 'Not deployed'}</span>
+                        </div>
+                      </div>
+                      
+                      <div className="bg-white rounded-lg p-3 border border-blue-200">
+                        <div className="flex items-start gap-2">
+                          <FileText className="w-4 h-4 text-blue-600 mt-0.5" />
+                          <div>
+                            <span className="text-sm font-medium text-blue-900">Changes:</span>
+                            <p className="text-sm text-gray-700 mt-1">{version.changes}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Playbook Version Tracking */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <GitBranch className="w-5 h-5 text-purple-600" />
+                  Playbook Versions
+                </CardTitle>
+                <CardDescription>
+                  Recent version changes across all playbooks
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {playbooks.map((playbook) => (
+                    <div key={playbook.id} className="border rounded-lg p-3 bg-gradient-to-r from-purple-50 to-pink-50">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <h4 className="font-medium">{playbook.name}</h4>
+                          <Badge variant="outline" className="bg-purple-100 text-purple-800 border-purple-300">
+                            v{playbook.version}
+                          </Badge>
+                          <span className="text-xs text-gray-500">by {playbook.author}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button variant="outline" size="sm" className="text-xs">
+                            <History className="w-3 h-3 mr-1" />
+                            View History
+                          </Button>
+                          <Button variant="outline" size="sm" className="text-xs">
+                            <GitBranch className="w-3 h-3 mr-1" />
+                            Branch
+                          </Button>
+                        </div>
+                      </div>
+                      {playbook.versions && playbook.versions[0] && (
+                        <p className="text-xs text-gray-600 mt-2 bg-white rounded p-2 border border-purple-200">
+                          Latest: {playbook.versions[0].changes}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Rule Version Tracking */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <GitBranch className="w-5 h-5 text-orange-600" />
+                  Rule Version Changes
+                </CardTitle>
+                <CardDescription>
+                  Track individual rule modifications and performance impact
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {rules.map((rule) => (
+                    <div key={rule.id} className="border rounded-lg p-3 bg-gradient-to-r from-orange-50 to-yellow-50">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-3">
+                          <h4 className="font-medium">{rule.name}</h4>
+                          <Badge variant="outline" className="bg-orange-100 text-orange-800 border-orange-300">
+                            v{rule.version}
+                          </Badge>
+                          <Badge 
+                            variant="outline"
+                            className={`text-xs
+                              ${rule.action === 'Block' ? 'bg-red-100 text-red-800 border-red-300' : ''}
+                              ${rule.action === 'Review' ? 'bg-yellow-100 text-yellow-800 border-yellow-300' : ''}
+                              ${rule.action === 'Allow' ? 'bg-green-100 text-green-800 border-green-300' : ''}
+                            `}
+                          >
+                            {rule.action}
+                          </Badge>
+                          <span className="text-xs text-gray-500">by {rule.author}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button variant="outline" size="sm" className="text-xs">
+                            <History className="w-3 h-3 mr-1" />
+                            History
+                          </Button>
+                          <Button variant="outline" size="sm" className="text-xs">
+                            <Copy className="w-3 h-3 mr-1" />
+                            Compare
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      <div className="bg-white rounded p-2 border border-orange-200 mb-2">
+                        <div className="text-xs text-gray-600 mb-1">Current Conditions:</div>
+                        <div className="font-mono text-xs text-gray-800">{rule.conditions}</div>
+                      </div>
+                      
+                      {rule.versions && rule.versions[0] && (
+                        <div className="bg-white rounded p-2 border border-orange-200">
+                          <div className="text-xs text-gray-600 mb-1">Latest Change:</div>
+                          <div className="text-xs text-gray-700">{rule.versions[0].changes}</div>
+                        </div>
+                      )}
+                      
+                      <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                        <span>Triggered: {rule.performance.triggered}</span>
+                        <span>Accuracy: {((rule.performance.triggered - rule.performance.falsePositive) / rule.performance.triggered * 100).toFixed(1)}%</span>
+                        <span className="text-orange-600">False+: {rule.performance.falsePositive}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Version Control Actions */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Settings className="w-5 h-5 text-gray-600" />
+                  Version Control Actions
+                </CardTitle>
+                <CardDescription>
+                  Manage strategy versioning and deployment workflows
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Button variant="outline" className="bg-blue-50 border-blue-300 text-blue-800 hover:bg-blue-100">
+                    <GitBranch className="w-4 h-4 mr-2" />
+                    Create New Version
+                  </Button>
+                  <Button variant="outline" className="bg-orange-50 border-orange-300 text-orange-800 hover:bg-orange-100">
+                    <Copy className="w-4 h-4 mr-2" />
+                    Compare Versions
+                  </Button>
+                  <Button variant="outline" className="bg-green-50 border-green-300 text-green-800 hover:bg-green-100">
+                    <CheckCircle2 className="w-4 h-4 mr-2" />
+                    Submit for Approval
+                  </Button>
+                </div>
+                
+                <div className="mt-6 p-4 bg-gray-50 rounded-lg border">
+                  <h4 className="font-medium mb-2 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-600" />
+                    Pending Approval Queue
+                  </h4>
+                  <div className="text-sm text-gray-600">
+                    <p className="mb-2">2 strategy changes awaiting approval:</p>
+                    <ul className="space-y-1 text-xs">
+                      <li className="flex items-center gap-2">
+                        <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                        <span>Velocity Monitoring v1.0 → v1.1 (David Kim)</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                        <span>High Amount Block rule threshold update (Sarah Johnson)</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </TabsContent>
       </Tabs>
