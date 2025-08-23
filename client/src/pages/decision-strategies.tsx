@@ -91,14 +91,14 @@ export default function DecisionStrategies() {
 
   const handleCodeInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
-    const cursorPos = e.target.selectionStart;
+    const cursorPos = e.target.selectionStart || 0;
     setCodeInput(value);
     
     // Extract the current word being typed
     const words = value.substring(0, cursorPos).split(/\s+/);
     const currentWord = words[words.length - 1];
     
-    if (currentWord.length > 0) {
+    if (currentWord && currentWord.length > 0) {
       const allSuggestions = [...fields, ...operators, ...actions, ...keywords];
       const filtered = allSuggestions.filter(item => 
         item.toLowerCase().includes(currentWord.toLowerCase())
@@ -117,9 +117,11 @@ export default function DecisionStrategies() {
 
   const insertSuggestion = (suggestion: string) => {
     const textarea = document.getElementById('code-input') as HTMLTextAreaElement;
-    const cursorPos = textarea.selectionStart;
+    if (!textarea) return;
+    
+    const cursorPos = textarea.selectionStart || 0;
     const words = codeInput.substring(0, cursorPos).split(/\s+/);
-    const currentWord = words[words.length - 1];
+    const currentWord = words[words.length - 1] || '';
     
     const beforeCursor = codeInput.substring(0, cursorPos - currentWord.length);
     const afterCursor = codeInput.substring(cursorPos);
@@ -130,11 +132,13 @@ export default function DecisionStrategies() {
     
     // Focus back to textarea
     setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(
-        beforeCursor.length + suggestion.length,
-        beforeCursor.length + suggestion.length
-      );
+      if (textarea) {
+        textarea.focus();
+        textarea.setSelectionRange(
+          beforeCursor.length + suggestion.length,
+          beforeCursor.length + suggestion.length
+        );
+      }
     }, 0);
   };
 
