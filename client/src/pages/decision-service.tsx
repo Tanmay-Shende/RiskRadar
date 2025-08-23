@@ -1,507 +1,218 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import OnboardingWizard from '@/components/decision-service/onboarding-wizard';
-import ListManager from '@/components/decision-service/list-manager';
 import { 
   Shield, 
   Brain, 
-  TrendingUp, 
-  AlertTriangle, 
-  Settings, 
-  FileText, 
-  Activity,
-  Zap,
-  Target,
   BarChart3,
-  Users,
-  Clock,
-  CheckCircle,
-  XCircle,
-  Eye
+  Target,
+  FileText,
+  Code,
+  Plus,
+  AlertTriangle,
+  TrendingUp,
+  Activity
 } from 'lucide-react';
 
 export default function DecisionService() {
-  const [activeStrategy, setActiveStrategy] = useState('default');
-  const [deploymentStatus, setDeploymentStatus] = useState<'idle' | 'deploying' | 'success' | 'error'>('idle');
-
-  // Mock data for the dashboard
-  const strategyMetrics = {
-    acceptRate: 87.3,
-    rejectRate: 8.2,
-    reviewRate: 4.5,
-    fraudCatchRate: 94.7,
-    customerInsultRate: 2.1
-  };
-
-  const recentAlerts = [
-    {
-      id: 1,
-      type: 'anomaly',
-      severity: 'high',
-      title: 'Unusual transaction velocity detected',
-      description: 'Transaction volume increased 340% in the last hour from IP range 192.168.1.0/24',
-      timestamp: '2 minutes ago',
-      mitigated: false
-    },
-    {
-      id: 2,
-      type: 'strategy',
-      severity: 'medium',
-      title: 'Strategy performance degradation',
-      description: 'Accept rate dropped below threshold (85%) for high-value transactions',
-      timestamp: '15 minutes ago',
-      mitigated: true
-    },
-    {
-      id: 3,
-      type: 'enumeration',
-      severity: 'critical',
-      title: 'Potential enumeration attack',
-      description: 'Multiple failed login attempts detected across 50+ user accounts',
-      timestamp: '1 hour ago',
-      mitigated: false
-    }
-  ];
-
-  const strategyRecommendations = [
-    {
-      id: 1,
-      title: 'Reduce velocity thresholds for new users',
-      impact: {
-        acceptRate: -2.1,
-        fraudCatch: +8.3,
-        insultRate: +0.4
-      },
-      confidence: 87,
-      reasoning: 'Analysis shows new users with high velocity have 40% higher fraud probability'
-    },
-    {
-      id: 2,
-      title: 'Add geolocation risk scoring',
-      impact: {
-        acceptRate: -0.8,
-        fraudCatch: +12.1,
-        insultRate: +0.2
-      },
-      confidence: 94,
-      reasoning: 'Geographic analysis reveals significant risk concentration in specific regions'
-    }
-  ];
-
-  const handleDeployStrategy = async () => {
-    setDeploymentStatus('deploying');
-    // Simulate deployment
-    setTimeout(() => {
-      setDeploymentStatus('success');
-      setTimeout(() => setDeploymentStatus('idle'), 3000);
-    }, 2000);
-  };
-
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-6 max-w-7xl mx-auto space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-            <div className="p-2 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg">
-              <Brain className="w-8 h-8 text-white" />
-            </div>
-            Decision as a Service
-          </h1>
-          <p className="text-gray-600 mt-1">
-            AI-powered fraud prevention strategy management and optimization platform
-          </p>
+      <div className="text-center">
+        <div className="flex items-center justify-center mb-4">
+          <div className="p-3 bg-gradient-to-br from-blue-500 to-purple-500 rounded-2xl">
+            <Shield className="w-12 h-12 text-white" />
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Badge variant="outline" className="bg-green-50 border-green-300 text-green-700">
-            <CheckCircle className="w-3 h-3 mr-1" />
-            Strategy Active
+        <h1 className="text-4xl font-bold text-gray-900 mb-3">
+          Decision as a Service
+        </h1>
+        <div className="flex items-center justify-center gap-2 mb-4">
+          <Badge variant="outline" className="bg-blue-50 border-blue-300 text-blue-700">
+            RMaaS Platform
           </Badge>
-          <Button onClick={handleDeployStrategy} disabled={deploymentStatus === 'deploying'}>
-            {deploymentStatus === 'deploying' ? 'Deploying...' : 'Deploy Changes'}
-          </Button>
+          <Badge variant="outline" className="bg-purple-50 border-purple-300 text-purple-700">
+            Beta Module
+          </Badge>
+        </div>
+        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          Comprehensive Rule Management as a Service platform for fraud strategy creation, 
+          deployment, and continuous optimization
+        </p>
+      </div>
+
+      {/* Navigation Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <Link href="/decision-strategies">
+          <Card className="cursor-pointer hover:shadow-xl transition-all duration-300 hover:scale-105 border-2 hover:border-blue-500">
+            <CardHeader className="text-center pb-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Brain className="w-8 h-8 text-white" />
+              </div>
+              <CardTitle className="text-2xl">Strategy Creation</CardTitle>
+              <CardDescription className="text-base">
+                Build fraud prevention strategies with templates, AI assistance, and custom rules
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="bg-blue-50 rounded-lg p-3 text-center">
+                  <Target className="w-5 h-5 text-blue-600 mx-auto mb-1" />
+                  <div className="font-medium text-blue-900">Guided Wizard</div>
+                </div>
+                <div className="bg-purple-50 rounded-lg p-3 text-center">
+                  <FileText className="w-5 h-5 text-purple-600 mx-auto mb-1" />
+                  <div className="font-medium text-purple-900">Templates</div>
+                </div>
+                <div className="bg-green-50 rounded-lg p-3 text-center">
+                  <Code className="w-5 h-5 text-green-600 mx-auto mb-1" />
+                  <div className="font-medium text-green-900">Manual Builder</div>
+                </div>
+                <div className="bg-orange-50 rounded-lg p-3 text-center">
+                  <Brain className="w-5 h-5 text-orange-600 mx-auto mb-1" />
+                  <div className="font-medium text-orange-900">AI Assistant</div>
+                </div>
+              </div>
+              <div className="text-center pt-2">
+                <Button className="w-full">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create New Strategy
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
+
+        <Link href="/decision-analytics">
+          <Card className="cursor-pointer hover:shadow-xl transition-all duration-300 hover:scale-105 border-2 hover:border-green-500">
+            <CardHeader className="text-center pb-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <BarChart3 className="w-8 h-8 text-white" />
+              </div>
+              <CardTitle className="text-2xl">Analytics & Monitoring</CardTitle>
+              <CardDescription className="text-base">
+                Real-time performance tracking, alerts, and AI-powered optimization recommendations
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="bg-green-50 rounded-lg p-3 text-center">
+                  <TrendingUp className="w-5 h-5 text-green-600 mx-auto mb-1" />
+                  <div className="font-medium text-green-900">Performance</div>
+                </div>
+                <div className="bg-red-50 rounded-lg p-3 text-center">
+                  <AlertTriangle className="w-5 h-5 text-red-600 mx-auto mb-1" />
+                  <div className="font-medium text-red-900">Real-time Alerts</div>
+                </div>
+                <div className="bg-purple-50 rounded-lg p-3 text-center">
+                  <Brain className="w-5 h-5 text-purple-600 mx-auto mb-1" />
+                  <div className="font-medium text-purple-900">AI Insights</div>
+                </div>
+                <div className="bg-blue-50 rounded-lg p-3 text-center">
+                  <Activity className="w-5 h-5 text-blue-600 mx-auto mb-1" />
+                  <div className="font-medium text-blue-900">Live Monitoring</div>
+                </div>
+              </div>
+              <div className="text-center pt-2">
+                <Button className="w-full" variant="outline">
+                  <BarChart3 className="w-4 h-4 mr-2" />
+                  View Dashboard
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
+      </div>
+
+      {/* Quick Stats */}
+      <div className="max-w-4xl mx-auto">
+        <h2 className="text-2xl font-bold text-center mb-6">Platform Overview</h2>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card>
+            <CardContent className="pt-6 text-center">
+              <div className="text-3xl font-bold text-blue-600 mb-2">3</div>
+              <div className="text-sm text-gray-600">Active Strategies</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6 text-center">
+              <div className="text-3xl font-bold text-green-600 mb-2">94.2%</div>
+              <div className="text-sm text-gray-600">Fraud Catch Rate</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6 text-center">
+              <div className="text-3xl font-bold text-purple-600 mb-2">125K</div>
+              <div className="text-sm text-gray-600">Monthly Transactions</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6 text-center">
+              <div className="text-3xl font-bold text-orange-600 mb-2">24</div>
+              <div className="text-sm text-gray-600">Total Rules</div>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
-      {/* Deployment Status Alert */}
-      {deploymentStatus === 'success' && (
-        <Alert className="bg-green-50 border-green-300 text-green-800">
-          <CheckCircle className="h-4 w-4" />
-          <AlertDescription>
-            Strategy deployed successfully. Changes are now live and monitoring for impact.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid w-full grid-cols-6">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="onboarding">Onboarding</TabsTrigger>
-          <TabsTrigger value="alerts">Alerts</TabsTrigger>
-          <TabsTrigger value="strategies">Strategies</TabsTrigger>
-          <TabsTrigger value="deployment">Deployment</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-        </TabsList>
-
-        {/* Overview Tab */}
-        <TabsContent value="overview" className="space-y-6">
-          {/* Key Metrics */}
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-green-600" />
-                  Accept Rate
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-green-600">{strategyMetrics.acceptRate}%</div>
-                <p className="text-xs text-gray-600">+2.3% from last week</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <XCircle className="w-4 h-4 text-red-600" />
-                  Reject Rate
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-red-600">{strategyMetrics.rejectRate}%</div>
-                <p className="text-xs text-gray-600">-1.1% from last week</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Eye className="w-4 h-4 text-yellow-600" />
-                  Review Rate
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-yellow-600">{strategyMetrics.reviewRate}%</div>
-                <p className="text-xs text-gray-600">-0.8% from last week</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-blue-600" />
-                  Fraud Catch
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-blue-600">{strategyMetrics.fraudCatchRate}%</div>
-                <p className="text-xs text-gray-600">+3.2% from last week</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Users className="w-4 h-4 text-purple-600" />
-                  Insult Rate
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-purple-600">{strategyMetrics.customerInsultRate}%</div>
-                <p className="text-xs text-gray-600">-0.3% from last week</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Recent Alerts and Recommendations */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Recent Alerts */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5 text-red-600" />
-                  Critical Alerts
-                </CardTitle>
-                <CardDescription>
-                  Real-time threats requiring immediate attention
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {recentAlerts.map((alert) => (
-                  <div key={alert.id} className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg">
-                    <div className={`p-1 rounded ${
-                      alert.severity === 'critical' ? 'bg-red-100' :
-                      alert.severity === 'high' ? 'bg-orange-100' : 'bg-yellow-100'
-                    }`}>
-                      <AlertTriangle className={`w-4 h-4 ${
-                        alert.severity === 'critical' ? 'text-red-600' :
-                        alert.severity === 'high' ? 'text-orange-600' : 'text-yellow-600'
-                      }`} />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between">
-                        <h4 className="font-medium text-sm">{alert.title}</h4>
-                        <Badge variant={alert.mitigated ? 'default' : 'destructive'} className="text-xs">
-                          {alert.mitigated ? 'Mitigated' : 'Active'}
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-gray-600 mt-1">{alert.description}</p>
-                      <p className="text-xs text-gray-500 mt-2">{alert.timestamp}</p>
-                    </div>
-                  </div>
-                ))}
-                <Button variant="outline" className="w-full">
-                  View All Alerts
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Strategy Recommendations */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-blue-600" />
-                  AI Recommendations
-                </CardTitle>
-                <CardDescription>
-                  System-suggested strategy optimizations
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {strategyRecommendations.map((rec) => (
-                  <div key={rec.id} className="p-3 border border-gray-200 rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-medium text-sm">{rec.title}</h4>
-                      <Badge variant="outline" className="text-xs">
-                        {rec.confidence}% confidence
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-gray-600 mb-3">{rec.reasoning}</p>
-                    
-                    <div className="grid grid-cols-3 gap-2 text-xs">
-                      <div className="text-center">
-                        <div className={`font-medium ${rec.impact.acceptRate < 0 ? 'text-red-600' : 'text-green-600'}`}>
-                          {rec.impact.acceptRate > 0 ? '+' : ''}{rec.impact.acceptRate}%
-                        </div>
-                        <div className="text-gray-500">Accept</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="font-medium text-green-600">
-                          +{rec.impact.fraudCatch}%
-                        </div>
-                        <div className="text-gray-500">Fraud Catch</div>
-                      </div>
-                      <div className="text-center">
-                        <div className={`font-medium ${rec.impact.insultRate > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                          +{rec.impact.insultRate}%
-                        </div>
-                        <div className="text-gray-500">Insult</div>
-                      </div>
-                    </div>
-                    
-                    <div className="flex gap-2 mt-3">
-                      <Button size="sm" variant="outline" className="flex-1 text-xs">
-                        Review Details
-                      </Button>
-                      <Button size="sm" className="flex-1 text-xs">
-                        Apply Change
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-                <Button variant="outline" className="w-full">
-                  Generate New Recommendations
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* Onboarding Tab */}
-        <TabsContent value="onboarding" className="space-y-6">
-          <OnboardingWizard 
-            onComplete={(data) => {
-              console.log('Strategy setup completed:', data);
-              // Handle strategy completion
-            }}
-            onSaveProgress={(data, step) => {
-              console.log('Progress saved:', { data, step });
-              // Handle progress saving
-            }}
-          />
-        </TabsContent>
-
-        {/* Alerts Tab */}
-        <TabsContent value="alerts">
+      {/* Features Overview */}
+      <div className="max-w-6xl mx-auto">
+        <h2 className="text-2xl font-bold text-center mb-6">Platform Capabilities</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card>
             <CardHeader>
-              <CardTitle>Alert Management</CardTitle>
-              <CardDescription>
-                Real-time monitoring and anomaly detection
-              </CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <Target className="w-5 h-5 text-blue-600" />
+                Multi-Method Strategy Creation
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600">Alert management interface coming soon...</p>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li>• Guided onboarding wizard</li>
+                <li>• Industry-specific templates</li>
+                <li>• Manual rule building</li>
+                <li>• AI-powered generation</li>
+              </ul>
             </CardContent>
           </Card>
-        </TabsContent>
 
-        {/* Strategies Tab */}
-        <TabsContent value="strategies">
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                  <Shield className="w-6 h-6 text-blue-600" />
-                  Create New Fraud Strategy
-                </h3>
-                <p className="text-gray-600 mt-1">
-                  Build comprehensive fraud prevention strategies using templates, wizards, or custom rules
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline">
-                  <FileText className="w-4 h-4 mr-2" />
-                  Import Strategy
-                </Button>
-                <Button>
-                  <Brain className="w-4 h-4 mr-2" />
-                  AI Strategy Builder
-                </Button>
-              </div>
-            </div>
-
-            {/* Strategy Templates */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[
-                {
-                  name: 'E-commerce Basic Protection',
-                  description: 'Fundamental fraud protection for online retail with velocity and location checks',
-                  rules: 8,
-                  accuracy: 92,
-                  complexity: 'Low',
-                  industries: ['E-commerce', 'Retail', 'Marketplace']
-                },
-                {
-                  name: 'Fintech Advanced Security',
-                  description: 'Comprehensive fraud detection for financial services with ML models',
-                  rules: 15,
-                  accuracy: 96,
-                  complexity: 'High',
-                  industries: ['Financial Services', 'Banking', 'Payments']
-                },
-                {
-                  name: 'Gaming Velocity Protection',
-                  description: 'Gaming-specific fraud detection focusing on account takeover and chargebacks',
-                  rules: 12,
-                  accuracy: 94,
-                  complexity: 'Medium',
-                  industries: ['Gaming', 'Entertainment', 'SaaS']
-                },
-                {
-                  name: 'Travel Geographic Analysis',
-                  description: 'Location-based fraud detection optimized for travel and booking platforms',
-                  rules: 10,
-                  accuracy: 89,
-                  complexity: 'Medium',
-                  industries: ['Travel', 'Hospitality', 'Events']
-                }
-              ].map((template, index) => (
-                <Card key={index} className="cursor-pointer hover:shadow-md transition-all hover:ring-2 hover:ring-blue-500">
-                  <CardHeader>
-                    <div className="flex items-center justify-between mb-2">
-                      <CardTitle className="text-base">{template.name}</CardTitle>
-                      <Badge variant={template.complexity === 'High' ? 'destructive' : 
-                                    template.complexity === 'Medium' ? 'default' : 'secondary'}>
-                        {template.complexity}
-                      </Badge>
-                    </div>
-                    <CardDescription>{template.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 gap-2 text-sm mb-3">
-                      <div>
-                        <span className="text-gray-500">Rules:</span>
-                        <span className="ml-1 font-medium">{template.rules}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Accuracy:</span>
-                        <span className="ml-1 font-medium text-green-600">{template.accuracy}%</span>
-                      </div>
-                    </div>
-                    
-                    <div className="flex flex-wrap gap-1 mb-3">
-                      {template.industries.slice(0, 2).map(industry => (
-                        <Badge key={industry} variant="outline" className="text-xs">
-                          {industry}
-                        </Badge>
-                      ))}
-                      {template.industries.length > 2 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{template.industries.length - 2}
-                        </Badge>
-                      )}
-                    </div>
-                    
-                    <Button className="w-full">
-                      Use Template
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {/* List Management Section */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="w-5 h-5" />
-                  Cohort & List Management
-                </CardTitle>
-                <CardDescription>
-                  Manage transaction cohorts and fraud detection lists
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ListManager />
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="deployment">
           <Card>
             <CardHeader>
-              <CardTitle>Deployment & Change Log</CardTitle>
-              <CardDescription>
-                Deploy changes and track strategy modifications
-              </CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="w-5 h-5 text-green-600" />
+                Comprehensive List Management
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600">Deployment interface coming soon...</p>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li>• Positive/negative lists</li>
+                <li>• Custom fraud lists</li>
+                <li>• Encrypted PCI data</li>
+                <li>• Bulk operations & sync</li>
+              </ul>
             </CardContent>
           </Card>
-        </TabsContent>
 
-        <TabsContent value="analytics">
           <Card>
             <CardHeader>
-              <CardTitle>Analytics & Impact Forecasting</CardTitle>
-              <CardDescription>
-                Analyze strategy performance and predict impact of changes
-              </CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <Brain className="w-5 h-5 text-purple-600" />
+                AI-Powered Optimization
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600">Analytics interface coming soon...</p>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li>• Real-time performance monitoring</li>
+                <li>• Automated threat detection</li>
+                <li>• Strategy recommendations</li>
+                <li>• Continuous improvement</li>
+              </ul>
             </CardContent>
           </Card>
-        </TabsContent>
-      </Tabs>
+        </div>
+      </div>
     </div>
   );
 }
