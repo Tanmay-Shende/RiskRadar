@@ -23,7 +23,7 @@ import KPIAnalytics from "@/pages/kpi-analytics";
 import KPIAnalyticsDraggable from "@/pages/kpi-analytics-draggable";
 import KPIDashboardEnhanced from "@/pages/kpi-dashboard-enhanced";
 import DecisionService from "@/pages/decision-service";
-import DecisionStrategiesNew from "@/pages/decision-strategies-new";
+import DecisionStrategies from "@/pages/decision-strategies";
 import DecisionAnalytics from "@/pages/decision-analytics";
 
 import Login from "@/pages/login";
@@ -90,7 +90,7 @@ function Router() {
         <Route path="/kpi-dashboard" component={KPIDashboardEnhanced} />
         <Route path="/kpi-analytics" component={KPIAnalyticsDraggable} />
         <Route path="/decision-service" component={DecisionService} />
-        <Route path="/decision-strategies" component={DecisionStrategiesNew} />
+        <Route path="/decision-strategies" component={DecisionStrategies} />
         <Route path="/decision-analytics" component={DecisionAnalytics} />
 
         <Route component={NotFound} />
