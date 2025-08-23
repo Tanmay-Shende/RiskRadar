@@ -22,6 +22,7 @@ import KPIDashboard from "@/pages/kpi-dashboard";
 import KPIAnalytics from "@/pages/kpi-analytics";
 import KPIAnalyticsDraggable from "@/pages/kpi-analytics-draggable";
 import KPIDashboardEnhanced from "@/pages/kpi-dashboard-enhanced";
+import DecisionService from "@/pages/decision-service";
 
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
@@ -86,6 +87,7 @@ function Router() {
         <Route path="/auto-risk" component={AutoRiskProtect} />
         <Route path="/kpi-dashboard" component={KPIDashboardEnhanced} />
         <Route path="/kpi-analytics" component={KPIAnalyticsDraggable} />
+        <Route path="/decision-service" component={DecisionService} />
 
         <Route component={NotFound} />
       </Switch>

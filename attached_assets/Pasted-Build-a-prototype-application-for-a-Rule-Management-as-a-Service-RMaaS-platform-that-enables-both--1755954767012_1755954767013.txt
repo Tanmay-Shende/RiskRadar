@@ -1,0 +1,61 @@
+Build a prototype application for a Rule Management as a Service (RMaaS) platform that enables both system‑driven and human‑driven creation, testing, deployment, monitoring, and optimisation of fraud prevention strategies.
+
+The application should support the following core use cases and features:
+
+1. Onboarding & Day‑One Strategy Creation
+
+Provide a guided interface (wizard) to collect information required to suggest a default fraud strategy, such as: transaction cohorts, fraud rates, cost of lost goods, and business objectives.
+Allow users to return to the wizard in the future to add or modify fraud strategies.
+Support partial answers: the system should create a partial strategy based on available data, then prompt the user later to complete missing details.
+Allow users to upload historic transaction data, fraud markings, and lists.
+Make the upload process intuitive and help users understand data fields and their meaning.
+Combine modelling and custom rule creation to produce an effective “Day One” fraud strategy.
+Ensure all system‑created strategies are understandable to a human strategist and editable after creation.
+2. Explainability & Human Oversight
+
+Strategies created or modified by the system must be explainable in human‑readable form.
+If the user authors a rule through an abstracted interface, they must be able to see and update the underlying rule logic.
+All AI‑generated or system‑suggested changes must provide reasoning and potential trade‑offs.
+3. Real‑Time Alerts & Anomaly Management
+
+Surface and send urgent alerts for potential emergencies needing immediate attention.
+Display anomaly details, possible causes, and recommended actions.
+Allow drill‑down to individual transactions to view patterns.
+Provide tools to identify similar transactions for pattern recognition.
+Explain whether specific threats (e.g., enumeration attacks) are mitigated or unmitigated.
+Allow users to quickly investigate anomalies and act from the same interface.
+4. Strategy Recommendations & Impact Forecasting
+
+Suggest modifications to existing strategies and explain potential impacts on:
+Accept rates
+Reject rates
+Review rates
+Fraud catch rate
+Customer insult rate
+Highlight if suggested changes affect business policy rules and give the user the option to opt‑out.
+Allow users to see the details of suggested changes and tweak them if needed.
+Predict anticipated impact of changes using historic or modelled data.
+5. Strategy Deployment & Change Logging
+
+Provide an easy, guided way to deploy strategy changes.
+Confirm deployment success and fail gracefully with error messages if issues occur.
+Automatically apply logical naming conventions to rules for easier management.
+Keep a detailed change log with:
+Rule updates made
+Forecasted vs actual results
+Who made the change (human or system)
+Date/time of change
+6. Interaction Pattern
+
+Consider a Generative AI‑first experience for suggesting, explaining, and implementing changes.
+Support both proactive system‑driven recommendations and reactive human‑driven edits.
+Technical Requirements:
+
+Web‑based prototype with a clean, intuitive UI.
+Modular, API‑first architecture so each capability can be consumed as a plug‑in.
+Support for simulated back‑testing and real‑time testing.
+Data model to store: rules, cohorts, lists, alerts, anomalies, change logs.
+Responsive design for desktop and tablet views.
+Goal:
+Demonstrate how RMaaS can reduce manual effort, speed up threat response, improve strategy effectiveness, and provide explainable, auditable decision logic — all in a modular, pluggable service that can integrate into multiple products and workflows.
+

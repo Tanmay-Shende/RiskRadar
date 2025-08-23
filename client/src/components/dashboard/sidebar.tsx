@@ -75,6 +75,11 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
     { icon: <FileBarChart className="mr-3 h-5 w-5" />, label: 'Reports', href: '/reports' },
   ];
   
+  // Beta Features category
+  const betaItems: NavItem[] = [
+    { icon: <Brain className="mr-3 h-5 w-5" />, label: 'Decision as a Service', href: '/decision-service', badge: 'BETA' },
+  ];
+
   // Settings (separate category)
   const settingsItems: NavItem[] = [
     { icon: <Settings className="mr-3 h-5 w-5" />, label: 'Settings', href: '/settings' },
@@ -229,6 +234,30 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
             )}
             <ul className="space-y-1 mb-6">
               {analyticsItems.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
+                    <div className={navLinkClasses(item.href)}>
+                      {item.icon}
+                      {showLabels && (
+                        <>
+                          {item.label}
+                          {item.badge && <NavBadge badge={item.badge} />}
+                        </>
+                      )}
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            {/* Beta Features Category */}
+            {showLabels && (
+              <div className="px-4 mb-2 text-xs font-semibold text-purple-700 uppercase tracking-wider">
+                Beta Features
+              </div>
+            )}
+            <ul className="space-y-1 mb-6">
+              {betaItems.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
                     <div className={navLinkClasses(item.href)}>
