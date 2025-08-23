@@ -2461,7 +2461,7 @@ export default function DecisionStrategies() {
                     {/* Create New Rule Modal */}
                     {isCreateRuleOpen && (
                       <Dialog open={isCreateRuleOpen} onOpenChange={setIsCreateRuleOpen}>
-                        <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto">
+                        <DialogContent className="max-w-[95vw] max-h-[90vh] overflow-y-auto">
                           <DialogHeader>
                             <DialogTitle>Create New Rule</DialogTitle>
                             <DialogDescription>
@@ -2469,19 +2469,52 @@ export default function DecisionStrategies() {
                             </DialogDescription>
                           </DialogHeader>
                           
-                          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                            {/* Rule Configuration - Left Column */}
-                            <div className="lg:col-span-2 space-y-6">
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="space-y-6">
+                            {/* Basic Info & Assignment */}
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                              <div>
+                                <Label htmlFor="new-rule-name">Rule Name</Label>
+                                <Input id="new-rule-name" placeholder="Enter descriptive rule name" />
+                              </div>
+                              <div>
+                                <Label htmlFor="new-rule-owner">Owner</Label>
+                                <select id="new-rule-owner" className="w-full p-2 border border-gray-300 rounded-md">
+                                  <option>Risk Ops – Cards</option>
+                                  <option>Identity Team</option>
+                                  <option>EMEA Risk Team</option>
+                                  <option>Risk Ops – Wallets</option>
+                                </select>
+                              </div>
+                              <div>
+                                <Label htmlFor="new-rule-playbook">Playbook</Label>
+                                <select id="new-rule-playbook" className="w-full p-2 border border-gray-300 rounded-md">
+                                  <option>CNP High-Risk MCCs</option>
+                                  <option>Account Takeover Protection</option>
+                                  <option>P2P Velocity Controls</option>
+                                  <option>Create New Playbook...</option>
+                                </select>
+                              </div>
+                              <div>
+                                <Label htmlFor="new-rule-precedence">Precedence</Label>
+                                <Input 
+                                  id="new-rule-precedence" 
+                                  type="number" 
+                                  placeholder="1-100" 
+                                  defaultValue="50"
+                                />
+                              </div>
+                            </div>
+
+                            {/* Description */}
+                            <div>
+                              <Label htmlFor="new-rule-description">Description</Label>
+                              <Textarea id="new-rule-description" placeholder="Describe the rule purpose and business context" />
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                              {/* Rule Logic Builder - Left Column */}
+                              <div className="lg:col-span-2 space-y-6">
                                 <div className="space-y-4">
-                                  <div>
-                                    <Label htmlFor="new-rule-name">Rule Name</Label>
-                                    <Input id="new-rule-name" placeholder="Enter descriptive rule name" />
-                                  </div>
-                                  <div>
-                                    <Label htmlFor="new-rule-description">Description</Label>
-                                    <Textarea id="new-rule-description" placeholder="Describe the rule purpose and business context" />
-                                  </div>
                                   <div>
                                     <Label>Rule Logic Builder</Label>
                                     <div className="border rounded-lg p-4 space-y-4">
@@ -2746,47 +2779,18 @@ Historic: customer.avg_order_value, customer.max_amount, txn_count_24h"
                                   </div>
                                 </div>
                                 <div className="space-y-4">
-                                  <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                      <Label htmlFor="new-rule-type">Type</Label>
-                                      <select id="new-rule-type" className="w-full p-2 border border-gray-300 rounded-md">
-                                        <option>Deterministic</option>
-                                        <option>ML Threshold</option>
-                                        <option>Step-Up</option>
-                                        <option>Case Routing</option>
-                                      </select>
-                                    </div>
-                                    <div>
-                                      <Label htmlFor="new-rule-precedence">Precedence</Label>
-                                      <Input 
-                                        id="new-rule-precedence" 
-                                        type="number" 
-                                        placeholder="1-100" 
-                                        defaultValue="50"
-                                      />
-                                    </div>
+                                  <div>
+                                    <Label htmlFor="new-rule-type">Rule Type</Label>
+                                    <select id="new-rule-type" className="w-full p-2 border border-gray-300 rounded-md">
+                                      <option>Deterministic</option>
+                                      <option>ML Threshold</option>
+                                      <option>Step-Up</option>
+                                      <option>Case Routing</option>
+                                    </select>
                                   </div>
                                   <div>
                                     <Label htmlFor="new-rule-tags">Tags</Label>
                                     <Input id="new-rule-tags" placeholder="Enter tags separated by commas" />
-                                  </div>
-                                  <div>
-                                    <Label htmlFor="new-rule-owner">Owner</Label>
-                                    <select id="new-rule-owner" className="w-full p-2 border border-gray-300 rounded-md">
-                                      <option>Risk Ops – Cards</option>
-                                      <option>Identity Team</option>
-                                      <option>EMEA Risk Team</option>
-                                      <option>Risk Ops – Wallets</option>
-                                    </select>
-                                  </div>
-                                  <div>
-                                    <Label htmlFor="new-rule-playbook">Playbook</Label>
-                                    <select id="new-rule-playbook" className="w-full p-2 border border-gray-300 rounded-md">
-                                      <option>CNP High-Risk MCCs</option>
-                                      <option>Account Takeover Protection</option>
-                                      <option>P2P Velocity Controls</option>
-                                      <option>Create New Playbook...</option>
-                                    </select>
                                   </div>
                                 </div>
                               </div>
