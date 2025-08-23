@@ -1,0 +1,29 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- RiskShield Icon - Shield with checkmark design -->
+  <defs>
+    <linearGradient id="shieldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1f71;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0070cc;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Shield background -->
+  <path d="M16 2L6 6v8c0 6.67 4.33 12.67 10 14 5.67-1.33 10-7.33 10-14V6l-10-4z" 
+        fill="url(#shieldGradient)" 
+        stroke="white" 
+        stroke-width="1"/>
+  
+  <!-- Checkmark -->
+  <path d="M12 16l2 2 6-6" 
+        stroke="white" 
+        stroke-width="2.5" 
+        fill="none" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"/>
+  
+  <!-- Small risk indicator dots -->
+  <circle cx="10" cy="10" r="1" fill="white" opacity="0.8"/>
+  <circle cx="22" cy="10" r="1" fill="white" opacity="0.8"/>
+  <circle cx="10" cy="22" r="1" fill="white" opacity="0.8"/>
+  <circle cx="22" cy="22" r="1" fill="white" opacity="0.8"/>
+</svg>
