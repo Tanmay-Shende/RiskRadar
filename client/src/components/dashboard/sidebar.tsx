@@ -16,7 +16,9 @@ import {
   Workflow as WorkflowIcon,
   ChevronLeft,
   ChevronRight,
-  Brain
+  Brain,
+  BarChart3,
+  Eye
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/ui/avatar';
@@ -78,6 +80,9 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
   // Beta Features category
   const betaItems: NavItem[] = [
     { icon: <Brain className="mr-3 h-5 w-5" />, label: 'Decision as a Service', href: '/decision-service', badge: 'BETA' },
+    { icon: <Brain className="mr-3 h-4 w-4 ml-6" />, label: 'Strategy Creation', href: '/decision-strategies' },
+    { icon: <BarChart3 className="mr-3 h-4 w-4 ml-6" />, label: 'Analytics & Monitoring', href: '/decision-analytics' },
+    { icon: <Eye className="mr-3 h-4 w-4 ml-6" />, label: 'Strategy Viewer', href: '/strategy-viewer' },
   ];
 
   // Settings (separate category)

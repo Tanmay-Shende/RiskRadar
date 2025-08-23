@@ -21,6 +21,7 @@ RiskShield is a comprehensive AI-powered risk management and fraud detection pla
 - **Enhanced Strategy Management**: Added templates, AI assistance, visual builders, and vendor import capabilities
 - **Vendor Migration Support**: Implemented 9-vendor strategy import wizard with automated mapping and validation
 - **Strategy Viewer Sub-Page**: Added comprehensive strategy viewing and management interface with advanced filtering
+- **Left Navigation Integration**: Added all sub-modules to sidebar navigation with proper indentation and hierarchy
 - **Generic Platform Branding**: Maintained vendor-neutral branding throughout the Decision Service module
 
 ## User Preferences
