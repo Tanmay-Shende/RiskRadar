@@ -132,6 +132,51 @@ const WorkflowCanvas: React.FC = () => {
     }
   ];
 
+  const thirdPartyComponents = [
+    {
+      type: 'stripe-payment',
+      title: 'Stripe Payment',
+      subtitle: 'Payment processing',
+      color: 'bg-purple-700',
+      icon: <CreditCard className="w-4 h-4" />
+    },
+    {
+      type: 'aws-fraud-detector',
+      title: 'AWS Fraud Detector',
+      subtitle: 'Machine learning',
+      color: 'bg-orange-700',
+      icon: <Shield className="w-4 h-4" />
+    },
+    {
+      type: 'twilio-verify',
+      title: 'Twilio Verify',
+      subtitle: 'SMS/Voice verification',
+      color: 'bg-red-700',
+      icon: <AlertTriangle className="w-4 h-4" />
+    },
+    {
+      type: 'jumio-kyc',
+      title: 'Jumio KYC',
+      subtitle: 'Identity verification',
+      color: 'bg-blue-700',
+      icon: <Users className="w-4 h-4" />
+    },
+    {
+      type: 'plaid-banking',
+      title: 'Plaid Banking',
+      subtitle: 'Bank account verification',
+      color: 'bg-green-700',
+      icon: <Database className="w-4 h-4" />
+    },
+    {
+      type: 'experian-credit',
+      title: 'Experian Credit',
+      subtitle: 'Credit score check',
+      color: 'bg-yellow-700',
+      icon: <Target className="w-4 h-4" />
+    }
+  ];
+
   // Mock playbooks data
   const availablePlaybooks = [
     { id: 'pb-1', name: 'Account Takeover Detection', rules: 12, accuracy: 94 },
@@ -269,15 +314,15 @@ const WorkflowCanvas: React.FC = () => {
             <Download className="w-4 h-4 mr-2" />
             Import Template
           </Button>
-          <Button variant="outline">
-            <Copy className="w-4 h-4 mr-2" />
-            Clone Workflow
-          </Button>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm">
             <Eye className="w-4 h-4 mr-1" />
             Preview
+          </Button>
+          <Button variant="outline" size="sm">
+            <RotateCcw className="w-4 h-4 mr-1" />
+            Clear Canvas
           </Button>
           <Button variant="outline" size="sm">
             <Settings className="w-4 h-4 mr-1" />
@@ -287,9 +332,9 @@ const WorkflowCanvas: React.FC = () => {
       </div>
 
       {/* Main Workflow Area */}
-      <div className="grid grid-cols-6 gap-6 h-[700px]">
+      <div className="grid grid-cols-4 gap-6 h-[700px]">
         {/* Component Palette */}
-        <div className="col-span-1 space-y-4 overflow-y-auto">
+        <div className="col-span-1 space-y-4 overflow-y-auto max-h-[700px]">
           {/* Basic Components */}
           <Card>
             <CardHeader>
@@ -326,6 +371,29 @@ const WorkflowCanvas: React.FC = () => {
                     <div
                       key={component.type}
                       className="bg-gray-50 border border-gray-200 rounded p-2 cursor-grab hover:bg-gray-100 transition-colors"
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, component)}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className={`${component.color} p-1 rounded text-white`}>
+                          {component.icon}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-medium truncate">{component.title}</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h5 className="text-xs font-semibold text-gray-700">Third Party</h5>
+                <div className="space-y-2">
+                  {thirdPartyComponents.map(component => (
+                    <div
+                      key={component.type}
+                      className="bg-gradient-to-r from-gray-50 to-gray-100 border border-gray-300 rounded p-2 cursor-grab hover:from-gray-100 hover:to-gray-200 transition-colors"
                       draggable
                       onDragStart={(e) => handleDragStart(e, component)}
                     >
@@ -378,15 +446,16 @@ const WorkflowCanvas: React.FC = () => {
         </div>
 
         {/* Workflow Canvas */}
-        <div className="col-span-4">
+        <div className="col-span-3">
           <div 
             ref={canvasRef}
-            className="border-2 border-dashed border-gray-300 rounded-lg bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 h-full relative overflow-hidden"
+            className="border-2 border-dashed border-gray-300 rounded-lg bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 h-full relative overflow-auto"
             onDragOver={handleDragOver}
             onDrop={handleDrop}
+            style={{ width: '100%', height: '700px' }}
           >
-            {/* Grid Background */}
-            <div className="absolute inset-0 opacity-30">
+            {/* Grid Background - Extended for scrolling */}
+            <div className="absolute inset-0 opacity-30" style={{ width: '2000px', height: '1500px' }}>
               <div 
                 className="w-full h-full" 
                 style={{
@@ -399,8 +468,8 @@ const WorkflowCanvas: React.FC = () => {
               />
             </div>
 
-            {/* Connection Lines */}
-            <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 10 }}>
+            {/* Connection Lines - Extended for scrolling area */}
+            <svg className="absolute pointer-events-none" style={{ width: '2000px', height: '1500px', zIndex: 10 }}>
               {connections.map(conn => {
                 const fromNode = nodes.find(n => n.id === conn.from);
                 const toNode = nodes.find(n => n.id === conn.to);
@@ -523,26 +592,7 @@ const WorkflowCanvas: React.FC = () => {
             </Card>
           )}
 
-          {/* Quick Actions */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm">Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button size="sm" variant="outline" className="w-full text-xs">
-                <Download className="w-3 h-3 mr-2" />
-                Export
-              </Button>
-              <Button size="sm" variant="outline" className="w-full text-xs">
-                <Copy className="w-3 h-3 mr-2" />
-                Duplicate
-              </Button>
-              <Button size="sm" variant="outline" className="w-full text-xs">
-                <RotateCcw className="w-3 h-3 mr-2" />
-                Clear Canvas
-              </Button>
-            </CardContent>
-          </Card>
+
         </div>
       </div>
     </div>
