@@ -24,11 +24,16 @@ import {
   Eye,
   CheckCircle,
   Layers,
-  Zap
+  Zap,
+  AlertTriangle
 } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
 
 export default function DecisionStrategies() {
-  const [activeMode, setActiveMode] = useState<'onboarding' | 'templates' | 'manual' | 'ai'>('onboarding');
+  const [activeMode, setActiveMode] = useState<'onboarding' | 'import' | 'templates' | 'manual' | 'ai'>('onboarding');
+  const [importStep, setImportStep] = useState<'vendor' | 'upload' | 'mapping' | 'validation' | 'review'>('vendor');
+  const [selectedVendor, setSelectedVendor] = useState<string>('');
+  const [importProgress, setImportProgress] = useState(0);
 
   const strategyTemplates = [
     {
@@ -111,7 +116,7 @@ export default function DecisionStrategies() {
       </div>
 
       {/* Strategy Creation Methods */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <Card 
           className={`cursor-pointer transition-all hover:shadow-lg ${
             activeMode === 'onboarding' ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:bg-gray-50'
@@ -124,6 +129,21 @@ export default function DecisionStrategies() {
             </div>
             <h3 className="font-semibold mb-2">Guided Onboarding</h3>
             <p className="text-sm text-gray-600">Step-by-step wizard for first-time setup</p>
+          </CardContent>
+        </Card>
+
+        <Card 
+          className={`cursor-pointer transition-all hover:shadow-lg ${
+            activeMode === 'import' ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:bg-gray-50'
+          }`}
+          onClick={() => setActiveMode('import')}
+        >
+          <CardContent className="pt-6 text-center">
+            <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+              <Upload className="w-6 h-6 text-indigo-600" />
+            </div>
+            <h3 className="font-semibold mb-2">Strategy Import</h3>
+            <p className="text-sm text-gray-600">Import from existing fraud vendors</p>
           </CardContent>
         </Card>
 
@@ -175,6 +195,416 @@ export default function DecisionStrategies() {
 
       {/* Content Area */}
       <div className="space-y-6">
+        {/* Strategy Import */}
+        {activeMode === 'import' && (
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Upload className="w-5 h-5 text-indigo-600" />
+                  Import Fraud Strategy from Existing Vendor
+                </CardTitle>
+                <CardDescription>
+                  Seamlessly migrate your fraud prevention strategies from major vendors with automated mapping and validation
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {/* Progress Indicator */}
+                <div className="mb-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium">Import Progress</span>
+                    <span className="text-sm text-gray-500">Step {
+                      importStep === 'vendor' ? '1' :
+                      importStep === 'upload' ? '2' :
+                      importStep === 'mapping' ? '3' :
+                      importStep === 'validation' ? '4' : '5'
+                    } of 5</span>
+                  </div>
+                  <Progress value={
+                    importStep === 'vendor' ? 20 :
+                    importStep === 'upload' ? 40 :
+                    importStep === 'mapping' ? 60 :
+                    importStep === 'validation' ? 80 : 100
+                  } className="h-2" />
+                </div>
+
+                {/* Step 1: Vendor Selection */}
+                {importStep === 'vendor' && (
+                  <div className="space-y-6">
+                    <h3 className="text-lg font-semibold">Select Source Vendor</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {[
+                        { id: 'cybersource', name: 'CyberSource', logo: '🏢', supported: ['Rules', 'Profiles', 'Lists', 'Velocity'] },
+                        { id: 'signifyd', name: 'Signifyd', logo: '🛡️', supported: ['ML Models', 'Rules', 'Profiles', 'Guarantees'] },
+                        { id: 'riskified', name: 'Riskified', logo: '⚡', supported: ['AI Models', 'Rules', 'Blacklists', 'Chargeback'] },
+                        { id: 'forter', name: 'Forter', logo: '🔒', supported: ['Identity Rules', 'Behavioral', 'Device', 'Network'] },
+                        { id: 'kount', name: 'Kount (Equifax)', logo: '📊', supported: ['Velocity', 'Device ID', 'Rules', 'Personas'] },
+                        { id: 'sift', name: 'Sift', logo: '🎯', supported: ['Workflows', 'ML Models', 'Rules', 'Content'] },
+                        { id: 'featurespace', name: 'Featurespace ARIC', logo: '🧠', supported: ['Adaptive Models', 'Rules', 'Profiles'] },
+                        { id: 'fico', name: 'FICO Falcon', logo: '🦅', supported: ['Neural Networks', 'Rules', 'Strategies'] },
+                        { id: 'custom', name: 'Custom/Other', logo: '⚙️', supported: ['CSV Export', 'JSON', 'XML', 'API'] }
+                      ].map((vendor) => (
+                        <Card 
+                          key={vendor.id}
+                          className={`cursor-pointer transition-all hover:shadow-md ${
+                            selectedVendor === vendor.id ? 'ring-2 ring-indigo-500 bg-indigo-50' : ''
+                          }`}
+                          onClick={() => setSelectedVendor(vendor.id)}
+                        >
+                          <CardHeader className="pb-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-2xl">{vendor.logo}</span>
+                              <CardTitle className="text-base">{vendor.name}</CardTitle>
+                            </div>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="space-y-2">
+                              <p className="text-xs text-gray-600 font-medium">Supported Components:</p>
+                              <div className="flex flex-wrap gap-1">
+                                {vendor.supported.map((item) => (
+                                  <Badge key={item} variant="outline" className="text-xs">
+                                    {item}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                    
+                    {selectedVendor && (
+                      <div className="flex justify-end">
+                        <Button onClick={() => setImportStep('upload')}>
+                          Continue to Upload
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Step 2: File Upload */}
+                {importStep === 'upload' && (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold">Upload Strategy Files</h3>
+                      <Button variant="outline" onClick={() => setImportStep('vendor')}>
+                        Back
+                      </Button>
+                    </div>
+                    
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                      <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                      <h3 className="text-lg font-medium mb-2">Drop your strategy files here</h3>
+                      <p className="text-gray-600 mb-4">
+                        Upload rule configurations, velocity checks, profiles, and fraud lists from {selectedVendor}
+                      </p>
+                      <Button variant="outline">
+                        Browse Files
+                      </Button>
+                    </div>
+                    
+                    <div className="bg-blue-50 rounded-lg p-4">
+                      <h4 className="font-medium text-blue-900 mb-2">Supported File Types</h4>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm text-blue-800">
+                        <div>• CSV exports</div>
+                        <div>• JSON configurations</div>
+                        <div>• XML rule files</div>
+                        <div>• Strategy backups</div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex justify-end">
+                      <Button onClick={() => setImportStep('mapping')}>
+                        Process Files
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 3: Field Mapping */}
+                {importStep === 'mapping' && (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold">Map Strategy Components</h3>
+                      <Button variant="outline" onClick={() => setImportStep('upload')}>
+                        Back
+                      </Button>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base">Source Strategy Components</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <span className="text-sm">Velocity Rules (12)</span>
+                            <Badge variant="outline">Detected</Badge>
+                          </div>
+                          <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <span className="text-sm">Risk Profiles (8)</span>
+                            <Badge variant="outline">Detected</Badge>
+                          </div>
+                          <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <span className="text-sm">Blacklists (3)</span>
+                            <Badge variant="outline">Detected</Badge>
+                          </div>
+                          <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <span className="text-sm">Whitelists (2)</span>
+                            <Badge variant="outline">Detected</Badge>
+                          </div>
+                        </CardContent>
+                      </Card>
+                      
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base">Target Acceptance Risk Fields</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-center justify-between p-2 bg-green-50 rounded">
+                            <span className="text-sm">Transaction Cohorts</span>
+                            <Badge className="bg-green-100 text-green-800">Mapped</Badge>
+                          </div>
+                          <div className="flex items-center justify-between p-2 bg-green-50 rounded">
+                            <span className="text-sm">Detection Rules</span>
+                            <Badge className="bg-green-100 text-green-800">Mapped</Badge>
+                          </div>
+                          <div className="flex items-center justify-between p-2 bg-green-50 rounded">
+                            <span className="text-sm">Negative Lists</span>
+                            <Badge className="bg-green-100 text-green-800">Mapped</Badge>
+                          </div>
+                          <div className="flex items-center justify-between p-2 bg-green-50 rounded">
+                            <span className="text-sm">Positive Lists</span>
+                            <Badge className="bg-green-100 text-green-800">Mapped</Badge>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                    
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-base">Field Mapping Configuration</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <Label>Source Field: transaction_amount</Label>
+                              <select className="w-full p-2 border border-gray-300 rounded-md mt-1">
+                                <option>amount</option>
+                                <option>transaction_value</option>
+                                <option>payment_amount</option>
+                              </select>
+                            </div>
+                            <div>
+                              <Label>Source Field: user_email</Label>
+                              <select className="w-full p-2 border border-gray-300 rounded-md mt-1">
+                                <option>email</option>
+                                <option>customer_email</option>
+                                <option>user_identifier</option>
+                              </select>
+                            </div>
+                          </div>
+                          
+                          <div className="bg-yellow-50 rounded-lg p-4">
+                            <h4 className="font-medium text-yellow-900 mb-2">Mapping Suggestions</h4>
+                            <p className="text-sm text-yellow-800">
+                              Auto-mapping detected 87% field compatibility. Review suggested mappings before proceeding.
+                            </p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                    
+                    <div className="flex justify-end">
+                      <Button onClick={() => setImportStep('validation')}>
+                        Validate Mapping
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 4: Validation */}
+                {importStep === 'validation' && (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold">Validation & Conflict Resolution</h3>
+                      <Button variant="outline" onClick={() => setImportStep('mapping')}>
+                        Back
+                      </Button>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base flex items-center gap-2">
+                            <CheckCircle className="w-5 h-5 text-green-600" />
+                            Validation Passed
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="flex items-center justify-between text-sm">
+                            <span>Data Integrity</span>
+                            <Badge className="bg-green-100 text-green-800">✓ Valid</Badge>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span>Field Compatibility</span>
+                            <Badge className="bg-green-100 text-green-800">✓ Compatible</Badge>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span>Business Logic</span>
+                            <Badge className="bg-green-100 text-green-800">✓ Valid</Badge>
+                          </div>
+                        </CardContent>
+                      </Card>
+                      
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base flex items-center gap-2">
+                            <AlertTriangle className="w-5 h-5 text-yellow-600" />
+                            Conflicts Detected
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="flex items-center justify-between text-sm">
+                            <span>Duplicate Rules</span>
+                            <Badge className="bg-yellow-100 text-yellow-800">2 Found</Badge>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span>Threshold Mismatches</span>
+                            <Badge className="bg-yellow-100 text-yellow-800">1 Found</Badge>
+                          </div>
+                          <Button size="sm" variant="outline" className="w-full mt-2">
+                            Resolve Conflicts
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </div>
+                    
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-base">Import Summary</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                          <div className="bg-blue-50 rounded-lg p-3">
+                            <div className="text-2xl font-bold text-blue-600">12</div>
+                            <div className="text-sm text-blue-800">Rules to Import</div>
+                          </div>
+                          <div className="bg-green-50 rounded-lg p-3">
+                            <div className="text-2xl font-bold text-green-600">8</div>
+                            <div className="text-sm text-green-800">Profiles to Import</div>
+                          </div>
+                          <div className="bg-purple-50 rounded-lg p-3">
+                            <div className="text-2xl font-bold text-purple-600">5</div>
+                            <div className="text-sm text-purple-800">Lists to Import</div>
+                          </div>
+                          <div className="bg-orange-50 rounded-lg p-3">
+                            <div className="text-2xl font-bold text-orange-600">94%</div>
+                            <div className="text-sm text-orange-800">Compatibility</div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                    
+                    <div className="flex justify-end">
+                      <Button onClick={() => setImportStep('review')}>
+                        Proceed to Review
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 5: Review & Finalize */}
+                {importStep === 'review' && (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold">Review & Adjust Imported Strategy</h3>
+                      <Button variant="outline" onClick={() => setImportStep('validation')}>
+                        Back
+                      </Button>
+                    </div>
+                    
+                    <div className="bg-green-50 rounded-lg p-4 border border-green-200">
+                      <div className="flex items-center gap-2 mb-2">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <h4 className="font-medium text-green-900">Import Successfully Processed</h4>
+                      </div>
+                      <p className="text-sm text-green-800">
+                        Your fraud strategy has been successfully imported and mapped to Acceptance Risk format. 
+                        Review the configurations below and make any necessary adjustments.
+                      </p>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base">Imported Rules Preview</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="p-2 bg-gray-50 rounded text-sm">
+                            <div className="font-medium">Velocity Check - High Frequency</div>
+                            <div className="text-gray-600">transactions_per_hour &gt; 5 AND account_age &lt; 30_days</div>
+                          </div>
+                          <div className="p-2 bg-gray-50 rounded text-sm">
+                            <div className="font-medium">Geographic Risk - High Risk Countries</div>
+                            <div className="text-gray-600">country IN high_risk_list AND amount &gt; 500</div>
+                          </div>
+                          <Button size="sm" variant="outline" className="w-full">
+                            View All Rules (10 more)
+                          </Button>
+                        </CardContent>
+                      </Card>
+                      
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base">Performance Optimization</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="space-y-2">
+                            <Label>Strategy Performance Target</Label>
+                            <select className="w-full p-2 border border-gray-300 rounded-md">
+                              <option>Balanced (Default)</option>
+                              <option>High Precision</option>
+                              <option>High Recall</option>
+                              <option>Low False Positives</option>
+                            </select>
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <Label>Monitoring Frequency</Label>
+                            <select className="w-full p-2 border border-gray-300 rounded-md">
+                              <option>Real-time</option>
+                              <option>Hourly</option>
+                              <option>Daily</option>
+                            </select>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                    
+                    <div className="flex gap-3">
+                      <Button variant="outline" className="flex-1">
+                        <Download className="w-4 h-4 mr-2" />
+                        Export Configuration
+                      </Button>
+                      <Button variant="outline" className="flex-1">
+                        <Eye className="w-4 h-4 mr-2" />
+                        Test Strategy
+                      </Button>
+                      <Button className="flex-1">
+                        <Zap className="w-4 h-4 mr-2" />
+                        Deploy Strategy
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
         {/* Guided Onboarding */}
         {activeMode === 'onboarding' && (
           <Card>

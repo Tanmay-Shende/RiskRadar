@@ -171,6 +171,7 @@ export default function DecisionService() {
             <CardContent>
               <ul className="space-y-2 text-sm text-gray-600">
                 <li>• Guided onboarding wizard</li>
+                <li>• Vendor strategy import</li>
                 <li>• Industry-specific templates</li>
                 <li>• Manual rule building</li>
                 <li>• AI-powered generation</li>
