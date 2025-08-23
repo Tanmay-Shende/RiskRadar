@@ -1,0 +1,106 @@
+Build a lightweight web UI for a Fraud Strategy registry with this hierarchy: 1 Strategy → many Playbooks → many Rules.
+
+Tech
+
+Frontend: React + Vite + TypeScript + TailwindCSS.
+State: React Query for data fetching, Zustand or Context for UI state.
+Forms/validation: React Hook Form + Zod.
+Routing: React Router.
+Components: Headless UI or Radix for modals/menus, lucide-react for icons.
+Pages and routes
+
+/login: simple email+password mock auth; store JWT in memory only.
+/: Dashboard. Cards showing counts by Status and by Domain; recent changes table.
+/strategy: View/edit the single active Strategy record.
+/playbooks: List + filters; create button.
+/playbooks/:id: Read/Update a Playbook; tabs for Details, Rules, History.
+/rules/:id: Read/Update a Rule.
+Global UI elements
+
+Top nav: Dashboard, Strategy, Playbooks.
+Right rail: contextual “Linter” with validation warnings.
+Toasts for success/error.
+Data model (front-end types; match backend API)
+
+Strategy: { id, name, code, objectives, kpis, risk_appetite, owner, review_cadence, effective_start, effective_end?, version, status }
+Playbook: { id, title, canonical_id, domain, channel_or_product, scenario, region, threat_type, objective, owner, effective_start, effective_end?, version, status, tags: string[], linked_rule_ids: string[], kpi_targets: { loss_bps?, approval_rate?, stepup_rate? }, notes }
+Rule: { id, canonical_id, playbook_id, control_type, description, logic, inputs: string[], thresholds?: Record<string, number|string>, owner, monitoring_metric, ab_flag: boolean, killswitch: boolean, version, status, effective_start, effective_end?, change_log: string[] }
+Controlled vocab (dropdowns)
+
+Domain: Channel | Product | Region | Customer | Lifecycle | Threat
+Channel/Product: Card | ACH | Wallet | Wire | BNPL
+Scenario: CNP | CP | Recurring | P2P | Onboarding | AuthN Step-Up | Disputes
+Region: Global | NA | EMEA | APAC | LATAM | plus ISO2 if Country is chosen
+Threat Type: Stolen card | ATO | Friendly fraud | Mule | Synthetic
+Objective: Loss reduction | Acceptance | Cost | CX | Compliance
+Status: Draft | Review | Active | Monitored | Deprecated
+Functional requirements
+
+Strategy page: view/edit form; version and status controls; save, publish, deprecate.
+Playbooks list: server-side filters (Domain, Channel/Product, Scenario, Region, Threat, Status), free-text search (title/tags), table with columns: Title, Canonical, Domain, Scenario, Region, Owner, Status, Version, Updated. Bulk actions: change status to Deprecated, export CSV.
+Create/Edit Playbook modal/page:
+Freeform Title (max 60 chars).
+Required controlled fields (dropdowns above).
+Tags with typeahead and ability to propose new.
+KPI targets: numeric inputs with units and helper text.
+Owner picker (free text for v1).
+Effective dates (start required, end optional).
+Canonical ID auto-generator (read-only) using format: FS-[Domain]-[Channel/Product]-[Scenario]-[Region]-[Objective]-vX.Y-[YYYYQ#]
+Status flow buttons: Save Draft, Submit for Review, Activate, Deprecate.
+Linter panel shows missing required fields, duplicate title check, owner missing, KPI missing, effective date missing, and suggests similar Playbooks.
+Playbook details tabs:
+Details: read-only view with edit button.
+Rules: list of linked Rules; button to add existing or create new.
+History: version history and change log; who/what/when.
+Rule create/edit:
+Fields: control_type (Deterministic | MLThreshold | CaseRouting | KYC | StepUp), description, logic (multiline), inputs (chips), thresholds (key/value table), owner, monitoring_metric (dropdown suggestions), A/B flag, killswitch toggle, effective dates, version, status.
+Canonical ID auto-generator: CTRL-[Channel/Product]-[Scenario]-[ControlType]-[SeqID]
+Reuse: allow linking an existing Rule to multiple Playbooks; show “used in” count.
+Versioning: semantic vX.Y; bump minor on thresholds/notes; bump major on logic/scope change.
+Change log: auto-append entry on save with user, timestamp, diff summary.
+Search and export
+
+Global search bar queries Titles, Canonical IDs, Tags.
+Export filtered Playbooks list to CSV/JSON.
+Sample data seeding (for dev)
+
+Strategy: Fraud Strategy 2025 (code FS-2025), status Active.
+Playbook example: title “CNP High-Risk MCCs | NA | Loss<8 bps”, domain Channel, channel_or_product Card, scenario CNP, region NA, threat_type Stolen card, objective Loss reduction, owner “Risk Ops – Cards”, effective_start “2025-09-01”, version “v1.0”, status Active, tags [“MCC-7995”, “device-intel”, “3DS”], canonical “FS-Channel-Card-CNP-NA-Loss-v1.0-2025Q3”.
+Rules examples:
+CTRL-Card-CNP-DeviceRisk-012: control_type Deterministic, logic “if device_score ≥ 85 decline”, inputs [“device_score”], monitoring_metric “fraud_rate”, killswitch true.
+CTRL-Card-CNP-3DS-StepUp-027: control_type StepUp, logic “if risk_score 60–84 -> 3DS”, inputs [“risk_score”].
+UX details
+
+Keep forms in two-column layout on desktop, single column on mobile.
+Disabled “Activate” button until linter passes; show tooltips for unmet checks.
+Show read-only Canonical fields with copy-to-clipboard.
+Use colored status pills; show effective date badges.
+Confirm modals for status changes and deprecations.
+API assumptions (mock or existing)
+
+GET/PUT /api/strategy
+GET/POST /api/playbooks
+GET/PUT/DELETE /api/playbooks/:id
+GET/POST /api/rules
+GET/PUT/DELETE /api/rules/:id
+GET /api/playbooks?filters=...
+POST /api/playbooks/:id/link-rule/:ruleId
+Auth endpoints can be mocked in dev.
+Acceptance criteria
+
+I can create a Playbook with only Title and required controlled fields, and the Canonical ID is auto-filled.
+Linter prevents activating a Playbook missing owner, KPIs, or effective start.
+I can create a Rule and link it to multiple Playbooks.
+The Dashboard shows counts by Status and by Domain.
+Export from /playbooks respects active filters.
+Deliverables
+
+A running React app with the routes above.
+Typed models, Zod schemas, and React Hook Form forms.
+Mock API using MSW or simple in-memory store if backend isn’t available.
+Seed script to populate the sample data on first run.
+Stretch (optional)
+
+Diff viewer in History tab.
+Bulk tag edit.
+Dark mode toggle.
