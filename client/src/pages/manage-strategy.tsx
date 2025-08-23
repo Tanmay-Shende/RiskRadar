@@ -438,34 +438,6 @@ export default function ManageStrategy() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
-                  {/* Workflow Controls */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex gap-2">
-                      <Button className="bg-blue-600 hover:bg-blue-700">
-                        <Plus className="w-4 h-4 mr-2" />
-                        New Workflow
-                      </Button>
-                      <Button variant="outline">
-                        <Download className="w-4 h-4 mr-2" />
-                        Import Template
-                      </Button>
-                      <Button variant="outline">
-                        <Copy className="w-4 h-4 mr-2" />
-                        Clone Workflow
-                      </Button>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
-                        <Eye className="w-4 h-4 mr-1" />
-                        Preview
-                      </Button>
-                      <Button variant="outline" size="sm">
-                        <Settings className="w-4 h-4 mr-1" />
-                        Settings
-                      </Button>
-                    </div>
-                  </div>
-
                   {/* Interactive Workflow Canvas */}
                   <WorkflowCanvas />
 
