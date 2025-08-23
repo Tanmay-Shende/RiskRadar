@@ -18,7 +18,9 @@ import {
   ChevronRight,
   Brain,
   BarChart3,
-  Eye
+  Eye,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/ui/avatar';
@@ -48,6 +50,20 @@ const NavBadge = ({ badge }: { badge: string | number }) => {
 
 export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps) {
   const [location] = useLocation();
+  const [collapsedSections, setCollapsedSections] = React.useState({
+    manage: true,
+    riskConfig: true,
+    analytics: true,
+    betaFeatures: false,
+    settings: false
+  });
+
+  const toggleSection = (section: keyof typeof collapsedSections) => {
+    setCollapsedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
+  };
 
   // 1. Main category
   const mainItems: NavItem[] = [
@@ -189,75 +205,108 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
 
             {/* 2. Manage Category */}
             {showLabels && (
-              <div className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
-                Manage
+              <div 
+                className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider cursor-pointer flex items-center justify-between hover:text-blue-800 transition-colors"
+                onClick={() => toggleSection('manage')}
+              >
+                <span>Manage</span>
+                {collapsedSections.manage ? (
+                  <ChevronRight className="w-3 h-3" />
+                ) : (
+                  <ChevronDown className="w-3 h-3" />
+                )}
               </div>
             )}
-            <ul className="space-y-1 mb-6">
-              {manageItems.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
-                    <div className={navLinkClasses(item.href)}>
-                      {item.icon}
-                      {showLabels && (
-                        <>
-                          {item.label}
-                          {item.badge && <NavBadge badge={item.badge} />}
-                        </>
-                      )}
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {!collapsedSections.manage && (
+              <ul className="space-y-1 mb-6">
+                {manageItems.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
+                      <div className={navLinkClasses(item.href)}>
+                        {item.icon}
+                        {showLabels && (
+                          <>
+                            {item.label}
+                            {item.badge && <NavBadge badge={item.badge} />}
+                          </>
+                        )}
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {collapsedSections.manage && <div className="mb-4" />}
 
             {/* 3. Risk Configuration Category */}
             {showLabels && (
-              <div className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
-                Risk Configuration
+              <div 
+                className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider cursor-pointer flex items-center justify-between hover:text-blue-800 transition-colors"
+                onClick={() => toggleSection('riskConfig')}
+              >
+                <span>Risk Configuration</span>
+                {collapsedSections.riskConfig ? (
+                  <ChevronRight className="w-3 h-3" />
+                ) : (
+                  <ChevronDown className="w-3 h-3" />
+                )}
               </div>
             )}
-            <ul className="space-y-1 mb-6">
-              {riskConfigItems.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
-                    <div className={navLinkClasses(item.href)}>
-                      {item.icon}
-                      {showLabels && (
-                        <>
-                          {item.label}
-                          {item.badge && <NavBadge badge={item.badge} />}
-                        </>
-                      )}
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {!collapsedSections.riskConfig && (
+              <ul className="space-y-1 mb-6">
+                {riskConfigItems.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
+                      <div className={navLinkClasses(item.href)}>
+                        {item.icon}
+                        {showLabels && (
+                          <>
+                            {item.label}
+                            {item.badge && <NavBadge badge={item.badge} />}
+                          </>
+                        )}
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {collapsedSections.riskConfig && <div className="mb-4" />}
 
             {/* 4. Analytics Category */}
             {showLabels && (
-              <div className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
-                Analytics
+              <div 
+                className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider cursor-pointer flex items-center justify-between hover:text-blue-800 transition-colors"
+                onClick={() => toggleSection('analytics')}
+              >
+                <span>Analytics</span>
+                {collapsedSections.analytics ? (
+                  <ChevronRight className="w-3 h-3" />
+                ) : (
+                  <ChevronDown className="w-3 h-3" />
+                )}
               </div>
             )}
-            <ul className="space-y-1 mb-6">
-              {analyticsItems.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
-                    <div className={navLinkClasses(item.href)}>
-                      {item.icon}
-                      {showLabels && (
-                        <>
-                          {item.label}
-                          {item.badge && <NavBadge badge={item.badge} />}
-                        </>
-                      )}
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {!collapsedSections.analytics && (
+              <ul className="space-y-1 mb-6">
+                {analyticsItems.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
+                      <div className={navLinkClasses(item.href)}>
+                        {item.icon}
+                        {showLabels && (
+                          <>
+                            {item.label}
+                            {item.badge && <NavBadge badge={item.badge} />}
+                          </>
+                        )}
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {collapsedSections.analytics && <div className="mb-4" />}
 
             {/* Beta Features Category */}
             {showLabels && (
