@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 
 interface WorkflowNode {
   id: string;
-  type: 'start' | 'auth' | 'identity' | 'api' | 'decision' | 'rules' | 'action' | 'end';
+  type: 'start' | 'auth' | 'identity' | 'api' | 'decision' | 'rules' | 'action' | 'end' | 'playbook';
   x: number;
   y: number;
   title: string;
@@ -46,6 +46,8 @@ const WorkflowCanvas: React.FC = () => {
   const [draggedItem, setDraggedItem] = useState<any>(null);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const [connectingFrom, setConnectingFrom] = useState<string | null>(null);
+  const [draggedNode, setDraggedNode] = useState<string | null>(null);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const workflowComponents = [
@@ -130,6 +132,16 @@ const WorkflowCanvas: React.FC = () => {
     }
   ];
 
+  // Mock playbooks data
+  const availablePlaybooks = [
+    { id: 'pb-1', name: 'Account Takeover Detection', rules: 12, accuracy: 94 },
+    { id: 'pb-2', name: 'Synthetic Identity Prevention', rules: 8, accuracy: 89 },
+    { id: 'pb-3', name: 'Velocity Fraud Detection', rules: 15, accuracy: 92 },
+    { id: 'pb-4', name: 'Device Fingerprint Analysis', rules: 6, accuracy: 96 },
+    { id: 'pb-5', name: 'Cross-Border Transaction Monitor', rules: 10, accuracy: 87 },
+    { id: 'pb-6', name: 'High-Risk Merchant Detection', rules: 9, accuracy: 91 }
+  ];
+
   const handleDragStart = (e: React.DragEvent, component: any) => {
     setDraggedItem(component);
     e.dataTransfer.effectAllowed = 'copy';
@@ -145,8 +157,8 @@ const WorkflowCanvas: React.FC = () => {
     if (!draggedItem || !canvasRef.current) return;
 
     const rect = canvasRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left - 80; // Offset for node width
-    const y = e.clientY - rect.top - 40; // Offset for node height
+    const x = e.clientX - rect.left - 80;
+    const y = e.clientY - rect.top - 40;
 
     const newNode: WorkflowNode = {
       id: `${draggedItem.type}-${Date.now()}`,
@@ -157,35 +169,58 @@ const WorkflowCanvas: React.FC = () => {
       subtitle: draggedItem.subtitle,
       color: draggedItem.color,
       icon: draggedItem.icon,
-      config: {}
+      config: draggedItem.config || {}
     };
 
     setNodes(prev => [...prev, newNode]);
     setDraggedItem(null);
   };
 
-  const handleNodeDragStart = (e: React.DragEvent, nodeId: string) => {
-    e.dataTransfer.setData('nodeId', nodeId);
+  const handleNodeMouseDown = (e: React.MouseEvent, nodeId: string) => {
+    if (!canvasRef.current) return;
+    
+    const rect = canvasRef.current.getBoundingClientRect();
+    const node = nodes.find(n => n.id === nodeId);
+    if (!node) return;
+
+    setDraggedNode(nodeId);
+    setDragOffset({
+      x: e.clientX - rect.left - node.x,
+      y: e.clientY - rect.top - node.y
+    });
   };
 
-  const handleNodeDragEnd = (e: React.DragEvent) => {
-    const nodeId = e.dataTransfer.getData('nodeId');
-    if (!nodeId || !canvasRef.current) return;
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (!draggedNode || !canvasRef.current) return;
 
     const rect = canvasRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left - 80;
-    const y = e.clientY - rect.top - 40;
+    const x = e.clientX - rect.left - dragOffset.x;
+    const y = e.clientY - rect.top - dragOffset.y;
 
     setNodes(prev => prev.map(node => 
-      node.id === nodeId 
-        ? { ...node, x: Math.max(0, x), y: Math.max(0, y) }
+      node.id === draggedNode 
+        ? { ...node, x: Math.max(0, Math.min(x, rect.width - 160)), y: Math.max(0, Math.min(y, rect.height - 80)) }
         : node
     ));
-  };
+  }, [draggedNode, dragOffset]);
+
+  const handleMouseUp = useCallback(() => {
+    setDraggedNode(null);
+  }, []);
+
+  React.useEffect(() => {
+    if (draggedNode) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [draggedNode, handleMouseMove, handleMouseUp]);
 
   const handleNodeClick = (nodeId: string) => {
     if (connectingFrom) {
-      // Create connection
       if (connectingFrom !== nodeId) {
         const newConnection: Connection = {
           id: `${connectingFrom}-${nodeId}`,
@@ -211,8 +246,8 @@ const WorkflowCanvas: React.FC = () => {
   };
 
   const getConnectionPath = (from: WorkflowNode, to: WorkflowNode) => {
-    const fromX = from.x + 80; // Node width / 2
-    const fromY = from.y + 40; // Node height / 2
+    const fromX = from.x + 80;
+    const fromY = from.y + 40;
     const toX = to.x + 80;
     const toY = to.y + 40;
     
@@ -222,231 +257,293 @@ const WorkflowCanvas: React.FC = () => {
   const selectedNodeData = nodes.find(node => node.id === selectedNode);
 
   return (
-    <div className="grid grid-cols-5 gap-6 h-[800px]">
-      {/* Workflow Canvas */}
-      <div className="col-span-4">
-        <div 
-          ref={canvasRef}
-          className="border-2 border-dashed border-gray-300 rounded-lg bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 h-full relative overflow-hidden"
-          onDragOver={handleDragOver}
-          onDrop={handleDrop}
-        >
-          {/* Grid Background */}
-          <div className="absolute inset-0 opacity-30">
-            <div 
-              className="w-full h-full" 
-              style={{
-                backgroundImage: `
-                  linear-gradient(to right, #e5e7eb 1px, transparent 1px),
-                  linear-gradient(to bottom, #e5e7eb 1px, transparent 1px)
-                `,
-                backgroundSize: '20px 20px'
-              }}
-            />
-          </div>
-
-          {/* Connection Lines */}
-          <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 10 }}>
-            {connections.map(conn => {
-              const fromNode = nodes.find(n => n.id === conn.from);
-              const toNode = nodes.find(n => n.id === conn.to);
-              if (!fromNode || !toNode) return null;
-              
-              return (
-                <path
-                  key={conn.id}
-                  d={getConnectionPath(fromNode, toNode)}
-                  stroke="#6366f1"
-                  strokeWidth="3"
-                  markerEnd="url(#arrowhead)"
-                  fill="none"
-                />
-              );
-            })}
-            <defs>
-              <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-                <polygon points="0 0, 10 3.5, 0 7" fill="#6366f1" />
-              </marker>
-            </defs>
-          </svg>
-
-          {/* Workflow Nodes */}
-          {nodes.map(node => (
-            <div
-              key={node.id}
-              className={`absolute cursor-move select-none z-20 ${
-                selectedNode === node.id ? 'ring-4 ring-blue-400' : ''
-              } ${
-                connectingFrom === node.id ? 'ring-4 ring-green-400' : ''
-              }`}
-              style={{ left: node.x, top: node.y }}
-              draggable
-              onDragStart={(e) => handleNodeDragStart(e, node.id)}
-              onDragEnd={handleNodeDragEnd}
-              onClick={() => handleNodeClick(node.id)}
-            >
-              <div className={`${node.color} text-white rounded-lg p-4 shadow-lg border-2 border-white min-w-[160px] hover:shadow-xl transition-shadow`}>
-                <div className="flex items-center gap-2 mb-2">
-                  {node.icon}
-                  <span className="font-semibold text-sm">{node.title}</span>
-                </div>
-                {node.subtitle && (
-                  <div className="text-xs opacity-90">{node.subtitle}</div>
-                )}
-                
-                {/* Node Actions */}
-                <div className="flex items-center gap-1 mt-2">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 w-6 p-0 text-white hover:bg-white/20"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleConnectStart(node.id);
-                    }}
-                  >
-                    <Plus className="w-3 h-3" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 w-6 p-0 text-white hover:bg-white/20"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteNode(node.id);
-                    }}
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {/* Connection Mode Indicator */}
-          {connectingFrom && (
-            <div className="absolute top-4 left-4 bg-green-100 border border-green-300 text-green-800 px-3 py-1 rounded-lg text-sm z-30">
-              Click another node to connect
-            </div>
-          )}
+    <div className="space-y-6">
+      {/* Workflow Controls */}
+      <div className="flex items-center justify-between">
+        <div className="flex gap-2">
+          <Button className="bg-blue-600 hover:bg-blue-700">
+            <Plus className="w-4 h-4 mr-2" />
+            New Workflow
+          </Button>
+          <Button variant="outline">
+            <Download className="w-4 h-4 mr-2" />
+            Import Template
+          </Button>
+          <Button variant="outline">
+            <Copy className="w-4 h-4 mr-2" />
+            Clone Workflow
+          </Button>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm">
+            <Eye className="w-4 h-4 mr-1" />
+            Preview
+          </Button>
+          <Button variant="outline" size="sm">
+            <Settings className="w-4 h-4 mr-1" />
+            Settings
+          </Button>
         </div>
       </div>
 
-      {/* Component Palette & Properties */}
-      <div className="space-y-4">
-        {/* Workflow Components */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Workflow Components</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="space-y-2">
-              <h5 className="text-xs font-semibold text-gray-700">Basic Components</h5>
-              <div className="grid gap-2">
-                {workflowComponents.map(component => (
-                  <div
-                    key={component.type}
-                    className="bg-gray-50 border border-gray-200 rounded p-2 cursor-grab hover:bg-gray-100 transition-colors"
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, component)}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className={`${component.color} p-1 rounded text-white`}>
-                        {component.icon}
-                      </div>
-                      <div>
-                        <div className="text-xs font-medium">{component.title}</div>
-                        <div className="text-xs text-gray-600">{component.subtitle}</div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <h5 className="text-xs font-semibold text-gray-700">Advanced Logic</h5>
-              <div className="grid gap-2">
-                {advancedComponents.map(component => (
-                  <div
-                    key={component.type}
-                    className="bg-gray-50 border border-gray-200 rounded p-2 cursor-grab hover:bg-gray-100 transition-colors"
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, component)}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className={`${component.color} p-1 rounded text-white`}>
-                        {component.icon}
-                      </div>
-                      <div>
-                        <div className="text-xs font-medium">{component.title}</div>
-                        <div className="text-xs text-gray-600">{component.subtitle}</div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Node Properties */}
-        {selectedNodeData && (
+      {/* Main Workflow Area */}
+      <div className="grid grid-cols-6 gap-6 h-[700px]">
+        {/* Component Palette */}
+        <div className="col-span-1 space-y-4 overflow-y-auto">
+          {/* Basic Components */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">Node Properties</CardTitle>
+              <CardTitle className="text-sm">Components</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div>
-                <Label className="text-xs">Node Name</Label>
-                <Input defaultValue={selectedNodeData.title} className="text-xs" />
+              <div className="space-y-2">
+                <h5 className="text-xs font-semibold text-gray-700">Basic</h5>
+                <div className="space-y-2">
+                  {workflowComponents.map(component => (
+                    <div
+                      key={component.type}
+                      className="bg-gray-50 border border-gray-200 rounded p-2 cursor-grab hover:bg-gray-100 transition-colors"
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, component)}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className={`${component.color} p-1 rounded text-white`}>
+                          {component.icon}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-medium truncate">{component.title}</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div>
-                <Label className="text-xs">Description</Label>
-                <Input defaultValue={selectedNodeData.subtitle || ''} className="text-xs" />
-              </div>
-              <div>
-                <Label className="text-xs">Timeout (seconds)</Label>
-                <Input defaultValue="30" className="text-xs" />
-              </div>
-              <div>
-                <Label className="text-xs">Retry Count</Label>
-                <Input defaultValue="3" className="text-xs" />
-              </div>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" className="text-xs">
-                  <Settings className="w-3 h-3 mr-1" />
-                  Configure
-                </Button>
-                <Button size="sm" variant="outline" className="text-xs">
-                  <Eye className="w-3 h-3 mr-1" />
-                  Test
-                </Button>
+
+              <div className="space-y-2">
+                <h5 className="text-xs font-semibold text-gray-700">Advanced</h5>
+                <div className="space-y-2">
+                  {advancedComponents.map(component => (
+                    <div
+                      key={component.type}
+                      className="bg-gray-50 border border-gray-200 rounded p-2 cursor-grab hover:bg-gray-100 transition-colors"
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, component)}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className={`${component.color} p-1 rounded text-white`}>
+                          {component.icon}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-medium truncate">{component.title}</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </CardContent>
           </Card>
-        )}
 
-        {/* Quick Actions */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <Button size="sm" variant="outline" className="w-full text-xs">
-              <Download className="w-3 h-3 mr-2" />
-              Export Workflow
-            </Button>
-            <Button size="sm" variant="outline" className="w-full text-xs">
-              <Copy className="w-3 h-3 mr-2" />
-              Duplicate
-            </Button>
-            <Button size="sm" variant="outline" className="w-full text-xs">
-              <RotateCcw className="w-3 h-3 mr-2" />
-              Clear Canvas
-            </Button>
-          </CardContent>
-        </Card>
+          {/* Playbooks Palette */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">Playbooks</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {availablePlaybooks.map(playbook => (
+                <div
+                  key={playbook.id}
+                  className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded p-2 cursor-grab hover:from-purple-100 hover:to-blue-100 transition-colors"
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, {
+                    type: 'playbook',
+                    title: playbook.name,
+                    subtitle: `${playbook.rules} rules • ${playbook.accuracy}% accuracy`,
+                    color: 'bg-purple-600',
+                    icon: <Brain className="w-4 h-4" />,
+                    config: playbook
+                  })}
+                >
+                  <div className="space-y-1">
+                    <div className="text-xs font-medium text-purple-900 truncate">{playbook.name}</div>
+                    <div className="flex items-center justify-between text-xs text-purple-700">
+                      <span>{playbook.rules} rules</span>
+                      <span>{playbook.accuracy}%</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Workflow Canvas */}
+        <div className="col-span-4">
+          <div 
+            ref={canvasRef}
+            className="border-2 border-dashed border-gray-300 rounded-lg bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 h-full relative overflow-hidden"
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
+          >
+            {/* Grid Background */}
+            <div className="absolute inset-0 opacity-30">
+              <div 
+                className="w-full h-full" 
+                style={{
+                  backgroundImage: `
+                    linear-gradient(to right, #e5e7eb 1px, transparent 1px),
+                    linear-gradient(to bottom, #e5e7eb 1px, transparent 1px)
+                  `,
+                  backgroundSize: '20px 20px'
+                }}
+              />
+            </div>
+
+            {/* Connection Lines */}
+            <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 10 }}>
+              {connections.map(conn => {
+                const fromNode = nodes.find(n => n.id === conn.from);
+                const toNode = nodes.find(n => n.id === conn.to);
+                if (!fromNode || !toNode) return null;
+                
+                return (
+                  <path
+                    key={conn.id}
+                    d={getConnectionPath(fromNode, toNode)}
+                    stroke="#6366f1"
+                    strokeWidth="3"
+                    markerEnd="url(#arrowhead)"
+                    fill="none"
+                  />
+                );
+              })}
+              <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#6366f1" />
+                </marker>
+              </defs>
+            </svg>
+
+            {/* Workflow Nodes */}
+            {nodes.map(node => (
+              <div
+                key={node.id}
+                className={`absolute cursor-move select-none z-20 ${
+                  selectedNode === node.id ? 'ring-4 ring-blue-400' : ''
+                } ${
+                  connectingFrom === node.id ? 'ring-4 ring-green-400' : ''
+                }`}
+                style={{ left: node.x, top: node.y }}
+                onMouseDown={(e) => handleNodeMouseDown(e, node.id)}
+                onClick={() => handleNodeClick(node.id)}
+              >
+                <div className={`${node.color} text-white rounded-lg p-4 shadow-lg border-2 border-white min-w-[160px] hover:shadow-xl transition-shadow`}>
+                  <div className="flex items-center gap-2 mb-2">
+                    {node.icon}
+                    <span className="font-semibold text-sm">{node.title}</span>
+                  </div>
+                  {node.subtitle && (
+                    <div className="text-xs opacity-90">{node.subtitle}</div>
+                  )}
+                  
+                  {/* Node Actions */}
+                  <div className="flex items-center gap-1 mt-2">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 w-6 p-0 text-white hover:bg-white/20"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleConnectStart(node.id);
+                      }}
+                    >
+                      <Plus className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 w-6 p-0 text-white hover:bg-white/20"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteNode(node.id);
+                      }}
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {/* Connection Mode Indicator */}
+            {connectingFrom && (
+              <div className="absolute top-4 left-4 bg-green-100 border border-green-300 text-green-800 px-3 py-1 rounded-lg text-sm z-30">
+                Click another node to connect
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Properties Panel */}
+        <div className="col-span-1 space-y-4 overflow-y-auto">
+          {/* Node Properties */}
+          {selectedNodeData && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm">Node Properties</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div>
+                  <Label className="text-xs">Node Name</Label>
+                  <Input defaultValue={selectedNodeData.title} className="text-xs" />
+                </div>
+                <div>
+                  <Label className="text-xs">Description</Label>
+                  <Input defaultValue={selectedNodeData.subtitle || ''} className="text-xs" />
+                </div>
+                <div>
+                  <Label className="text-xs">Timeout (seconds)</Label>
+                  <Input defaultValue="30" className="text-xs" />
+                </div>
+                <div>
+                  <Label className="text-xs">Retry Count</Label>
+                  <Input defaultValue="3" className="text-xs" />
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" className="text-xs">
+                    <Settings className="w-3 h-3 mr-1" />
+                    Configure
+                  </Button>
+                  <Button size="sm" variant="outline" className="text-xs">
+                    <Eye className="w-3 h-3 mr-1" />
+                    Test
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Quick Actions */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">Actions</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Button size="sm" variant="outline" className="w-full text-xs">
+                <Download className="w-3 h-3 mr-2" />
+                Export
+              </Button>
+              <Button size="sm" variant="outline" className="w-full text-xs">
+                <Copy className="w-3 h-3 mr-2" />
+                Duplicate
+              </Button>
+              <Button size="sm" variant="outline" className="w-full text-xs">
+                <RotateCcw className="w-3 h-3 mr-2" />
+                Clear Canvas
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
