@@ -9,6 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 
 interface WorkflowNode {
   id: string;
@@ -134,46 +137,46 @@ const WorkflowCanvas: React.FC = () => {
 
   const thirdPartyComponents = [
     {
-      type: 'stripe-payment',
-      title: 'Stripe Payment',
-      subtitle: 'Payment processing',
-      color: 'bg-purple-700',
-      icon: <CreditCard className="w-4 h-4" />
-    },
-    {
-      type: 'aws-fraud-detector',
-      title: 'AWS Fraud Detector',
-      subtitle: 'Machine learning',
-      color: 'bg-orange-700',
+      type: 'threatmatrix',
+      title: 'ThreatMatrix',
+      subtitle: 'Device fingerprinting',
+      color: 'bg-red-700',
       icon: <Shield className="w-4 h-4" />
     },
     {
-      type: 'twilio-verify',
-      title: 'Twilio Verify',
-      subtitle: 'SMS/Voice verification',
-      color: 'bg-red-700',
-      icon: <AlertTriangle className="w-4 h-4" />
+      type: 'sardine',
+      title: 'Sardine',
+      subtitle: 'ML fraud detection',
+      color: 'bg-orange-700',
+      icon: <Brain className="w-4 h-4" />
     },
     {
-      type: 'jumio-kyc',
-      title: 'Jumio KYC',
-      subtitle: 'Identity verification',
+      type: 'elephant',
+      title: 'Elephant',
+      subtitle: 'Risk scoring',
+      color: 'bg-purple-700',
+      icon: <Target className="w-4 h-4" />
+    },
+    {
+      type: 'google-location',
+      title: 'Google Location',
+      subtitle: 'Geolocation API',
       color: 'bg-blue-700',
-      icon: <Users className="w-4 h-4" />
+      icon: <Network className="w-4 h-4" />
     },
     {
-      type: 'plaid-banking',
-      title: 'Plaid Banking',
-      subtitle: 'Bank account verification',
+      type: 'maxmind',
+      title: 'MaxMind',
+      subtitle: 'IP geolocation',
       color: 'bg-green-700',
       icon: <Database className="w-4 h-4" />
     },
     {
-      type: 'experian-credit',
-      title: 'Experian Credit',
-      subtitle: 'Credit score check',
+      type: 'emailage',
+      title: 'EmailAge',
+      subtitle: 'Email risk scoring',
       color: 'bg-yellow-700',
-      icon: <Target className="w-4 h-4" />
+      icon: <AlertTriangle className="w-4 h-4" />
     }
   ];
 
@@ -559,31 +562,216 @@ const WorkflowCanvas: React.FC = () => {
           {selectedNodeData && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-sm">Node Properties</CardTitle>
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <div className={`${selectedNodeData.color} p-1 rounded text-white`}>
+                    {selectedNodeData.icon}
+                  </div>
+                  {selectedNodeData.title}
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
-                <div>
-                  <Label className="text-xs">Node Name</Label>
-                  <Input defaultValue={selectedNodeData.title} className="text-xs" />
+              <CardContent className="space-y-4">
+                {/* Basic Configuration */}
+                <div className="space-y-3">
+                  <div>
+                    <Label className="text-xs font-medium">Node Name</Label>
+                    <Input 
+                      defaultValue={selectedNodeData.title} 
+                      className="text-xs h-8" 
+                      placeholder="Enter node name"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-xs font-medium">Description</Label>
+                    <Textarea 
+                      defaultValue={selectedNodeData.subtitle || ''} 
+                      className="text-xs h-16 resize-none" 
+                      placeholder="Describe what this component does"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <Label className="text-xs">Description</Label>
-                  <Input defaultValue={selectedNodeData.subtitle || ''} className="text-xs" />
+
+                {/* Component-Specific Configuration */}
+                {selectedNodeData.type === 'threatmatrix' && (
+                  <div className="space-y-3 border-t pt-3">
+                    <h4 className="text-xs font-semibold text-gray-700">ThreatMatrix Settings</h4>
+                    <div>
+                      <Label className="text-xs">API Endpoint</Label>
+                      <Input defaultValue="https://api.threatmatrix.com/v1" className="text-xs h-8" />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Session ID Field</Label>
+                      <Input defaultValue="session_id" className="text-xs h-8" />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs">Enable Device Profiling</Label>
+                      <Switch defaultChecked />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Risk Threshold</Label>
+                      <Select defaultValue="medium">
+                        <SelectTrigger className="text-xs h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="low">Low (0-30)</SelectItem>
+                          <SelectItem value="medium">Medium (31-70)</SelectItem>
+                          <SelectItem value="high">High (71-100)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                )}
+
+                {selectedNodeData.type === 'sardine' && (
+                  <div className="space-y-3 border-t pt-3">
+                    <h4 className="text-xs font-semibold text-gray-700">Sardine ML Settings</h4>
+                    <div>
+                      <Label className="text-xs">Model Version</Label>
+                      <Select defaultValue="v2.1">
+                        <SelectTrigger className="text-xs h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="v2.1">v2.1 (Latest)</SelectItem>
+                          <SelectItem value="v2.0">v2.0 (Stable)</SelectItem>
+                          <SelectItem value="v1.9">v1.9 (Legacy)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Feature Set</Label>
+                      <Select defaultValue="full">
+                        <SelectTrigger className="text-xs h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="full">Full Feature Set</SelectItem>
+                          <SelectItem value="basic">Basic Features</SelectItem>
+                          <SelectItem value="custom">Custom Selection</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs">Real-time Scoring</Label>
+                      <Switch defaultChecked />
+                    </div>
+                  </div>
+                )}
+
+                {selectedNodeData.type === 'elephant' && (
+                  <div className="space-y-3 border-t pt-3">
+                    <h4 className="text-xs font-semibold text-gray-700">Elephant Risk Scoring</h4>
+                    <div>
+                      <Label className="text-xs">Scoring Model</Label>
+                      <Select defaultValue="comprehensive">
+                        <SelectTrigger className="text-xs h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="comprehensive">Comprehensive</SelectItem>
+                          <SelectItem value="transaction">Transaction Focus</SelectItem>
+                          <SelectItem value="identity">Identity Focus</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Output Format</Label>
+                      <Select defaultValue="score_only">
+                        <SelectTrigger className="text-xs h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="score_only">Score Only</SelectItem>
+                          <SelectItem value="score_reasons">Score + Reasons</SelectItem>
+                          <SelectItem value="detailed">Detailed Report</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                )}
+
+                {selectedNodeData.type === 'google-location' && (
+                  <div className="space-y-3 border-t pt-3">
+                    <h4 className="text-xs font-semibold text-gray-700">Google Location API</h4>
+                    <div>
+                      <Label className="text-xs">Input Field</Label>
+                      <Select defaultValue="ip_address">
+                        <SelectTrigger className="text-xs h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="ip_address">IP Address</SelectItem>
+                          <SelectItem value="coordinates">GPS Coordinates</SelectItem>
+                          <SelectItem value="address">Physical Address</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs">Include Country Risk</Label>
+                      <Switch defaultChecked />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs">VPN Detection</Label>
+                      <Switch defaultChecked />
+                    </div>
+                  </div>
+                )}
+
+                {selectedNodeData.type === 'playbook' && (
+                  <div className="space-y-3 border-t pt-3">
+                    <h4 className="text-xs font-semibold text-gray-700">Playbook Configuration</h4>
+                    <div>
+                      <Label className="text-xs">Execution Mode</Label>
+                      <Select defaultValue="parallel">
+                        <SelectTrigger className="text-xs h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="parallel">Parallel Execution</SelectItem>
+                          <SelectItem value="sequential">Sequential Execution</SelectItem>
+                          <SelectItem value="fail_fast">Fail Fast</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Rules to Execute</Label>
+                      <Input 
+                        defaultValue={selectedNodeData.config?.rules || "All"} 
+                        className="text-xs h-8" 
+                        placeholder="Rule IDs or 'All'"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs">Cache Results</Label>
+                      <Switch defaultChecked />
+                    </div>
+                  </div>
+                )}
+
+                {/* Generic Settings for all nodes */}
+                <div className="space-y-3 border-t pt-3">
+                  <h4 className="text-xs font-semibold text-gray-700">Execution Settings</h4>
+                  <div>
+                    <Label className="text-xs">Timeout (seconds)</Label>
+                    <Input defaultValue="30" className="text-xs h-8" type="number" min="1" max="300" />
+                  </div>
+                  <div>
+                    <Label className="text-xs">Retry Count</Label>
+                    <Input defaultValue="3" className="text-xs h-8" type="number" min="0" max="10" />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs">Continue on Error</Label>
+                    <Switch />
+                  </div>
                 </div>
-                <div>
-                  <Label className="text-xs">Timeout (seconds)</Label>
-                  <Input defaultValue="30" className="text-xs" />
-                </div>
-                <div>
-                  <Label className="text-xs">Retry Count</Label>
-                  <Input defaultValue="3" className="text-xs" />
-                </div>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="outline" className="text-xs">
+
+                {/* Action Buttons */}
+                <div className="flex gap-2 pt-2">
+                  <Button size="sm" variant="default" className="text-xs flex-1">
                     <Settings className="w-3 h-3 mr-1" />
-                    Configure
+                    Save Config
                   </Button>
-                  <Button size="sm" variant="outline" className="text-xs">
+                  <Button size="sm" variant="outline" className="text-xs flex-1">
                     <Eye className="w-3 h-3 mr-1" />
                     Test
                   </Button>
