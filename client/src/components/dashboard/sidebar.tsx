@@ -310,51 +310,73 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
 
             {/* Beta Features Category */}
             {showLabels && (
-              <div className="px-4 mb-2 text-xs font-semibold text-purple-700 uppercase tracking-wider">
-                Beta Features
+              <div 
+                className="px-4 mb-2 text-xs font-semibold text-purple-700 uppercase tracking-wider cursor-pointer flex items-center justify-between hover:text-purple-800 transition-colors"
+                onClick={() => toggleSection('betaFeatures')}
+              >
+                <span>Beta Features</span>
+                {collapsedSections.betaFeatures ? (
+                  <ChevronRight className="w-3 h-3" />
+                ) : (
+                  <ChevronDown className="w-3 h-3" />
+                )}
               </div>
             )}
-            <ul className="space-y-1 mb-6">
-              {betaItems.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
-                    <div className={navLinkClasses(item.href)}>
-                      {item.icon}
-                      {showLabels && (
-                        <>
-                          {item.label}
-                          {item.badge && <NavBadge badge={item.badge} />}
-                        </>
-                      )}
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {!collapsedSections.betaFeatures && (
+              <ul className="space-y-1 mb-6">
+                {betaItems.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
+                      <div className={navLinkClasses(item.href)}>
+                        {item.icon}
+                        {showLabels && (
+                          <>
+                            {item.label}
+                            {item.badge && <NavBadge badge={item.badge} />}
+                          </>
+                        )}
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {collapsedSections.betaFeatures && <div className="mb-4" />}
 
             {/* Settings Category */}
             {showLabels && (
-              <div className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider">
-                Settings
+              <div 
+                className="px-4 mb-2 text-xs font-semibold text-blue-700 uppercase tracking-wider cursor-pointer flex items-center justify-between hover:text-blue-800 transition-colors"
+                onClick={() => toggleSection('settings')}
+              >
+                <span>Settings</span>
+                {collapsedSections.settings ? (
+                  <ChevronRight className="w-3 h-3" />
+                ) : (
+                  <ChevronDown className="w-3 h-3" />
+                )}
               </div>
             )}
-            <ul className="space-y-1">
-              {settingsItems.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
-                    <div className={navLinkClasses(item.href)}>
-                      {item.icon}
-                      {showLabels && (
-                        <>
-                          {item.label}
-                          {item.badge && <NavBadge badge={item.badge} />}
-                        </>
-                      )}
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {!collapsedSections.settings && (
+              <ul className="space-y-1">
+                {settingsItems.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} onClick={() => window.innerWidth < 1024 ? toggleSidebar() : null}>
+                      <div className={navLinkClasses(item.href)}>
+                        {item.icon}
+                        {showLabels && (
+                          <>
+                            {item.label}
+                            {item.badge && <NavBadge badge={item.badge} />}
+                          </>
+                        )}
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {collapsedSections.settings && <div className="mb-2" />}
           </nav>
 
           {/* User Section */}
