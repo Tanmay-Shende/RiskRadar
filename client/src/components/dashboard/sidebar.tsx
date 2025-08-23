@@ -158,10 +158,11 @@ export default function Sidebar({ open, toggleSidebar, onLogout }: SidebarProps)
           </div>
 
           {/* Navigation */}
-          <nav className="sidebar-nav flex-1 py-4 overflow-y-scroll" style={{ 
+          <nav className="sidebar-nav py-4 overflow-y-scroll" style={{ 
             scrollbarWidth: 'thin',
-            scrollbarColor: '#CBD5E1 #F8FAFC',
-            minHeight: '400px'
+            scrollbarColor: '#64748b #e2e8f0',
+            height: '60vh',
+            maxHeight: '500px'
           }}>
             {/* 1. Main Category */}
             {showLabels && (
