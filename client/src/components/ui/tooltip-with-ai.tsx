@@ -123,6 +123,103 @@ const getContextualHelp = (context: string): ContextualHelpProps => {
       ],
       relatedTopics: ['Rule Optimization', 'A/B Testing', 'Performance Metrics']
     },
+    'workflow-orchestration': {
+      context: 'workflow-orchestration',
+      title: 'Transaction Workflow Orchestration',
+      description: 'Design complex transaction screening workflows with advanced orchestration logic',
+      aiInsights: [
+        {
+          type: 'best-practice',
+          title: 'Parallel Processing',
+          content: 'Run authentication and identity verification simultaneously to reduce latency by 40-60%',
+          confidence: 96,
+          actionable: true
+        },
+        {
+          type: 'optimization',
+          title: 'Timeout Management',
+          content: 'Set realistic timeouts for each step. External APIs typically need 2-15 seconds',
+          confidence: 92
+        },
+        {
+          type: 'suggestion',
+          title: 'Error Handling',
+          content: 'Define fallback actions when third-party services are unavailable to maintain workflow continuity',
+          confidence: 89,
+          actionable: true
+        }
+      ],
+      examples: [
+        'Parallel auth + KYC with 10s timeout',
+        'Loop through rules until BLOCK action',
+        'Conditional issuer auth if risk_score < 70'
+      ],
+      relatedTopics: ['Third-Party Integration', 'Performance Tuning', 'Error Handling']
+    },
+    'orchestration-config': {
+      context: 'orchestration-config',
+      title: 'Advanced Orchestration Configuration',
+      description: 'Configure sophisticated workflow execution patterns with parallel processing and conditional logic',
+      aiInsights: [
+        {
+          type: 'tip',
+          title: 'Failure Policies',
+          content: 'Use "wait-all" for critical steps, "best-effort" for optional enrichment data',
+          confidence: 94
+        },
+        {
+          type: 'optimization',
+          title: 'Resource Management',
+          content: 'Limit concurrent API calls to prevent rate limiting and ensure stable performance',
+          confidence: 91
+        },
+        {
+          type: 'warning',
+          title: 'Loop Safety',
+          content: 'Always set max iterations to prevent infinite loops in rule execution',
+          confidence: 98,
+          actionable: true
+        }
+      ],
+      examples: [
+        'Set parallel timeout: 10s with fail-fast policy',
+        'Configure rule loop: max 50 iterations, break on BLOCK',
+        'Enable conditional execution based on risk thresholds'
+      ],
+      relatedTopics: ['Workflow Design', 'Performance Optimization', 'Safety Controls']
+    },
+    'third-party-services': {
+      context: 'third-party-services',
+      title: 'Third-Party Service Integration',
+      description: 'Integrate external services for comprehensive fraud detection and identity verification',
+      aiInsights: [
+        {
+          type: 'best-practice',
+          title: 'Service Redundancy',
+          content: 'Configure backup services for critical verifications to ensure 99.9% uptime',
+          confidence: 95,
+          actionable: true
+        },
+        {
+          type: 'optimization',
+          title: 'Caching Strategy',
+          content: 'Cache stable data like credit scores for 24h, device info for 1h to reduce API costs',
+          confidence: 93
+        },
+        {
+          type: 'suggestion',
+          title: 'Priority Levels',
+          content: 'Set high priority for fraud detection services, medium for identity, low for enrichment',
+          confidence: 87
+        }
+      ],
+      examples: [
+        'Jumio KYC: 15s timeout, 2 retries, high priority',
+        'Experian Credit: 10s timeout, 24h cache, medium priority',
+        'ThreatMetrix Device: 3s timeout, 1h cache, high priority'
+      ],
+      relatedTopics: ['API Management', 'Cost Optimization', 'Service Reliability']
+    },
     'strategy-version': {
       context: 'strategy-version',
       title: 'Strategy Versioning',

@@ -412,13 +412,563 @@ export default function ManageStrategy() {
 
       {/* Main Content Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
+          <TabsTrigger value="workflow">Transaction Workflow</TabsTrigger>
           <TabsTrigger value="strategy">Strategy Overview</TabsTrigger>
           <TabsTrigger value="playbooks">Playbooks ({playbooks.length})</TabsTrigger>
           <TabsTrigger value="rules">Rules ({rules.length})</TabsTrigger>
           <TabsTrigger value="visualization">Strategy Visualization</TabsTrigger>
           <TabsTrigger value="versions">Version History</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="workflow" className="space-y-6">
+          <div className="grid gap-6">
+            {/* Transaction Workflow Orchestrator */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Workflow className="w-5 h-5 text-blue-600" />
+                  Transaction Workflow Orchestrator
+                  <ContextualHelpTooltip context="workflow-orchestration" trigger="hover" size="sm" />
+                </CardTitle>
+                <CardDescription>
+                  Design and manage complex transaction screening workflows with advanced orchestration logic
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  {/* Workflow Controls */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex gap-2">
+                      <Button className="bg-blue-600 hover:bg-blue-700">
+                        <Plus className="w-4 h-4 mr-2" />
+                        New Workflow
+                      </Button>
+                      <Button variant="outline">
+                        <Download className="w-4 h-4 mr-2" />
+                        Import Template
+                      </Button>
+                      <Button variant="outline">
+                        <Copy className="w-4 h-4 mr-2" />
+                        Clone Workflow
+                      </Button>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm">
+                        <Eye className="w-4 h-4 mr-1" />
+                        Preview
+                      </Button>
+                      <Button variant="outline" size="sm">
+                        <Settings className="w-4 h-4 mr-1" />
+                        Settings
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Workflow Canvas */}
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 min-h-[600px] p-6 relative overflow-auto">
+                    {/* Canvas Grid Background */}
+                    <div className="absolute inset-0 opacity-30">
+                      <div 
+                        className="w-full h-full" 
+                        style={{
+                          backgroundImage: `
+                            linear-gradient(to right, #e5e7eb 1px, transparent 1px),
+                            linear-gradient(to bottom, #e5e7eb 1px, transparent 1px)
+                          `,
+                          backgroundSize: '20px 20px'
+                        }}
+                      />
+                    </div>
+
+                    {/* Workflow Nodes */}
+                    <div className="relative z-10">
+                      {/* Start Node */}
+                      <div className="absolute top-8 left-8">
+                        <div className="bg-green-500 text-white rounded-full p-4 shadow-lg border-4 border-white">
+                          <div className="w-6 h-6 flex items-center justify-center font-bold">START</div>
+                        </div>
+                      </div>
+
+                      {/* Authentication Step */}
+                      <div className="absolute top-8 left-48">
+                        <div className="bg-blue-600 text-white rounded-lg p-4 shadow-lg border-2 border-white min-w-[160px]">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Lock className="w-4 h-4" />
+                            <span className="font-semibold">Authentication</span>
+                          </div>
+                          <div className="text-xs text-blue-100">Verify user identity</div>
+                          <div className="text-xs text-blue-100">Timeout: 5s</div>
+                        </div>
+                      </div>
+
+                      {/* Identity Verification Parallel Branch */}
+                      <div className="absolute top-32 left-48">
+                        <div className="bg-purple-600 text-white rounded-lg p-4 shadow-lg border-2 border-white min-w-[160px]">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Users className="w-4 h-4" />
+                            <span className="font-semibold">Identity Check</span>
+                          </div>
+                          <div className="text-xs text-purple-100">KYC verification</div>
+                          <div className="text-xs text-purple-100">Parallel: Yes</div>
+                        </div>
+                      </div>
+
+                      {/* Third-Party Data Call */}
+                      <div className="absolute top-8 left-96">
+                        <div className="bg-orange-600 text-white rounded-lg p-4 shadow-lg border-2 border-white min-w-[160px]">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Network className="w-4 h-4" />
+                            <span className="font-semibold">External Data</span>
+                          </div>
+                          <div className="text-xs text-orange-100">Credit bureau API</div>
+                          <div className="text-xs text-orange-100">Delay: 2s max</div>
+                        </div>
+                      </div>
+
+                      {/* Decision Diamond */}
+                      <div className="absolute top-20 left-[540px]">
+                        <div className="bg-yellow-500 text-white transform rotate-45 p-6 shadow-lg border-2 border-white">
+                          <div className="transform -rotate-45 text-center">
+                            <div className="font-semibold text-sm">Risk</div>
+                            <div className="font-semibold text-sm">Check</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Rule Execution Engine */}
+                      <div className="absolute top-8 left-[700px]">
+                        <div className="bg-red-600 text-white rounded-lg p-4 shadow-lg border-2 border-white min-w-[160px]">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Brain className="w-4 h-4" />
+                            <span className="font-semibold">Rules Engine</span>
+                          </div>
+                          <div className="text-xs text-red-100">Execute playbooks</div>
+                          <div className="text-xs text-red-100">Loop: All rules</div>
+                        </div>
+                      </div>
+
+                      {/* Issuer Authorization */}
+                      <div className="absolute top-32 left-[700px]">
+                        <div className="bg-indigo-600 text-white rounded-lg p-4 shadow-lg border-2 border-white min-w-[160px]">
+                          <div className="flex items-center gap-2 mb-2">
+                            <CheckCircle className="w-4 h-4" />
+                            <span className="font-semibold">Issuer Auth</span>
+                          </div>
+                          <div className="text-xs text-indigo-100">Bank approval</div>
+                          <div className="text-xs text-indigo-100">Conditional</div>
+                        </div>
+                      </div>
+
+                      {/* Final Action Outputs */}
+                      <div className="absolute top-8 left-[900px]">
+                        <div className="bg-green-600 text-white rounded-lg p-4 shadow-lg border-2 border-white min-w-[140px]">
+                          <div className="flex items-center gap-2 mb-2">
+                            <CheckCircle className="w-4 h-4" />
+                            <span className="font-semibold">APPROVE</span>
+                          </div>
+                          <div className="text-xs text-green-100">Send to merchant</div>
+                        </div>
+                      </div>
+
+                      <div className="absolute top-32 left-[900px]">
+                        <div className="bg-red-600 text-white rounded-lg p-4 shadow-lg border-2 border-white min-w-[140px]">
+                          <div className="flex items-center gap-2 mb-2">
+                            <X className="w-4 h-4" />
+                            <span className="font-semibold">DECLINE</span>
+                          </div>
+                          <div className="text-xs text-red-100">Log and notify</div>
+                        </div>
+                      </div>
+
+                      {/* Connection Lines */}
+                      <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
+                        {/* Start to Auth */}
+                        <line x1="120" y1="40" x2="192" y2="40" stroke="#6366f1" strokeWidth="3" markerEnd="url(#arrowhead)" />
+                        
+                        {/* Auth to parallel branches */}
+                        <line x1="320" y1="40" x2="384" y2="40" stroke="#6366f1" strokeWidth="3" markerEnd="url(#arrowhead)" />
+                        <line x1="320" y1="40" x2="320" y2="64" stroke="#6366f1" strokeWidth="3" />
+                        <line x1="320" y1="64" x2="192" y2="64" stroke="#6366f1" strokeWidth="3" markerEnd="url(#arrowhead)" />
+                        
+                        {/* To decision diamond */}
+                        <line x1="480" y1="40" x2="540" y2="40" stroke="#6366f1" strokeWidth="3" markerEnd="url(#arrowhead)" />
+                        <line x1="320" y1="64" x2="540" y2="64" stroke="#6366f1" strokeWidth="3" markerEnd="url(#arrowhead)" />
+                        
+                        {/* Decision to outputs */}
+                        <line x1="600" y1="40" x2="700" y2="40" stroke="#16a34a" strokeWidth="3" markerEnd="url(#arrowhead)" />
+                        <line x1="600" y1="64" x2="700" y2="64" stroke="#dc2626" strokeWidth="3" markerEnd="url(#arrowhead)" />
+                        
+                        {/* Final outputs */}
+                        <line x1="860" y1="40" x2="900" y2="40" stroke="#16a34a" strokeWidth="3" markerEnd="url(#arrowhead)" />
+                        <line x1="860" y1="64" x2="900" y2="64" stroke="#dc2626" strokeWidth="3" markerEnd="url(#arrowhead)" />
+                        
+                        <defs>
+                          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="#6366f1" />
+                          </marker>
+                        </defs>
+                      </svg>
+                    </div>
+
+                    {/* Workflow Palette */}
+                    <div className="absolute top-4 right-4 bg-white rounded-lg shadow-lg border border-gray-200 p-4 w-64">
+                      <h4 className="font-semibold mb-3 text-gray-800">Workflow Components</h4>
+                      <div className="space-y-2">
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="bg-blue-100 border border-blue-300 rounded p-2 text-center cursor-pointer hover:bg-blue-200 transition-colors">
+                            <Lock className="w-4 h-4 mx-auto mb-1 text-blue-600" />
+                            <div className="text-xs font-medium text-blue-800">Auth</div>
+                          </div>
+                          <div className="bg-purple-100 border border-purple-300 rounded p-2 text-center cursor-pointer hover:bg-purple-200 transition-colors">
+                            <Users className="w-4 h-4 mx-auto mb-1 text-purple-600" />
+                            <div className="text-xs font-medium text-purple-800">Identity</div>
+                          </div>
+                          <div className="bg-orange-100 border border-orange-300 rounded p-2 text-center cursor-pointer hover:bg-orange-200 transition-colors">
+                            <Network className="w-4 h-4 mx-auto mb-1 text-orange-600" />
+                            <div className="text-xs font-medium text-orange-800">API Call</div>
+                          </div>
+                          <div className="bg-yellow-100 border border-yellow-300 rounded p-2 text-center cursor-pointer hover:bg-yellow-200 transition-colors">
+                            <Target className="w-4 h-4 mx-auto mb-1 text-yellow-600" />
+                            <div className="text-xs font-medium text-yellow-800">Decision</div>
+                          </div>
+                          <div className="bg-red-100 border border-red-300 rounded p-2 text-center cursor-pointer hover:bg-red-200 transition-colors">
+                            <Brain className="w-4 h-4 mx-auto mb-1 text-red-600" />
+                            <div className="text-xs font-medium text-red-800">Rules</div>
+                          </div>
+                          <div className="bg-green-100 border border-green-300 rounded p-2 text-center cursor-pointer hover:bg-green-200 transition-colors">
+                            <CheckCircle className="w-4 h-4 mx-auto mb-1 text-green-600" />
+                            <div className="text-xs font-medium text-green-800">Action</div>
+                          </div>
+                        </div>
+                        
+                        <div className="border-t pt-2 mt-3">
+                          <h5 className="text-xs font-semibold text-gray-700 mb-2">Advanced Logic</h5>
+                          <div className="grid grid-cols-2 gap-1 text-xs">
+                            <div className="bg-gray-100 rounded px-2 py-1 text-center cursor-pointer hover:bg-gray-200">Parallel</div>
+                            <div className="bg-gray-100 rounded px-2 py-1 text-center cursor-pointer hover:bg-gray-200">Loop</div>
+                            <div className="bg-gray-100 rounded px-2 py-1 text-center cursor-pointer hover:bg-gray-200">Delay</div>
+                            <div className="bg-gray-100 rounded px-2 py-1 text-center cursor-pointer hover:bg-gray-200">Condition</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Workflow Properties Panel */}
+                  <div className="grid grid-cols-3 gap-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-sm">Workflow Properties</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <div>
+                          <Label className="text-xs">Workflow Name</Label>
+                          <Input defaultValue="E-commerce Transaction Flow" className="text-sm" />
+                        </div>
+                        <div>
+                          <Label className="text-xs">Timeout (seconds)</Label>
+                          <Input defaultValue="30" className="text-sm" />
+                        </div>
+                        <div>
+                          <Label className="text-xs">Priority</Label>
+                          <Input defaultValue="High" className="text-sm" />
+                        </div>
+                        <div>
+                          <Label className="text-xs">Parallel Processing</Label>
+                          <Input defaultValue="Enabled" className="text-sm" />
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-sm">Third-Party Integrations</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between text-xs">
+                            <span>Credit Bureau API</span>
+                            <Badge variant="outline" className="bg-green-50 text-green-700">Active</Badge>
+                          </div>
+                          <div className="flex items-center justify-between text-xs">
+                            <span>Identity Verification</span>
+                            <Badge variant="outline" className="bg-green-50 text-green-700">Active</Badge>
+                          </div>
+                          <div className="flex items-center justify-between text-xs">
+                            <span>Device Fingerprinting</span>
+                            <Badge variant="outline" className="bg-yellow-50 text-yellow-700">Testing</Badge>
+                          </div>
+                          <div className="flex items-center justify-between text-xs">
+                            <span>Geolocation Service</span>
+                            <Badge variant="outline" className="bg-gray-50 text-gray-700">Disabled</Badge>
+                          </div>
+                        </div>
+                        <Button size="sm" variant="outline" className="w-full text-xs">
+                          <Plus className="w-3 h-3 mr-1" />
+                          Add Integration
+                        </Button>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-sm">Execution Statistics</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <div className="grid grid-cols-2 gap-3 text-center">
+                          <div>
+                            <div className="text-lg font-bold text-blue-600">2.3s</div>
+                            <div className="text-xs text-gray-600">Avg Duration</div>
+                          </div>
+                          <div>
+                            <div className="text-lg font-bold text-green-600">98.5%</div>
+                            <div className="text-xs text-gray-600">Success Rate</div>
+                          </div>
+                          <div>
+                            <div className="text-lg font-bold text-orange-600">1,247</div>
+                            <div className="text-xs text-gray-600">Today's Runs</div>
+                          </div>
+                          <div>
+                            <div className="text-lg font-bold text-purple-600">3</div>
+                            <div className="text-xs text-gray-600">Error Rate</div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Workflow Templates */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-green-600" />
+                  Workflow Templates
+                </CardTitle>
+                <CardDescription>
+                  Pre-built workflow templates for common transaction screening scenarios
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="border rounded-lg p-4 cursor-pointer hover:bg-gray-50 transition-colors">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <Lock className="w-4 h-4 text-blue-600" />
+                      </div>
+                      <span className="font-medium">Basic Auth Flow</span>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-3">Simple authentication and rule execution</p>
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline" className="text-xs">4 Steps</Badge>
+                      <Button size="sm" variant="outline">Use Template</Button>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 cursor-pointer hover:bg-gray-50 transition-colors">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <Network className="w-4 h-4 text-purple-600" />
+                      </div>
+                      <span className="font-medium">Enhanced KYC</span>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-3">Multi-step identity verification with external APIs</p>
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline" className="text-xs">8 Steps</Badge>
+                      <Button size="sm" variant="outline">Use Template</Button>
+                    </div>
+                  </div>
+
+                  <div className="border rounded-lg p-4 cursor-pointer hover:bg-gray-50 transition-colors">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+                        <Brain className="w-4 h-4 text-orange-600" />
+                      </div>
+                      <span className="font-medium">ML-Enhanced</span>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-3">Advanced workflow with machine learning integration</p>
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline" className="text-xs">12 Steps</Badge>
+                      <Button size="sm" variant="outline">Use Template</Button>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Advanced Orchestration Configuration */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Settings className="w-5 h-5 text-purple-600" />
+                  Advanced Orchestration Configuration
+                  <ContextualHelpTooltip context="orchestration-config" trigger="hover" size="sm" />
+                </CardTitle>
+                <CardDescription>
+                  Configure parallel processing, loops, delays, and conditional logic for complex workflows
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-6">
+                  {/* Parallel Processing Configuration */}
+                  <div className="space-y-4">
+                    <h4 className="font-semibold text-gray-800">Parallel Processing</h4>
+                    <div className="space-y-3">
+                      <div className="border rounded-lg p-4 bg-blue-50">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium">Authentication + Identity Check</span>
+                          <Badge variant="outline" className="bg-blue-100 text-blue-700">Parallel</Badge>
+                        </div>
+                        <div className="text-sm text-gray-600 mb-3">Run authentication and identity verification simultaneously</div>
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div>
+                            <Label>Max Wait Time</Label>
+                            <Input defaultValue="10s" className="text-xs" />
+                          </div>
+                          <div>
+                            <Label>Failure Policy</Label>
+                            <Input defaultValue="Wait All" className="text-xs" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Loop and Conditional Logic */}
+                  <div className="space-y-4">
+                    <h4 className="font-semibold text-gray-800">Loop & Conditional Logic</h4>
+                    <div className="space-y-3">
+                      <div className="border rounded-lg p-4 bg-orange-50">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium">Rule Execution Loop</span>
+                          <Badge variant="outline" className="bg-orange-100 text-orange-700">Loop</Badge>
+                        </div>
+                        <div className="text-sm text-gray-600 mb-3">Execute all active playbook rules in sequence</div>
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div>
+                            <Label>Break Condition</Label>
+                            <Input defaultValue="BLOCK action" className="text-xs" />
+                          </div>
+                          <div>
+                            <Label>Max Iterations</Label>
+                            <Input defaultValue="50" className="text-xs" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Third-Party Service Configuration */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Network className="w-5 h-5 text-indigo-600" />
+                  Third-Party Service Integration
+                  <ContextualHelpTooltip context="third-party-services" trigger="hover" size="sm" />
+                </CardTitle>
+                <CardDescription>
+                  Configure external API integrations for identity verification, credit checks, and fraud detection
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  {/* Service Categories */}
+                  <div className="grid grid-cols-3 gap-6">
+                    <div className="space-y-3">
+                      <h4 className="font-semibold text-gray-800 flex items-center gap-2">
+                        <Users className="w-4 h-4 text-blue-600" />
+                        Identity & Authentication
+                      </h4>
+                      <div className="space-y-2">
+                        <div className="border rounded p-3 bg-blue-50">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="font-medium text-sm">Jumio KYC</span>
+                            <Badge variant="outline" className="bg-green-50 text-green-700 text-xs">Active</Badge>
+                          </div>
+                          <div className="text-xs text-gray-600 mb-2">Document verification and liveness check</div>
+                          <div className="grid grid-cols-2 gap-1 text-xs">
+                            <div>Timeout: 15s</div>
+                            <div>Retry: 2x</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <h4 className="font-semibold text-gray-800 flex items-center gap-2">
+                        <BarChart3 className="w-4 h-4 text-orange-600" />
+                        Credit & Financial Data
+                      </h4>
+                      <div className="space-y-2">
+                        <div className="border rounded p-3 bg-orange-50">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="font-medium text-sm">Experian Credit</span>
+                            <Badge variant="outline" className="bg-green-50 text-green-700 text-xs">Active</Badge>
+                          </div>
+                          <div className="text-xs text-gray-600 mb-2">Credit score and history verification</div>
+                          <div className="grid grid-cols-2 gap-1 text-xs">
+                            <div>Timeout: 10s</div>
+                            <div>Cache: 24h</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <h4 className="font-semibold text-gray-800 flex items-center gap-2">
+                        <Shield className="w-4 h-4 text-red-600" />
+                        Fraud & Risk Detection
+                      </h4>
+                      <div className="space-y-2">
+                        <div className="border rounded p-3 bg-red-50">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="font-medium text-sm">ThreatMetrix</span>
+                            <Badge variant="outline" className="bg-green-50 text-green-700 text-xs">Active</Badge>
+                          </div>
+                          <div className="text-xs text-gray-600 mb-2">Device fingerprinting and behavioral analysis</div>
+                          <div className="grid grid-cols-2 gap-1 text-xs">
+                            <div>Timeout: 3s</div>
+                            <div>Priority: High</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Service Configuration Actions */}
+                  <div className="flex items-center justify-between pt-4 border-t">
+                    <div className="flex gap-2">
+                      <Button className="bg-indigo-600 hover:bg-indigo-700">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Service
+                      </Button>
+                      <Button variant="outline">
+                        <Settings className="w-4 h-4 mr-2" />
+                        Configure Endpoints
+                      </Button>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm">
+                        <Eye className="w-4 h-4 mr-1" />
+                        Test All
+                      </Button>
+                      <Button variant="outline" size="sm">
+                        <Download className="w-4 h-4 mr-1" />
+                        Export Config
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
 
         <TabsContent value="strategy" className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
