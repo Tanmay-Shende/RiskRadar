@@ -47,7 +47,12 @@ import {
   ArrowRight,
   Minimize2,
   BarChart3,
-  Download
+  Download,
+  Save,
+  TestTube,
+  Play,
+  AlertTriangle,
+  TrendingUp
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -1821,9 +1826,9 @@ export default function ManageStrategy() {
                       <h3 className="text-lg font-semibold text-gray-900 mb-1">{rule.name}</h3>
                       <p className="text-gray-600 text-sm mb-2">{rule.description}</p>
                       <div className="flex items-center gap-4 text-xs text-gray-500">
-                        <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full">{rule.type}</span>
-                        <span>Owner: {rule.owner}</span>
-                        <span>Priority: {rule.precedence}</span>
+                        <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full">{rule.action}</span>
+                        <span>Owner: {rule.author}</span>
+                        <span>Priority: {rule.priority}</span>
                         <span className={`px-2 py-1 rounded-full ${rule.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}`}>
                           {rule.status}
                         </span>
