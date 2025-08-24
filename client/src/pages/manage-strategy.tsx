@@ -1426,20 +1426,344 @@ export default function ManageStrategy() {
 
         <TabsContent value="strategy" className="space-y-6">
           <div className="space-y-6">
+            {/* Strategy Management Header */}
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900">Strategy Management</h2>
+                <p className="text-gray-600 mt-1">Manage, test, and compare your fraud detection strategies</p>
+              </div>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button className="bg-blue-600 hover:bg-blue-700">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create New Strategy
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Create New Fraud Detection Strategy</DialogTitle>
+                    <DialogDescription>
+                      Build a new strategy from scratch or use AI assistance to generate one based on your requirements
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-6 py-4">
+                    {/* Strategy Creation Form */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="new-strategy-name">Strategy Name</Label>
+                        <Input id="new-strategy-name" placeholder="E.g. E-commerce High-Risk Detection" className="mt-1" />
+                      </div>
+                      <div>
+                        <Label htmlFor="strategy-type">Strategy Type</Label>
+                        <select id="strategy-type" className="w-full p-2 border rounded-md mt-1">
+                          <option>E-commerce Fraud Prevention</option>
+                          <option>Account Takeover Protection</option>
+                          <option>Payment Card Fraud Detection</option>
+                          <option>Mobile Payment Security</option>
+                          <option>Banking Transfer Protection</option>
+                          <option>Custom Strategy</option>
+                        </select>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="strategy-description">Description</Label>
+                      <Textarea 
+                        id="strategy-description" 
+                        placeholder="Describe what this strategy should detect and its primary focus areas..."
+                        className="mt-1 min-h-[80px]"
+                      />
+                    </div>
+
+                    {/* AI Strategy Generation */}
+                    <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-lg flex items-center gap-2">
+                          <Brain className="w-5 h-5 text-blue-600" />
+                          AI Strategy Assistant
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          <Textarea 
+                            placeholder="Describe your fraud detection needs in plain English (e.g., 'I need a strategy for high-volume e-commerce transactions that focuses on account takeover attempts and stolen credit cards, with low false positives for legitimate customers')"
+                            className="min-h-[80px] border-blue-200 focus:border-blue-400"
+                          />
+                          <div className="grid grid-cols-3 gap-3">
+                            <div>
+                              <Label className="text-xs text-blue-700">Risk Tolerance</Label>
+                              <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
+                                <option>Conservative (Low FP)</option>
+                                <option>Balanced</option>
+                                <option>Aggressive (High Detection)</option>
+                              </select>
+                            </div>
+                            <div>
+                              <Label className="text-xs text-blue-700">Transaction Volume</Label>
+                              <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
+                                <option>High Volume (100K+/day)</option>
+                                <option>Medium Volume (10K-100K/day)</option>
+                                <option>Low Volume (under 10K/day)</option>
+                              </select>
+                            </div>
+                            <div>
+                              <Label className="text-xs text-blue-700">Industry Focus</Label>
+                              <select className="w-full p-2 border border-blue-200 rounded-md text-sm">
+                                <option>E-commerce</option>
+                                <option>Banking</option>
+                                <option>Fintech</option>
+                                <option>Marketplace</option>
+                              </select>
+                            </div>
+                          </div>
+                          <Button className="bg-blue-600 hover:bg-blue-700 w-full">
+                            <Brain className="w-4 h-4 mr-2" />
+                            Generate AI Strategy
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Template Selection */}
+                    <div>
+                      <Label className="text-sm font-medium">Or Choose from Templates</Label>
+                      <div className="grid grid-cols-2 gap-3 mt-2">
+                        <Card className="cursor-pointer hover:bg-gray-50 border-2">
+                          <CardContent className="p-4">
+                            <div className="flex items-center gap-2 mb-2">
+                              <Shield className="w-5 h-5 text-blue-600" />
+                              <span className="font-medium text-sm">High Security Template</span>
+                            </div>
+                            <p className="text-xs text-gray-600">Multi-layer detection with strict validation</p>
+                          </CardContent>
+                        </Card>
+                        <Card className="cursor-pointer hover:bg-gray-50 border-2">
+                          <CardContent className="p-4">
+                            <div className="flex items-center gap-2 mb-2">
+                              <TrendingUp className="w-5 h-5 text-green-600" />
+                              <span className="font-medium text-sm">Balanced Template</span>
+                            </div>
+                            <p className="text-xs text-gray-600">Good detection with reasonable false positives</p>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline">Cancel</Button>
+                    <Button className="bg-blue-600 hover:bg-blue-700">Create Strategy</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            {/* Strategy List */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <Shield className="w-5 h-5 text-blue-600" />
+                    All Strategies
+                  </CardTitle>
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2">
+                      <Search className="w-4 h-4 text-gray-400" />
+                      <Input placeholder="Search strategies..." className="w-64" />
+                    </div>
+                    <Button variant="outline" size="sm">
+                      <Filter className="w-4 h-4 mr-2" />
+                      Filter
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {/* Current Active Strategy */}
+                  <Card className="border-2 border-green-200 bg-green-50">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                            <Shield className="w-5 h-5 text-green-600" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-semibold text-gray-900">E-commerce Fraud Prevention</h3>
+                              <Badge className="bg-green-100 text-green-800">Active</Badge>
+                            </div>
+                            <p className="text-sm text-gray-600">Comprehensive fraud detection for online transactions</p>
+                            <div className="flex items-center gap-4 mt-1 text-xs">
+                              <span className="text-green-600">94.2% Fraud Catch</span>
+                              <span className="text-orange-600">2.1% False Positive</span>
+                              <span className="text-blue-600">125K Daily Volume</span>
+                              <span className="text-gray-600">Created: Jan 15, 2025</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button size="sm" variant="outline">
+                            <Eye className="w-4 h-4 mr-1" />
+                            View Details
+                          </Button>
+                          <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                            <TestTube className="w-4 h-4 mr-1" />
+                            Test Strategy
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Other Strategies */}
+                  <Card className="border-2 border-blue-200 hover:bg-blue-50 transition-colors">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <Users className="w-5 h-5 text-blue-600" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-semibold text-gray-900">Account Takeover Protection</h3>
+                              <Badge className="bg-yellow-100 text-yellow-800">Testing</Badge>
+                            </div>
+                            <p className="text-sm text-gray-600">Prevent unauthorized account access attempts</p>
+                            <div className="flex items-center gap-4 mt-1 text-xs">
+                              <span className="text-green-600">91.8% Fraud Catch</span>
+                              <span className="text-orange-600">3.2% False Positive</span>
+                              <span className="text-blue-600">85K Daily Volume</span>
+                              <span className="text-gray-600">Created: Jan 10, 2025</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button size="sm" variant="outline">
+                            <Eye className="w-4 h-4 mr-1" />
+                            View Details
+                          </Button>
+                          <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                            <TestTube className="w-4 h-4 mr-1" />
+                            Test Strategy
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-2 border-gray-200 hover:bg-gray-50 transition-colors">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <Lock className="w-5 h-5 text-purple-600" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-semibold text-gray-900">Payment Card Fraud Detection</h3>
+                              <Badge className="bg-gray-100 text-gray-800">Draft</Badge>
+                            </div>
+                            <p className="text-sm text-gray-600">Card-not-present and card-present fraud prevention</p>
+                            <div className="flex items-center gap-4 mt-1 text-xs">
+                              <span className="text-gray-600">Not tested</span>
+                              <span className="text-gray-600">Created: Jan 20, 2025</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button size="sm" variant="outline">
+                            <Edit className="w-4 h-4 mr-1" />
+                            Configure
+                          </Button>
+                          <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                            <TestTube className="w-4 h-4 mr-1" />
+                            Test Strategy
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-2 border-red-200 hover:bg-red-50 transition-colors">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                            <Brain className="w-5 h-5 text-red-600" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-semibold text-gray-900">ML-Enhanced Detection (Challenger A)</h3>
+                              <Badge className="bg-purple-100 text-purple-800">Passive Testing</Badge>
+                            </div>
+                            <p className="text-sm text-gray-600">Advanced machine learning enhanced fraud detection</p>
+                            <div className="flex items-center gap-4 mt-1 text-xs">
+                              <span className="text-green-600">96.1% Predicted Catch</span>
+                              <span className="text-orange-600">2.8% Predicted FP</span>
+                              <span className="text-blue-600">Testing on 25% traffic</span>
+                              <span className="text-gray-600">Created: Jan 18, 2025</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button size="sm" variant="outline">
+                            <BarChart3 className="w-4 h-4 mr-1" />
+                            View Results
+                          </Button>
+                          <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                            <TestTube className="w-4 h-4 mr-1" />
+                            Test Strategy
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Strategy Testing Section */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <TestTube className="w-5 h-5 text-blue-600" />
-                  Strategy Testing
+                  Strategy Testing Controls
                   <ContextualHelpTooltip context="strategy-testing" trigger="hover" size="sm" />
                 </CardTitle>
                 <CardDescription>
-                  Test your strategy against historic transactions, run predictive analysis, and compare with other strategies
+                  Test your selected strategy against historic transactions, run predictive analysis, and compare with other strategies
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
+                  {/* Strategy Selection for Testing */}
+                  <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <div className="flex items-center justify-between mb-3">
+                      <div>
+                        <h4 className="font-semibold text-blue-800">Selected Strategy for Testing</h4>
+                        <p className="text-sm text-blue-600">Choose a strategy from the list above to run tests</p>
+                      </div>
+                      <Badge className="bg-blue-100 text-blue-700">E-commerce Fraud Prevention</Badge>
+                    </div>
+                    <div className="grid grid-cols-4 gap-3">
+                      <Button size="sm" variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-100">
+                        Switch Strategy
+                      </Button>
+                      <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                        <Settings className="w-3 h-3 mr-1" />
+                        Configure Test
+                      </Button>
+                      <Button size="sm" variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-100">
+                        <Eye className="w-3 h-3 mr-1" />
+                        View Strategy
+                      </Button>
+                      <Button size="sm" variant="outline" className="border-green-300 text-green-700 hover:bg-green-100">
+                        <Copy className="w-3 h-3 mr-1" />
+                        Clone Strategy
+                      </Button>
+                    </div>
+                  </div>
+
                   {/* Testing Mode Selection */}
                   <div className="grid grid-cols-4 gap-4">
                     <Card className="cursor-pointer hover:shadow-md transition-shadow bg-blue-50 border-blue-200">
