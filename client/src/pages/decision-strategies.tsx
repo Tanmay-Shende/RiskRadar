@@ -1218,6 +1218,28 @@ export default function DecisionStrategies() {
                                 <option>Risk Mitigation</option>
                               </select>
                             </div>
+
+                            {/* Activation & Expiration Dates */}
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <Label htmlFor="activation-date">Activation Date *</Label>
+                                <Input 
+                                  id="activation-date" 
+                                  type="date"
+                                  defaultValue={new Date().toISOString().split('T')[0]}
+                                />
+                                <p className="text-xs text-gray-500 mt-1">When this policy becomes active</p>
+                              </div>
+                              <div>
+                                <Label htmlFor="expiration-date">Expiration Date</Label>
+                                <Input 
+                                  id="expiration-date" 
+                                  type="date"
+                                  min={new Date().toISOString().split('T')[0]}
+                                />
+                                <p className="text-xs text-gray-500 mt-1">When this policy expires (optional)</p>
+                              </div>
+                            </div>
                             
                             {/* Transaction Fields Configuration */}
                             <div>
@@ -1977,6 +1999,24 @@ export default function DecisionStrategies() {
                                     <Label htmlFor="rule-description">Description</Label>
                                     <Textarea id="rule-description" placeholder="Describe the rule purpose" defaultValue="High-risk device detection for card-not-present transactions" />
                                   </div>
+                                  <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                      <Label htmlFor="rule-activation-date">Activation Date *</Label>
+                                      <Input 
+                                        id="rule-activation-date" 
+                                        type="date"
+                                        defaultValue={new Date().toISOString().split('T')[0]}
+                                      />
+                                    </div>
+                                    <div>
+                                      <Label htmlFor="rule-expiration-date">Expiration Date</Label>
+                                      <Input 
+                                        id="rule-expiration-date" 
+                                        type="date"
+                                        min={new Date().toISOString().split('T')[0]}
+                                      />
+                                    </div>
+                                  </div>
                                   <div>
                                     <Label>Rule Logic Builder</Label>
                                     <div className="border rounded-lg p-4 space-y-4">
@@ -2632,12 +2672,12 @@ export default function DecisionStrategies() {
                                 </select>
                               </div>
                               <div>
-                                <Label htmlFor="new-rule-playbook">Playbook</Label>
-                                <select id="new-rule-playbook" className="w-full p-2 border border-gray-300 rounded-md">
+                                <Label htmlFor="new-rule-policy">Policy</Label>
+                                <select id="new-rule-policy" className="w-full p-2 border border-gray-300 rounded-md">
                                   <option>CNP High-Risk MCCs</option>
                                   <option>Account Takeover Protection</option>
                                   <option>P2P Velocity Controls</option>
-                                  <option>Create New Playbook...</option>
+                                  <option>Create New Policy...</option>
                                 </select>
                               </div>
                               <div>
@@ -2661,6 +2701,31 @@ export default function DecisionStrategies() {
                               <div>
                                 <Label htmlFor="new-rule-tags">Tags</Label>
                                 <Input id="new-rule-tags" placeholder="high-risk, velocity, cards" />
+                              </div>
+                            </div>
+
+                            {/* Third Row - Activation & Expiration Dates */}
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                              <div>
+                                <Label htmlFor="new-rule-activation-date">Activation Date *</Label>
+                                <Input 
+                                  id="new-rule-activation-date" 
+                                  type="date"
+                                  defaultValue={new Date().toISOString().split('T')[0]}
+                                />
+                                <p className="text-xs text-gray-500 mt-1">When this rule becomes active</p>
+                              </div>
+                              <div>
+                                <Label htmlFor="new-rule-expiration-date">Expiration Date</Label>
+                                <Input 
+                                  id="new-rule-expiration-date" 
+                                  type="date"
+                                  min={new Date().toISOString().split('T')[0]}
+                                />
+                                <p className="text-xs text-gray-500 mt-1">When this rule expires (optional)</p>
+                              </div>
+                              <div className="md:col-span-2">
+                                {/* Empty space for alignment */}
                               </div>
                             </div>
 
