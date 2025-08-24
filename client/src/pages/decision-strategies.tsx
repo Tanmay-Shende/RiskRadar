@@ -919,7 +919,7 @@ export default function DecisionStrategies() {
                   <div>
                     <h3 className="font-semibold text-blue-900 mb-2">Manual Strategy Creation Guide</h3>
                     <p className="text-blue-800 text-sm mb-3">
-                      Build your fraud prevention strategy in three steps. Follow the hierarchy: <strong>Strategy → Playbooks → Rules</strong>
+                      Build your fraud prevention strategy in three steps. Follow the hierarchy: <strong>Strategy → Policies → Rules</strong>
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                       <div className="flex items-center gap-2">
@@ -928,11 +928,11 @@ export default function DecisionStrategies() {
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold">2</div>
-                        <span className="text-blue-700"><strong>Playbooks:</strong> Create targeted approaches for specific scenarios</span>
+                        <span className="text-blue-700"><strong>Policies:</strong> Create targeted approaches for specific scenarios</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold">3</div>
-                        <span className="text-blue-700"><strong>Rules:</strong> Implement detection logic within playbooks</span>
+                        <span className="text-blue-700"><strong>Rules:</strong> Implement detection logic within policies</span>
                       </div>
                     </div>
                   </div>
