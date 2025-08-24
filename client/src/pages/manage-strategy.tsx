@@ -62,6 +62,277 @@ import WorkflowCanvas from '@/components/workflow/WorkflowCanvas';
 import hierarchyImage from "@assets/generated_images/Detailed_hierarchy_with_examples_d6477c62.png";
 
 export default function ManageStrategy() {
+  // Strategy Hierarchy Tree Component
+  const StrategyHierarchyTree = () => {
+    const [expandedStrategies, setExpandedStrategies] = useState<Set<string>>(new Set());
+    const [expandedPolicies, setExpandedPolicies] = useState<Set<string>>(new Set());
+    
+    // Mock data for the hierarchy
+    const strategies = [
+      {
+        id: 'str-1',
+        name: 'E-commerce Fraud Prevention',
+        description: 'Comprehensive fraud detection for online transactions',
+        status: 'Active',
+        performance: { fraudCatch: 94.2, falsePositive: 2.1, volume: 125000 },
+        policies: [
+          {
+            id: 'pol-1-1',
+            name: 'High Amount Blocking',
+            description: 'Block transactions above risk thresholds',
+            status: 'Active',
+            ruleCount: 8,
+            performance: { triggered: 450, blocked: 420, falsePositive: 30 },
+            rules: [
+              { id: 'rule-1-1-1', name: 'Amount > $5000 Block', status: 'Active', triggered: 120, blocked: 115 },
+              { id: 'rule-1-1-2', name: 'Velocity Amount Check', status: 'Active', triggered: 85, blocked: 82 },
+              { id: 'rule-1-1-3', name: 'Cross-border High Amount', status: 'Active', triggered: 67, blocked: 64 },
+              { id: 'rule-1-1-4', name: 'Weekend High Amount', status: 'Active', triggered: 43, blocked: 41 }
+            ]
+          },
+          {
+            id: 'pol-1-2',
+            name: 'Velocity Monitoring',
+            description: 'Monitor transaction frequency patterns',
+            status: 'Active',
+            ruleCount: 12,
+            performance: { triggered: 780, blocked: 650, falsePositive: 130 },
+            rules: [
+              { id: 'rule-1-2-1', name: 'Card Velocity 1H', status: 'Active', triggered: 156, blocked: 142 },
+              { id: 'rule-1-2-2', name: 'Card Velocity 24H', status: 'Active', triggered: 134, blocked: 125 },
+              { id: 'rule-1-2-3', name: 'IP Velocity Check', status: 'Active', triggered: 98, blocked: 89 },
+              { id: 'rule-1-2-4', name: 'Merchant Velocity', status: 'Active', triggered: 87, blocked: 78 }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'str-2',
+        name: 'Account Takeover Protection',
+        description: 'Prevent unauthorized account access attempts',
+        status: 'Active',
+        performance: { fraudCatch: 91.8, falsePositive: 3.2, volume: 85000 },
+        policies: [
+          {
+            id: 'pol-2-1',
+            name: 'Login Behavior Analysis',
+            description: 'Analyze login patterns and anomalies',
+            status: 'Active',
+            ruleCount: 15,
+            performance: { triggered: 890, blocked: 812, falsePositive: 78 },
+            rules: [
+              { id: 'rule-2-1-1', name: 'Unusual Login Time', status: 'Active', triggered: 156, blocked: 142 },
+              { id: 'rule-2-1-2', name: 'New Device Login', status: 'Active', triggered: 134, blocked: 125 }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'str-3',
+        name: 'Payment Card Fraud Detection',
+        description: 'Card-not-present and card-present fraud prevention',
+        status: 'Active',
+        performance: { fraudCatch: 96.1, falsePositive: 1.8, volume: 200000 },
+        policies: [
+          {
+            id: 'pol-3-1',
+            name: 'Card Validation',
+            description: 'Comprehensive card verification checks',
+            status: 'Active',
+            ruleCount: 18,
+            performance: { triggered: 1200, blocked: 1156, falsePositive: 44 },
+            rules: [
+              { id: 'rule-3-1-1', name: 'CVV Validation', status: 'Active', triggered: 234, blocked: 230 },
+              { id: 'rule-3-1-2', name: 'AVS Mismatch', status: 'Active', triggered: 187, blocked: 182 }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const toggleStrategy = (strategyId: string) => {
+      const newExpanded = new Set(expandedStrategies);
+      if (newExpanded.has(strategyId)) {
+        newExpanded.delete(strategyId);
+      } else {
+        newExpanded.add(strategyId);
+      }
+      setExpandedStrategies(newExpanded);
+    };
+
+    const togglePolicy = (policyId: string) => {
+      const newExpanded = new Set(expandedPolicies);
+      if (newExpanded.has(policyId)) {
+        newExpanded.delete(policyId);
+      } else {
+        newExpanded.add(policyId);
+      }
+      setExpandedPolicies(newExpanded);
+    };
+
+    const getPerformanceColor = (value: number, type: 'fraudCatch' | 'falsePositive') => {
+      if (type === 'fraudCatch') {
+        return value >= 95 ? 'text-green-600' : value >= 90 ? 'text-yellow-600' : 'text-red-600';
+      } else {
+        return value <= 2 ? 'text-green-600' : value <= 5 ? 'text-yellow-600' : 'text-red-600';
+      }
+    };
+
+    return (
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <TreePine className="w-5 h-5 text-blue-600" />
+              Risk Management Organization
+            </CardTitle>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => setExpandedStrategies(new Set(strategies.map(s => s.id)))}>
+                <Expand className="w-4 h-4 mr-1" />
+                Expand All
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setExpandedStrategies(new Set())}>
+                <Minimize2 className="w-4 h-4 mr-1" />
+                Collapse All
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {strategies.map((strategy) => (
+              <div key={strategy.id} className="border rounded-lg">
+                {/* Strategy Level */}
+                <div 
+                  className="p-4 bg-blue-50 hover:bg-blue-100 cursor-pointer transition-colors"
+                  onClick={() => toggleStrategy(strategy.id)}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center">
+                        {expandedStrategies.has(strategy.id) ? (
+                          <ChevronDown className="w-4 h-4 text-blue-600" />
+                        ) : (
+                          <ArrowRight className="w-4 h-4 text-blue-600" />
+                        )}
+                        <Shield className="w-5 h-5 text-blue-600 ml-2" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-gray-900">{strategy.name}</h3>
+                        <p className="text-sm text-gray-600">{strategy.description}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-6 text-sm">
+                      <div className="text-center">
+                        <div className={`font-bold ${getPerformanceColor(strategy.performance.fraudCatch, 'fraudCatch')}`}>
+                          {strategy.performance.fraudCatch}%
+                        </div>
+                        <div className="text-xs text-gray-500">Fraud Catch</div>
+                      </div>
+                      <div className="text-center">
+                        <div className={`font-bold ${getPerformanceColor(strategy.performance.falsePositive, 'falsePositive')}`}>
+                          {strategy.performance.falsePositive}%
+                        </div>
+                        <div className="text-xs text-gray-500">False Positive</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="font-bold text-gray-700">{strategy.performance.volume.toLocaleString()}</div>
+                        <div className="text-xs text-gray-500">Volume</div>
+                      </div>
+                      <Badge className={`${strategy.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}`}>
+                        {strategy.status}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Policies Level */}
+                {expandedStrategies.has(strategy.id) && (
+                  <div className="pl-8 py-2 bg-gray-50">
+                    {strategy.policies.map((policy) => (
+                      <div key={policy.id} className="mb-4 border rounded-lg bg-white">
+                        <div 
+                          className="p-3 bg-green-50 hover:bg-green-100 cursor-pointer transition-colors"
+                          onClick={() => togglePolicy(policy.id)}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="flex items-center">
+                                {expandedPolicies.has(policy.id) ? (
+                                  <ChevronDown className="w-4 h-4 text-green-600" />
+                                ) : (
+                                  <ArrowRight className="w-4 h-4 text-green-600" />
+                                )}
+                                <FileText className="w-4 h-4 text-green-600 ml-2" />
+                              </div>
+                              <div>
+                                <h4 className="font-medium text-gray-900">{policy.name}</h4>
+                                <p className="text-xs text-gray-600">{policy.description}</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-4 text-xs">
+                              <div className="text-center">
+                                <div className="font-bold text-blue-600">{policy.performance.triggered}</div>
+                                <div className="text-gray-500">Triggered</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="font-bold text-red-600">{policy.performance.blocked}</div>
+                                <div className="text-gray-500">Blocked</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="font-bold text-orange-600">{policy.performance.falsePositive}</div>
+                                <div className="text-gray-500">False +</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="font-bold text-gray-700">{policy.ruleCount}</div>
+                                <div className="text-gray-500">Rules</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Rules Level */}
+                        {expandedPolicies.has(policy.id) && (
+                          <div className="pl-6 py-2 bg-gray-50">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                              {policy.rules.map((rule) => (
+                                <div key={rule.id} className="p-3 bg-white rounded border hover:shadow-sm transition-shadow">
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <Code className="w-3 h-3 text-purple-600" />
+                                      <span className="text-sm font-medium text-gray-900">{rule.name}</span>
+                                    </div>
+                                    <Badge size="sm" className={`text-xs ${
+                                      rule.status === 'Active' ? 'bg-green-100 text-green-700' : 
+                                      rule.status === 'Draft' ? 'bg-gray-100 text-gray-600' : 
+                                      'bg-yellow-100 text-yellow-700'
+                                    }`}>
+                                      {rule.status}
+                                    </Badge>
+                                  </div>
+                                  <div className="flex items-center gap-4 mt-2 text-xs">
+                                    <span className="text-blue-600">T: {rule.triggered}</span>
+                                    <span className="text-red-600">B: {rule.blocked}</span>
+                                    <span className="text-gray-500">
+                                      {rule.triggered > 0 ? `${((rule.blocked / rule.triggered) * 100).toFixed(1)}%` : 'N/A'}
+                                    </span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  };
   const [activeTab, setActiveTab] = useState<string>('strategy');
   const [ruleSearchTerm, setRuleSearchTerm] = useState<string>('');
   const [editingRule, setEditingRule] = useState<string | null>(null);
@@ -1857,9 +2128,84 @@ export default function ManageStrategy() {
         </TabsContent>
 
         <TabsContent value="visualization" className="space-y-6">
-          <div className="text-center py-12">
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Strategy Visualization</h3>
-            <p className="text-gray-600">Interactive strategy visualization coming soon.</p>
+          <div className="space-y-6">
+            {/* Header and Controls */}
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900">Strategy Visualization</h2>
+                <p className="text-gray-600 mt-1">Interactive hierarchy with performance analytics</p>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Search className="w-4 h-4 text-gray-400" />
+                  <Input
+                    placeholder="Search strategies, policies, rules..."
+                    className="w-64"
+                  />
+                </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline">
+                      <Eye className="w-4 h-4 mr-2" />
+                      Hierarchy View
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    <DropdownMenuItem>
+                      <TreePine className="w-4 h-4 mr-2" />
+                      Hierarchy View
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <Network className="w-4 h-4 mr-2" />
+                      Network View
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <BarChart3 className="w-4 h-4 mr-2" />
+                      Performance View
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+
+            {/* Summary Stats */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-blue-600">3</div>
+                    <div className="text-sm text-gray-600">Active Strategies</div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-green-600">8</div>
+                    <div className="text-sm text-gray-600">Risk Policies</div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-purple-600">126</div>
+                    <div className="text-sm text-gray-600">Total Rules</div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-orange-600">94.0%</div>
+                    <div className="text-sm text-gray-600">Avg Fraud Catch</div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Main Visualization */}
+            <StrategyHierarchyTree />
           </div>
         </TabsContent>
 
