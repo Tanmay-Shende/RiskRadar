@@ -1764,40 +1764,7 @@ export default function ManageStrategy() {
                     </div>
                   </div>
 
-                  {/* Testing Mode Selection */}
-                  <div className="grid grid-cols-4 gap-4">
-                    <Card className="cursor-pointer hover:shadow-md transition-shadow bg-blue-50 border-blue-200">
-                      <CardContent className="p-4 text-center">
-                        <History className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-                        <div className="font-semibold text-sm">Historic Testing</div>
-                        <div className="text-xs text-gray-600 mt-1">Run against past transactions</div>
-                      </CardContent>
-                    </Card>
-                    
-                    <Card className="cursor-pointer hover:shadow-md transition-shadow bg-green-50 border-green-200">
-                      <CardContent className="p-4 text-center">
-                        <TrendingUp className="w-8 h-8 text-green-600 mx-auto mb-2" />
-                        <div className="font-semibold text-sm">Predictive Analysis</div>
-                        <div className="text-xs text-gray-600 mt-1">Forecast future outcomes</div>
-                      </CardContent>
-                    </Card>
-                    
-                    <Card className="cursor-pointer hover:shadow-md transition-shadow bg-purple-50 border-purple-200">
-                      <CardContent className="p-4 text-center">
-                        <Eye className="w-8 h-8 text-purple-600 mx-auto mb-2" />
-                        <div className="font-semibold text-sm">Passive Mode</div>
-                        <div className="text-xs text-gray-600 mt-1">Test on live traffic</div>
-                      </CardContent>
-                    </Card>
-                    
-                    <Card className="cursor-pointer hover:shadow-md transition-shadow bg-orange-50 border-orange-200">
-                      <CardContent className="p-4 text-center">
-                        <GitCompare className="w-8 h-8 text-orange-600 mx-auto mb-2" />
-                        <div className="font-semibold text-sm">Strategy Comparison</div>
-                        <div className="text-xs text-gray-600 mt-1">Compare multiple strategies</div>
-                      </CardContent>
-                    </Card>
-                  </div>
+
 
                   {/* Historic Testing Results */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
