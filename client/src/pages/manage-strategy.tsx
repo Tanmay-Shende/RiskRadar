@@ -54,7 +54,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ContextualHelpTooltip } from '@/components/ui/tooltip-with-ai';
 import WorkflowCanvas from '@/components/workflow/WorkflowCanvas';
-import hierarchyImage from "@assets/generated_images/Organization_hierarchy_diagram_8ab91caf.png";
+import hierarchyImage from "@assets/generated_images/Detailed_hierarchy_with_examples_d6477c62.png";
 
 export default function ManageStrategy() {
   const [activeTab, setActiveTab] = useState<string>('strategy');
@@ -501,38 +501,97 @@ export default function ManageStrategy() {
                 />
               </div>
               
-              {/* Text Explanation */}
-              <div className="grid grid-cols-4 gap-4 mt-4">
-                <div className="text-center p-3 bg-white rounded-lg border border-blue-200">
-                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <TreePine className="w-4 h-4 text-blue-600" />
+              {/* Detailed Hierarchy Examples */}
+              <div className="space-y-4 mt-4">
+                {/* Organization Level */}
+                <div className="bg-white rounded-lg border border-blue-200 p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <TreePine className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-blue-900">1 Organization</h4>
+                      <p className="text-xs text-blue-700">Your company managing fraud prevention</p>
+                    </div>
                   </div>
-                  <h4 className="font-semibold text-blue-900 mb-1">Organization</h4>
-                  <p className="text-xs text-blue-700">Your company or business unit managing fraud prevention</p>
+                  <div className="bg-blue-50 rounded p-2">
+                    <span className="text-sm font-medium text-blue-800">Example: FinTech Corp</span>
+                  </div>
                 </div>
-                
-                <div className="text-center p-3 bg-white rounded-lg border border-green-200">
-                  <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <Target className="w-4 h-4 text-green-600" />
+
+                {/* Strategies Level */}
+                <div className="bg-white rounded-lg border border-green-200 p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                      <Target className="w-5 h-5 text-green-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-green-900">3 Strategies</h4>
+                      <p className="text-xs text-green-700">Different business line approaches</p>
+                    </div>
                   </div>
-                  <h4 className="font-semibold text-green-900 mb-1">Strategies</h4>
-                  <p className="text-xs text-green-700">High-level fraud detection approaches (e.g., E-commerce, Banking, Mobile)</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="bg-green-50 rounded p-2 text-center">
+                      <span className="text-xs font-medium text-green-800">E-commerce Strategy</span>
+                    </div>
+                    <div className="bg-green-50 rounded p-2 text-center">
+                      <span className="text-xs font-medium text-green-800">Banking Strategy</span>
+                    </div>
+                    <div className="bg-green-50 rounded p-2 text-center">
+                      <span className="text-xs font-medium text-green-800">Mobile Strategy</span>
+                    </div>
+                  </div>
                 </div>
-                
-                <div className="text-center p-3 bg-white rounded-lg border border-purple-200">
-                  <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <FileText className="w-4 h-4 text-purple-600" />
+
+                {/* Playbooks Level */}
+                <div className="bg-white rounded-lg border border-purple-200 p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                      <FileText className="w-5 h-5 text-purple-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-purple-900">9 Playbooks (3 per Strategy)</h4>
+                      <p className="text-xs text-purple-700">Specific scenario handling</p>
+                    </div>
                   </div>
-                  <h4 className="font-semibold text-purple-900 mb-1">Playbooks</h4>
-                  <p className="text-xs text-purple-700">Specific scenarios within strategies (e.g., High-Value Transactions, New Users)</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="bg-purple-50 rounded p-2">
+                      <span className="text-xs font-medium text-purple-800">High-Value Transactions</span>
+                    </div>
+                    <div className="bg-purple-50 rounded p-2">
+                      <span className="text-xs font-medium text-purple-800">New User Onboarding</span>
+                    </div>
+                    <div className="bg-purple-50 rounded p-2">
+                      <span className="text-xs font-medium text-purple-800">Velocity Checks</span>
+                    </div>
+                  </div>
                 </div>
-                
-                <div className="text-center p-3 bg-white rounded-lg border border-orange-200">
-                  <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <Shield className="w-4 h-4 text-orange-600" />
+
+                {/* Rules Level */}
+                <div className="bg-white rounded-lg border border-orange-200 p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <Shield className="w-5 h-5 text-orange-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-orange-900">36+ Rules (4+ per Playbook)</h4>
+                      <p className="text-xs text-orange-700">Individual conditions and actions</p>
+                    </div>
                   </div>
-                  <h4 className="font-semibold text-orange-900 mb-1">Rules</h4>
-                  <p className="text-xs text-orange-700">Individual conditions and actions that detect and respond to fraud</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="bg-orange-50 rounded p-2">
+                      <span className="text-xs font-medium text-orange-800">Amount &gt; $500 = Review</span>
+                    </div>
+                    <div className="bg-orange-50 rounded p-2">
+                      <span className="text-xs font-medium text-orange-800">Device Score &lt; 30 = Block</span>
+                    </div>
+                    <div className="bg-orange-50 rounded p-2">
+                      <span className="text-xs font-medium text-orange-800">New IP + High Amount = Flag</span>
+                    </div>
+                    <div className="bg-orange-50 rounded p-2">
+                      <span className="text-xs font-medium text-orange-800">3+ Failed Login = Lock</span>
+                    </div>
+                  </div>
                 </div>
               </div>
               
