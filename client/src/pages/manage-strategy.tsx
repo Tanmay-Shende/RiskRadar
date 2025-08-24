@@ -1971,7 +1971,7 @@ export default function ManageStrategy() {
                           </div>
                           
                           <div className="space-y-2">
-                            <Label className="text-xs font-semibold">Challenger A</Label>
+                            <Label className="text-xs font-semibold">Strategy A</Label>
                             <select className="w-full p-3 border border-green-200 rounded-lg bg-green-50 text-sm">
                               <option value="ml-enhanced">Enhanced ML - ML-Enhanced Detection</option>
                               <option value="account-takeover">Account Takeover Protection</option>
@@ -1982,7 +1982,7 @@ export default function ManageStrategy() {
                           </div>
                           
                           <div className="space-y-2">
-                            <Label className="text-xs font-semibold">Challenger B</Label>
+                            <Label className="text-xs font-semibold">Strategy B</Label>
                             <select className="w-full p-3 border border-purple-200 rounded-lg bg-purple-50 text-sm">
                               <option value="conservative">Conservative - Lower False Positives</option>
                               <option value="ml-enhanced">Enhanced ML - ML-Enhanced Detection</option>
@@ -1993,7 +1993,7 @@ export default function ManageStrategy() {
                           </div>
                           
                           <div className="space-y-2">
-                            <Label className="text-xs font-semibold">Challenger C</Label>
+                            <Label className="text-xs font-semibold">Strategy C</Label>
                             <select className="w-full p-3 border border-red-200 rounded-lg bg-red-50 text-sm">
                               <option value="aggressive">Aggressive - Maximum Protection</option>
                               <option value="ml-enhanced">Enhanced ML - ML-Enhanced Detection</option>
@@ -2011,9 +2011,9 @@ export default function ManageStrategy() {
                               <tr>
                                 <th className="text-left p-4 font-semibold">Metric</th>
                                 <th className="text-center p-4 font-semibold text-blue-700">Current</th>
-                                <th className="text-center p-4 font-semibold text-green-700">Challenger A</th>
-                                <th className="text-center p-4 font-semibold text-purple-700">Challenger B</th>
-                                <th className="text-center p-4 font-semibold text-red-700">Challenger C</th>
+                                <th className="text-center p-4 font-semibold text-green-700">Strategy A</th>
+                                <th className="text-center p-4 font-semibold text-purple-700">Strategy B</th>
+                                <th className="text-center p-4 font-semibold text-red-700">Strategy C</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -2069,16 +2069,16 @@ export default function ManageStrategy() {
                             <div className="flex items-start gap-3">
                               <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
                               <div>
-                                <h4 className="font-semibold text-green-800">Recommendation: Challenger A (Enhanced ML)</h4>
+                                <h4 className="font-semibold text-green-800">Recommendation: Strategy A (Enhanced ML)</h4>
                                 <p className="text-sm text-green-700 mt-1">
-                                  Challenger A shows the best balance of fraud detection (+309 blocked transactions, +$55,560 saved) 
+                                  Strategy A shows the best balance of fraud detection (+309 blocked transactions, +$55,560 saved) 
                                   with manageable increase in review queue. The 96.1% effectiveness represents a significant improvement 
                                   over the current strategy.
                                 </p>
                                 <div className="flex gap-2 mt-3">
                                   <Button size="sm" className="bg-green-600 hover:bg-green-700">
                                     <ArrowRight className="w-4 h-4 mr-1" />
-                                    Deploy Challenger A
+                                    Deploy Strategy A
                                   </Button>
                                   <Button size="sm" variant="outline" className="border-green-300 text-green-700 hover:bg-green-50">
                                     <Eye className="w-4 h-4 mr-1" />
@@ -2143,9 +2143,9 @@ export default function ManageStrategy() {
                           <div>
                             <Label className="text-xs">Test Strategy</Label>
                             <select className="w-full p-2 border rounded-md text-sm">
-                              <option>Challenger A (Enhanced ML)</option>
-                              <option>Challenger B (Conservative)</option>
-                              <option>Challenger C (Aggressive)</option>
+                              <option>Strategy A (Enhanced ML)</option>
+                              <option>Strategy B (Conservative)</option>
+                              <option>Strategy C (Aggressive)</option>
                             </select>
                           </div>
                         </div>
@@ -2160,7 +2160,7 @@ export default function ManageStrategy() {
                           <div className="border rounded-lg p-4 bg-purple-50">
                             <div className="flex items-center justify-between mb-3">
                               <div>
-                                <div className="font-medium text-purple-800">Challenger A - Enhanced ML</div>
+                                <div className="font-medium text-purple-800">Strategy A - Enhanced ML</div>
                                 <div className="text-xs text-purple-600">Running for 5 days • 25% traffic</div>
                               </div>
                               <Badge className="bg-purple-100 text-purple-700">Active</Badge>
