@@ -315,7 +315,7 @@ export default function DecisionStrategies() {
               <Code className="w-6 h-6 text-purple-600" />
             </div>
             <h3 className="font-semibold mb-2">Manual Creation</h3>
-            <p className="text-sm text-gray-600">Build custom rules and cohorts</p>
+            <p className="text-sm text-gray-600">Build custom policies and detection rules</p>
           </CardContent>
         </Card>
 
