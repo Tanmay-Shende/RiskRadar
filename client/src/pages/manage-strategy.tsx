@@ -51,8 +51,10 @@ import {
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ContextualHelpTooltip } from '@/components/ui/tooltip-with-ai';
 import WorkflowCanvas from '@/components/workflow/WorkflowCanvas';
+import hierarchyImage from "@assets/generated_images/Organization_hierarchy_diagram_8ab91caf.png";
 
 export default function ManageStrategy() {
   const [activeTab, setActiveTab] = useState<string>('strategy');
@@ -78,6 +80,7 @@ export default function ManageStrategy() {
     description: '',
     priority: 'Medium' as 'High' | 'Medium' | 'Low'
   });
+  const [isHierarchyGuideOpen, setIsHierarchyGuideOpen] = useState(false);
 
   // Autocomplete data
   const fields = [
@@ -463,6 +466,102 @@ export default function ManageStrategy() {
           </Button>
         </div>
       </div>
+
+      {/* Organizational Hierarchy Guide - Collapsible */}
+      <Card className="border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+        <Collapsible open={isHierarchyGuideOpen} onOpenChange={setIsHierarchyGuideOpen}>
+          <CollapsibleTrigger asChild>
+            <CardHeader className="cursor-pointer hover:bg-blue-100/50 transition-colors">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-blue-600" />
+                  <CardTitle className="text-lg text-blue-900">How Strategy Management Works</CardTitle>
+                  <Badge variant="outline" className="bg-blue-100 text-blue-700 text-xs">Quick Guide</Badge>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-blue-600">
+                    {isHierarchyGuideOpen ? 'Hide Guide' : 'Show Guide'}
+                  </span>
+                  {isHierarchyGuideOpen ? 
+                    <ChevronUp className="w-4 h-4 text-blue-600" /> : 
+                    <ChevronDown className="w-4 h-4 text-blue-600" />
+                  }
+                </div>
+              </div>
+            </CardHeader>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <CardContent className="space-y-4">
+              {/* Visual Hierarchy */}
+              <div className="flex justify-center">
+                <img 
+                  src={hierarchyImage} 
+                  alt="Organizational Hierarchy: Organization → Strategies → Playbooks → Rules" 
+                  className="max-w-full h-auto rounded-lg shadow-sm"
+                />
+              </div>
+              
+              {/* Text Explanation */}
+              <div className="grid grid-cols-4 gap-4 mt-4">
+                <div className="text-center p-3 bg-white rounded-lg border border-blue-200">
+                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <TreePine className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <h4 className="font-semibold text-blue-900 mb-1">Organization</h4>
+                  <p className="text-xs text-blue-700">Your company or business unit managing fraud prevention</p>
+                </div>
+                
+                <div className="text-center p-3 bg-white rounded-lg border border-green-200">
+                  <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <Target className="w-4 h-4 text-green-600" />
+                  </div>
+                  <h4 className="font-semibold text-green-900 mb-1">Strategies</h4>
+                  <p className="text-xs text-green-700">High-level fraud detection approaches (e.g., E-commerce, Banking, Mobile)</p>
+                </div>
+                
+                <div className="text-center p-3 bg-white rounded-lg border border-purple-200">
+                  <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <FileText className="w-4 h-4 text-purple-600" />
+                  </div>
+                  <h4 className="font-semibold text-purple-900 mb-1">Playbooks</h4>
+                  <p className="text-xs text-purple-700">Specific scenarios within strategies (e.g., High-Value Transactions, New Users)</p>
+                </div>
+                
+                <div className="text-center p-3 bg-white rounded-lg border border-orange-200">
+                  <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <Shield className="w-4 h-4 text-orange-600" />
+                  </div>
+                  <h4 className="font-semibold text-orange-900 mb-1">Rules</h4>
+                  <p className="text-xs text-orange-700">Individual conditions and actions that detect and respond to fraud</p>
+                </div>
+              </div>
+              
+              {/* Quick Example */}
+              <div className="bg-white rounded-lg border border-blue-200 p-3">
+                <h4 className="font-medium text-blue-900 mb-2 flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4" />
+                  Example Flow
+                </h4>
+                <div className="text-sm text-blue-800 flex items-center justify-between">
+                  <span className="flex items-center gap-1">
+                    <span className="px-2 py-1 bg-blue-100 rounded text-xs">FinTech Corp</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="px-2 py-1 bg-green-100 rounded text-xs">E-commerce Strategy</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="px-2 py-1 bg-purple-100 rounded text-xs">High-Value Transactions</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </span>
+                  <span className="px-2 py-1 bg-orange-100 rounded text-xs">Amount &gt; $500 = Review</span>
+                </div>
+              </div>
+            </CardContent>
+          </CollapsibleContent>
+        </Collapsible>
+      </Card>
 
       {/* Strategy Overview */}
       <Card>
