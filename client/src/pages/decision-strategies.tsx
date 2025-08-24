@@ -261,6 +261,21 @@ export default function DecisionStrategies() {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <Card 
           className={`cursor-pointer transition-all hover:shadow-lg ${
+            activeMode === 'ai' ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:bg-gray-50'
+          }`}
+          onClick={() => setActiveMode('ai')}
+        >
+          <CardContent className="pt-6 text-center">
+            <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+              <Brain className="w-6 h-6 text-orange-600" />
+            </div>
+            <h3 className="font-semibold mb-2">AI-Assisted</h3>
+            <p className="text-sm text-gray-600">Natural language strategy generation</p>
+          </CardContent>
+        </Card>
+
+        <Card 
+          className={`cursor-pointer transition-all hover:shadow-lg ${
             activeMode === 'onboarding' ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:bg-gray-50'
           }`}
           onClick={() => setActiveMode('onboarding')}
@@ -316,21 +331,6 @@ export default function DecisionStrategies() {
             </div>
             <h3 className="font-semibold mb-2">Manual Creation</h3>
             <p className="text-sm text-gray-600">Build custom policies and detection rules</p>
-          </CardContent>
-        </Card>
-
-        <Card 
-          className={`cursor-pointer transition-all hover:shadow-lg ${
-            activeMode === 'ai' ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:bg-gray-50'
-          }`}
-          onClick={() => setActiveMode('ai')}
-        >
-          <CardContent className="pt-6 text-center">
-            <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-3">
-              <Brain className="w-6 h-6 text-orange-600" />
-            </div>
-            <h3 className="font-semibold mb-2">AI-Assisted</h3>
-            <p className="text-sm text-gray-600">Natural language strategy generation</p>
           </CardContent>
         </Card>
       </div>
@@ -1551,7 +1551,7 @@ export default function DecisionStrategies() {
                                 className="text-xs h-5 px-2"
                                 onClick={() => {
                                   setActiveTab('rules');
-                                  setSelectedPlaybookFilter('Account Takeover Protection');
+                                  setSelectedPolicyFilter('Account Takeover Protection');
                                 }}
                               >
                                 <Eye className="w-3 h-3 mr-1" />
