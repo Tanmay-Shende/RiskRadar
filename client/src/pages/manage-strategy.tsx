@@ -72,6 +72,12 @@ export default function ManageStrategy() {
   const [expandAllPlaybooks, setExpandAllPlaybooks] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [aiAssistantExpanded, setAiAssistantExpanded] = useState(false);
+  const [isCreatePlaybookOpen, setIsCreatePlaybookOpen] = useState(false);
+  const [newPlaybook, setNewPlaybook] = useState({
+    name: '',
+    description: '',
+    priority: 'Medium' as 'High' | 'Medium' | 'Low'
+  });
 
   // Autocomplete data
   const fields = [
@@ -162,6 +168,38 @@ export default function ManageStrategy() {
     if (score >= 60) return { color: 'text-yellow-500', bg: 'bg-yellow-100', icon: '🟡', label: 'Good' };
     if (score >= 40) return { color: 'text-orange-500', bg: 'bg-orange-100', icon: '🟠', label: 'Fair' };
     return { color: 'text-red-500', bg: 'bg-red-100', icon: '🔴', label: 'Needs Attention' };
+  };
+
+  // Handle creating new playbook
+  const handleCreatePlaybook = () => {
+    if (!newPlaybook.name || !newPlaybook.description) {
+      return; // Could add validation feedback here
+    }
+    
+    // Create new playbook in draft mode (this would normally save to backend)
+    const newId = `pb${Date.now()}`;
+    const currentUser = 'Current User'; // This would come from auth context
+    
+    console.log('Creating new playbook:', {
+      id: newId,
+      name: newPlaybook.name,
+      description: newPlaybook.description,
+      priority: newPlaybook.priority,
+      status: 'Draft',
+      approvalStatus: 'draft',
+      author: currentUser,
+      reviewer: null,
+      deployer: null,
+      rules: 0,
+      version: '1.0-draft',
+      lastUpdated: 'Just now'
+    });
+    
+    // Reset form and close dialog
+    setNewPlaybook({ name: '', description: '', priority: 'Medium' });
+    setIsCreatePlaybookOpen(false);
+    
+    // In a real app, you would refresh the playbooks list here
   };
 
   // Sample strategy data with version control
@@ -1038,10 +1076,78 @@ export default function ManageStrategy() {
                 </Badge>
               </div>
             </div>
-            <Button className="bg-blue-600 hover:bg-blue-700">
-              <Plus className="w-4 h-4 mr-2" />
-              Create Playbook
-            </Button>
+            <Dialog open={isCreatePlaybookOpen} onOpenChange={setIsCreatePlaybookOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-blue-600 hover:bg-blue-700">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create Playbook
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Create New Playbook</DialogTitle>
+                  <DialogDescription>
+                    Create a new playbook in draft mode. You can add rules and configure it before submitting for review.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div>
+                    <Label htmlFor="playbook-name">Playbook Name</Label>
+                    <Input 
+                      id="playbook-name" 
+                      placeholder="Enter playbook name..."
+                      value={newPlaybook.name}
+                      onChange={(e) => setNewPlaybook(prev => ({ ...prev, name: e.target.value }))}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="playbook-description">Description</Label>
+                    <Textarea 
+                      id="playbook-description" 
+                      placeholder="Describe what this playbook does..."
+                      value={newPlaybook.description}
+                      onChange={(e) => setNewPlaybook(prev => ({ ...prev, description: e.target.value }))}
+                      className="mt-1"
+                      rows={3}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="playbook-priority">Priority Level</Label>
+                    <select 
+                      id="playbook-priority"
+                      className="w-full p-2 border rounded-lg mt-1"
+                      value={newPlaybook.priority}
+                      onChange={(e) => setNewPlaybook(prev => ({ ...prev, priority: e.target.value as 'High' | 'Medium' | 'Low' }))}
+                    >
+                      <option value="High">High Priority</option>
+                      <option value="Medium">Medium Priority</option>
+                      <option value="Low">Low Priority</option>
+                    </select>
+                  </div>
+                  <div className="bg-blue-50 rounded-lg p-3 text-sm text-blue-800">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Edit className="w-4 h-4" />
+                      <span className="font-medium">Draft Mode</span>
+                    </div>
+                    <p>Your new playbook will be created in draft mode. You can add rules and test it before submitting for review.</p>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setIsCreatePlaybookOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button 
+                    onClick={handleCreatePlaybook}
+                    disabled={!newPlaybook.name || !newPlaybook.description}
+                    className="bg-blue-600 hover:bg-blue-700"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create Draft
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
 
           {/* Approval Workflow Overview */}
