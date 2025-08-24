@@ -2204,17 +2204,17 @@ export default function ManageStrategy() {
                       {/* Playbook Navigation Tabs */}
                       <div className="border-b border-gray-200">
                         <div className="flex flex-wrap gap-2 overflow-x-auto pb-3">
-                          {playbooks.map((playbook, index) => {
-                            const performance = calculatePlaybookPerformance(playbook.name);
+                          {riskPolicies.map((riskPolicy, index) => {
+                            const performance = calculateRiskPolicyPerformance(riskPolicy.name);
                             const indicator = getPerformanceIndicator(performance.score);
-                            const isSelected = selectedPlaybook === playbook.name;
+                            const isSelected = selectedRiskPolicy === riskPolicy.name;
                             
                             return (
                               <button
-                                key={playbook.id}
+                                key={riskPolicy.id}
                                 onClick={() => {
-                                  setSelectedPlaybook(isSelected ? null : playbook.name);
-                                  setShowPlaybookDetails(!isSelected);
+                                  setSelectedRiskPolicy(isSelected ? null : riskPolicy.name);
+                                  setShowRiskPolicyDetails(!isSelected);
                                 }}
                                 className={`flex items-center gap-3 px-4 py-3 rounded-lg border transition-all duration-200 min-w-[200px] ${
                                   isSelected 
@@ -2225,16 +2225,16 @@ export default function ManageStrategy() {
                                 <div className="flex items-center gap-2">
                                   <span className="text-sm">{indicator.icon}</span>
                                   <div className="text-left">
-                                    <div className="font-medium text-sm">{playbook.name}</div>
-                                    <div className="text-xs text-gray-500">{playbook.rules} rules • {performance.score.toFixed(1)}%</div>
+                                    <div className="font-medium text-sm">{riskPolicy.name}</div>
+                                    <div className="text-xs text-gray-500">{riskPolicy.rules} rules • {performance.score.toFixed(1)}%</div>
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-2 ml-auto">
                                   <Badge variant="outline" className={`text-xs ${
-                                    playbook.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' : 
+                                    riskPolicy.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' : 
                                     'bg-yellow-50 text-yellow-700 border-yellow-200'
                                   }`}>
-                                    {playbook.status}
+                                    {riskPolicy.status}
                                   </Badge>
                                   {isSelected ? (
                                     <ChevronDown className="w-4 h-4 text-blue-600" />
@@ -2248,15 +2248,15 @@ export default function ManageStrategy() {
                         </div>
                       </div>
 
-                      {/* Selected Playbook Details */}
-                      {selectedPlaybook && (
+                      {/* Selected Risk Policy Details */}
+                      {selectedRiskPolicy && (
                         <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200 animate-in slide-in-from-top-2 duration-300">
                           {(() => {
-                            const selectedPlaybookData = playbooks.find(pb => pb.name === selectedPlaybook);
-                            const performance = calculatePlaybookPerformance(selectedPlaybook);
+                            const selectedRiskPolicyData = riskPolicies.find(rp => rp.name === selectedRiskPolicy);
+                            const performance = calculateRiskPolicyPerformance(selectedRiskPolicy);
                             const indicator = getPerformanceIndicator(performance.score);
                             
-                            if (!selectedPlaybookData) return null;
+                            if (!selectedRiskPolicyData) return null;
                             
                             return (
                               <>
@@ -2271,8 +2271,8 @@ export default function ManageStrategy() {
                                       <Workflow className="w-6 h-6" />
                                     </div>
                                     <div>
-                                      <h3 className="text-xl font-bold text-gray-900">{selectedPlaybookData.name}</h3>
-                                      <p className="text-gray-600">{selectedPlaybookData.description}</p>
+                                      <h3 className="text-xl font-bold text-gray-900">{selectedRiskPolicyData.name}</h3>
+                                      <p className="text-gray-600">{selectedRiskPolicyData.description}</p>
                                     </div>
                                   </div>
                                   
@@ -2287,8 +2287,8 @@ export default function ManageStrategy() {
                                       variant="outline" 
                                       size="sm"
                                       onClick={() => {
-                                        setSelectedPlaybook(null);
-                                        setShowPlaybookDetails(false);
+                                        setSelectedRiskPolicy(null);
+                                        setShowRiskPolicyDetails(false);
                                       }}
                                     >
                                       <X className="w-4 h-4" />
@@ -2431,7 +2431,7 @@ export default function ManageStrategy() {
                           </div>
                           <div className="text-center">
                             <div className="text-purple-400 font-bold text-2xl">
-                              {playbooks.reduce((sum, pb) => sum + calculatePlaybookPerformance(pb.name).totalTriggered, 0)}
+                              {riskPolicies.reduce((sum, rp) => sum + calculateRiskPolicyPerformance(rp.name).totalTriggered, 0)}
                             </div>
                             <div className="text-gray-300 text-sm">Total Triggers</div>
                             <div className="text-xs text-purple-300 mt-1">📊 Active</div>
@@ -2440,14 +2440,14 @@ export default function ManageStrategy() {
 
                         {/* Playbook Performance Breakdown */}
                         <div className="border-t border-gray-600 pt-4">
-                          <h5 className="text-sm font-semibold mb-3 text-gray-200">Playbook Performance Breakdown</h5>
+                          <h5 className="text-sm font-semibold mb-3 text-gray-200">Risk Policy Performance Breakdown</h5>
                           <div className="grid grid-cols-3 gap-3">
-                            {playbooks.map((playbook, index) => {
-                              const perf = calculatePlaybookPerformance(playbook.name);
+                            {riskPolicies.map((riskPolicy, index) => {
+                              const perf = calculateRiskPolicyPerformance(riskPolicy.name);
                               const indicator = getPerformanceIndicator(perf.score);
                               return (
-                                <div key={playbook.id} className="bg-gray-800 rounded-lg p-3 text-center">
-                                  <div className="text-xs text-gray-300 mb-1">{playbook.name}</div>
+                                <div key={riskPolicy.id} className="bg-gray-800 rounded-lg p-3 text-center">
+                                  <div className="text-xs text-gray-300 mb-1">{riskPolicy.name}</div>
                                   <div className={`text-sm font-bold ${indicator.color}`}>
                                     {indicator.icon} {perf.score.toFixed(1)}%
                                   </div>
@@ -2464,20 +2464,20 @@ export default function ManageStrategy() {
                         <div className="border-t border-gray-600 pt-4 mt-4">
                           <h5 className="text-sm font-semibold mb-2 text-gray-200">Recommended Actions</h5>
                           <div className="space-y-1 text-xs">
-                            {playbooks.map(playbook => {
-                              const perf = calculatePlaybookPerformance(playbook.name);
+                            {riskPolicies.map(riskPolicy => {
+                              const perf = calculateRiskPolicyPerformance(riskPolicy.name);
                               if (perf.score < 60) {
                                 return (
-                                  <div key={playbook.id} className="flex items-center gap-2 text-orange-300">
+                                  <div key={riskPolicy.id} className="flex items-center gap-2 text-orange-300">
                                     <span>⚠️</span>
-                                    <span>Review {playbook.name} rules - performance below target</span>
+                                    <span>Review {riskPolicy.name} rules - performance below target</span>
                                   </div>
                                 );
                               }
                               return null;
                             }).filter(Boolean)}
                             
-                            {playbooks.every(pb => calculatePlaybookPerformance(pb.name).score >= 60) && (
+                            {riskPolicies.every(rp => calculateRiskPolicyPerformance(rp.name).score >= 60) && (
                               <div className="flex items-center gap-2 text-green-300">
                                 <span>✅</span>
                                 <span>All playbooks performing well - consider expanding coverage</span>
@@ -2725,32 +2725,32 @@ export default function ManageStrategy() {
                         <span className="font-medium text-blue-800">Strategy Overview</span>
                       </div>
                       <div className="text-xs text-blue-600">
-                        {playbooks.filter(pb => ruleSearchTerm === '' || pb.name.toLowerCase().includes(ruleSearchTerm.toLowerCase())).length} of {playbooks.length} playbooks shown
+                        {riskPolicies.filter(rp => ruleSearchTerm === '' || rp.name.toLowerCase().includes(ruleSearchTerm.toLowerCase())).length} of {riskPolicies.length} risk policies shown
                       </div>
                     </div>
                     
                     <div className="grid grid-cols-4 gap-4 mt-4">
                       <div className="text-center">
                         <div className="text-lg font-bold text-blue-700">
-                          {playbooks.reduce((sum, pb) => sum + pb.rules, 0)}
+                          {riskPolicies.reduce((sum, rp) => sum + rp.rules, 0)}
                         </div>
                         <div className="text-xs text-blue-600">Total Rules</div>
                       </div>
                       <div className="text-center">
                         <div className="text-lg font-bold text-green-700">
-                          {playbooks.filter(pb => pb.status === 'Active').length}
+                          {riskPolicies.filter(rp => rp.status === 'Active').length}
                         </div>
-                        <div className="text-xs text-green-600">Active Playbooks</div>
+                        <div className="text-xs text-green-600">Active Risk Policies</div>
                       </div>
                       <div className="text-center">
                         <div className="text-lg font-bold text-orange-700">
-                          {(playbooks.reduce((sum, pb) => sum + calculatePlaybookPerformance(pb.name).score, 0) / playbooks.length).toFixed(1)}%
+                          {(riskPolicies.reduce((sum, rp) => sum + calculateRiskPolicyPerformance(rp.name).score, 0) / riskPolicies.length).toFixed(1)}%
                         </div>
                         <div className="text-xs text-orange-600">Avg Performance</div>
                       </div>
                       <div className="text-center">
                         <div className="text-lg font-bold text-purple-700">
-                          {playbooks.reduce((sum, pb) => sum + calculatePlaybookPerformance(pb.name).totalTriggered, 0)}
+                          {riskPolicies.reduce((sum, rp) => sum + calculateRiskPolicyPerformance(rp.name).totalTriggered, 0)}
                         </div>
                         <div className="text-xs text-purple-600">Total Triggers</div>
                       </div>
@@ -2965,28 +2965,28 @@ export default function ManageStrategy() {
               </CardContent>
             </Card>
 
-            {/* Playbook Version Tracking */}
+            {/* Risk Policy Version Tracking */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <GitBranch className="w-5 h-5 text-purple-600" />
-                  Playbook Versions
+                  Risk Policy Versions
                 </CardTitle>
                 <CardDescription>
-                  Recent version changes across all playbooks
+                  Recent version changes across all risk policies
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {playbooks.map((playbook) => (
-                    <div key={playbook.id} className="border rounded-lg p-3 bg-gradient-to-r from-purple-50 to-pink-50">
+                  {riskPolicies.map((riskPolicy) => (
+                    <div key={riskPolicy.id} className="border rounded-lg p-3 bg-gradient-to-r from-purple-50 to-pink-50">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <h4 className="font-medium">{playbook.name}</h4>
+                          <h4 className="font-medium">{riskPolicy.name}</h4>
                           <Badge variant="outline" className="bg-purple-100 text-purple-800 border-purple-300">
-                            v{playbook.version}
+                            v{riskPolicy.version}
                           </Badge>
-                          <span className="text-xs text-gray-500">by {playbook.author}</span>
+                          <span className="text-xs text-gray-500">by {riskPolicy.author}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Button variant="outline" size="sm" className="text-xs">
@@ -3000,7 +3000,7 @@ export default function ManageStrategy() {
                         </div>
                       </div>
                       <p className="text-xs text-gray-600 mt-2 bg-white rounded p-2 border border-purple-200">
-                        Latest: Active version {playbook.version}
+                        Latest: Active version {riskPolicy.version}
                       </p>
                     </div>
                   ))}
