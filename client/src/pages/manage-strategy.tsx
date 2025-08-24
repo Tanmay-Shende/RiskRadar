@@ -52,7 +52,9 @@ import {
   TestTube,
   Play,
   AlertTriangle,
-  TrendingUp
+  TrendingUp,
+  GitCompare,
+  Square
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -302,7 +304,7 @@ export default function ManageStrategy() {
                                       <Code className="w-3 h-3 text-purple-600" />
                                       <span className="text-sm font-medium text-gray-900">{rule.name}</span>
                                     </div>
-                                    <Badge size="sm" className={`text-xs ${
+                                    <Badge className={`text-xs ${
                                       rule.status === 'Active' ? 'bg-green-100 text-green-700' : 
                                       rule.status === 'Draft' ? 'bg-gray-100 text-gray-600' : 
                                       'bg-yellow-100 text-yellow-700'
@@ -1423,6 +1425,496 @@ export default function ManageStrategy() {
         </TabsContent>
 
         <TabsContent value="strategy" className="space-y-6">
+          <div className="space-y-6">
+            {/* Strategy Testing Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <TestTube className="w-5 h-5 text-blue-600" />
+                  Strategy Testing
+                  <ContextualHelpTooltip context="strategy-testing" trigger="hover" size="sm" />
+                </CardTitle>
+                <CardDescription>
+                  Test your strategy against historic transactions, run predictive analysis, and compare with other strategies
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  {/* Testing Mode Selection */}
+                  <div className="grid grid-cols-4 gap-4">
+                    <Card className="cursor-pointer hover:shadow-md transition-shadow bg-blue-50 border-blue-200">
+                      <CardContent className="p-4 text-center">
+                        <History className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+                        <div className="font-semibold text-sm">Historic Testing</div>
+                        <div className="text-xs text-gray-600 mt-1">Run against past transactions</div>
+                      </CardContent>
+                    </Card>
+                    
+                    <Card className="cursor-pointer hover:shadow-md transition-shadow bg-green-50 border-green-200">
+                      <CardContent className="p-4 text-center">
+                        <TrendingUp className="w-8 h-8 text-green-600 mx-auto mb-2" />
+                        <div className="font-semibold text-sm">Predictive Analysis</div>
+                        <div className="text-xs text-gray-600 mt-1">Forecast future outcomes</div>
+                      </CardContent>
+                    </Card>
+                    
+                    <Card className="cursor-pointer hover:shadow-md transition-shadow bg-purple-50 border-purple-200">
+                      <CardContent className="p-4 text-center">
+                        <Eye className="w-8 h-8 text-purple-600 mx-auto mb-2" />
+                        <div className="font-semibold text-sm">Passive Mode</div>
+                        <div className="text-xs text-gray-600 mt-1">Test on live traffic</div>
+                      </CardContent>
+                    </Card>
+                    
+                    <Card className="cursor-pointer hover:shadow-md transition-shadow bg-orange-50 border-orange-200">
+                      <CardContent className="p-4 text-center">
+                        <GitCompare className="w-8 h-8 text-orange-600 mx-auto mb-2" />
+                        <div className="font-semibold text-sm">Strategy Comparison</div>
+                        <div className="text-xs text-gray-600 mt-1">Compare multiple strategies</div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Historic Testing Results */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg flex items-center gap-2">
+                          <History className="w-5 h-5 text-blue-600" />
+                          Historic Transaction Testing
+                        </CardTitle>
+                        <CardDescription>Last 30 days performance analysis</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          {/* Test Configuration */}
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label className="text-xs">Time Period</Label>
+                              <select className="w-full p-2 border rounded-md text-sm">
+                                <option>Last 30 days</option>
+                                <option>Last 7 days</option>
+                                <option>Last 90 days</option>
+                                <option>Custom Range</option>
+                              </select>
+                            </div>
+                            <div>
+                              <Label className="text-xs">Transaction Volume</Label>
+                              <Input defaultValue="125,000" className="text-sm" readOnly />
+                            </div>
+                          </div>
+
+                          {/* Results */}
+                          <div className="space-y-3">
+                            <div className="p-3 bg-red-50 rounded-lg border border-red-200">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-red-800">Fraud Blocked</span>
+                                <AlertTriangle className="w-4 h-4 text-red-600" />
+                              </div>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <div className="text-2xl font-bold text-red-700">2,847</div>
+                                  <div className="text-xs text-red-600">Transactions</div>
+                                </div>
+                                <div>
+                                  <div className="text-2xl font-bold text-red-700">$456,780</div>
+                                  <div className="text-xs text-red-600">Amount Saved</div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-yellow-800">Sent to Review</span>
+                                <Eye className="w-4 h-4 text-yellow-600" />
+                              </div>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <div className="text-2xl font-bold text-yellow-700">1,234</div>
+                                  <div className="text-xs text-yellow-600">Transactions</div>
+                                </div>
+                                <div>
+                                  <div className="text-2xl font-bold text-yellow-700">$187,560</div>
+                                  <div className="text-xs text-yellow-600">Review Amount</div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-green-800">Additional Fraud Stopped</span>
+                                <CheckCircle className="w-4 h-4 text-green-600" />
+                              </div>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <div className="text-2xl font-bold text-green-700">+487</div>
+                                  <div className="text-xs text-green-600">vs Previous Strategy</div>
+                                </div>
+                                <div>
+                                  <div className="text-2xl font-bold text-green-700">+$78,920</div>
+                                  <div className="text-xs text-green-600">Additional Savings</div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                            <Play className="w-4 h-4 mr-2" />
+                            Run Historic Test
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Predictive Analysis */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg flex items-center gap-2">
+                          <TrendingUp className="w-5 h-5 text-green-600" />
+                          Predictive Analysis
+                        </CardTitle>
+                        <CardDescription>30-day forecast based on current trends</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          {/* Prediction Configuration */}
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label className="text-xs">Forecast Period</Label>
+                              <select className="w-full p-2 border rounded-md text-sm">
+                                <option>Next 30 days</option>
+                                <option>Next 7 days</option>
+                                <option>Next 90 days</option>
+                                <option>Next Quarter</option>
+                              </select>
+                            </div>
+                            <div>
+                              <Label className="text-xs">Confidence Level</Label>
+                              <Input defaultValue="87%" className="text-sm" readOnly />
+                            </div>
+                          </div>
+
+                          {/* Predictions */}
+                          <div className="space-y-3">
+                            <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-blue-800">Predicted Volume</span>
+                                <BarChart3 className="w-4 h-4 text-blue-600" />
+                              </div>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <div className="text-2xl font-bold text-blue-700">142,500</div>
+                                  <div className="text-xs text-blue-600">Transactions (+14%)</div>
+                                </div>
+                                <div>
+                                  <div className="text-2xl font-bold text-blue-700">$28.5M</div>
+                                  <div className="text-xs text-blue-600">Transaction Value</div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="p-3 bg-red-50 rounded-lg border border-red-200">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-red-800">Predicted Fraud</span>
+                                <AlertTriangle className="w-4 h-4 text-red-600" />
+                              </div>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <div className="text-2xl font-bold text-red-700">3,240</div>
+                                  <div className="text-xs text-red-600">Blocked Transactions</div>
+                                </div>
+                                <div>
+                                  <div className="text-2xl font-bold text-red-700">$521,000</div>
+                                  <div className="text-xs text-red-600">Prevented Losses</div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-yellow-800">Review Queue</span>
+                                <Clock className="w-4 h-4 text-yellow-600" />
+                              </div>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <div className="text-2xl font-bold text-yellow-700">1,405</div>
+                                  <div className="text-xs text-yellow-600">Manual Reviews</div>
+                                </div>
+                                <div>
+                                  <div className="text-2xl font-bold text-yellow-700">$213,400</div>
+                                  <div className="text-xs text-yellow-600">Review Amount</div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <Button className="w-full bg-green-600 hover:bg-green-700">
+                            <TrendingUp className="w-4 h-4 mr-2" />
+                            Generate Forecast
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Multi-Strategy Comparison */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <GitCompare className="w-5 h-5 text-orange-600" />
+                        Multi-Strategy Comparison
+                      </CardTitle>
+                      <CardDescription>Compare active strategy with challenger strategies A, B, and C</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-6">
+                        {/* Strategy Selection */}
+                        <div className="grid grid-cols-4 gap-4">
+                          <div className="space-y-2">
+                            <Label className="text-xs font-semibold">Active Strategy</Label>
+                            <Card className="p-3 bg-blue-50 border-blue-200">
+                              <div className="text-sm font-medium text-blue-800">Current Strategy</div>
+                              <div className="text-xs text-blue-600 mt-1">E-commerce Fraud Prevention</div>
+                              <Badge className="mt-2 bg-blue-100 text-blue-700">Active</Badge>
+                            </Card>
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <Label className="text-xs font-semibold">Challenger A</Label>
+                            <Card className="p-3 bg-green-50 border-green-200">
+                              <div className="text-sm font-medium text-green-800">Enhanced ML</div>
+                              <div className="text-xs text-green-600 mt-1">ML-Enhanced Detection</div>
+                              <Badge className="mt-2 bg-green-100 text-green-700">Testing</Badge>
+                            </Card>
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <Label className="text-xs font-semibold">Challenger B</Label>
+                            <Card className="p-3 bg-purple-50 border-purple-200">
+                              <div className="text-sm font-medium text-purple-800">Conservative</div>
+                              <div className="text-xs text-purple-600 mt-1">Lower False Positives</div>
+                              <Badge className="mt-2 bg-purple-100 text-purple-700">Testing</Badge>
+                            </Card>
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <Label className="text-xs font-semibold">Challenger C</Label>
+                            <Card className="p-3 bg-red-50 border-red-200">
+                              <div className="text-sm font-medium text-red-800">Aggressive</div>
+                              <div className="text-xs text-red-600 mt-1">Maximum Protection</div>
+                              <Badge className="mt-2 bg-red-100 text-red-700">Testing</Badge>
+                            </Card>
+                          </div>
+                        </div>
+
+                        {/* Comparison Results Table */}
+                        <div className="border rounded-lg overflow-hidden">
+                          <table className="w-full text-sm">
+                            <thead className="bg-gray-50">
+                              <tr>
+                                <th className="text-left p-4 font-semibold">Metric</th>
+                                <th className="text-center p-4 font-semibold text-blue-700">Current</th>
+                                <th className="text-center p-4 font-semibold text-green-700">Challenger A</th>
+                                <th className="text-center p-4 font-semibold text-purple-700">Challenger B</th>
+                                <th className="text-center p-4 font-semibold text-red-700">Challenger C</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr className="border-t">
+                                <td className="p-4 font-medium">Fraud Blocked (Count)</td>
+                                <td className="text-center p-4">2,847</td>
+                                <td className="text-center p-4 text-green-600 font-semibold">3,156 (+309)</td>
+                                <td className="text-center p-4 text-red-600">2,634 (-213)</td>
+                                <td className="text-center p-4 text-green-600 font-semibold">3,423 (+576)</td>
+                              </tr>
+                              <tr className="border-t bg-gray-50">
+                                <td className="p-4 font-medium">Fraud Blocked (Amount)</td>
+                                <td className="text-center p-4">$456,780</td>
+                                <td className="text-center p-4 text-green-600 font-semibold">$512,340 (+$55,560)</td>
+                                <td className="text-center p-4 text-red-600">$423,190 (-$33,590)</td>
+                                <td className="text-center p-4 text-green-600 font-semibold">$578,920 (+$122,140)</td>
+                              </tr>
+                              <tr className="border-t">
+                                <td className="p-4 font-medium">Review Queue (Count)</td>
+                                <td className="text-center p-4">1,234</td>
+                                <td className="text-center p-4 text-red-600">1,567 (+333)</td>
+                                <td className="text-center p-4 text-green-600 font-semibold">987 (-247)</td>
+                                <td className="text-center p-4 text-red-600">1,892 (+658)</td>
+                              </tr>
+                              <tr className="border-t bg-gray-50">
+                                <td className="p-4 font-medium">Review Queue (Amount)</td>
+                                <td className="text-center p-4">$187,560</td>
+                                <td className="text-center p-4 text-red-600">$234,720 (+$47,160)</td>
+                                <td className="text-center p-4 text-green-600 font-semibold">$145,890 (-$41,670)</td>
+                                <td className="text-center p-4 text-red-600">$298,440 (+$110,880)</td>
+                              </tr>
+                              <tr className="border-t">
+                                <td className="p-4 font-medium">False Positive Rate</td>
+                                <td className="text-center p-4">2.1%</td>
+                                <td className="text-center p-4 text-red-600">2.8% (+0.7%)</td>
+                                <td className="text-center p-4 text-green-600 font-semibold">1.4% (-0.7%)</td>
+                                <td className="text-center p-4 text-red-600">3.5% (+1.4%)</td>
+                              </tr>
+                              <tr className="border-t bg-gray-50">
+                                <td className="p-4 font-medium">Overall Effectiveness</td>
+                                <td className="text-center p-4">94.2%</td>
+                                <td className="text-center p-4 text-green-600 font-semibold">96.1% (+1.9%)</td>
+                                <td className="text-center p-4 text-red-600">92.8% (-1.4%)</td>
+                                <td className="text-center p-4 text-green-600 font-semibold">97.3% (+3.1%)</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+
+                        {/* Recommendation */}
+                        <Card className="bg-green-50 border-green-200">
+                          <CardContent className="p-4">
+                            <div className="flex items-start gap-3">
+                              <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
+                              <div>
+                                <h4 className="font-semibold text-green-800">Recommendation: Challenger A (Enhanced ML)</h4>
+                                <p className="text-sm text-green-700 mt-1">
+                                  Challenger A shows the best balance of fraud detection (+309 blocked transactions, +$55,560 saved) 
+                                  with manageable increase in review queue. The 96.1% effectiveness represents a significant improvement 
+                                  over the current strategy.
+                                </p>
+                                <div className="flex gap-2 mt-3">
+                                  <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                                    <ArrowRight className="w-4 h-4 mr-1" />
+                                    Deploy Challenger A
+                                  </Button>
+                                  <Button size="sm" variant="outline" className="border-green-300 text-green-700 hover:bg-green-50">
+                                    <Eye className="w-4 h-4 mr-1" />
+                                    Run Passive Test
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+
+                        {/* Comparison Actions */}
+                        <div className="flex gap-3">
+                          <Button className="bg-orange-600 hover:bg-orange-700 flex-1">
+                            <GitCompare className="w-4 h-4 mr-2" />
+                            Run Full Comparison
+                          </Button>
+                          <Button variant="outline" className="flex-1">
+                            <Download className="w-4 h-4 mr-2" />
+                            Export Results
+                          </Button>
+                          <Button variant="outline" className="flex-1">
+                            <Settings className="w-4 h-4 mr-2" />
+                            Configure Test
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Passive Mode Testing */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Eye className="w-5 h-5 text-purple-600" />
+                        Passive Mode Testing
+                      </CardTitle>
+                      <CardDescription>Test strategies on live traffic without affecting actual decisions</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        {/* Passive Mode Configuration */}
+                        <div className="grid grid-cols-3 gap-4">
+                          <div>
+                            <Label className="text-xs">Traffic Percentage</Label>
+                            <select className="w-full p-2 border rounded-md text-sm">
+                              <option>10% of traffic</option>
+                              <option>25% of traffic</option>
+                              <option>50% of traffic</option>
+                              <option>100% of traffic</option>
+                            </select>
+                          </div>
+                          <div>
+                            <Label className="text-xs">Duration</Label>
+                            <select className="w-full p-2 border rounded-md text-sm">
+                              <option>7 days</option>
+                              <option>14 days</option>
+                              <option>30 days</option>
+                              <option>Until stopped</option>
+                            </select>
+                          </div>
+                          <div>
+                            <Label className="text-xs">Test Strategy</Label>
+                            <select className="w-full p-2 border rounded-md text-sm">
+                              <option>Challenger A (Enhanced ML)</option>
+                              <option>Challenger B (Conservative)</option>
+                              <option>Challenger C (Aggressive)</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        {/* Current Passive Tests */}
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <h4 className="font-semibold text-gray-800">Active Passive Tests</h4>
+                            <Badge className="bg-green-100 text-green-700">2 Running</Badge>
+                          </div>
+                          
+                          <div className="border rounded-lg p-4 bg-purple-50">
+                            <div className="flex items-center justify-between mb-3">
+                              <div>
+                                <div className="font-medium text-purple-800">Challenger A - Enhanced ML</div>
+                                <div className="text-xs text-purple-600">Running for 5 days • 25% traffic</div>
+                              </div>
+                              <Badge className="bg-purple-100 text-purple-700">Active</Badge>
+                            </div>
+                            
+                            <div className="grid grid-cols-4 gap-4 text-sm">
+                              <div className="text-center">
+                                <div className="text-lg font-bold text-purple-700">8,340</div>
+                                <div className="text-xs text-purple-600">Transactions Tested</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-lg font-bold text-red-700">187</div>
+                                <div className="text-xs text-red-600">Would Block</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-lg font-bold text-yellow-700">89</div>
+                                <div className="text-xs text-yellow-600">Would Review</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-lg font-bold text-green-700">+$12,450</div>
+                                <div className="text-xs text-green-600">Additional Savings</div>
+                              </div>
+                            </div>
+                            
+                            <div className="flex gap-2 mt-3">
+                              <Button size="sm" variant="outline" className="border-purple-300 text-purple-700 hover:bg-purple-50">
+                                <BarChart3 className="w-3 h-3 mr-1" />
+                                View Details
+                              </Button>
+                              <Button size="sm" variant="outline" className="border-red-300 text-red-700 hover:bg-red-50">
+                                <Square className="w-3 h-3 mr-1" />
+                                Stop Test
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <Button className="w-full bg-purple-600 hover:bg-purple-700">
+                          <Play className="w-4 h-4 mr-2" />
+                          Start New Passive Test
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </CardContent>
+            </Card>
+
+          </div>
+          
+          {/* Strategy Configuration (Existing) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
@@ -1432,11 +1924,11 @@ export default function ManageStrategy() {
               <CardContent className="space-y-4">
                 <div>
                   <Label htmlFor="strategy-name">Strategy Name</Label>
-                  <Input id="strategy-name" value={currentStrategy.name} className="mt-1" />
+                  <Input id="strategy-name" value={currentStrategy.name} className="mt-1" readOnly />
                 </div>
                 <div>
                   <Label htmlFor="strategy-description">Description</Label>
-                  <Textarea id="strategy-description" value={currentStrategy.description} className="mt-1" />
+                  <Textarea id="strategy-description" value={currentStrategy.description} className="mt-1" readOnly />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
