@@ -2299,7 +2299,7 @@ export default function ManageStrategy() {
                                 {/* Performance Metrics */}
                                 <div className="grid grid-cols-4 gap-4 mb-6">
                                   <div className="bg-white rounded-lg p-4 text-center border border-blue-200">
-                                    <div className="text-lg font-bold text-blue-700">{selectedPlaybookData.rules}</div>
+                                    <div className="text-lg font-bold text-blue-700">{selectedRiskPolicyData.rules}</div>
                                     <div className="text-xs text-blue-600">Total Rules</div>
                                   </div>
                                   <div className="bg-white rounded-lg p-4 text-center border border-green-200">
@@ -2311,7 +2311,7 @@ export default function ManageStrategy() {
                                     <div className="text-xs text-orange-600">Accuracy</div>
                                   </div>
                                   <div className="bg-white rounded-lg p-4 text-center border border-purple-200">
-                                    <div className="text-lg font-bold text-purple-700">v{selectedPlaybookData.version}</div>
+                                    <div className="text-lg font-bold text-purple-700">v{selectedRiskPolicyData.version}</div>
                                     <div className="text-xs text-purple-600">Version</div>
                                   </div>
                                 </div>
@@ -2319,7 +2319,7 @@ export default function ManageStrategy() {
                                 {/* Rules Grid */}
                                 <div className="bg-white rounded-lg p-4 border border-blue-200">
                                   <div className="flex items-center justify-between mb-4">
-                                    <h4 className="font-semibold text-gray-900">Rules in {selectedPlaybook}</h4>
+                                    <h4 className="font-semibold text-gray-900">Rules in {selectedRiskPolicy}</h4>
                                     <div className="flex gap-2">
                                       <Button size="sm" variant="outline">
                                         <Plus className="w-4 h-4 mr-1" />
@@ -2334,7 +2334,7 @@ export default function ManageStrategy() {
                                   
                                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                                     {rules
-                                      .filter(rule => rule.playbook === selectedPlaybook)
+                                      .filter(rule => rule.riskPolicy === selectedRiskPolicy)
                                       .map((rule) => {
                                         const ruleAccuracy = rule.performance.triggered > 0 
                                           ? ((rule.performance.triggered - rule.performance.falsePositive) / rule.performance.triggered * 100)
@@ -2395,11 +2395,11 @@ export default function ManageStrategy() {
                       )}
 
                       {/* Guidance for No Selection */}
-                      {!selectedPlaybook && (
+                      {!selectedRiskPolicy && (
                         <div className="text-center py-12 text-gray-500">
                           <Workflow className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                          <p className="text-lg font-medium mb-2">Select a Playbook to View Details</p>
-                          <p className="text-sm">Click on any playbook tab above to see its rules and performance metrics</p>
+                          <p className="text-lg font-medium mb-2">Select a Risk Policy to View Details</p>
+                          <p className="text-sm">Click on any risk policy tab above to see its rules and performance metrics</p>
                         </div>
                       )}
                     </div>
@@ -2663,7 +2663,7 @@ export default function ManageStrategy() {
                               <div className="border-t border-gray-200 bg-gray-50">
                                 <div className="p-4">
                                   <div className="flex items-center justify-between mb-3">
-                                    <h4 className="font-medium text-gray-800">Rules in {playbook.name} ({playbook.rules})</h4>
+                                    <h4 className="font-medium text-gray-800">Rules in {riskPolicy.name} ({riskPolicy.rules})</h4>
                                     <div className="flex gap-2">
                                       <Button size="sm" variant="outline" className="text-xs">
                                         Add Rule
@@ -2677,7 +2677,7 @@ export default function ManageStrategy() {
                                   {/* Rules Grid for Better Space Utilization */}
                                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                                     {rules
-                                      .filter(rule => rule.playbook === playbook.name)
+                                      .filter(rule => rule.riskPolicy === riskPolicy.name)
                                       .map((rule) => (
                                         <div key={rule.id} className="bg-white rounded-lg p-3 border border-gray-200 hover:border-gray-300 transition-colors">
                                           <div className="flex items-start justify-between mb-2">
