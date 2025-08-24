@@ -27,6 +27,7 @@ import DecisionStrategies from "@/pages/decision-strategies";
 import DecisionAnalytics from "@/pages/decision-analytics";
 import StrategyViewer from "@/pages/strategy-viewer";
 import ManageStrategy from "@/pages/manage-strategy";
+import WorkflowOrchestration from "@/pages/workflow-orchestration";
 
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
@@ -96,6 +97,7 @@ function Router() {
         <Route path="/decision-analytics" component={DecisionAnalytics} />
         <Route path="/strategy-viewer" component={StrategyViewer} />
         <Route path="/manage-strategy" component={ManageStrategy} />
+        <Route path="/workflow-orchestration" component={WorkflowOrchestration} />
 
         <Route component={NotFound} />
       </Switch>

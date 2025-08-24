@@ -416,10 +416,10 @@ export default function ManageStrategy() {
       {/* Main Content Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-6">
-          <TabsTrigger value="workflow">Transaction Workflow</TabsTrigger>
           <TabsTrigger value="strategy">Strategy Overview</TabsTrigger>
           <TabsTrigger value="playbooks">Playbooks ({playbooks.length})</TabsTrigger>
           <TabsTrigger value="rules">Rules ({rules.length})</TabsTrigger>
+          <TabsTrigger value="workflow">Workflow Orchestration</TabsTrigger>
           <TabsTrigger value="visualization">Strategy Visualization</TabsTrigger>
           <TabsTrigger value="versions">Version History</TabsTrigger>
         </TabsList>
