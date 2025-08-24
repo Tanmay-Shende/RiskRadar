@@ -60,10 +60,10 @@ export default function DecisionStrategies() {
   const [importStep, setImportStep] = useState<'vendor' | 'upload' | 'mapping' | 'validation' | 'review'>('vendor');
   const [selectedVendor, setSelectedVendor] = useState<string>('');
   const [importProgress, setImportProgress] = useState(0);
-  const [isCreatePlaybookOpen, setIsCreatePlaybookOpen] = useState(false);
-  const [newPlaybookTags, setNewPlaybookTags] = useState<string[]>([]);
+  const [isCreatePolicyOpen, setIsCreatePolicyOpen] = useState(false);
+  const [newPolicyTags, setNewPolicyTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
-  const [selectedPlaybookFilter, setSelectedPlaybookFilter] = useState<string>('All Playbooks');
+  const [selectedPolicyFilter, setSelectedPolicyFilter] = useState<string>('All Policies');
   const [activeTab, setActiveTab] = useState<string>('strategy');
   const [ruleSearchTerm, setRuleSearchTerm] = useState<string>('');
   const [editingRule, setEditingRule] = useState<string | null>(null);
@@ -958,9 +958,9 @@ export default function DecisionStrategies() {
                       <Shield className="w-4 h-4" />
                       Strategy
                     </TabsTrigger>
-                    <TabsTrigger value="playbooks" className="flex items-center gap-2">
+                    <TabsTrigger value="policies" className="flex items-center gap-2">
                       <Book className="w-4 h-4" />
-                      Playbooks
+                      Policies
                     </TabsTrigger>
                     <TabsTrigger value="rules" className="flex items-center gap-2">
                       <Layers className="w-4 h-4" />
@@ -977,7 +977,7 @@ export default function DecisionStrategies() {
                       </div>
                       <p className="text-sm text-gray-600">
                         Define your overall fraud prevention strategy with clear objectives, risk appetite, and success metrics. 
-                        This forms the foundation for all your playbooks and rules.
+                        This forms the foundation for all your policies and rules.
                       </p>
                     </div>
                     
@@ -1066,15 +1066,15 @@ export default function DecisionStrategies() {
                     </div>
                   </TabsContent>
 
-                  {/* Playbooks Tab */}
-                  <TabsContent value="playbooks" className="space-y-6 mt-6">
+                  {/* Policies Tab */}
+                  <TabsContent value="policies" className="space-y-6 mt-6">
                     <div className="bg-gray-50 rounded-lg p-4 mb-4">
                       <div className="flex items-center gap-2 mb-2">
                         <Book className="w-4 h-4 text-purple-600" />
-                        <h4 className="font-medium text-gray-900">Playbook Management</h4>
+                        <h4 className="font-medium text-gray-900">Policy Management</h4>
                       </div>
                       <p className="text-sm text-gray-600">
-                        Create targeted playbooks for specific fraud scenarios. Each playbook contains multiple rules and targets 
+                        Create targeted policies for specific fraud scenarios. Each policy contains multiple rules and targets 
                         specific domains (Channel, Product, Region, etc.) with defined objectives and KPI targets.
                       </p>
                     </div>
@@ -1085,7 +1085,7 @@ export default function DecisionStrategies() {
                         <div className="relative">
                           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                           <Input 
-                            placeholder="Search playbooks by name, domain, scenario, or tags..."
+                            placeholder="Search policies by name, domain, scenario, or tags..."
                             className="pl-10"
                           />
                         </div>
@@ -1112,46 +1112,46 @@ export default function DecisionStrategies() {
                       <div className="flex items-center gap-2">
                         <Badge variant="outline">3 Active</Badge>
                         <Badge variant="secondary">1 Draft</Badge>
-                        <span className="text-sm text-gray-600">4 total playbooks</span>
+                        <span className="text-sm text-gray-600">4 total policies</span>
                       </div>
-                      <Dialog open={isCreatePlaybookOpen} onOpenChange={setIsCreatePlaybookOpen}>
+                      <Dialog open={isCreatePolicyOpen} onOpenChange={setIsCreatePolicyOpen}>
                         <DialogTrigger asChild>
                           <Button>
                             <Plus className="w-4 h-4 mr-2" />
-                            Create New Playbook
+                            Create New Policy
                           </Button>
                         </DialogTrigger>
                         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                           <DialogHeader>
-                            <DialogTitle>Create New Playbook</DialogTitle>
+                            <DialogTitle>Create New Policy</DialogTitle>
                             <DialogDescription>
-                              Define a new playbook for specific fraud scenarios with targeted rules and objectives.
+                              Define a new policy for specific fraud scenarios with targeted rules and objectives.
                             </DialogDescription>
                           </DialogHeader>
                           
                           <div className="grid gap-6 py-4">
                             <div className="grid grid-cols-2 gap-4">
                               <div>
-                                <Label htmlFor="playbook-name">Playbook Name *</Label>
+                                <Label htmlFor="policy-name">Policy Name *</Label>
                                 <Input 
-                                  id="playbook-name" 
+                                  id="policy-name" 
                                   placeholder="e.g., High-Risk MCC Controls"
                                 />
                               </div>
                               <div>
-                                <Label htmlFor="playbook-code">Playbook Code *</Label>
+                                <Label htmlFor="policy-code">Policy Code *</Label>
                                 <Input 
-                                  id="playbook-code" 
-                                  placeholder="e.g., PB-HRC-001"
+                                  id="policy-code" 
+                                  placeholder="e.g., RP-HRC-001"
                                 />
                               </div>
                             </div>
                             
                             <div>
-                              <Label htmlFor="playbook-description">Description</Label>
+                              <Label htmlFor="policy-description">Description</Label>
                               <Textarea 
-                                id="playbook-description" 
-                                placeholder="Describe the purpose and scope of this playbook..."
+                                id="policy-description" 
+                                placeholder="Describe the purpose and scope of this policy..."
                                 className="h-20"
                               />
                             </div>
@@ -1223,7 +1223,7 @@ export default function DecisionStrategies() {
                             <div>
                               <Label className="text-sm font-medium">Transaction Fields & Attributes</Label>
                               <p className="text-xs text-gray-500 mb-3">
-                                Select the transaction fields this playbook will analyze. This provides granular control for rule creation.
+                                Select the transaction fields this policy will analyze. This provides granular control for rule creation.
                               </p>
                               
                               <div className="space-y-4">
@@ -1353,8 +1353,8 @@ export default function DecisionStrategies() {
                                     onKeyDown={(e) => {
                                       if (e.key === 'Enter' && tagInput.trim()) {
                                         e.preventDefault();
-                                        if (!newPlaybookTags.includes(tagInput.trim())) {
-                                          setNewPlaybookTags([...newPlaybookTags, tagInput.trim()]);
+                                        if (!newPolicyTags.includes(tagInput.trim())) {
+                                          setNewPolicyTags([...newPolicyTags, tagInput.trim()]);
                                         }
                                         setTagInput('');
                                       }
@@ -1364,8 +1364,8 @@ export default function DecisionStrategies() {
                                     type="button" 
                                     variant="outline"
                                     onClick={() => {
-                                      if (tagInput.trim() && !newPlaybookTags.includes(tagInput.trim())) {
-                                        setNewPlaybookTags([...newPlaybookTags, tagInput.trim()]);
+                                      if (tagInput.trim() && !newPolicyTags.includes(tagInput.trim())) {
+                                        setNewPolicyTags([...newPolicyTags, tagInput.trim()]);
                                         setTagInput('');
                                       }
                                     }}
@@ -1373,15 +1373,15 @@ export default function DecisionStrategies() {
                                     Add
                                   </Button>
                                 </div>
-                                {newPlaybookTags.length > 0 && (
+                                {newPolicyTags.length > 0 && (
                                   <div className="flex gap-1 flex-wrap">
-                                    {newPlaybookTags.map((tag, index) => (
+                                    {newPolicyTags.map((tag, index) => (
                                       <Badge 
                                         key={index} 
                                         variant="secondary" 
                                         className="text-xs cursor-pointer"
                                         onClick={() => {
-                                          setNewPlaybookTags(newPlaybookTags.filter((_, i) => i !== index));
+                                          setNewPolicyTags(newPolicyTags.filter((_, i) => i !== index));
                                         }}
                                       >
                                         {tag} ×
@@ -1390,23 +1390,23 @@ export default function DecisionStrategies() {
                                   </div>
                                 )}
                                 <p className="text-xs text-gray-500">
-                                  Add tags to help categorize and search for this playbook (e.g., high-risk, velocity-controls, regional)
+                                  Add tags to help categorize and search for this policy (e.g., high-risk, velocity-controls, regional)
                                 </p>
                               </div>
                             </div>
                           </div>
                           
                           <DialogFooter>
-                            <Button variant="outline" onClick={() => setIsCreatePlaybookOpen(false)}>
+                            <Button variant="outline" onClick={() => setIsCreatePolicyOpen(false)}>
                               Cancel
                             </Button>
                             <Button onClick={() => {
-                              // Handle playbook creation
-                              setIsCreatePlaybookOpen(false);
-                              setNewPlaybookTags([]);
+                              // Handle policy creation
+                              setIsCreatePolicyOpen(false);
+                              setNewPolicyTags([]);
                               setTagInput('');
                             }}>
-                              Create Playbook
+                              Create Policy
                             </Button>
                           </DialogFooter>
                         </DialogContent>
@@ -1476,7 +1476,7 @@ export default function DecisionStrategies() {
                                 className="text-xs h-5 px-2"
                                 onClick={() => {
                                   setActiveTab('rules');
-                                  setSelectedPlaybookFilter('CNP High-Risk MCCs');
+                                  setSelectedPolicyFilter('CNP High-Risk MCCs');
                                 }}
                               >
                                 <Eye className="w-3 h-3 mr-1" />
@@ -1626,7 +1626,7 @@ export default function DecisionStrategies() {
                                 className="text-xs h-5 px-2"
                                 onClick={() => {
                                   setActiveTab('rules');
-                                  setSelectedPlaybookFilter('P2P Velocity Controls');
+                                  setSelectedPolicyFilter('P2P Velocity Controls');
                                 }}
                               >
                                 <Eye className="w-3 h-3 mr-1" />
@@ -1649,8 +1649,8 @@ export default function DecisionStrategies() {
                         <h4 className="font-medium text-gray-900">Rule Management</h4>
                       </div>
                       <p className="text-sm text-gray-600">
-                        View and manage all rules across your playbooks. Rules define the specific logic for fraud detection 
-                        and can be reused across multiple playbooks for consistency.
+                        View and manage all rules across your policies. Rules define the specific logic for fraud detection 
+                        and can be reused across multiple policies for consistency.
                       </p>
                     </div>
                     
@@ -1658,10 +1658,10 @@ export default function DecisionStrategies() {
                       <div className="flex items-center gap-4">
                         <select 
                           className="p-2 border border-gray-300 rounded-md text-sm"
-                          value={selectedPlaybookFilter}
-                          onChange={(e) => setSelectedPlaybookFilter(e.target.value)}
+                          value={selectedPolicyFilter}
+                          onChange={(e) => setSelectedPolicyFilter(e.target.value)}
                         >
-                          <option>All Playbooks</option>
+                          <option>All Policies</option>
                           <option>CNP High-Risk MCCs</option>
                           <option>Account Takeover Protection</option>
                           <option>P2P Velocity Controls</option>
@@ -1694,14 +1694,14 @@ export default function DecisionStrategies() {
                     </div>
                     
                     {/* Filtered notice */}
-                    {(selectedPlaybookFilter !== 'All Playbooks' || ruleSearchTerm) && (
+                    {(selectedPolicyFilter !== 'All Policies' || ruleSearchTerm) && (
                       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
                         <div className="flex items-center gap-2">
                           <Filter className="w-4 h-4 text-blue-600" />
                           <span className="text-sm font-medium text-blue-900">
-                            {selectedPlaybookFilter !== 'All Playbooks' && !ruleSearchTerm && `Showing rules for: ${selectedPlaybookFilter}`}
-                            {selectedPlaybookFilter !== 'All Playbooks' && ruleSearchTerm && `Filtering ${selectedPlaybookFilter} rules by: "${ruleSearchTerm}"`}
-                            {selectedPlaybookFilter === 'All Playbooks' && ruleSearchTerm && `Searching all rules for: "${ruleSearchTerm}"`}
+                            {selectedPolicyFilter !== 'All Policies' && !ruleSearchTerm && `Showing rules for: ${selectedPolicyFilter}`}
+                            {selectedPolicyFilter !== 'All Policies' && ruleSearchTerm && `Filtering ${selectedPolicyFilter} rules by: "${ruleSearchTerm}"`}
+                            {selectedPolicyFilter === 'All Policies' && ruleSearchTerm && `Searching all rules for: "${ruleSearchTerm}"`}
                           </span>
                         </div>
                       </div>
@@ -1718,7 +1718,7 @@ export default function DecisionStrategies() {
                               <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Logic</th>
                               <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Tags</th>
                               <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Status</th>
-                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Playbook</th>
+                              <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Policy</th>
                               <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Owner</th>
                               <th className="text-left p-3 text-xs font-medium text-gray-500 uppercase">Actions</th>
                             </tr>
@@ -1727,7 +1727,7 @@ export default function DecisionStrategies() {
                             {/* All Rules Combined and Filtered */}
                             {[
                               // CNP High-Risk MCCs Rules
-                              ...(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'CNP High-Risk MCCs' ? [
+                              ...(selectedPolicyFilter === 'All Policies' || selectedPolicyFilter === 'CNP High-Risk MCCs' ? [
                                 {
                                   id: 'DR-012',
                                   fullId: 'CTRL-Card-CNP-DeviceRisk-012',
@@ -1736,7 +1736,7 @@ export default function DecisionStrategies() {
                                   logic: 'if device_score ≥ 85 decline',
                                   type: 'Deterministic',
                                   status: 'Active',
-                                  playbook: 'CNP High-Risk MCCs',
+                                  policy: 'CNP High-Risk MCCs',
                                   owner: 'Risk Ops – Cards',
                                   version: 'v1.2',
                                   killswitch: 'ON',
@@ -1750,7 +1750,7 @@ export default function DecisionStrategies() {
                                   logic: 'if risk_score 60–84 → 3DS',
                                   type: 'Step-Up',
                                   status: 'Active',
-                                  playbook: 'CNP High-Risk MCCs',
+                                  policy: 'CNP High-Risk MCCs',
                                   owner: 'Risk Ops – Cards',
                                   version: 'v2.0',
                                   killswitch: 'A/B Testing',
@@ -1764,7 +1764,7 @@ export default function DecisionStrategies() {
                                   logic: 'if mcc in [5993, 7995, 4816] decline',
                                   type: 'Deterministic',
                                   status: 'Active',
-                                  playbook: 'CNP High-Risk MCCs',
+                                  policy: 'CNP High-Risk MCCs',
                                   owner: 'Risk Ops – Cards',
                                   version: 'v1.0',
                                   killswitch: 'ON',
@@ -1772,7 +1772,7 @@ export default function DecisionStrategies() {
                                 }
                               ] : []),
                               // Account Takeover Protection Rules
-                              ...(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'Account Takeover Protection' ? [
+                              ...(selectedPolicyFilter === 'All Policies' || selectedPolicyFilter === 'Account Takeover Protection' ? [
                                 {
                                   id: 'ATO-089',
                                   fullId: 'CTRL-Customer-ATO-Behavioral-089',
@@ -1781,7 +1781,7 @@ export default function DecisionStrategies() {
                                   logic: 'if ato_ml_score ≥ 0.75 → stepup',
                                   type: 'ML Threshold',
                                   status: 'Active',
-                                  playbook: 'Account Takeover Protection',
+                                  policy: 'Account Takeover Protection',
                                   owner: 'Identity Team',
                                   version: 'v2.1',
                                   killswitch: 'A/B Testing',
@@ -1795,7 +1795,7 @@ export default function DecisionStrategies() {
                                   logic: 'if login_attempts_5min > 15 → block',
                                   type: 'Deterministic',
                                   status: 'Active',
-                                  playbook: 'Account Takeover Protection',
+                                  policy: 'Account Takeover Protection',
                                   owner: 'Identity Team',
                                   version: 'v1.3',
                                   killswitch: 'ON',
@@ -1809,7 +1809,7 @@ export default function DecisionStrategies() {
                                   logic: 'if device_seen_before = false → challenge',
                                   type: 'Step-Up',
                                   status: 'Active',
-                                  playbook: 'Account Takeover Protection',
+                                  policy: 'Account Takeover Protection',
                                   owner: 'Identity Team',
                                   version: 'v2.0',
                                   killswitch: 'ON',
@@ -1823,7 +1823,7 @@ export default function DecisionStrategies() {
                                   logic: 'if location_jump_impossible = true → decline',
                                   type: 'Deterministic',
                                   status: 'Active',
-                                  playbook: 'Account Takeover Protection',
+                                  policy: 'Account Takeover Protection',
                                   owner: 'Identity Team',
                                   version: 'v1.1',
                                   killswitch: 'ON',
@@ -1837,7 +1837,7 @@ export default function DecisionStrategies() {
                                   logic: 'if failed_logins_pattern_match > 0.8 → block',
                                   type: 'ML Threshold',
                                   status: 'Active',
-                                  playbook: 'Account Takeover Protection',
+                                  policy: 'Account Takeover Protection',
                                   owner: 'Identity Team',
                                   version: 'v1.4',
                                   killswitch: 'A/B Testing',
@@ -1845,7 +1845,7 @@ export default function DecisionStrategies() {
                                 }
                               ] : []),
                               // P2P Velocity Controls Rules
-                              ...(selectedPlaybookFilter === 'All Playbooks' || selectedPlaybookFilter === 'P2P Velocity Controls' ? [
+                              ...(selectedPolicyFilter === 'All Policies' || selectedPolicyFilter === 'P2P Velocity Controls' ? [
                                 {
                                   id: 'P2P-156',
                                   fullId: 'CTRL-Wallet-P2P-Velocity-156',
@@ -1854,7 +1854,7 @@ export default function DecisionStrategies() {
                                   logic: 'if p2p_count_24h > 10 decline',
                                   type: 'Deterministic',
                                   status: 'Draft',
-                                  playbook: 'P2P Velocity Controls',
+                                  policy: 'P2P Velocity Controls',
                                   owner: 'EMEA Risk Team',
                                   version: 'v1.0',
                                   killswitch: 'Draft Mode',
@@ -1868,7 +1868,7 @@ export default function DecisionStrategies() {
                                   logic: 'if p2p_amount_24h > 5000 → stepup',
                                   type: 'Step-Up',
                                   status: 'Draft',
-                                  playbook: 'P2P Velocity Controls',
+                                  policy: 'P2P Velocity Controls',
                                   owner: 'EMEA Risk Team',
                                   version: 'v1.0',
                                   killswitch: 'Draft Mode',
@@ -1911,7 +1911,7 @@ export default function DecisionStrategies() {
                                     {rule.status}
                                   </Badge>
                                 </td>
-                                <td className="p-3 text-sm">{rule.playbook}</td>
+                                <td className="p-3 text-sm">{rule.policy}</td>
                                 <td className="p-3 text-sm">{rule.owner}</td>
                                 <td className="p-3">
                                   <div className="flex items-center gap-1">
