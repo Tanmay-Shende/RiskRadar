@@ -1972,29 +1972,35 @@ export default function ManageStrategy() {
                           
                           <div className="space-y-2">
                             <Label className="text-xs font-semibold">Challenger A</Label>
-                            <Card className="p-3 bg-green-50 border-green-200">
-                              <div className="text-sm font-medium text-green-800">Enhanced ML</div>
-                              <div className="text-xs text-green-600 mt-1">ML-Enhanced Detection</div>
-                              <Badge className="mt-2 bg-green-100 text-green-700">Testing</Badge>
-                            </Card>
+                            <select className="w-full p-3 border border-green-200 rounded-lg bg-green-50 text-sm">
+                              <option value="ml-enhanced">Enhanced ML - ML-Enhanced Detection</option>
+                              <option value="account-takeover">Account Takeover Protection</option>
+                              <option value="payment-card">Payment Card Fraud Detection</option>
+                              <option value="conservative">Conservative - Lower False Positives</option>
+                              <option value="aggressive">Aggressive - Maximum Protection</option>
+                            </select>
                           </div>
                           
                           <div className="space-y-2">
                             <Label className="text-xs font-semibold">Challenger B</Label>
-                            <Card className="p-3 bg-purple-50 border-purple-200">
-                              <div className="text-sm font-medium text-purple-800">Conservative</div>
-                              <div className="text-xs text-purple-600 mt-1">Lower False Positives</div>
-                              <Badge className="mt-2 bg-purple-100 text-purple-700">Testing</Badge>
-                            </Card>
+                            <select className="w-full p-3 border border-purple-200 rounded-lg bg-purple-50 text-sm">
+                              <option value="conservative">Conservative - Lower False Positives</option>
+                              <option value="ml-enhanced">Enhanced ML - ML-Enhanced Detection</option>
+                              <option value="account-takeover">Account Takeover Protection</option>
+                              <option value="payment-card">Payment Card Fraud Detection</option>
+                              <option value="aggressive">Aggressive - Maximum Protection</option>
+                            </select>
                           </div>
                           
                           <div className="space-y-2">
                             <Label className="text-xs font-semibold">Challenger C</Label>
-                            <Card className="p-3 bg-red-50 border-red-200">
-                              <div className="text-sm font-medium text-red-800">Aggressive</div>
-                              <div className="text-xs text-red-600 mt-1">Maximum Protection</div>
-                              <Badge className="mt-2 bg-red-100 text-red-700">Testing</Badge>
-                            </Card>
+                            <select className="w-full p-3 border border-red-200 rounded-lg bg-red-50 text-sm">
+                              <option value="aggressive">Aggressive - Maximum Protection</option>
+                              <option value="ml-enhanced">Enhanced ML - ML-Enhanced Detection</option>
+                              <option value="account-takeover">Account Takeover Protection</option>
+                              <option value="payment-card">Payment Card Fraud Detection</option>
+                              <option value="conservative">Conservative - Lower False Positives</option>
+                            </select>
                           </div>
                         </div>
 
