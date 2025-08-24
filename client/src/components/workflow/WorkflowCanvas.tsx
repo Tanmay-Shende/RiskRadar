@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback } from 'react';
 import { 
   Lock, Users, Network, Target, Brain, CheckCircle, X, Play, Pause, 
   RotateCcw, Settings, Plus, Download, Copy, Eye, AlertTriangle,
-  Clock, Zap, GitBranch, Database, Shield, CreditCard
+  Clock, Zap, GitBranch, Database, Shield, CreditCard, ChevronRight, ChevronDown
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -51,6 +51,7 @@ const WorkflowCanvas: React.FC = () => {
   const [connectingFrom, setConnectingFrom] = useState<string | null>(null);
   const [draggedNode, setDraggedNode] = useState<string | null>(null);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [isPoliciesCollapsed, setIsPoliciesCollapsed] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const workflowComponents = [
@@ -415,36 +416,41 @@ const WorkflowCanvas: React.FC = () => {
             </CardContent>
           </Card>
 
-          {/* Playbooks Palette */}
+          {/* Policies Palette */}
           <Card>
-            <CardHeader>
-              <CardTitle className="text-sm">Playbooks</CardTitle>
+            <CardHeader className="cursor-pointer" onClick={() => setIsPoliciesCollapsed(!isPoliciesCollapsed)}>
+              <CardTitle className="text-sm flex items-center justify-between">
+                Policies
+                {isPoliciesCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
-              {availablePlaybooks.map(playbook => (
-                <div
-                  key={playbook.id}
-                  className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded p-2 cursor-grab hover:from-purple-100 hover:to-blue-100 transition-colors"
-                  draggable
-                  onDragStart={(e) => handleDragStart(e, {
-                    type: 'playbook',
-                    title: playbook.name,
-                    subtitle: `${playbook.rules} rules • ${playbook.accuracy}% accuracy`,
-                    color: 'bg-purple-600',
-                    icon: <Brain className="w-4 h-4" />,
-                    config: playbook
-                  })}
-                >
-                  <div className="space-y-1">
-                    <div className="text-xs font-medium text-purple-900 truncate">{playbook.name}</div>
-                    <div className="flex items-center justify-between text-xs text-purple-700">
-                      <span>{playbook.rules} rules</span>
-                      <span>{playbook.accuracy}%</span>
+            {!isPoliciesCollapsed && (
+              <CardContent className="space-y-2">
+                {availablePlaybooks.map(playbook => (
+                  <div
+                    key={playbook.id}
+                    className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded p-2 cursor-grab hover:from-purple-100 hover:to-blue-100 transition-colors"
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, {
+                      type: 'playbook',
+                      title: playbook.name,
+                      subtitle: `${playbook.rules} rules • ${playbook.accuracy}% accuracy`,
+                      color: 'bg-purple-600',
+                      icon: <Brain className="w-4 h-4" />,
+                      config: playbook
+                    })}
+                  >
+                    <div className="space-y-1">
+                      <div className="text-xs font-medium text-purple-900 truncate">{playbook.name}</div>
+                      <div className="flex items-center justify-between text-xs text-purple-700">
+                        <span>{playbook.rules} rules</span>
+                        <span>{playbook.accuracy}%</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </CardContent>
+                ))}
+              </CardContent>
+            )}
           </Card>
         </div>
 
