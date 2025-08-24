@@ -69,13 +69,13 @@ export default function ManageStrategy() {
   const [codeInput, setCodeInput] = useState('::block if amount > $500 and device_score >= 85');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [selectedPlaybook, setSelectedPlaybook] = useState<string | null>(null);
-  const [showPlaybookDetails, setShowPlaybookDetails] = useState(false);
-  const [expandAllPlaybooks, setExpandAllPlaybooks] = useState(false);
+  const [selectedRiskPolicy, setSelectedRiskPolicy] = useState<string | null>(null);
+  const [showRiskPolicyDetails, setShowRiskPolicyDetails] = useState(false);
+  const [expandAllRiskPolicies, setExpandAllRiskPolicies] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [aiAssistantExpanded, setAiAssistantExpanded] = useState(false);
-  const [isCreatePlaybookOpen, setIsCreatePlaybookOpen] = useState(false);
-  const [newPlaybook, setNewPlaybook] = useState({
+  const [isCreateRiskPolicyOpen, setIsCreateRiskPolicyOpen] = useState(false);
+  const [newRiskPolicy, setNewRiskPolicy] = useState({
     name: '',
     description: '',
     priority: 'Medium' as 'High' | 'Medium' | 'Low'
@@ -147,14 +147,14 @@ export default function ManageStrategy() {
     }, 0);
   };
 
-  // Calculate playbook performance metrics
-  const calculatePlaybookPerformance = (playbookName: string) => {
-    const playbookRules = rules.filter(rule => rule.playbook === playbookName);
-    if (playbookRules.length === 0) return { accuracy: 0, totalTriggered: 0, totalBlocked: 0, falsePositives: 0, score: 0 };
+  // Calculate risk policy performance metrics
+  const calculateRiskPolicyPerformance = (riskPolicyName: string) => {
+    const riskPolicyRules = rules.filter(rule => rule.riskPolicy === riskPolicyName);
+    if (riskPolicyRules.length === 0) return { accuracy: 0, totalTriggered: 0, totalBlocked: 0, falsePositives: 0, score: 0 };
 
-    const totalTriggered = playbookRules.reduce((sum, rule) => sum + rule.performance.triggered, 0);
-    const totalBlocked = playbookRules.reduce((sum, rule) => sum + rule.performance.blocked, 0);
-    const falsePositives = playbookRules.reduce((sum, rule) => sum + rule.performance.falsePositive, 0);
+    const totalTriggered = riskPolicyRules.reduce((sum, rule) => sum + rule.performance.triggered, 0);
+    const totalBlocked = riskPolicyRules.reduce((sum, rule) => sum + rule.performance.blocked, 0);
+    const falsePositives = riskPolicyRules.reduce((sum, rule) => sum + rule.performance.falsePositive, 0);
     const accuracy = totalTriggered > 0 ? ((totalTriggered - falsePositives) / totalTriggered * 100) : 0;
     
     // Calculate overall performance score (0-100)
@@ -173,21 +173,21 @@ export default function ManageStrategy() {
     return { color: 'text-red-500', bg: 'bg-red-100', icon: '🔴', label: 'Needs Attention' };
   };
 
-  // Handle creating new playbook
-  const handleCreatePlaybook = () => {
-    if (!newPlaybook.name || !newPlaybook.description) {
+  // Handle creating new risk policy
+  const handleCreateRiskPolicy = () => {
+    if (!newRiskPolicy.name || !newRiskPolicy.description) {
       return; // Could add validation feedback here
     }
     
-    // Create new playbook in draft mode (this would normally save to backend)
-    const newId = `pb${Date.now()}`;
+    // Create new risk policy in draft mode (this would normally save to backend)
+    const newId = `rp${Date.now()}`;
     const currentUser = 'Current User'; // This would come from auth context
     
-    console.log('Creating new playbook:', {
+    console.log('Creating new risk policy:', {
       id: newId,
-      name: newPlaybook.name,
-      description: newPlaybook.description,
-      priority: newPlaybook.priority,
+      name: newRiskPolicy.name,
+      description: newRiskPolicy.description,
+      priority: newRiskPolicy.priority,
       status: 'Draft',
       approvalStatus: 'draft',
       author: currentUser,
@@ -199,10 +199,10 @@ export default function ManageStrategy() {
     });
     
     // Reset form and close dialog
-    setNewPlaybook({ name: '', description: '', priority: 'Medium' });
-    setIsCreatePlaybookOpen(false);
+    setNewRiskPolicy({ name: '', description: '', priority: 'Medium' });
+    setIsCreateRiskPolicyOpen(false);
     
-    // In a real app, you would refresh the playbooks list here
+    // In a real app, you would refresh the risk policies list here
   };
 
   // Sample strategy data with version control
@@ -254,7 +254,7 @@ export default function ManageStrategy() {
     ]
   };
 
-  const playbooks = [
+  const riskPolicies = [
     {
       id: 'pb001',
       name: 'High-Value Transactions',
@@ -402,14 +402,14 @@ export default function ManageStrategy() {
 
   const rules = [
     // High-Value Transactions (8 rules)
-    { id: 'rule001', name: 'High Amount Block', description: 'Block transactions over $2500 from new accounts', playbook: 'High-Value Transactions', status: 'Active', action: 'Block', priority: 1, conditions: 'amount > $2500 AND account_age < 30 days', performance: { triggered: 1240, blocked: 1205, falsePositive: 35 }, version: '1.3', author: 'Sarah Johnson' },
-    { id: 'rule002', name: 'Luxury Merchant Review', description: 'Review high-value purchases at luxury retailers', playbook: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 2, conditions: 'amount > $1000 AND merchant_category = "luxury"', performance: { triggered: 890, blocked: 320, falsePositive: 45 }, version: '1.1', author: 'Mike Chen' },
-    { id: 'rule003', name: 'International High Value', description: 'Flag high-value international transactions', playbook: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 2, conditions: 'amount > $1500 AND ip_country != billing_country', performance: { triggered: 670, blocked: 201, falsePositive: 67 }, version: '2.0', author: 'Lisa Rodriguez' },
-    { id: 'rule004', name: 'Weekend High Amount', description: 'Extra scrutiny for weekend high-value transactions', playbook: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 3, conditions: 'amount > $2000 AND day_of_week IN ["saturday", "sunday"]', performance: { triggered: 520, blocked: 156, falsePositive: 31 }, version: '1.0', author: 'David Kim' },
-    { id: 'rule005', name: 'Multiple High Value', description: 'Block customers with multiple high-value attempts', playbook: 'High-Value Transactions', status: 'Active', action: 'Block', priority: 1, conditions: 'amount > $1000 AND high_value_attempts_24h >= 3', performance: { triggered: 340, blocked: 330, falsePositive: 10 }, version: '1.2', author: 'Sarah Johnson' },
-    { id: 'rule006', name: 'New Card High Value', description: 'Review first transaction on new payment methods over $500', playbook: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 2, conditions: 'amount > $500 AND card_first_use = true', performance: { triggered: 780, blocked: 234, falsePositive: 78 }, version: '1.0', author: 'Alex Turner' },
-    { id: 'rule007', name: 'Off-Hours High Value', description: 'Flag high-value transactions outside business hours', playbook: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 3, conditions: 'amount > $1500 AND (hour < 6 OR hour > 22)', performance: { triggered: 290, blocked: 87, falsePositive: 29 }, version: '1.1', author: 'Mike Chen' },
-    { id: 'rule008', name: 'Cash Advance Block', description: 'Block high-value cash advances from new accounts', playbook: 'High-Value Transactions', status: 'Active', action: 'Block', priority: 1, conditions: 'transaction_type = "cash_advance" AND amount > $1000 AND account_age < 60 days', performance: { triggered: 180, blocked: 175, falsePositive: 5 }, version: '1.0', author: 'Lisa Rodriguez' },
+    { id: 'rule001', name: 'High Amount Block', description: 'Block transactions over $2500 from new accounts', riskPolicy: 'High-Value Transactions', status: 'Active', action: 'Block', priority: 1, conditions: 'amount > $2500 AND account_age < 30 days', performance: { triggered: 1240, blocked: 1205, falsePositive: 35 }, version: '1.3', author: 'Sarah Johnson' },
+    { id: 'rule002', name: 'Luxury Merchant Review', description: 'Review high-value purchases at luxury retailers', riskPolicy: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 2, conditions: 'amount > $1000 AND merchant_category = "luxury"', performance: { triggered: 890, blocked: 320, falsePositive: 45 }, version: '1.1', author: 'Mike Chen' },
+    { id: 'rule003', name: 'International High Value', description: 'Flag high-value international transactions', riskPolicy: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 2, conditions: 'amount > $1500 AND ip_country != billing_country', performance: { triggered: 670, blocked: 201, falsePositive: 67 }, version: '2.0', author: 'Lisa Rodriguez' },
+    { id: 'rule004', name: 'Weekend High Amount', description: 'Extra scrutiny for weekend high-value transactions', riskPolicy: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 3, conditions: 'amount > $2000 AND day_of_week IN ["saturday", "sunday"]', performance: { triggered: 520, blocked: 156, falsePositive: 31 }, version: '1.0', author: 'David Kim' },
+    { id: 'rule005', name: 'Multiple High Value', description: 'Block customers with multiple high-value attempts', riskPolicy: 'High-Value Transactions', status: 'Active', action: 'Block', priority: 1, conditions: 'amount > $1000 AND high_value_attempts_24h >= 3', performance: { triggered: 340, blocked: 330, falsePositive: 10 }, version: '1.2', author: 'Sarah Johnson' },
+    { id: 'rule006', name: 'New Card High Value', description: 'Review first transaction on new payment methods over $500', riskPolicy: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 2, conditions: 'amount > $500 AND card_first_use = true', performance: { triggered: 780, blocked: 234, falsePositive: 78 }, version: '1.0', author: 'Alex Turner' },
+    { id: 'rule007', name: 'Off-Hours High Value', description: 'Flag high-value transactions outside business hours', riskPolicy: 'High-Value Transactions', status: 'Active', action: 'Review', priority: 3, conditions: 'amount > $1500 AND (hour < 6 OR hour > 22)', performance: { triggered: 290, blocked: 87, falsePositive: 29 }, version: '1.1', author: 'Mike Chen' },
+    { id: 'rule008', name: 'Cash Advance Block', description: 'Block high-value cash advances from new accounts', riskPolicy: 'High-Value Transactions', status: 'Active', action: 'Block', priority: 1, conditions: 'transaction_type = "cash_advance" AND amount > $1000 AND account_age < 60 days', performance: { triggered: 180, blocked: 175, falsePositive: 5 }, version: '1.0', author: 'Lisa Rodriguez' },
 
     // New Customer Protection (9 rules)
     { id: 'rule009', name: 'Device Mismatch Review', description: 'Review when device fingerprint differs significantly', playbook: 'New Customer Protection', status: 'Active', action: 'Review', priority: 2, conditions: 'device_score < 75 AND previous_devices > 0', performance: { triggered: 890, blocked: 425, falsePositive: 68 }, version: '2.1', author: 'Lisa Rodriguez' },
@@ -543,14 +543,14 @@ export default function ManageStrategy() {
                   </div>
                 </div>
 
-                {/* Playbooks Level */}
+                {/* Risk Policies Level */}
                 <div className="bg-white rounded-lg border border-purple-200 p-4">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
                       <FileText className="w-5 h-5 text-purple-600" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-purple-900">9 Playbooks (3 per Strategy)</h4>
+                      <h4 className="font-semibold text-purple-900">9 Risk Policies (3 per Strategy)</h4>
                       <p className="text-xs text-purple-700">Specific scenario handling</p>
                     </div>
                   </div>
@@ -574,7 +574,7 @@ export default function ManageStrategy() {
                       <Shield className="w-5 h-5 text-orange-600" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-orange-900">36+ Rules (4+ per Playbook)</h4>
+                      <h4 className="font-semibold text-orange-900">36+ Rules (4+ per Risk Policy)</h4>
                       <p className="text-xs text-orange-700">Individual conditions and actions</p>
                     </div>
                   </div>
@@ -646,7 +646,7 @@ export default function ManageStrategy() {
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="text-center">
               <div className="text-2xl font-bold text-blue-600">{currentStrategy.playbooks}</div>
-              <div className="text-sm text-gray-600">Playbooks</div>
+              <div className="text-sm text-gray-600">Risk Policies</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600">{currentStrategy.totalRules}</div>
@@ -672,7 +672,7 @@ export default function ManageStrategy() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="strategy">Strategy Overview</TabsTrigger>
-          <TabsTrigger value="playbooks">Playbooks ({playbooks.length})</TabsTrigger>
+          <TabsTrigger value="risk-policies">Risk Policies ({riskPolicies.length})</TabsTrigger>
           <TabsTrigger value="rules">Rules ({rules.length})</TabsTrigger>
           <TabsTrigger value="workflow">Workflow Orchestration</TabsTrigger>
           <TabsTrigger value="visualization">Strategy Visualization</TabsTrigger>
@@ -1022,7 +1022,7 @@ export default function ManageStrategy() {
                           <span className="font-medium">Rule Execution Loop</span>
                           <Badge variant="outline" className="bg-orange-100 text-orange-700">Loop</Badge>
                         </div>
-                        <div className="text-sm text-gray-600 mb-3">Execute all active playbook rules in sequence</div>
+                        <div className="text-sm text-gray-600 mb-3">Execute all active risk policy rules in sequence</div>
                         <div className="grid grid-cols-2 gap-2 text-xs">
                           <div>
                             <Label>Break Condition</Label>
@@ -1208,13 +1208,13 @@ export default function ManageStrategy() {
           </div>
         </TabsContent>
 
-        <TabsContent value="playbooks" className="space-y-6">
+        <TabsContent value="risk-policies" className="space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <Input 
-                  placeholder="Search playbooks..." 
+                  placeholder="Search risk policies..." 
                   className="pl-10 w-64"
                 />
               </div>
@@ -1224,59 +1224,59 @@ export default function ManageStrategy() {
               </Button>
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="bg-gray-50 text-gray-700">
-                  Draft: {playbooks.filter(p => p.approvalStatus === 'draft').length}
+                  Draft: {riskPolicies.filter(p => p.approvalStatus === 'draft').length}
                 </Badge>
                 <Badge variant="outline" className="bg-yellow-50 text-yellow-700">
-                  Review: {playbooks.filter(p => p.approvalStatus === 'pending_review' || p.approvalStatus === 'under_review').length}
+                  Review: {riskPolicies.filter(p => p.approvalStatus === 'pending_review' || p.approvalStatus === 'under_review').length}
                 </Badge>
                 <Badge variant="outline" className="bg-green-50 text-green-700">
-                  Active: {playbooks.filter(p => p.approvalStatus === 'approved').length}
+                  Active: {riskPolicies.filter(p => p.approvalStatus === 'approved').length}
                 </Badge>
               </div>
             </div>
-            <Dialog open={isCreatePlaybookOpen} onOpenChange={setIsCreatePlaybookOpen}>
+            <Dialog open={isCreateRiskPolicyOpen} onOpenChange={setIsCreateRiskPolicyOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-blue-600 hover:bg-blue-700">
                   <Plus className="w-4 h-4 mr-2" />
-                  Create Playbook
+                  Create Risk Policy
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Create New Playbook</DialogTitle>
+                  <DialogTitle>Create New Risk Policy</DialogTitle>
                   <DialogDescription>
-                    Create a new playbook in draft mode. You can add rules and configure it before submitting for review.
+                    Create a new risk policy in draft mode. You can add rules and configure it before submitting for review.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div>
-                    <Label htmlFor="playbook-name">Playbook Name</Label>
+                    <Label htmlFor="risk-policy-name">Risk Policy Name</Label>
                     <Input 
-                      id="playbook-name" 
-                      placeholder="Enter playbook name..."
-                      value={newPlaybook.name}
-                      onChange={(e) => setNewPlaybook(prev => ({ ...prev, name: e.target.value }))}
+                      id="risk-policy-name" 
+                      placeholder="Enter risk policy name..."
+                      value={newRiskPolicy.name}
+                      onChange={(e) => setNewRiskPolicy(prev => ({ ...prev, name: e.target.value }))}
                       className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="playbook-description">Description</Label>
+                    <Label htmlFor="risk-policy-description">Description</Label>
                     <Textarea 
-                      id="playbook-description" 
-                      placeholder="Describe what this playbook does..."
-                      value={newPlaybook.description}
-                      onChange={(e) => setNewPlaybook(prev => ({ ...prev, description: e.target.value }))}
+                      id="risk-policy-description" 
+                      placeholder="Describe what this risk policy does..."
+                      value={newRiskPolicy.description}
+                      onChange={(e) => setNewRiskPolicy(prev => ({ ...prev, description: e.target.value }))}
                       className="mt-1"
                       rows={3}
                     />
                   </div>
                   <div>
-                    <Label htmlFor="playbook-priority">Priority Level</Label>
+                    <Label htmlFor="risk-policy-priority">Priority Level</Label>
                     <select 
-                      id="playbook-priority"
+                      id="risk-policy-priority"
                       className="w-full p-2 border rounded-lg mt-1"
-                      value={newPlaybook.priority}
-                      onChange={(e) => setNewPlaybook(prev => ({ ...prev, priority: e.target.value as 'High' | 'Medium' | 'Low' }))}
+                      value={newRiskPolicy.priority}
+                      onChange={(e) => setNewRiskPolicy(prev => ({ ...prev, priority: e.target.value as 'High' | 'Medium' | 'Low' }))}
                     >
                       <option value="High">High Priority</option>
                       <option value="Medium">Medium Priority</option>
@@ -1288,16 +1288,16 @@ export default function ManageStrategy() {
                       <Edit className="w-4 h-4" />
                       <span className="font-medium">Draft Mode</span>
                     </div>
-                    <p>Your new playbook will be created in draft mode. You can add rules and test it before submitting for review.</p>
+                    <p>Your new risk policy will be created in draft mode. You can add rules and test it before submitting for review.</p>
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsCreatePlaybookOpen(false)}>
+                  <Button variant="outline" onClick={() => setIsCreateRiskPolicyOpen(false)}>
                     Cancel
                   </Button>
                   <Button 
-                    onClick={handleCreatePlaybook}
-                    disabled={!newPlaybook.name || !newPlaybook.description}
+                    onClick={handleCreateRiskPolicy}
+                    disabled={!newRiskPolicy.name || !newRiskPolicy.description}
                     className="bg-blue-600 hover:bg-blue-700"
                   >
                     <Plus className="w-4 h-4 mr-2" />
@@ -1313,7 +1313,7 @@ export default function ManageStrategy() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-blue-800">
                 <GitBranch className="w-5 h-5" />
-                Playbook Approval Workflow
+                Risk Policy Approval Workflow
               </CardTitle>
               <CardDescription className="text-blue-600">
                 Simple three-stage approval process: Draft → Review → Deploy
@@ -1326,9 +1326,9 @@ export default function ManageStrategy() {
                     <Edit className="w-6 h-6 text-gray-600" />
                   </div>
                   <h4 className="font-semibold text-gray-800">1. Draft</h4>
-                  <p className="text-sm text-gray-600 mb-2">Author creates and edits playbook</p>
+                  <p className="text-sm text-gray-600 mb-2">Author creates and edits risk policy</p>
                   <Badge variant="outline" className="bg-gray-50 text-gray-700">
-                    {playbooks.filter(p => p.approvalStatus === 'draft').length} playbooks
+                    {riskPolicies.filter(p => p.approvalStatus === 'draft').length} policies
                   </Badge>
                 </div>
                 
@@ -1339,7 +1339,7 @@ export default function ManageStrategy() {
                   <h4 className="font-semibold text-gray-800">2. Review</h4>
                   <p className="text-sm text-gray-600 mb-2">Reviewer approves or rejects</p>
                   <Badge variant="outline" className="bg-orange-50 text-orange-700">
-                    {playbooks.filter(p => p.approvalStatus === 'pending_review' || p.approvalStatus === 'under_review').length} playbooks
+                    {riskPolicies.filter(p => p.approvalStatus === 'pending_review' || p.approvalStatus === 'under_review').length} policies
                   </Badge>
                 </div>
                 
@@ -1348,9 +1348,9 @@ export default function ManageStrategy() {
                     <ArrowRight className="w-6 h-6 text-green-600" />
                   </div>
                   <h4 className="font-semibold text-gray-800">3. Deploy</h4>
-                  <p className="text-sm text-gray-600 mb-2">Deployer activates playbook</p>
+                  <p className="text-sm text-gray-600 mb-2">Deployer activates risk policy</p>
                   <Badge variant="outline" className="bg-green-50 text-green-700">
-                    {playbooks.filter(p => p.approvalStatus === 'approved').length} active
+                    {riskPolicies.filter(p => p.approvalStatus === 'approved').length} active
                   </Badge>
                 </div>
               </div>
@@ -1358,7 +1358,7 @@ export default function ManageStrategy() {
           </Card>
 
           <div className="grid gap-4">
-            {playbooks.map((playbook) => {
+            {riskPolicies.map((riskPolicy) => {
               const getApprovalBadge = (status: string) => {
                 switch (status) {
                   case 'draft':
@@ -1374,7 +1374,7 @@ export default function ManageStrategy() {
                 }
               };
 
-              const getWorkflowActions = (approvalStatus: string, playbook: any) => {
+              const getWorkflowActions = (approvalStatus: string, riskPolicy: any) => {
                 switch (approvalStatus) {
                   case 'draft':
                     return (
@@ -1410,53 +1410,53 @@ export default function ManageStrategy() {
               };
 
               return (
-                <Card key={playbook.id} className="hover:shadow-md transition-shadow">
+                <Card key={riskPolicy.id} className="hover:shadow-md transition-shadow">
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <h3 className="font-semibold text-lg">{playbook.name}</h3>
+                          <h3 className="font-semibold text-lg">{riskPolicy.name}</h3>
                           <Badge 
                             variant="outline" 
                             className={`
-                              ${playbook.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' : ''}
-                              ${playbook.status === 'Testing' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : ''}
-                              ${playbook.status === 'Draft' ? 'bg-gray-50 text-gray-700 border-gray-200' : ''}
+                              ${riskPolicy.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' : ''}
+                              ${riskPolicy.status === 'Testing' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : ''}
+                              ${riskPolicy.status === 'Draft' ? 'bg-gray-50 text-gray-700 border-gray-200' : ''}
                             `}
                           >
-                            {playbook.status}
+                            {riskPolicy.status}
                           </Badge>
-                          {getApprovalBadge(playbook.approvalStatus)}
+                          {getApprovalBadge(riskPolicy.approvalStatus)}
                           <Badge 
                             variant="outline"
                             className={`
-                              ${playbook.priority === 'High' ? 'bg-red-50 text-red-700 border-red-200' : ''}
-                              ${playbook.priority === 'Medium' ? 'bg-orange-50 text-orange-700 border-orange-200' : ''}
+                              ${riskPolicy.priority === 'High' ? 'bg-red-50 text-red-700 border-red-200' : ''}
+                              ${riskPolicy.priority === 'Medium' ? 'bg-orange-50 text-orange-700 border-orange-200' : ''}
                             `}
                           >
-                            {playbook.priority} Priority
+                            {riskPolicy.priority} Priority
                           </Badge>
                           <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                            v{playbook.version}
+                            v{riskPolicy.version}
                           </Badge>
                         </div>
-                        <p className="text-gray-600 mb-3">{playbook.description}</p>
+                        <p className="text-gray-600 mb-3">{riskPolicy.description}</p>
                         
                         {/* Workflow Status */}
                         <div className="bg-gray-50 rounded-lg p-3 mb-3">
                           <div className="flex items-center justify-between text-sm">
                             <div className="flex items-center gap-4">
-                              <span className="text-gray-600">Author: <span className="font-medium">{playbook.author}</span></span>
-                              {playbook.reviewer && (
-                                <span className="text-gray-600">Reviewer: <span className="font-medium">{playbook.reviewer}</span></span>
+                              <span className="text-gray-600">Author: <span className="font-medium">{riskPolicy.author}</span></span>
+                              {riskPolicy.reviewer && (
+                                <span className="text-gray-600">Reviewer: <span className="font-medium">{riskPolicy.reviewer}</span></span>
                               )}
-                              {playbook.deployer && (
-                                <span className="text-gray-600">Deployer: <span className="font-medium">{playbook.deployer}</span></span>
+                              {riskPolicy.deployer && (
+                                <span className="text-gray-600">Deployer: <span className="font-medium">{riskPolicy.deployer}</span></span>
                               )}
                             </div>
                             <div className="flex items-center gap-3">
-                              <span className="text-gray-500">{playbook.rules} rules</span>
-                              <span className="text-gray-500">Updated {playbook.lastUpdated}</span>
+                              <span className="text-gray-500">{riskPolicy.rules} rules</span>
+                              <span className="text-gray-500">Updated {riskPolicy.lastUpdated}</span>
                             </div>
                           </div>
                         </div>
@@ -1464,7 +1464,7 @@ export default function ManageStrategy() {
                       
                       <div className="flex flex-col items-end gap-3 ml-6">
                         {/* Workflow Action Buttons */}
-                        {getWorkflowActions(playbook.approvalStatus, playbook)}
+                        {getWorkflowActions(riskPolicy.approvalStatus, riskPolicy)}
                         
                         {/* Regular Action Buttons */}
                         <div className="flex items-center gap-2">
@@ -2501,7 +2501,7 @@ export default function ManageStrategy() {
                   <ContextualHelpTooltip context="playbook-performance" trigger="hover" size="sm" />
                 </CardTitle>
                 <CardDescription>
-                  Click on playbooks to expand and view all rules. Use controls to customize your view.
+                  Click on risk policies to expand and view all rules. Use controls to customize your view.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -2512,17 +2512,17 @@ export default function ManageStrategy() {
                       variant="outline" 
                       size="sm"
                       onClick={() => {
-                        if (expandAllPlaybooks) {
-                          setExpandAllPlaybooks(false);
-                          setSelectedPlaybook(null);
+                        if (expandAllRiskPolicies) {
+                          setExpandAllRiskPolicies(false);
+                          setSelectedRiskPolicy(null);
                         } else {
-                          setExpandAllPlaybooks(true);
-                          setSelectedPlaybook('all');
+                          setExpandAllRiskPolicies(true);
+                          setSelectedRiskPolicy('all');
                         }
                       }}
                     >
                       <Expand className="w-3 h-3 mr-1" />
-                      {expandAllPlaybooks ? 'Collapse All' : 'Expand All'}
+                      {expandAllRiskPolicies ? 'Collapse All' : 'Expand All'}
                     </Button>
                     <Button 
                       variant="outline" 
@@ -2536,9 +2536,9 @@ export default function ManageStrategy() {
                       variant="outline" 
                       size="sm"
                       onClick={() => {
-                        setSelectedPlaybook(null);
-                        setShowPlaybookDetails(false);
-                        setExpandAllPlaybooks(false);
+                        setSelectedRiskPolicy(null);
+                        setShowRiskPolicyDetails(false);
+                        setExpandAllRiskPolicies(false);
                         setFocusMode(false);
                       }}
                     >
@@ -2547,22 +2547,22 @@ export default function ManageStrategy() {
                     </Button>
                   </div>
                   
-                  {selectedPlaybook && selectedPlaybook !== 'all' && (
+                  {selectedRiskPolicy && selectedRiskPolicy !== 'all' && (
                     <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-300">
                       <Eye className="w-3 h-3 mr-1" />
-                      Viewing: {selectedPlaybook}
+                      Viewing: {selectedRiskPolicy}
                     </Badge>
                   )}
                 </div>
 
-                {/* Scalable Playbook Overview - Adapts to any number of playbooks */}
+                {/* Scalable Risk Policy Overview - Adapts to any number of policies */}
                 <div className="space-y-4 mb-6">
                   {/* Search and Filter Bar */}
                   <div className="flex items-center gap-4 mb-4">
                     <div className="flex-1 relative">
                       <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
                       <Input
-                        placeholder="Search playbooks..."
+                        placeholder="Search risk policies..."
                         className="pl-10"
                         value={ruleSearchTerm}
                         onChange={(e) => setRuleSearchTerm(e.target.value)}
@@ -2577,40 +2577,40 @@ export default function ManageStrategy() {
                     </Button>
                   </div>
 
-                  {/* Compact List View for Many Playbooks */}
+                  {/* Compact List View for Many Risk Policies */}
                   <div className="space-y-2">
-                    {playbooks
-                      .filter(playbook => 
+                    {riskPolicies
+                      .filter(riskPolicy => 
                         ruleSearchTerm === '' || 
-                        playbook.name.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
-                        playbook.description.toLowerCase().includes(ruleSearchTerm.toLowerCase())
+                        riskPolicy.name.toLowerCase().includes(ruleSearchTerm.toLowerCase()) ||
+                        riskPolicy.description.toLowerCase().includes(ruleSearchTerm.toLowerCase())
                       )
-                      .map((playbook) => {
-                        const perf = calculatePlaybookPerformance(playbook.name);
+                      .map((riskPolicy) => {
+                        const perf = calculateRiskPolicyPerformance(riskPolicy.name);
                         const indicator = getPerformanceIndicator(perf.score);
-                        const isExpanded = expandAllPlaybooks || selectedPlaybook === playbook.name;
-                        const isFocused = focusMode && selectedPlaybook === playbook.name;
+                        const isExpanded = expandAllRiskPolicies || selectedRiskPolicy === riskPolicy.name;
+                        const isFocused = focusMode && selectedRiskPolicy === riskPolicy.name;
                         
                         return (
                           <div 
-                            key={playbook.id} 
+                            key={riskPolicy.id} 
                             className={`border rounded-lg transition-all duration-200 ${
                               isExpanded 
                                 ? 'bg-blue-50 border-blue-300 shadow-sm' 
                                 : 'bg-white border-gray-200 hover:bg-gray-50 hover:border-gray-300'
                             } ${isFocused ? 'ring-2 ring-blue-400' : ''}`}
                           >
-                            {/* Compact Playbook Header */}
+                            {/* Compact Risk Policy Header */}
                             <div 
                               className="p-4 cursor-pointer"
                               onClick={() => {
-                                if (expandAllPlaybooks) {
-                                  setExpandAllPlaybooks(false);
-                                  setSelectedPlaybook(playbook.name);
+                                if (expandAllRiskPolicies) {
+                                  setExpandAllRiskPolicies(false);
+                                  setSelectedRiskPolicy(riskPolicy.name);
                                 } else {
-                                  setSelectedPlaybook(selectedPlaybook === playbook.name ? null : playbook.name);
+                                  setSelectedRiskPolicy(selectedRiskPolicy === riskPolicy.name ? null : riskPolicy.name);
                                 }
-                                setShowPlaybookDetails(selectedPlaybook !== playbook.name);
+                                setShowRiskPolicyDetails(selectedRiskPolicy !== riskPolicy.name);
                               }}
                             >
                               <div className="flex items-center justify-between">
@@ -2622,14 +2622,14 @@ export default function ManageStrategy() {
                                       <ChevronRight className="w-4 h-4 text-gray-400" />
                                     )}
                                     <span className="text-sm">{indicator.icon}</span>
-                                    <span className="font-medium text-base">{playbook.name}</span>
+                                    <span className="font-medium text-base">{riskPolicy.name}</span>
                                   </div>
                                   <Badge variant="outline" className={`text-xs ${
-                                    playbook.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' : 
-                                    playbook.status === 'Testing' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                                    riskPolicy.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' : 
+                                    riskPolicy.status === 'Testing' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
                                     'bg-gray-50 text-gray-700 border-gray-200'
                                   }`}>
-                                    {playbook.status}
+                                    {riskPolicy.status}
                                   </Badge>
                                 </div>
                                 
@@ -2641,7 +2641,7 @@ export default function ManageStrategy() {
                                     <div className="text-xs text-gray-500">Score</div>
                                   </div>
                                   <div className="text-center">
-                                    <div className="font-medium text-gray-800">{playbook.rules}</div>
+                                    <div className="font-medium text-gray-800">{riskPolicy.rules}</div>
                                     <div className="text-xs text-gray-500">Rules</div>
                                   </div>
                                   <div className="text-center">
@@ -2655,7 +2655,7 @@ export default function ManageStrategy() {
                                 </div>
                               </div>
                               
-                              <div className="text-sm text-gray-600 mt-1">{playbook.description}</div>
+                              <div className="text-sm text-gray-600 mt-1">{riskPolicy.description}</div>
                             </div>
 
                             {/* Expandable Rules Section */}
