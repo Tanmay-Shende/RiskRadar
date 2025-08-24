@@ -224,6 +224,9 @@ export default function ManageStrategy() {
       priority: 'High',
       version: '1.2',
       author: 'Sarah Johnson',
+      approvalStatus: 'approved',
+      reviewer: 'Mike Chen',
+      deployer: 'System Admin',
       versions: [
         {
           version: '1.2',
@@ -255,6 +258,9 @@ export default function ManageStrategy() {
       priority: 'Medium',
       version: '2.0',
       author: 'Lisa Rodriguez',
+      approvalStatus: 'approved',
+      reviewer: 'Sarah Johnson',
+      deployer: 'System Admin',
       versions: [
         {
           version: '2.0',
@@ -286,6 +292,9 @@ export default function ManageStrategy() {
       priority: 'High',
       version: '1.0-beta',
       author: 'David Kim',
+      approvalStatus: 'under_review',
+      reviewer: 'Sarah Johnson',
+      deployer: null,
       versions: [
         {
           version: '1.0-beta',
@@ -295,6 +304,56 @@ export default function ManageStrategy() {
           changes: 'Initial implementation of velocity monitoring with time window analysis',
           changeType: 'major',
           approvedBy: 'Sarah Johnson'
+        }
+      ]
+    },
+    {
+      id: 'pb004',
+      name: 'Cross-Border Payments',
+      description: 'Enhanced controls for international transactions',
+      rules: 12,
+      status: 'Draft',
+      lastUpdated: '30 minutes ago',
+      priority: 'High',
+      version: '1.0-draft',
+      author: 'Alex Thompson',
+      approvalStatus: 'draft',
+      reviewer: null,
+      deployer: null,
+      versions: [
+        {
+          version: '1.0-draft',
+          status: 'Draft',
+          createdAt: '2024-01-15T14:30:00Z',
+          author: 'Alex Thompson',
+          changes: 'Initial draft with currency conversion monitoring and sanctions screening',
+          changeType: 'major',
+          approvedBy: null
+        }
+      ]
+    },
+    {
+      id: 'pb005',
+      name: 'Mobile Payment Security',
+      description: 'Specialized rules for mobile app transactions',
+      rules: 6,
+      status: 'Draft',
+      lastUpdated: '2 hours ago',
+      priority: 'Medium',
+      version: '2.1-draft',
+      author: 'Emma Wilson',
+      approvalStatus: 'pending_review',
+      reviewer: 'Mike Chen',
+      deployer: null,
+      versions: [
+        {
+          version: '2.1-draft',
+          status: 'Pending Review',
+          createdAt: '2024-01-15T12:00:00Z',
+          author: 'Emma Wilson',
+          changes: 'Updated device binding requirements and biometric authentication rules',
+          changeType: 'minor',
+          approvedBy: null
         }
       ]
     }
@@ -967,6 +1026,17 @@ export default function ManageStrategy() {
                 <Filter className="w-4 h-4 mr-2" />
                 Filter
               </Button>
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="bg-gray-50 text-gray-700">
+                  Draft: {playbooks.filter(p => p.approvalStatus === 'draft').length}
+                </Badge>
+                <Badge variant="outline" className="bg-yellow-50 text-yellow-700">
+                  Review: {playbooks.filter(p => p.approvalStatus === 'pending_review' || p.approvalStatus === 'under_review').length}
+                </Badge>
+                <Badge variant="outline" className="bg-green-50 text-green-700">
+                  Active: {playbooks.filter(p => p.approvalStatus === 'approved').length}
+                </Badge>
+              </div>
             </div>
             <Button className="bg-blue-600 hover:bg-blue-700">
               <Plus className="w-4 h-4 mr-2" />
@@ -974,74 +1044,202 @@ export default function ManageStrategy() {
             </Button>
           </div>
 
-          <div className="grid gap-4">
-            {playbooks.map((playbook) => (
-              <Card key={playbook.id} className="hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="font-semibold text-lg">{playbook.name}</h3>
-                        <Badge 
-                          variant="outline" 
-                          className={`
-                            ${playbook.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' : ''}
-                            ${playbook.status === 'Testing' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : ''}
-                          `}
-                        >
-                          {playbook.status}
-                        </Badge>
-                        <Badge 
-                          variant="outline"
-                          className={`
-                            ${playbook.priority === 'High' ? 'bg-red-50 text-red-700 border-red-200' : ''}
-                            ${playbook.priority === 'Medium' ? 'bg-orange-50 text-orange-700 border-orange-200' : ''}
-                          `}
-                        >
-                          {playbook.priority} Priority
-                        </Badge>
-                        <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                          v{playbook.version}
-                        </Badge>
-                      </div>
-                      <p className="text-gray-600 mb-3">{playbook.description}</p>
-                      <div className="flex items-center gap-6 text-sm text-gray-500">
-                        <span>{playbook.rules} rules</span>
-                        <span>Updated {playbook.lastUpdated}</span>
-                        <span>by {playbook.author}</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm">
-                        <Eye className="w-4 h-4 mr-2" />
-                        View
-                      </Button>
-                      <Button variant="outline" size="sm">
-                        <Edit className="w-4 h-4 mr-2" />
-                        Edit
-                      </Button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <ChevronDown className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          <DropdownMenuItem>
-                            <Copy className="w-4 h-4 mr-2" />
-                            Duplicate
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
+          {/* Approval Workflow Overview */}
+          <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-blue-800">
+                <GitBranch className="w-5 h-5" />
+                Playbook Approval Workflow
+              </CardTitle>
+              <CardDescription className="text-blue-600">
+                Simple three-stage approval process: Draft → Review → Deploy
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-3 gap-6">
+                <div className="text-center">
+                  <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Edit className="w-6 h-6 text-gray-600" />
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+                  <h4 className="font-semibold text-gray-800">1. Draft</h4>
+                  <p className="text-sm text-gray-600 mb-2">Author creates and edits playbook</p>
+                  <Badge variant="outline" className="bg-gray-50 text-gray-700">
+                    {playbooks.filter(p => p.approvalStatus === 'draft').length} playbooks
+                  </Badge>
+                </div>
+                
+                <div className="text-center">
+                  <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Eye className="w-6 h-6 text-orange-600" />
+                  </div>
+                  <h4 className="font-semibold text-gray-800">2. Review</h4>
+                  <p className="text-sm text-gray-600 mb-2">Reviewer approves or rejects</p>
+                  <Badge variant="outline" className="bg-orange-50 text-orange-700">
+                    {playbooks.filter(p => p.approvalStatus === 'pending_review' || p.approvalStatus === 'under_review').length} playbooks
+                  </Badge>
+                </div>
+                
+                <div className="text-center">
+                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <ArrowRight className="w-6 h-6 text-green-600" />
+                  </div>
+                  <h4 className="font-semibold text-gray-800">3. Deploy</h4>
+                  <p className="text-sm text-gray-600 mb-2">Deployer activates playbook</p>
+                  <Badge variant="outline" className="bg-green-50 text-green-700">
+                    {playbooks.filter(p => p.approvalStatus === 'approved').length} active
+                  </Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="grid gap-4">
+            {playbooks.map((playbook) => {
+              const getApprovalBadge = (status: string) => {
+                switch (status) {
+                  case 'draft':
+                    return <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">Draft</Badge>;
+                  case 'pending_review':
+                    return <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200">Pending Review</Badge>;
+                  case 'under_review':
+                    return <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">Under Review</Badge>;
+                  case 'approved':
+                    return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Approved</Badge>;
+                  default:
+                    return null;
+                }
+              };
+
+              const getWorkflowActions = (approvalStatus: string, playbook: any) => {
+                switch (approvalStatus) {
+                  case 'draft':
+                    return (
+                      <Button size="sm" className="bg-orange-600 hover:bg-orange-700">
+                        <Share2 className="w-4 h-4 mr-2" />
+                        Submit for Review
+                      </Button>
+                    );
+                  case 'pending_review':
+                  case 'under_review':
+                    return (
+                      <div className="flex gap-2">
+                        <Button size="sm" variant="outline" className="border-green-600 text-green-700 hover:bg-green-50">
+                          <CheckCircle className="w-4 h-4 mr-2" />
+                          Approve
+                        </Button>
+                        <Button size="sm" variant="outline" className="border-red-600 text-red-700 hover:bg-red-50">
+                          <X className="w-4 h-4 mr-2" />
+                          Reject
+                        </Button>
+                      </div>
+                    );
+                  case 'approved':
+                    return (
+                      <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                        <ArrowRight className="w-4 h-4 mr-2" />
+                        Deploy
+                      </Button>
+                    );
+                  default:
+                    return null;
+                }
+              };
+
+              return (
+                <Card key={playbook.id} className="hover:shadow-md transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-2">
+                          <h3 className="font-semibold text-lg">{playbook.name}</h3>
+                          <Badge 
+                            variant="outline" 
+                            className={`
+                              ${playbook.status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' : ''}
+                              ${playbook.status === 'Testing' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : ''}
+                              ${playbook.status === 'Draft' ? 'bg-gray-50 text-gray-700 border-gray-200' : ''}
+                            `}
+                          >
+                            {playbook.status}
+                          </Badge>
+                          {getApprovalBadge(playbook.approvalStatus)}
+                          <Badge 
+                            variant="outline"
+                            className={`
+                              ${playbook.priority === 'High' ? 'bg-red-50 text-red-700 border-red-200' : ''}
+                              ${playbook.priority === 'Medium' ? 'bg-orange-50 text-orange-700 border-orange-200' : ''}
+                            `}
+                          >
+                            {playbook.priority} Priority
+                          </Badge>
+                          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                            v{playbook.version}
+                          </Badge>
+                        </div>
+                        <p className="text-gray-600 mb-3">{playbook.description}</p>
+                        
+                        {/* Workflow Status */}
+                        <div className="bg-gray-50 rounded-lg p-3 mb-3">
+                          <div className="flex items-center justify-between text-sm">
+                            <div className="flex items-center gap-4">
+                              <span className="text-gray-600">Author: <span className="font-medium">{playbook.author}</span></span>
+                              {playbook.reviewer && (
+                                <span className="text-gray-600">Reviewer: <span className="font-medium">{playbook.reviewer}</span></span>
+                              )}
+                              {playbook.deployer && (
+                                <span className="text-gray-600">Deployer: <span className="font-medium">{playbook.deployer}</span></span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="text-gray-500">{playbook.rules} rules</span>
+                              <span className="text-gray-500">Updated {playbook.lastUpdated}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="flex flex-col items-end gap-3 ml-6">
+                        {/* Workflow Action Buttons */}
+                        {getWorkflowActions(playbook.approvalStatus, playbook)}
+                        
+                        {/* Regular Action Buttons */}
+                        <div className="flex items-center gap-2">
+                          <Button variant="outline" size="sm">
+                            <Eye className="w-4 h-4 mr-2" />
+                            View
+                          </Button>
+                          <Button variant="outline" size="sm">
+                            <Edit className="w-4 h-4 mr-2" />
+                            Edit
+                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm">
+                                <ChevronDown className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                              <DropdownMenuItem>
+                                <Copy className="w-4 h-4 mr-2" />
+                                Duplicate
+                              </DropdownMenuItem>
+                              <DropdownMenuItem>
+                                <History className="w-4 h-4 mr-2" />
+                                View History
+                              </DropdownMenuItem>
+                              <DropdownMenuItem>
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </TabsContent>
 
